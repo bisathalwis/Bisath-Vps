@@ -4,7 +4,8 @@ Natural, error-checked, emotional delivery (v2):
   * CASTING   natural mid-pitch voices (narrator am_fenrir ~145 Hz). Never am_onyx: too deep and flat.
   * SPEED     natural speed ~1.05-1.12. Pace comes from a tight script, not from speeding the voice up (1.2+ slurs words).
   * PAUSES    each phrase is voiced on its own and joined with exact gaps:
-                "..." -> ~0.35 s of silence (the dramatic beat), sentence end -> ~0.23 s, ":" -> ~0.18 s. Commas stay inside a phrase.
+                "..." -> 0.36 s of silence (the dramatic beat), sentence end -> 0.24 s, ":" -> 0.18 s, measured
+                so every voice gets the same beat; silences inside a phrase are capped at 0.26 s. Commas stay inside a phrase.
   * EMOTION   optional mood per line: lines.src.json entry [voice, text, {"mood": "angry"}].
               A mood sets speed, loudness and a small pitch lift (<= 1 semitone, formant-safe).
   * NO ERRORS every phrase is transcribed (faster-whisper) and compared with the script; a take with a wrong,
@@ -33,18 +34,20 @@ ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
 # "storyteller_*" are confident, warm, slightly deep American narrators (~120 Hz) in the faceless-YouTube style.
 BLENDS = {
     "storyteller_d": {"am_fenrir": 0.5, "am_onyx": 0.25, "am_michael": 0.25},   # warm, a little gravel, most lively
-    "storyteller_c": {"am_michael": 0.5, "am_echo": 0.3, "am_fenrir": 0.2},     # smooth and calm
+    "storyteller_c": {"am_michael": 0.5, "am_echo": 0.3, "am_fenrir": 0.2},     # smooth and calm  <- DEFAULT NARRATOR (user pick)
     "storyteller_g": {"am_echo": 0.5, "am_liam": 0.5},                          # bright, very expressive
     "storyteller_b": {"am_adam": 0.5, "am_michael": 0.5},                       # steady, even documentary read
 }
-BASE_SPEED = {"storyteller_d": 0.98, "storyteller_c": 0.98, "storyteller_g": 0.98, "storyteller_b": 0.98, "am_fenrir": 1.0, "am_michael": 1.06, "am_puck": 1.06, "am_liam": 1.05, "bm_george": 1.05, "bm_fable": 1.05, "af_heart": 1.05, "af_bella": 1.05}
+BASE_SPEED = {"storyteller_d": 0.98, "storyteller_c": 1.08, "storyteller_g": 0.98, "storyteller_b": 0.98, "am_fenrir": 1.0, "am_michael": 1.06, "am_puck": 1.06, "am_liam": 1.05, "bm_george": 1.05, "bm_fable": 1.05, "af_heart": 1.05, "af_bella": 1.05}
 #        speed x, gain dB, pitch semitones
 MOODS = {
     "neutral": (1.00, 0.0, 0.0), "excited": (1.06, 1.0, 0.6), "angry": (1.04, 2.0, 0.8), "shocked": (0.88, 1.5, 1.0),
     "panic": (1.12, 2.0, 1.0), "deadpan": (0.96, -1.0, -0.3), "sly": (0.98, -0.5, 0.0), "sad": (0.92, -1.5, -0.6),
     "whisper": (0.96, -4.0, 0.0), "proud": (1.0, 1.0, 0.3), "laugh": (1.05, 1.5, 0.8),
 }
-GAP = {"...": 0.24, ".": 0.12, "!": 0.12, "?": 0.14, ":": 0.08, "end": 0.0}  # added to ~0.1 s of natural tail/head room
+# TOTAL silence heard between phrases (each voice's own edge silence is measured and counted in)
+GAP = {"...": 0.36, ".": 0.24, "!": 0.24, "?": 0.26, ":": 0.18, "end": 0.0}
+MAX_INNER = 0.26  # longest silence allowed INSIDE a phrase (Kokoro sometimes leaves 0.4 s at a comma)
 SR = 24000
 
 
@@ -96,15 +99,16 @@ def pitch_shift(x, st):
     return np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x)
 
 
-HOMO = {"two": "2", "ii": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "there": "their", "theyre": "their", "ok": "okay"}
+HOMO = {"two": "2", "ii": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "there": "their", "theyre": "their", "ok": "okay", "one": "won", "its": "it"}
 
 
 def norm(w):
-    """compare words the way a listener would: case, punctuation and possessive 's don't count."""
+    """compare words the way a listener would: case, punctuation, possessive 's and plural s don't count."""
     w = w.lower().replace("’", "'")
     w = re.sub(r"[^a-z0-9']", "", w)
-    w = re.sub(r"'s$", "", w).replace("'", "")
-    return HOMO.get(w, w)
+    w = HOMO.get(w.replace("'", ""), w.replace("'", ""))
+    # speech-to-text can't tell "bats", "bat's" and "Japan's"/"Japan" apart: ignore a final s on longer words
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
 
 
 def words_of(s):
@@ -166,17 +170,47 @@ def voice_phrase(ph, voice, speed, st, lang, factors):
     return (0 if len(ref) < 3 else best[0]), best[1]
 
 
+def quiet_mask(x):
+    h = int(0.01 * SR)
+    fr = x[: len(x) // h * h].reshape(-1, h)
+    return np.sqrt((fr ** 2).mean(1)) < np.abs(x).max() * 0.025, h
+
+
+def tighten(x):
+    """shorten any silence inside a phrase to MAX_INNER, so commas never turn into dead air."""
+    q, h = quiet_mask(x)
+    keep, run, out = int(MAX_INNER / 0.01), 0, []
+    for i, qi in enumerate(q):
+        run = run + 1 if qi else 0
+        if not (qi and run > keep and i < len(q) - 1 and not q[i + 1:].all()):
+            out.append(x[i * h:(i + 1) * h])
+    out.append(x[len(q) * h:])
+    return np.concatenate(out)
+
+
+def edge_quiet(x, end):
+    q, _ = quiet_mask(x)
+    q = q[::-1] if end else q
+    n = np.argmax(~q) if (~q).any() else len(q)
+    return n * 0.01
+
+
 def build_line(said, voice, speed, st, lang, attempt):
     """voice each phrase, join with the designed gaps, then check the WHOLE line by ear (speech-to-text).
     Lone phrases can pass on their own yet blur together in the line ('to bats' -> 'debats'), so the line is the test."""
     rot = [1.0, 0.97, 1.03, 0.94, 1.06, 0.91]
     factors = rot[attempt % len(rot):] + rot[:attempt % len(rot)]
-    pieces = []
+    parts = []
     for ph, gap in phrases(said):
         _, x = voice_phrase(ph, voice, speed, st, lang, factors[:3])
+        parts.append((tighten(x), gap))
+    pieces = []
+    for i, (x, gap) in enumerate(parts):
         pieces.append(x)
-        if gap:
-            pieces.append(np.zeros(int(gap * SR)))
+        if gap and i + 1 < len(parts):
+            # top up to the designed total, counting the silence already at the end of this phrase and start of the next
+            fill = gap - edge_quiet(x, True) - edge_quiet(parts[i + 1][0], False)
+            pieces.append(np.zeros(int(max(0.04, fill) * SR)))
     y = np.concatenate(pieces)
     heard = transcribe(y)
     line_err = score(words_of(said), [norm(w[0]) for w in heard if norm(w[0])])

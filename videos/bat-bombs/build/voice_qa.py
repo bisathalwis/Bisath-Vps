@@ -24,15 +24,16 @@ LINES = json.loads((VO / "lines.json").read_text())
 ONLY = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
 
 
-HOMO = {"two": "2", "ii": "2", "ww2": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "there": "their", "theyre": "their", "ok": "okay"}
+HOMO = {"two": "2", "ii": "2", "ww2": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "there": "their", "theyre": "their", "ok": "okay", "one": "won", "its": "it"}
 
 
 def norm(w):
-    """same rules as voice.py: case, punctuation and possessive 's don't count (speech-to-text can't hear them)."""
+    """same rules as voice.py: case, punctuation, possessive 's and plural s don't count (speech-to-text can't hear them)."""
     w = w.lower().replace("’", "'")
     w = re.sub(r"[^a-z0-9']", "", w)
-    w = re.sub(r"'s$", "", w).replace("'", "")
-    return HOMO.get(w, w)
+    w = HOMO.get(w.replace("'", ""), w.replace("'", ""))
+    # speech-to-text can't tell "bats", "bat's" and "Japan's"/"Japan" apart: ignore a final s on longer words
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
 
 
 def f0_track(x, sr, hop=0.01, win=0.04, lo=60, hi=400):
@@ -134,7 +135,7 @@ for key, L in LINES.items():
     else:
         med, rng = 0, 0
     wps = len(ref) / L["duration"]
-    if not 2.2 <= wps <= 4.4 and len(ref) > 3:
+    if not 2.2 <= wps <= 4.4 and len(ref) > 5:  # very short lines are mostly the dramatic beat
         issues.append(f"PACE {wps:.2f} w/s")
     status = "OK  " if not issues else "FAIL"
     fails += bool(issues)

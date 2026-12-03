@@ -69,9 +69,9 @@ Then open `/tmp/t/f0300.jpg` and confirm you see a lit 3D scene with a caption.
 
 - **Voice: natural, error-free, emotional (required, v2).** Viewers complained that the old voices were "so deep" and had errors in words, emotion and spacing. `voice.py` (v2) plus `voice_qa.py` fix this. Never skip them.
   - **Casting.**
-    - Narrator `am_fenrir`: warm and mid-pitch (~150 Hz).
-    - Or a **blended storyteller** voice: a confident, warm, slightly deeper narrator (~125–135 Hz) in the faceless-YouTube style. These are original mixes of Kokoro voices, not a clone of anyone's voice.
-      - The presets in `BLENDS` in `voice.py` are `storyteller_d` (lively, a little gravel), `storyteller_c` (smooth, calm) and `storyteller_b` (steady documentary read).
+    - **Narrator `storyteller_c` (the default, the user's pick):** smooth, calm, confident, warm and slightly deep (~125–135 Hz), in the faceless-YouTube style. It runs at speed 1.08 because the blend reads slowly.
+    - Alternatives: `am_fenrir` (brighter, ~150 Hz) or another **blended storyteller** voice. These are original mixes of Kokoro voices, not a clone of anyone's voice.
+      - The other presets in `BLENDS` in `voice.py` are `storyteller_d` (lively, a little gravel) and `storyteller_b` (steady documentary read).
       - An inline mix also works: `"am_fenrir:0.5+am_michael:0.5"`.
       - Never clone a real person's voice, or a commercial TTS voice built from one.
     - Male characters `am_liam` (~135 Hz, very expressive), `bm_george` or `bm_fable` (British).
