@@ -29,7 +29,15 @@ OUT = HERE / "audio" / "vo"
 OUT.mkdir(parents=True, exist_ok=True)
 ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
 
-BASE_SPEED = {"am_fenrir": 1.0, "am_michael": 1.06, "am_puck": 1.06, "am_liam": 1.05, "bm_george": 1.05, "bm_fable": 1.05, "af_heart": 1.05, "af_bella": 1.05}
+# Blended voices: Kokoro voices are style vectors, so a weighted mix gives a new, original voice.
+# "storyteller_*" are confident, warm, slightly deep American narrators (~120 Hz) in the faceless-YouTube style.
+BLENDS = {
+    "storyteller_d": {"am_fenrir": 0.5, "am_onyx": 0.25, "am_michael": 0.25},   # warm, a little gravel, most lively
+    "storyteller_c": {"am_michael": 0.5, "am_echo": 0.3, "am_fenrir": 0.2},     # smooth and calm
+    "storyteller_g": {"am_echo": 0.5, "am_liam": 0.5},                          # bright, very expressive
+    "storyteller_b": {"am_adam": 0.5, "am_michael": 0.5},                       # steady, even documentary read
+}
+BASE_SPEED = {"storyteller_d": 0.98, "storyteller_c": 0.98, "storyteller_g": 0.98, "storyteller_b": 0.98, "am_fenrir": 1.0, "am_michael": 1.06, "am_puck": 1.06, "am_liam": 1.05, "bm_george": 1.05, "bm_fable": 1.05, "af_heart": 1.05, "af_bella": 1.05}
 #        speed x, gain dB, pitch semitones
 MOODS = {
     "neutral": (1.00, 0.0, 0.0), "excited": (1.06, 1.0, 0.6), "angry": (1.04, 2.0, 0.8), "shocked": (0.88, 1.5, 1.0),
@@ -122,6 +130,18 @@ asr = WhisperModel("base.en", device="cpu", compute_type="int8")
 kok = Kokoro(sys.argv[1], sys.argv[2])
 
 
+def style_of(voice):
+    """a Kokoro voice name, a BLENDS preset, or an inline mix 'am_fenrir:0.5+am_michael:0.5'."""
+    if voice in BLENDS:
+        mix = BLENDS[voice]
+    elif ":" in voice:
+        mix = {n: float(w) for n, w in (part.split(":") for part in voice.split("+"))}
+    else:
+        return voice
+    tot = sum(mix.values())
+    return sum(w / tot * kok.get_voice_style(n) for n, w in mix.items())
+
+
 def transcribe(x):
     a16 = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
     segs, _ = asr.transcribe(a16, word_timestamps=True, language="en", beam_size=5)
@@ -134,7 +154,7 @@ def voice_phrase(ph, voice, speed, st, lang, factors):
     if len(ref) < 3:  # speech-to-text can't judge 1-2 words heard alone ("Bats?"): the whole-line check below does
         factors = factors[:1]
     for f in factors:
-        x, sr = kok.create(tts_text(ph), voice=voice, speed=speed * f, lang=lang)
+        x, sr = kok.create(tts_text(ph), voice=style_of(voice), speed=speed * f, lang=lang)
         assert sr == SR
         x = trim(pitch_shift(np.asarray(x, dtype=np.float64), st))
         heard = transcribe(x)
@@ -174,7 +194,7 @@ for key, entry in SRC.items():
     sp_x, gain_db, st = MOODS[mood]
     # the pitch lift is done by resampling, which also speeds speech up by 2^(st/12): take that back out of the speed
     speed = BASE_SPEED.get(voice, 1.06) * sp_x * opt.get("speed", 1.0) / 2 ** (st / 12)
-    lang = "en-gb" if voice.startswith("b") else "en-us"
+    lang = "en-gb" if voice.startswith(("bm_", "bf_")) else "en-us"
     said = opt.get("say", text)
     best = None
     for attempt in range(5):

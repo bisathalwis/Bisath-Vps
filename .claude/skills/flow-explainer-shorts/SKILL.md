@@ -265,6 +265,10 @@ When asked to make a video, produce these in order (write them as files under `v
 **Voice: natural, error-free, emotional (required, v2).** Viewers complained that the old voices were "so deep" and had errors in words, emotion and spacing. `voice.py` (v2) plus `voice_qa.py` fix this. Never skip them.
 - **Casting.**
   - Narrator `am_fenrir`: warm and mid-pitch (~150 Hz).
+  - Or a **blended storyteller** voice: a confident, warm, slightly deeper narrator (~125–135 Hz) in the faceless-YouTube style. These are original mixes of Kokoro voices, not a clone of anyone's voice.
+    - The presets in `BLENDS` in `voice.py` are `storyteller_d` (lively, a little gravel), `storyteller_c` (smooth, calm) and `storyteller_b` (steady documentary read).
+    - An inline mix also works: `"am_fenrir:0.5+am_michael:0.5"`.
+    - Never clone a real person's voice, or a commercial TTS voice built from one.
   - Male characters `am_liam` (~135 Hz, very expressive), `bm_george` or `bm_fable` (British).
   - Female characters `af_heart`.
   - **Never `am_onyx`**: it sits at about 95 Hz, the "so deep" voice. Avoid `bm_lewis` and `am_michael` for leads too: they are deep or flat.
