@@ -197,9 +197,9 @@ function makeShip({ hull, stripe, sail, deck, flag, hero = false }) {
     g.add(wheel);
     mesh(g, new THREE.BoxGeometry(0.25, 0.8, 0.25), toon(0x6b4423), [-6.1, 5.3, 0]);
     // bell
-    part(g, new THREE.CylinderGeometry(0.12, 0.22, 0.3, 16, 1, true), toon(0xe8b923, { side: THREE.DoubleSide }), [3.9, 4.4, 0.9], { ol: 0.006 });
-    mesh(g, new THREE.BoxGeometry(0.08, 1.2, 0.08), toon(0x5b3a1e), [3.9, 3.7, 0.65]);
-    mesh(g, new THREE.BoxGeometry(0.08, 0.08, 0.5), toon(0x5b3a1e), [3.9, 4.6, 0.85]);
+    part(g, new THREE.CylinderGeometry(0.12, 0.22, 0.3, 16, 1, true), toon(0xe8b923, { side: THREE.DoubleSide }), [-4.6, 4.4, -0.9], { ol: 0.006 });
+    mesh(g, new THREE.BoxGeometry(0.08, 1.2, 0.08), toon(0x5b3a1e), [-4.6, 3.7, -1.15]);
+    mesh(g, new THREE.BoxGeometry(0.08, 0.08, 0.5), toon(0x5b3a1e), [-4.6, 4.6, -0.95]);
   }
   // bowsprit + jib
   const bs = mesh(g, new THREE.CylinderGeometry(0.12, 0.2, 6, 10), toon(0x5b3a1e), [10.6, 4.0, 0]);
@@ -567,8 +567,8 @@ const PATH_A = [
   [1.3, [1.0, 5.4, 9.2], [-2.6, 3.6, 5.2]],
   [2.0, [3.6, 8.6, 15.6], [-1.4, 4.4, 2.5]],
   [2.55, [4.2, 9.0, 16.2], [-0.6, 4.6, 1.5]],
-  [2.95, [5.4, 5.0, 3.6], [2.1, 4.2, -0.6]],
-  [3.4, [4.55, 4.6, 1.95], [2.0, 4.3, -0.6]],
+  [2.95, [5.3, 5.0, 4.7], [2.1, 4.2, -0.6]],
+  [3.4, [4.2, 4.6, 3.3], [2.0, 4.3, -0.6]],
   [4.0, [2.63, 4.7, 2.95], [1.8, 4.2, -0.5]],
   [4.5, [0.48, 5.1, 2.66], [1.2, 3.5, 0.2]],
   [4.9, [1.0, 4.5, 1.4], [1.0, 3.1, 0.62]],
