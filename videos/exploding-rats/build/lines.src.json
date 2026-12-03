@@ -1,0 +1,18 @@
+{
+  "n1":   ["storyteller_c", "In World War Two, British spies built a bomb... out of a dead rat.", {"mood": "excited"}],
+  "boff": ["bm_george", "Rather clever, if I do say so myself.", {"mood": "proud"}],
+  "n2":   ["storyteller_c", "Here's the plan: stuff a rat with explosives... and stitch it shut.", {"mood": "sly"}],
+  "n3":   ["storyteller_c", "Then sneak it into a German factory... and drop it by the coal."],
+  "n4":   ["storyteller_c", "A worker finds a dead rat. What does he do? He shovels it into the fire.", {"mood": "sly"}],
+  "n5":   ["storyteller_c", "And the steam boiler blows up... from the inside!", {"mood": "excited"}],
+  "n6":   ["storyteller_c", "So they packed a hundred rats into a crate... and shipped it off to Germany."],
+  "n7":   ["storyteller_c", "But the Germans found the crate first.", {"mood": "deadpan"}],
+  "off1": ["am_liam", "These rats are full of explosives!", {"mood": "shocked"}],
+  "n8":   ["storyteller_c", "The plan had failed... or had it?", {"mood": "sly"}],
+  "n9":   ["storyteller_c", "The Germans panicked. They put the rats on display at their top military schools,"],
+  "n10":  ["storyteller_c", "and searched everywhere for more exploding rats."],
+  "off2": ["am_liam", "Check every rat! Every single one!", {"mood": "panic"}],
+  "n11":  ["storyteller_c", "They were hunting rats... that didn't even exist.", {"mood": "sly"}],
+  "n12":  ["storyteller_c", "The British said the panic was worth more than if the rats had actually worked."],
+  "n13":  ["storyteller_c", "Not one rat ever exploded... and it still worked.", {"mood": "proud"}]
+}
