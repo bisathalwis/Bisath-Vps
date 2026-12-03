@@ -235,7 +235,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   mesh(WS, new THREE.PlaneGeometry(0.14, 0.04), new THREE.MeshStandardMaterial({ map: labelTex(['P.E.'], { fg: '#7a2a24', w: 256, h: 64, font: 'bold 44px sans-serif' }), transparent: true }), [-0.42, 0.972, -1.7], { cast: false }).rotation.set(-Math.PI / 2, 0, 0.3);
   mesh(WS, new THREE.TorusGeometry(0.06, 0.012, 8, 20).rotateX(Math.PI / 2), std(0x222222), [-0.7, 0.935, -1.95]);
   const clip = mesh(WS, new THREE.BoxGeometry(0.25, 0.01, 0.34), std(0x8a6a48), [0.85, 0.93, -2.05]); clip.rotation.y = -0.2;
-  mesh(WS, new THREE.PlaneGeometry(0.22, 0.3), new THREE.MeshStandardMaterial({ map: labelTex(['MOST SECRET', ['Rat, Explosive', 'bold 34px serif'], ['Station IX', 'italic 30px serif']], { bg: '#efe8d6', fg: '#222', w: 256, h: 320, font: 'bold 32px sans-serif' }) }), [0.85, 0.937, -2.05], { cast: false }).rotation.set(-Math.PI / 2, 0, -0.2);
+  mesh(WS, new THREE.PlaneGeometry(0.22, 0.3), new THREE.MeshStandardMaterial({ map: labelTex(['MOST SECRET', ['Rat, Explosive', 'bold 34px serif'], ['S.O.E.', 'italic 30px serif']], { bg: '#efe8d6', fg: '#222', w: 256, h: 320, font: 'bold 32px sans-serif' }) }), [0.85, 0.937, -2.05], { cast: false }).rotation.set(-Math.PI / 2, 0, -0.2);
   for (let i = 0; i < 6; i++) { const q = mulberry(60 + i); mesh(WS, new THREE.CylinderGeometry(0.05, 0.05, 0.16 + q() * 0.1, 14), new THREE.MeshPhysicalMaterial({ color: [0x7ab07a, 0xb08a5a, 0x8aa0c0][i % 3], roughness: 0.1, transmission: 0, metalness: 0, transparent: true, opacity: 0.8 }), [-1.4 + i * 0.12, 1.02, -2.2]); }
   // blueprint on the wall
   mesh(WS, new THREE.PlaneGeometry(1.5, 1.0), new THREE.MeshStandardMaterial({ map: blueprintTex(), roughness: 0.9 }), [0.2, 1.85, -3.48], { cast: false });
@@ -314,7 +314,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   mesh(hall, new THREE.BoxGeometry(0.8, 0.9, 0.6), std(0x6a1a1e, { roughness: 1 }), [0, 0.45, -3]);
   mesh(hall, new THREE.BoxGeometry(0.5, 0.015, 0.32), trayM, [0, 0.928, -3]);
   for (const [w, d, x, z] of [[0.5, 0.01, 0, -2.84], [0.5, 0.01, 0, -3.16], [0.01, 0.32, 0.25, -3], [0.01, 0.32, -0.25, -3]]) mesh(hall, new THREE.BoxGeometry(w, 0.03, d), trayM, [x, 0.945, z]);
-  const plac = mesh(hall, new THREE.PlaneGeometry(0.36, 0.12), new THREE.MeshStandardMaterial({ map: labelTex(['SPRENGRATTE', ['britisch, 1942', 'italic 34px serif']], { bg: '#efe8d6', fg: '#222', w: 384, h: 128, font: 'bold 44px serif' }) }), [0, 0.75, -2.69], { cast: false });
+  const plac = mesh(hall, new THREE.PlaneGeometry(0.36, 0.12), new THREE.MeshStandardMaterial({ map: labelTex(['SPRENGRATTE', ['britisch', 'italic 34px serif']], { bg: '#efe8d6', fg: '#222', w: 384, h: 128, font: 'bold 44px serif' }) }), [0, 0.75, -2.69], { cast: false });
   plac.rotation.x = -0.2;
   mesh(hall, new THREE.CylinderGeometry(0.008, 0.008, 2.8, 6), metal, [0, 3.6, -3], { cast: false });
   const hshade = mesh(hall, new THREE.ConeGeometry(0.3, 0.25, 24, 1, true), std(0x2f5a3a, { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.4 }), [0, 2.2, -3], { cast: false }); noOcclude(hshade);
