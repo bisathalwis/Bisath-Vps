@@ -1,0 +1,106 @@
+---
+name: flow-explainer-shorts
+description: Plan and produce 60–65s vertical (9:16) animated explainer shorts in the "clever trick + the science behind it" style — 2D stick-figure characters in 3D worlds, one continuous dynamic camera flow with NO hard cuts (every transition is a camera move), fast narrator, word-by-word captions. Use whenever the user asks to make, script, storyboard, prompt or assemble a short/reel/TikTok "like the reference videos", a "Ricks Clips style" video, a flowing-camera explainer, or any video in this format.
+---
+
+# Flow Explainer Shorts
+
+Make 60–65s vertical animated shorts that explain a clever trick, historical loophole or bit of physics/psychology as a tiny comedic story. The full style reference (14 analysed examples) is in `reference/analysis/` — read `reference/analysis/README.md` first if you need detail.
+
+Make **original** stories, characters and worlds. Don't recreate a specific existing video, its characters, title or script.
+
+## Non-negotiable style rules
+
+1. **No hard cuts. Ever.** The whole video is **one continuous camera flow**. Every scene change happens *through* a camera move. There are no fixed "shots" — framing slides continuously from wide to close to aerial.
+2. **The camera never stops.** Always moving, always eased. Fast for energy/transitions, slow drifts for explanations — never a dead static hold.
+3. **Dynamic moves:** swooping cranes, fast fly-throughs, orbits, aggressive push-ins that ease out, fast reveal pull-backs, lateral tracks racing beside moving objects, POV dives. Add camera shake on impacts without breaking the flow.
+4. **Look:** flat 2D stick-figure puppet characters (white round heads, dot eyes, line brows/mouth, thin black limbs, thick 2–3px black outlines, flat fills) composited in **3D environments** (stylised cel-shaded low-poly or semi-realistic PBR with god rays, dust, fog).
+5. **Captions:** 1–2 words at a time, word-by-word pop/scale-bounce synced to the voice, lower third, centred, heavy bold sans (Montserrat Black / Impact), white fill, thick black stroke, soft shadow; key words occasionally yellow.
+6. **Voice:** fast, upbeat, conversational male storyteller, ~3.2–4.0 words/sec (~200–240 words per minute → **~190–230 words for 60s**).
+
+## Transition toolbox (the camera move IS the transition)
+
+Use a different one at every scene change; pick the one the action motivates:
+
+| Transition | How it works | Best for |
+|---|---|---|
+| **Fly-through / push-through** | Camera flies into an object filling the frame (hole, wall, door, window, eye, puddle, photo, gauge glass) and emerges in the next scene | Location change, entering a memory/metaphor/brain |
+| **Whip pan / whip tilt** | Fast swing with motion blur, lands on the new scene | Following thrown/poured/moving things, quick jumps |
+| **Follow-the-object hand-off** | Camera chases a moving object (bullet, cart, car, bomb, oil stream) which carries it to the next place | Action, cause → effect |
+| **Crane up / drop down** | Rise into sky/aerial, descend into new place or time (day→night, "next morning") | Time jumps, scale |
+| **Orbit reveal** | Circle a character/prop; the background behind becomes the next scene | Dialogue → consequence, prop focus |
+| **Pull-out reveal** | Pull back from close-up to expose new context (cross-section, other side of wall, huge army) | Twists, scale reveals |
+| **Dive-in / dive-out** | Continuous zoom into macro/exploded diagram/cross-section, then back out | The "why" explanation |
+| **Match move** | One unbroken motion while the world changes underneath (tunnel → vault) | Spatial continuity |
+
+Hide every scene seam inside the move: motion blur on whips, a solid/dark object filling frame on push-throughs, sky/ground filling frame on cranes. Match **velocity and direction** at every hand-off so motion never jerks.
+
+## Story formula (60–65s)
+
+| Time | Beat | Notes |
+|---|---|---|
+| 0–2s | **Hook** | A weird action shown *and* narrated at once: "He poured cooking oil into the sea." / "He drilled 82 holes in a board." Numbers help. Camera already moving fast; 3–5 subjects passed in the first 5s. |
+| 2–15s | **Stakes** | Pull-out/crane reveal of the threat or situation (army, rival, race, con). |
+| 10–30s | **Doubt / mockery** | Boss or rival laughs at or forbids the hero. Comedy: slaps, rage face, steam from ears. |
+| 20–45s | **Escalation** | Plan executed or problem worsens; usually a night/rain/storm sequence for tension. |
+| 40–55s | **The why** | Dive into macro / cross-section / exploded diagram / POV demo / visual metaphor (brain as a control room, soup bowl as ocean). Slowest camera drift, 4–7s. |
+| 55–65s | **Payoff** | Rival/enemy destroyed (explosion, mushroom cloud, derailment, giant wave) while hero stands deadpan in foreground. Optionally loop the last frame into the first. |
+
+**Titles:** "Why [X] …", "How [X] …", "The [noun] Who/That …". Best topics: a clever trick + real science. Pure emotional drama underperforms — keep it comedic.
+
+## Cast template
+
+- **Hero:** calm, deadpan, half-lidded eyes; a worker (miner, cook, engineer, prisoner, soldier).
+- **Authority:** boss/captain/commander with moustache; panics or rages (turns purple, steam from ears).
+- **Rival:** smug rich type — top hat, monocle, suit, toothy grin. Gets destroyed.
+- **Crowd:** instanced variants of the base stick figure.
+
+Identity comes from **hat + one signature colour**, not faces. Reactions are big and meme-like: sweat drops, vibrating pupils, bulging eyes, jaw-drop screams, red anger eyes, flame auras, cross-eyes when knocked out.
+
+## World, lighting, colour
+
+- **One era per video** (Old West, feudal Japan, Age of Sail, 1880s railroads, 1920s racetrack, modern prison/highway, dystopian city) and **one hero prop** the explanation hinges on.
+- **Day:** hard noon key, crisp shadows, saturated blue sky (~5600K).
+- **Interior:** warm tungsten practicals 2700–3200K with volumetric god rays and dust.
+- **Night:** deep navy/cyan ambient vs warm orange practicals (teal-and-orange); rain = wet specular reflections. Bloom on emissives.
+- **Grade:** saturated primaries, high contrast, era palette; hero's costume colour contrasts the environment.
+
+## Audio
+
+- Narrator as above. Music bed matched to era (banjo/western, pizzicato comedy, ragtime, taiko/orchestral, synth arpeggio for mystery), builds to the climax and **drops out for comic/dramatic hits**.
+- Foley on every camera move and action: whooshes on whips/fly-throughs, impacts, cash, clangs, fuse hiss, slide-whistle stingers on punchlines, sub-bass boom on payoff.
+
+## Workflow
+
+When asked to make a video, produce these in order (write them as files under `videos/<slug>/` unless the user says otherwise):
+
+1. **`concept.md`** — topic, the real fact/science (verify it's true), title (template above), era, palette, hero prop, cast with hat + colour.
+2. **`script.md`** — narration only, ~190–230 words, hook line first, timed to the story formula. Read-aloud check: ~60–65s at 3.5 wps.
+3. **`camera-path.md`** — the core deliverable. A continuous beat sheet, ~22–28 beats (a new subject roughly every 2.7s). For each beat:
+   - `time` (start–end), `narration` words landing here
+   - `subject / framing` (it drifts, so give start → end framing)
+   - `camera move` (type, direction, speed, easing)
+   - `transition into next beat` — **must be a move from the toolbox, never "cut"**, and say what object/motion hides the seam
+   - `action / reaction`, `lighting`, `SFX`
+   Check: no two consecutive beats use the same transition; the "why" beat is a dive-in with a 4–7s slow drift; impacts have shake.
+4. **`prompts.md`** — one generation prompt per beat (image keyframe + image-to-video), each restating the style anchor so characters stay consistent:
+   > `Vertical 9:16. Flat 2D stick-figure cartoon character — white round head, black dot eyes, thin black stick limbs, thick black outlines, flat colours — composited into a [stylised cel-shaded / semi-realistic] 3D [environment]. [Lighting]. Camera: [continuous move], smooth eased motion, no cuts.`
+   Plus a character sheet prompt per cast member generated first and reused as reference.
+5. **Assemble** — generate clips, then stitch so seams fall inside the motion (overlap 4–8 frames and blend on motion blur or a frame-filling object; never butt-cut static frames). Add VO, music, foley, and word-by-word captions. Export 1080×1920, 30fps, H.264, ~60–65s.
+
+### Tools
+
+- If the **Higgsfield** connector is available, use it for character sheets (image), keyframes, image-to-video for each beat, and voice/audio; load its preset/workflow instructions first as its server instructions say. Always quote cost and get the user's OK before spending credits on a batch.
+- **vidIQ** can score titles/thumbnails and check trends; watching reference shorts costs credits — ask first.
+- Use **ffmpeg** locally for stitching, crossfade-on-motion seams (`xfade` with short durations), audio mix, and burning captions (`ass` subtitles with per-word `\t` scale pops). Captions: generate word timings from the VO (e.g. whisper-style word timestamps) then build the `.ass` file.
+
+## Final self-check before delivering
+
+- [ ] Zero hard cuts; every seam hidden inside a camera move
+- [ ] Camera never fully stops; speed varies with story energy
+- [ ] Hook in first 2s is a weird visible action + matching line
+- [ ] Real, accurate science/history explained at 40–55s via a dive-in visual
+- [ ] Rival destroyed, hero deadpan at the end
+- [ ] Captions 1–2 words, white + black stroke, lower third, synced
+- [ ] 9:16, 60–65s, 30fps, ~190–230 spoken words
+- [ ] Original story/characters — not a copy of any specific existing video
