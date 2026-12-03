@@ -183,6 +183,18 @@ Give the user:
 - the MP4
 - a short report: what was fixed, what was verified (with the numbers from the check), and what is still imperfect
 - the docs (`concept.md`, `script.md`, `camera-path.md`)
+- **the publish pack, every time.** Write `publish.md` in the video folder; `example/publish.md` is the model. Also paste the pack into the reply so it can be copied straight into YouTube Studio. It contains:
+  - keyword research, with volume and competition if you have a keyword tool. If you don't, say so.
+  - 3 titles under 50 characters, keyword first, the best one marked
+  - an SEO description: hook question, the true fact using the keywords, an engagement question, then 3–5 hashtags with `#shorts` first
+  - about 20–25 tags, under 500 characters in total
+  - a pinned comment
+  - a cover frame (the hook frame)
+  - upload settings
+  - TikTok and Instagram Reels captions
+  - a posting checklist
+
+  Never put an unverified number or claim in the description.
 
 ---
 

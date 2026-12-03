@@ -123,6 +123,28 @@ When asked to make a video, produce these in order (write them as files under `v
    > `Vertical 9:16. Flat 2D stick-figure cartoon character — white round head, black dot eyes, thin black stick limbs, thick black outlines, flat colours — composited into a [stylised cel-shaded / semi-realistic] 3D [environment]. [Lighting]. Camera: [continuous move], smooth eased motion, no cuts.`
    Plus a character sheet prompt per cast member generated first and reused as reference.
 5. **Assemble** — generate clips, then stitch so seams fall inside the motion (overlap 4–8 frames and blend on motion blur or a frame-filling object; never butt-cut static frames). Add VO, music, foley, and word-by-word captions. Export 1080×1920, 30fps, H.264, ~60–65s.
+6. **`publish.md`, after every video, always.** This is the high-SEO publish pack. Use `videos/ships-cat-60/publish.md` as the model.
+   - **Keyword research:** use vidIQ `vidiq_keyword_research` on 1–3 seed phrases if credits allow. Report the volume and competition, and pick one exact-topic keyword plus one or two bigger related ones. Without credits, say so and use best practice.
+   - **3 titles:**
+     - under 50 characters
+     - the main keyword in the first 3–4 words
+     - a curiosity gap or "Why/How" question, with one emoji at most
+     - the recommended one marked
+   - **Description:**
+     - The first line restates the hook as a searchable question.
+     - Then 2–3 sentences of the real fact, using the keywords naturally. Every claim must be true; skip unverified numbers.
+     - Then an engagement question.
+     - Then 3–5 hashtags, `#shorts` first.
+   - **Tags:** about 20–25 comma-separated tags, under 500 characters, mixing exact, long-tail, broad and related searches.
+   - **Pinned comment:** a true bonus fact plus a question that teases the next video.
+   - **Cover frame:** use the hook frame at 0.0 s.
+   - **Settings:**
+     - Category Education (or Entertainment)
+     - Not made for kids
+     - Altered/synthetic content "No" for clearly animated videos
+   - **TikTok and Instagram Reels:** a caption for each with platform hashtags.
+   - **Posting checklist:** when to post, reply to every comment in the first hour, don't edit for 24 h, and the title swap to try at 48 h if views stall.
+   Show the pack in the reply as well as the file, so it can be copied straight into YouTube Studio.
 
 ### Tools
 
@@ -204,6 +226,7 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] Captions 1–2 words, white + black stroke, lower third, synced
 - [ ] 9:16, 60–65s, 30fps, ~190–230 spoken words
 - [ ] Original story/characters — not a copy of any specific existing video
+- [ ] `publish.md` written: researched keywords, 3 titles, description, tags, hashtags, pinned comment, cover frame, TikTok/Reels captions
 - [ ] (3D builds) `check` is clean: no occluded/off-frame subjects, no lens clipping, no unreachable IK — feet planted, hands on what they hold, nothing floating
 - [ ] (3D builds) Jumps, falls and thrown props follow ballistic arcs; floating objects ride the waves; SFX land on the physical events
 - [ ] (3D builds) Contact sheets reviewed for the whole timeline; every caption has readable matching action on screen
