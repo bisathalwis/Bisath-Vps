@@ -16,7 +16,7 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 3. **Dynamic moves:** swooping cranes, fast fly-throughs, orbits, aggressive push-ins that ease out, fast reveal pull-backs, lateral tracks racing beside moving objects, POV dives. Add camera shake on impacts without breaking the flow.
 4. **Look:** flat 2D stick-figure puppet characters (white round heads, dot eyes, line brows/mouth, thin black limbs, thick 2–3px black outlines, flat fills) composited in **3D environments** (stylised cel-shaded low-poly or semi-realistic PBR with god rays, dust, fog).
 5. **Captions:** 1–2 words at a time, word-by-word pop/scale-bounce synced to the voice, lower third, centred, heavy bold sans (Montserrat Black / Impact), white fill, thick black stroke, soft shadow; key words occasionally yellow.
-6. **Voice:** fast, upbeat, conversational male storyteller, ~3.2–4.0 words/sec (~200–240 words per minute → **~190–230 words for 60s**).
+6. **Voice:** upbeat, conversational, *natural-pitched* male storyteller (never a deep, booming voice), ~3.0–3.8 words/sec from a tight script rather than a sped-up voice (**~170–210 words for 60s**). Real dramatic pauses on "...", clear emotion on every character line, and every word intelligible. See "Voice: natural, error-free, emotional" below.
 
 ## Look and feel: 2D characters, real world, butter-smooth camera (house style, required)
 
@@ -201,7 +201,7 @@ When asked to make a video, produce these in order (write them as files under `v
 
 ## Local 3D pipeline (no AI generation)
 
-**Stack.** Three.js (served locally from `node_modules` through an import map) rendered by headless Chromium through Playwright with SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`), run with `NODE_PATH=$(npm root -g)`. Piper TTS for the narration (`tts.py`, one wav per line plus `lines.json` with durations). numpy for music and SFX (`audio.py`). ffmpeg encodes the frames and the mix. Budget about 2 s per frame per worker; run 4 workers.
+**Stack.** Three.js (served locally from `node_modules` through an import map) rendered by headless Chromium through Playwright with SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`), run with `NODE_PATH=$(npm root -g)`. Kokoro TTS for the voices (`voice.py` v2: one wav per line, plus `lines.json` with durations, word times and mouth envelopes), gated by `voice_qa.py`. numpy for music and SFX (`audio.py`). ffmpeg encodes the frames and the mix. Budget about 2 s per frame per worker; run 4 workers.
 
 **Layout.** `main.js` exports `setup`, `renderFrame(i)` and `check(i)`. Each scene lives in its own `lib/<scene>.js` and returns `{scene, update(t) → {cam, subjects}, bloom, exposure, vignette}`. `render.js render <dir> <frames> <workers>` / `render.js check <out.json> <frames> <workers>`; frames accept `all`, `a-b[:step]` and comma lists of both. Everything is a pure function of `t`, so any frame renders in any order and on any worker.
 
@@ -262,8 +262,44 @@ When asked to make a video, produce these in order (write them as files under `v
 2. Contact sheets of the whole timeline at 2 fps (`sheet.py`), checked by eye: framing, readable action on every caption, no blank or washed-out frames, crowds that read as crowds, characters actually touching what they hold. Re-sample at a different frame offset (`1-1799:3`) to catch what the first pass skipped.
 3. Only then render all frames, encode, and spot-check the final MP4.
 
-**Voice and mix.**
-- Prefer Kokoro (`tts_kokoro.py`) over Piper. Narrator `am_michael`, a separate voice per character, emotion steered with punctuation in the spoken text.
+**Voice: natural, error-free, emotional (required, v2).** Viewers complained that the old voices were "so deep" and had errors in words, emotion and spacing. `voice.py` (v2) plus `voice_qa.py` fix this. Never skip them.
+- **Casting.**
+  - Narrator `am_fenrir`: warm and mid-pitch (~150 Hz).
+  - Male characters `am_liam` (~135 Hz, very expressive), `bm_george` or `bm_fable` (British).
+  - Female characters `af_heart`.
+  - **Never `am_onyx`**: it sits at about 95 Hz, the "so deep" voice. Avoid `bm_lewis` and `am_michael` for leads too: they are deep or flat.
+- **Natural speed.** Speed is about 1.0–1.06. Never push past 1.1, because Kokoro slurs. Pace comes from a tight script, not from a sped-up voice.
+- **Emotion per line** in `lines.src.json`: `["am_liam", "No, no, no, no, no!", {"mood": "panic"}]`.
+  - Each mood sets speed, loudness and a pitch lift of at most 1 semitone.
+  - The moods are `neutral excited angry shocked panic deadpan sly sad whisper proud laugh`.
+  - Every character line gets a mood, and so do the narrator's hook, twist and payoff lines.
+- **Exact spacing.** Each phrase is voiced separately and joined with designed silences:
+  - `...` gives about 0.35 s, the dramatic beat;
+  - `.`, `!` and `?` give about 0.23 s;
+  - `:` gives about 0.18 s;
+  - a comma stays inside its phrase.
+  So write `...` exactly where the beat should land.
+- **Words are checked by ear.** Every phrase and every whole line is transcribed with faster-whisper and compared with the script.
+  - A line with a wrong, missing or extra word is re-voiced, up to 5 tries.
+  - `voice.py` exits with code 1 if a line still fails. Then rewrite the line, or respell it for the TTS only with `{"say": "..."}`.
+- **Write for the TTS.** Kokoro mangles a few patterns:
+  - one-word phrases ("Bats?", "Ha!") → "What, bats?", "Oh, please! Go on, prove it!";
+  - interjections ("Ha!", "Hah!", "Pfft");
+  - a sentence starting "And …" right after a full stop, which comes out as "in …" (join it with a comma instead);
+  - `?!`, which `voice.py` voices as `!` automatically (the question is carried by the mood);
+  - long chains of possessives.
+  Every phrase needs 3 or more words.
+- **Gate.** `python3 voice_qa.py` must print `all lines OK` before anything is rendered. It checks:
+  - WORDS
+  - PAUSE (too long)
+  - RUSH (no break at a stop)
+  - PITCH (under 100 Hz is too deep)
+  - FLAT (pitch range under 3.5 semitones)
+  - PACE (2.2–4.4 w/s)
+- **Captions on the real word.** `lines.json` stores each line's spoken word times (`words`), and `main.js` uses them for the captions when they line up word for word.
+- **Soft endings intact.** The silence trim is relative (0.4 % of peak) with 40/70 ms padding. A hard trim cut the hiss of "s" and "t" and turned "bats" into "but".
+
+**Mix.**
 - Never low-pass the voice; that is the "radio" sound.
 - RMS-level every line, use a gentle voice compressor and a clean limiter at −2 dBFS (no saturation), and target −16 LUFS.
 - Keep the highs soft: pitched-down quiet squeaks, band-limited hats, low whooshes, SFX bus low-passed around 7 kHz, music ducked 60 % under the voice.
@@ -279,6 +315,7 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] Zero hard cuts; every seam hidden inside a camera move
 - [ ] Camera never fully stops; speed varies with story energy
 - [ ] Hook in the first second: a weird visible action plus a paradox line, with the voice and caption starting at 0.0 s
+- [ ] `voice_qa.py` prints `all lines OK`: no deep voice (`am_onyx` banned), every word heard right, real pauses on "...", no rushed stops, and a mood on every character line
 - [ ] `retention_check.py` all OK: at least 3.0 words/s, at least 75 % voice coverage, no gap over 0.6 s, tail at most 0.3 s
 - [ ] Loop ending: the last line runs into the first, the camera returns to frame 0's framing, and there is no fade or outro
 - [ ] Real, accurate science/history explained at 40–55s via a dive-in visual

@@ -1,9 +1,21 @@
-"""Voice every line in lines.src.json with Kokoro (offline, expressive) -> audio/vo/<key>.wav + audio/vo/lines.json.
+"""Voice every line in lines.src.json with Kokoro (offline) -> audio/vo/<key>.wav + audio/vo/lines.json.
 
-Punctuation steers delivery: "..." = dramatic pause, "!" = energy, "?!" = outrage. Captions show the same words.
+Natural, error-checked, emotional delivery (v2):
+  * CASTING   natural mid-pitch voices (narrator am_fenrir ~145 Hz). Never am_onyx: too deep and flat.
+  * SPEED     natural speed ~1.05-1.12. Pace comes from a tight script, not from speeding the voice up (1.2+ slurs words).
+  * PAUSES    each phrase is voiced on its own and joined with exact gaps:
+                "..." -> ~0.35 s of silence (the dramatic beat), sentence end -> ~0.23 s, ":" -> ~0.18 s. Commas stay inside a phrase.
+  * EMOTION   optional mood per line: lines.src.json entry [voice, text, {"mood": "angry"}].
+              A mood sets speed, loudness and a small pitch lift (<= 1 semitone, formant-safe).
+  * NO ERRORS every phrase is transcribed (faster-whisper) and compared with the script; a take with a wrong,
+              missing or extra word is re-voiced with a slightly different speed, then the whole joined line is checked again (5 tries).
+  * CAPTIONS  word timestamps of the final audio are saved in lines.json ("words": [[word, start, end], ...]) so
+              captions land exactly on the spoken word, and a 60 Hz mouth envelope ("env") drives the 2D puppets.
+Spoken text can differ from the caption: write {"say": "..."} in the options to respell for the TTS only.
 Usage: python3 voice.py <kokoro-v1.0.onnx> <voices-v1.0.bin> [key1,key2,...]
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,30 +27,177 @@ HERE = Path(__file__).parent
 SRC = json.loads((HERE / "lines.src.json").read_text())
 OUT = HERE / "audio" / "vo"
 OUT.mkdir(parents=True, exist_ok=True)
-SPEED = {"am_michael": 1.22, "am_onyx": 1.08}   # brisk storyteller; character voices at 1.0
 ONLY = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
 
+BASE_SPEED = {"am_fenrir": 1.0, "am_michael": 1.06, "am_puck": 1.06, "am_liam": 1.05, "bm_george": 1.05, "bm_fable": 1.05, "af_heart": 1.05, "af_bella": 1.05}
+#        speed x, gain dB, pitch semitones
+MOODS = {
+    "neutral": (1.00, 0.0, 0.0), "excited": (1.06, 1.0, 0.6), "angry": (1.04, 2.0, 0.8), "shocked": (0.88, 1.5, 1.0),
+    "panic": (1.12, 2.0, 1.0), "deadpan": (0.96, -1.0, -0.3), "sly": (0.98, -0.5, 0.0), "sad": (0.92, -1.5, -0.6),
+    "whisper": (0.96, -4.0, 0.0), "proud": (1.0, 1.0, 0.3), "laugh": (1.05, 1.5, 0.8),
+}
+GAP = {"...": 0.24, ".": 0.12, "!": 0.12, "?": 0.14, ":": 0.08, "end": 0.0}  # added to ~0.1 s of natural tail/head room
+SR = 24000
 
-def trim(x, sr, thr=0.01, pad=0.03):
-    idx = np.where(np.abs(x) > thr)[0]
+
+def phrases(text):
+    """split into [spoken phrase, gap after] at '...', sentence ends and colons, so every beat gets a real pause."""
+    parts = re.split(r"(\.\.\.|…|(?<=[.!?])\s+|:\s+)", text)
+    raw, buf = [], ""
+    for p in parts:
+        if p is None:
+            continue
+        if p in ("...", "…") or re.fullmatch(r"\s+", p) or re.fullmatch(r":\s+", p):
+            if buf.strip():
+                b = buf.strip()
+                sep = "..." if p in ("...", "…") else ":" if p.startswith(":") else b[-1]
+                raw.append([b, GAP.get(sep, 0.2), sep])
+            buf = ""
+        else:
+            buf += p
+    if buf.strip():
+        raw.append([buf.strip(), 0.0, "end"])
+    out = [[t, g] for t, g, _ in raw]
+    out[-1][1] = 0.0
+    return out
+
+
+def tts_text(p):
+    # "?!" confuses Kokoro (it swallowed "Bats?!" as "But"): keep the energy with "!" and let the mood carry the question
+    p = p.replace("?!", "!").replace("!?", "!")
+    return p
+
+
+def trim(x, rel=0.004, head=0.04, tail=0.07):
+    """cut silence only. The threshold is relative to the peak and very low, with generous padding: soft word
+    endings ('s', 't', 'f') are 30-90 ms of quiet hiss, and a harder trim turned 'bats' into 'but'."""
+    idx = np.where(np.abs(x) > rel * np.abs(x).max())[0]
     if not len(idx):
         return x
-    return x[max(0, idx[0] - int(pad * sr)): min(len(x), idx[-1] + int(pad * sr))]
+    y = x[max(0, idx[0] - int(head * SR)): min(len(x), idx[-1] + int(tail * SR))].copy()
+    f = int(0.01 * SR)
+    y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
+    return y
 
 
+def pitch_shift(x, st):
+    """small pitch lift by resampling (duration shrinks a little; the speed table already allows for it)."""
+    if abs(st) < 0.05:
+        return x
+    r = 2 ** (st / 12)
+    return np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x)
+
+
+HOMO = {"two": "2", "ii": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "there": "their", "theyre": "their", "ok": "okay"}
+
+
+def norm(w):
+    """compare words the way a listener would: case, punctuation and possessive 's don't count."""
+    w = w.lower().replace("’", "'")
+    w = re.sub(r"[^a-z0-9']", "", w)
+    w = re.sub(r"'s$", "", w).replace("'", "")
+    return HOMO.get(w, w)
+
+
+def words_of(s):
+    return [norm(w) for w in re.split(r"[\s-]+", s) if norm(w)]
+
+
+def score(ref, hyp):
+    """edit distance on words, with compound words ('firebomb' = 'fire bomb') forgiven."""
+    if "".join(ref) == "".join(hyp):
+        return 0
+    R, H = len(ref), len(hyp)
+    d = np.zeros((R + 1, H + 1), int)
+    d[:, 0] = range(R + 1); d[0, :] = range(H + 1)
+    for i in range(1, R + 1):
+        for j in range(1, H + 1):
+            d[i, j] = min(d[i - 1, j] + 1, d[i, j - 1] + 1, d[i - 1, j - 1] + (ref[i - 1] != hyp[j - 1]))
+    return int(d[R, H])
+
+
+from faster_whisper import WhisperModel  # noqa: E402
+
+asr = WhisperModel("base.en", device="cpu", compute_type="int8")
 kok = Kokoro(sys.argv[1], sys.argv[2])
+
+
+def transcribe(x):
+    a16 = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
+    segs, _ = asr.transcribe(a16, word_timestamps=True, language="en", beam_size=5)
+    return [(w.word.strip(), w.start, w.end) for s in segs for w in s.words]
+
+
+def voice_phrase(ph, voice, speed, st, lang, factors):
+    """best take of one phrase: the first take that speech-to-text hears exactly, else the closest."""
+    ref, best = words_of(ph), None
+    if len(ref) < 3:  # speech-to-text can't judge 1-2 words heard alone ("Bats?"): the whole-line check below does
+        factors = factors[:1]
+    for f in factors:
+        x, sr = kok.create(tts_text(ph), voice=voice, speed=speed * f, lang=lang)
+        assert sr == SR
+        x = trim(pitch_shift(np.asarray(x, dtype=np.float64), st))
+        heard = transcribe(x)
+        sc = score(ref, [norm(w[0]) for w in heard if norm(w[0])])
+        if best is None or sc < best[0]:
+            best = (sc, x)
+        if sc == 0 or len(ref) < 3:
+            break
+    return (0 if len(ref) < 3 else best[0]), best[1]
+
+
+def build_line(said, voice, speed, st, lang, attempt):
+    """voice each phrase, join with the designed gaps, then check the WHOLE line by ear (speech-to-text).
+    Lone phrases can pass on their own yet blur together in the line ('to bats' -> 'debats'), so the line is the test."""
+    rot = [1.0, 0.97, 1.03, 0.94, 1.06, 0.91]
+    factors = rot[attempt % len(rot):] + rot[:attempt % len(rot)]
+    pieces = []
+    for ph, gap in phrases(said):
+        _, x = voice_phrase(ph, voice, speed, st, lang, factors[:3])
+        pieces.append(x)
+        if gap:
+            pieces.append(np.zeros(int(gap * SR)))
+    y = np.concatenate(pieces)
+    heard = transcribe(y)
+    line_err = score(words_of(said), [norm(w[0]) for w in heard if norm(w[0])])
+    return line_err, y, heard
+
+
 report = json.loads((OUT / "lines.json").read_text()) if ONLY and (OUT / "lines.json").exists() else {}
-for key, (voice, text) in SRC.items():
+bad = []
+for key, entry in SRC.items():
     if ONLY and key not in ONLY:
         continue
-    x, sr = kok.create(text, voice=voice, speed=SPEED.get(voice, 1.0), lang="en-us")
-    x = trim(np.asarray(x, dtype=np.float64), sr)
-    x = x / max(1e-9, np.abs(x).max()) * 0.9
-    sf.write(OUT / f"{key}.wav", x, sr, subtype="PCM_16")
-    hop = sr // 60  # mouth-flap envelope, 60 Hz, 0..1 (drives the 2D puppets' mouths)
-    rms = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, "same")[::hop])
+    voice, text = entry[0], entry[1]
+    opt = entry[2] if len(entry) > 2 else {}
+    mood = opt.get("mood", "neutral")
+    sp_x, gain_db, st = MOODS[mood]
+    # the pitch lift is done by resampling, which also speeds speech up by 2^(st/12): take that back out of the speed
+    speed = BASE_SPEED.get(voice, 1.06) * sp_x * opt.get("speed", 1.0) / 2 ** (st / 12)
+    lang = "en-gb" if voice.startswith("b") else "en-us"
+    said = opt.get("say", text)
+    best = None
+    for attempt in range(5):
+        err, y, heard = build_line(said, voice, speed, st, lang, attempt)
+        if best is None or err < best[0]:
+            best = (err, y, heard, attempt)
+        if err == 0:
+            break
+    err, y, heard, attempt = best
+    if err:
+        bad.append(f"{key}: '{said}' heard as '{' '.join(w[0] for w in heard)}'")
+    y = y / max(1e-9, np.abs(y).max()) * 0.9 * 10 ** (min(0, gain_db) / 20)
+    sf.write(OUT / f"{key}.wav", y, SR, subtype="PCM_16")
+    hop = SR // 60
+    rms = np.sqrt(np.convolve(y ** 2, np.ones(hop) / hop, "same")[::hop])
     envl = np.clip(rms / max(1e-9, np.percentile(rms, 95)), 0, 1)
-    report[key] = {"voice": voice, "text": text, "duration": round(len(x) / sr, 3), "env": [round(float(e), 2) for e in envl]}
-    print(f"{key:5s} {len(x) / sr:5.2f}s  {text}")
-(OUT / "lines.json").write_text(json.dumps(report, indent=2))
+    report[key] = {"voice": voice, "text": text, "mood": mood, "gain_db": gain_db, "duration": round(len(y) / SR, 3),
+                   "words": [[w, round(a, 3), round(b, 3)] for w, a, b in heard], "env": [round(float(e), 2) for e in envl]}
+    print(f"{'OK ' if not err else 'ERR'} {key:5s} {len(y) / SR:5.2f}s  try {attempt + 1}  [{mood}] {text}")
+(OUT / "lines.json").write_text(json.dumps(report, indent=1))
 print(f"total speech {sum(r['duration'] for r in report.values()):.1f}s")
+if bad:
+    print("\nSTILL WRONG after 5 tries - rewrite the line or respell it with {\"say\": ...}:")
+    for b in bad:
+        print("  " + b)
+    sys.exit(1)

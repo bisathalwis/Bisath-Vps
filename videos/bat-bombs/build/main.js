@@ -33,7 +33,10 @@ function buildCaptions() {
     const wts = words.map((w) => w.length + 2 + (/[,.!?]$/.test(w) ? 3 : 0));
     const total = wts.reduce((a, b) => a + b, 0);
     let acc = 0;
-    const times = words.map((w, i) => { const s = start + 0.05 + (acc / total) * dur * 0.94; acc += wts[i]; return s; });
+    let times = words.map((w, i) => { const s = start + 0.05 + (acc / total) * dur * 0.94; acc += wts[i]; return s; });
+    // voice.py v2 stores the real spoken word times: use them when they line up word for word with the caption
+    const heard = LINES[key].words;
+    if (heard && heard.length === words.length) times = heard.map(([, a]) => start + a / rate);
     let i = 0;
     while (i < words.length) {
       const take = (i + 1 < words.length && !/[,.!?]$/.test(words[i]) && words[i].length + words[i + 1].length <= 12) ? 2 : 1;

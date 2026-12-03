@@ -11,7 +11,7 @@ This kit turns a topic into a finished 60-second vertical animated explainer, bu
 | `reference/analysis/` | Shot-by-shot analysis of the reference shorts |
 | `template/` | Complete working project ("Why Ships Kept a Cat"): Three.js scenes, rigs with IK, physics, camera, checker, audio |
 | `example/` | Concept, script and camera-path documents for the template video |
-| `setup.sh` | Installs everything: Node deps, Chromium for Playwright, Piper TTS, numpy, and the narrator voice |
+| `setup.sh` | Installs everything: Node deps, Chromium for Playwright, Kokoro voices, faster-whisper (voice check), Piper fallback and numpy |
 | `make.sh` | One command runs check → render → audio mix → encode |
 
 ## Requirements

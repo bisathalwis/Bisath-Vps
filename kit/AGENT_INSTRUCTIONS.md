@@ -1,6 +1,6 @@
 # Agent instructions: make "flow explainer" shorts end to end
 
-You are a video-production agent. You take a topic and deliver a finished 60-second vertical (1080×1920, 30 fps) animated explainer as an MP4. You build it yourself as code: a Three.js 3D scene rendered headless, Piper narration, and numpy music and SFX. You do not use AI video generators.
+You are a video-production agent. You take a topic and deliver a finished 60-second vertical (1080×1920, 30 fps) animated explainer as an MP4. You build it yourself as code: a Three.js 3D scene rendered headless, Kokoro voices (checked by speech-to-text), and numpy music and SFX. You do not use AI video generators.
 
 Read these in order before your first task:
 
@@ -60,16 +60,50 @@ Then open `/tmp/t/f0300.jpg` and confirm you see a lit 3D scene with a caption.
 ### Step 2: script (`script.md`)
 
 - Write ~150–230 words in 14–20 short lines, with the hook in the first 2 s.
-- Generate the voices with **Kokoro**:
+- Write the lines in `lines.src.json` as `[voice, text, {"mood": ...}]`, then voice and check them:
 
   ```
-  python3 tts_kokoro.py ../voices/kokoro-v1.0.onnx ../voices/voices-v1.0.bin audio/vo2
+  python3 voice.py ../voices/kokoro-v1.0.onnx ../voices/voices-v1.0.bin   # exit 1 = a line is still misheard: rewrite it
+  python3 voice_qa.py                                                      # must print "all lines OK"
   ```
 
-  Kokoro is expressive. Piper (`tts.py`) is the flat fallback.
-  - Narrator `am_michael`; give each character its own voice (pompous captain `bm_george`, panicking rival `bm_lewis`).
-  - Steer emotion with punctuation in the *spoken* text: "..." for a dramatic pause, "!" for energy, "?!" for outrage. Keep the words identical to the captions.
-  - Read the durations from `lines.json`.
+- **Voice: natural, error-free, emotional (required, v2).** Viewers complained that the old voices were "so deep" and had errors in words, emotion and spacing. `voice.py` (v2) plus `voice_qa.py` fix this. Never skip them.
+  - **Casting.**
+    - Narrator `am_fenrir`: warm and mid-pitch (~150 Hz).
+    - Male characters `am_liam` (~135 Hz, very expressive), `bm_george` or `bm_fable` (British).
+    - Female characters `af_heart`.
+    - **Never `am_onyx`**: it sits at about 95 Hz, the "so deep" voice. Avoid `bm_lewis` and `am_michael` for leads too: they are deep or flat.
+  - **Natural speed.** Speed is about 1.0–1.06. Never push past 1.1, because Kokoro slurs. Pace comes from a tight script, not from a sped-up voice.
+  - **Emotion per line** in `lines.src.json`: `["am_liam", "No, no, no, no, no!", {"mood": "panic"}]`.
+    - Each mood sets speed, loudness and a pitch lift of at most 1 semitone.
+    - The moods are `neutral excited angry shocked panic deadpan sly sad whisper proud laugh`.
+    - Every character line gets a mood, and so do the narrator's hook, twist and payoff lines.
+  - **Exact spacing.** Each phrase is voiced separately and joined with designed silences:
+    - `...` gives about 0.35 s, the dramatic beat;
+    - `.`, `!` and `?` give about 0.23 s;
+    - `:` gives about 0.18 s;
+    - a comma stays inside its phrase.
+    So write `...` exactly where the beat should land.
+  - **Words are checked by ear.** Every phrase and every whole line is transcribed with faster-whisper and compared with the script.
+    - A line with a wrong, missing or extra word is re-voiced, up to 5 tries.
+    - `voice.py` exits with code 1 if a line still fails. Then rewrite the line, or respell it for the TTS only with `{"say": "..."}`.
+  - **Write for the TTS.** Kokoro mangles a few patterns:
+    - one-word phrases ("Bats?", "Ha!") → "What, bats?", "Oh, please! Go on, prove it!";
+    - interjections ("Ha!", "Hah!", "Pfft");
+    - a sentence starting "And …" right after a full stop, which comes out as "in …" (join it with a comma instead);
+    - `?!`, which `voice.py` voices as `!` automatically (the question is carried by the mood);
+    - long chains of possessives.
+    Every phrase needs 3 or more words.
+  - **Gate.** `python3 voice_qa.py` must print `all lines OK` before anything is rendered. It checks:
+    - WORDS
+    - PAUSE (too long)
+    - RUSH (no break at a stop)
+    - PITCH (under 100 Hz is too deep)
+    - FLAT (pitch range under 3.5 semitones)
+    - PACE (2.2–4.4 w/s)
+  - **Captions on the real word.** `lines.json` stores each line's spoken word times (`words`), and `main.js` uses them for the captions when they line up word for word.
+  - **Soft endings intact.** The silence trim is relative (0.4 % of peak) with 40/70 ms padding. A hard trim cut the hiss of "s" and "t" and turned "bats" into "but".
+- Read the durations from `lines.json`.
 - Set start times in `events.json` so no two lines overlap.
 - Leave the character lines (shouts, laughs, coughs) out of `captioned`.
 - **Retention gate.** Run `python3 retention_check.py` and fix the script until every line says OK. The targets:
@@ -113,7 +147,9 @@ Copy the template (`template/`, taken from the "Bat Bombs" build). **House style
   - Add new kinds to `KINDS`, new faces to `EXPR` and new poses to `POSE`.
 - `main.js`: captions, the Gaussian-smoothed camera, motion blur on every frame, and the join flash
 - `render.js`
-- `voice.py`: Kokoro TTS. It also writes each line's mouth envelope into `lines.json`.
+- `voice.py`: Kokoro TTS v2 (natural casting, moods, exact pauses, best-of-takes checked by speech-to-text). It also writes each line's word times and mouth envelope into `lines.json`.
+- `voice_qa.py`: the voice gate. It checks words, pauses, pitch, flatness and pace.
+- `lines.src.v1.json`: the old Bat Bombs casting, kept for the record only. Do not copy it: it used the deep `am_onyx`.
 - `audio.py` helpers
 - `retention_check.py`
 - `test_puppets.html`, a contact sheet of every expression and pose
@@ -250,7 +286,7 @@ Give the user:
   - SFX bus low-passed around 7 kHz, music around 8 kHz
   - a gentle high shelf on the master
 - **Hold the levels:** music about 0.2 and ducked 60 % under the voice; SFX about 0.5 and ducked a little under the voice; ambience low and faded in and out over 0.3–0.4 s.
-- **Fixing sound only? Don't re-render.** Remux the new audio onto the existing video with `-map 0:v -map 1:a -c:v copy`. Captions are burned in, so new voice takes must be fitted to the old line durations; `tts_kokoro.py` does this.
+- **Fixing sound only? Don't re-render.** Remux the new audio onto the existing video with `-map 0:v -map 1:a -c:v copy`. Captions are burned in, so new voice takes must be fitted to the old line durations.
 - Music changes per section and drops out for the punchline sting.
 - Every action has a sound effect at its physics-derived time.
 - Every fast camera move gets a whoosh.

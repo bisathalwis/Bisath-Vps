@@ -15,14 +15,17 @@ echo "== Node deps (three, playwright)"
 echo "== Chromium for Playwright"
 (cd template && npx playwright install chromium) || (cd template && npx playwright install --with-deps chromium)
 
-echo "== Python deps (piper-tts, numpy, pillow)"
-python3 -m pip install --user --quiet piper-tts kokoro-onnx soundfile numpy pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages piper-tts kokoro-onnx soundfile numpy pillow
+echo "== Python deps (kokoro-onnx, faster-whisper for the voice check, piper-tts fallback, numpy, pillow)"
+python3 -m pip install --user --quiet piper-tts kokoro-onnx faster-whisper soundfile numpy pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages piper-tts kokoro-onnx faster-whisper soundfile numpy pillow
 
 echo "== Expressive voices (Kokoro v1.0, preferred)"
 mkdir -p voices
 for f in kokoro-v1.0.onnx voices-v1.0.bin; do
   [ -s "voices/$f" ] || curl -L --fail -o "voices/$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
 done
+
+echo "== Speech-to-text model for voice_qa.py (faster-whisper base.en, ~140 MB)"
+python3 -c "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8')"
 
 echo "== Fallback voice (Piper en_US-ryan-high)"
 mkdir -p voices
