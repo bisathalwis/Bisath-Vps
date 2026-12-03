@@ -14,7 +14,14 @@ const W = 1080, H = 1920, FPS = 30;
 export const DUR = 60;
 const CUT1 = 9.4, CUT2 = 40.8; // hidden joins: black (hatch) and white (porthole)
 
-let renderer, camera, composer, renderPass, bloom, out2d, outCtx, SC = {}, EVENTS, LINES;
+let renderer, camera, composer, renderPass, bloom, out2d, outCtx, SC = {}, EVENTS, LINES, WARP;
+
+// optional retention edit: output time -> scene time (speed-ramped silent gaps, see warp.py). Off unless events.json has "warp": true.
+function sceneT(o) {
+  if (!WARP) return o;
+  const x = Math.max(0, o) / WARP.dt, i = Math.min(Math.floor(x), WARP.scene.length - 2), f = Math.min(1, x - i);
+  return WARP.scene[i] + (WARP.scene[i + 1] - WARP.scene[i]) * f;
+}
 
 // ---------------------------------------------------------------- captions
 const HILITE = new Set(['CAT', 'CAT?', 'CANNONS,', 'KITTENS!', 'PANTRY.', 'FOOD.', 'BISCUITS,', 'MEAT,', 'GRAIN.', 'RATS.', 'HUNDREDS', 'ROPES,', 'FLEAS', 'DEADLY', 'DISEASE.', 'CREW', 'CANNON.', 'WORK.', 'DOZENS', 'LASTED.', 'HELD.', 'HEALTHY.', 'LUCK.', 'NO', 'BRAND-NEW', 'CREW.']);
@@ -72,6 +79,7 @@ function drawCaption(g, t) {
 export async function setup() {
   EVENTS = await (await fetch('events.json')).json();
   LINES = await (await fetch('audio/vo/lines.json')).json();
+  WARP = EVENTS.warp ? await (await fetch('warp.json')).json() : null;
   buildCaptions();
   await document.fonts.load('900 104px Inter');
   renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -134,11 +142,11 @@ function subframes(t) {
 }
 
 export function renderFrame(i) {
-  const t = i / FPS;
+  const o = i / FPS, t = sceneT(o);
   const n = subframes(t);
   const g = outCtx;
   for (let k = 0; k < n; k++) {
-    const tt = t + (n > 1 ? (k / (n - 1) - 0.5) * (0.5 / FPS) : 0);
+    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * (0.5 / FPS) : 0));
     renderAt(Math.max(0, Math.min(DUR - 1e-4, tt)));
     g.globalAlpha = 1 / (k + 1);
     g.drawImage(renderer.domElement, 0, 0);
@@ -155,7 +163,8 @@ export function renderFrame(i) {
   const white = t < CUT2 ? smooth(ramp(t, CUT2 - 0.22, CUT2)) : 1 - smooth(ramp(t, CUT2, CUT2 + 0.3));
   if (white > 0.001 && Math.abs(t - CUT2) < 0.35) { g.fillStyle = `rgba(246,251,255,${white})`; g.fillRect(0, 0, W, H); }
   // end fade
-  const fade = smooth(ramp(t, DUR - 0.35, DUR));
+  // "loop": true in events.json = no fade: the last frame runs straight back into the hook on replay
+  const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
   drawCaption(g, t);
   return out2d.toDataURL('image/jpeg', 0.92);
@@ -180,7 +189,7 @@ function occluders(scene) {
 const isUnder = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 const label = (o) => { const n = []; for (let p = o; p && n.length < 4; p = p.parent) n.push(p.name || p.type); const w = o.getWorldPosition(v3()); return `${n.join('<')}@${w.x.toFixed(1)},${w.y.toFixed(1)},${w.z.toFixed(1)}`; };
 export function check(i) {
-  const t = i / FPS;
+  const t = sceneT(i / FPS);
   IKLOG.length = 0;
   const { S, info } = stage(t);
   S.scene.updateMatrixWorld(true);

@@ -72,6 +72,19 @@ Then open `/tmp/t/f0300.jpg` and confirm you see a lit 3D scene with a caption.
   - Read the durations from `lines.json`.
 - Set start times in `events.json` so no two lines overlap.
 - Leave the character lines (shouts, laughs, coughs) out of `captioned`.
+- **Retention gate.** Run `python3 retention_check.py` and fix the script until every line says OK. The targets:
+  - first word at 0.0 s
+  - at least 3.0 words per second
+  - voice covers at least 75 %
+  - no silent gap over 0.6 s
+  - at most 0.3 s after the last word
+
+  Then:
+  - Write the hook as a paradox with the payoff word last ("This warship's secret weapon... was a cat!"), not a scene-setter.
+  - Re-hook every 10–15 s.
+  - End with a line that runs into the first one and set `"loop": true`.
+
+  See SKILL.md, "Retention". Users judge the video by how many viewers stay to watch and by average view percentage. A slow, gappy script loses both, and it cannot be fixed after rendering without a re-render.
 
 ### Step 3: camera path (`camera-path.md`)
 
@@ -84,7 +97,7 @@ Write one row per beat (~25 beats) with these columns:
 - action, with the physics named
 - SFX
 
-Every scene change must be a move, never a cut.
+Every scene change must be a move, never a cut. The first beat (frame 0) already shows the hook subject with the camera moving, and the last beat returns to that framing for the loop.
 
 ### Step 4: build the scenes
 
@@ -161,6 +174,7 @@ Then confirm the result:
 - `ffprobe` reports 60.0 s, 1080×1920, 30 fps.
 - `ffmpeg -af ebur128` reports about −15 LUFS integrated with peaks below −1 dB.
 - Frames pulled from the MP4 at 10–14 timestamps look right.
+- Frame 0 shows the hook subject with a caption, and the last frame matches frame 0 closely enough to loop.
 
 ### Step 7: deliver
 

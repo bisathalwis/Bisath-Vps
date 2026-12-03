@@ -44,9 +44,45 @@ Hide every scene seam inside the move: motion blur on whips, a solid/dark object
 | 10–30s | **Doubt / mockery** | Boss or rival laughs at or forbids the hero. Comedy: slaps, rage face, steam from ears. |
 | 20–45s | **Escalation** | Plan executed or problem worsens; usually a night/rain/storm sequence for tension. |
 | 40–55s | **The why** | Dive into macro / cross-section / exploded diagram / POV demo / visual metaphor (brain as a control room, soup bowl as ocean). Slowest camera drift, 4–7s. |
-| 55–65s | **Payoff** | Rival/enemy destroyed (explosion, mushroom cloud, derailment, giant wave) while hero stands deadpan in foreground. Optionally loop the last frame into the first. |
+| 55–65s | **Payoff** | Rival/enemy destroyed (explosion, mushroom cloud, derailment, giant wave) while hero stands deadpan in foreground. Loop the last line and frame into the first (see Retention). |
 
 **Titles:** "Why [X] …", "How [X] …", "The [noun] Who/That …". Best topics: a clever trick + real science. Pure emotional drama underperforms — keep it comedic.
+
+## Retention: stayed-to-watch and average view percentage
+
+Viewers decide to stay or swipe within about the first second (that's stayed-to-watch). Average view percentage is lost to dead air and to an ending that signals "over". Plan for both in the script, before anything is built.
+
+1. **Frame 0 is the hook.**
+   - The subject is already on screen, the camera is already moving, and the caption is visible.
+   - The voice starts at 0.0 s.
+   - No title card, logo, establishing shot or 0.3 s lead-in.
+2. **The hook line is a paradox with the payoff word last.** "This warship's secret weapon... was a cat!" works. A scene-setter like "In the age of sail..." does not. Don't fully answer the hook before about 70 % of the runtime.
+3. **No dead air.**
+   - Voice covers at least 75 % of the runtime.
+   - No silent gap is longer than 0.6 s; most are about 0.3 s.
+   - Pace is at least 3.0 words per second.
+   - Action that needs time (a hunt, a chase) plays *under* narration, not in silence.
+4. **Re-hook every 10–15 s** with an open loop: "But there was one problem...", "And that's when...", "Then... the cat went to work."
+5. **Short beats padded.** Aim for 45–55 s unless the story truly needs 60. Cut a beat rather than stretch one.
+6. **Loop the ending.**
+   - The last line runs into the first, e.g. "And that's exactly why..." then "this warship's secret weapon... was a cat!".
+   - The camera ends on the framing of frame 0.
+   - Under 0.3 s after the last word. No fade to black, no outro, no "subscribe" card.
+   - Set `"loop": true` in events.json so the renderer skips the end fade.
+7. **Something visibly changes every 1–2 s in the first 5 s:** a new subject, a reveal, or a whip.
+
+**Measure it before you render.** Run `python3 retention_check.py`. It reads events.json and the voice durations, then reports:
+- when the first word starts
+- words per second
+- voice coverage
+- the longest gap
+- the tail after the last word
+
+Every line must say OK before you render.
+
+For reference, the Ships Cat video scored first word 0.30 s, 2.35 words/s, 66 % coverage, a 2.8 s gap and a 2.0 s tail. That is the failure mode to avoid.
+
+`warp.py` is an optional rescue for a timeline that is already built: it speed-ramps the silent gaps up to 2.4× with eased ramps, never a cut. It needs a re-render, so fix the script instead whenever you can.
 
 ## Cast template
 
@@ -160,7 +196,9 @@ When asked to make a video, produce these in order (write them as files under `v
 
 - [ ] Zero hard cuts; every seam hidden inside a camera move
 - [ ] Camera never fully stops; speed varies with story energy
-- [ ] Hook in first 2s is a weird visible action + matching line
+- [ ] Hook in the first second: a weird visible action plus a paradox line, with the voice and caption starting at 0.0 s
+- [ ] `retention_check.py` all OK: at least 3.0 words/s, at least 75 % voice coverage, no gap over 0.6 s, tail at most 0.3 s
+- [ ] Loop ending: the last line runs into the first, the camera returns to frame 0's framing, and there is no fade or outro
 - [ ] Real, accurate science/history explained at 40–55s via a dive-in visual
 - [ ] Rival destroyed, hero deadpan at the end
 - [ ] Captions 1–2 words, white + black stroke, lower third, synced

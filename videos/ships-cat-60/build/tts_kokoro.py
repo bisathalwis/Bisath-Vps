@@ -5,7 +5,7 @@ duration recorded in audio/vo/lines.json (the caption timing source): Kokoro's s
 then a small pitch-preserving time-stretch (ffmpeg atempo) makes the length exact.
 Punctuation in the *spoken* text may differ from the caption text to steer intonation; the words don't.
 
-Usage: python3 tts_kokoro.py <kokoro-v1.0.onnx> <voices-v1.0.bin> <outdir>
+Usage: python3 tts_kokoro.py <kokoro-v1.0.onnx> <voices-v1.0.bin> <outdir> [key1,key2,...]
 """
 import json
 import subprocess
@@ -74,10 +74,13 @@ def atempo(x, sr, factor):
 kok = Kokoro(sys.argv[1], sys.argv[2])
 out = Path(sys.argv[3])
 out.mkdir(parents=True, exist_ok=True)
+ONLY = set(sys.argv[4].split(",")) if len(sys.argv) > 4 else None   # regenerate just these keys
 rate = EVENTS.get("rate", {})
-report = {}
+report = json.loads((out / "lines.json").read_text()) if ONLY and (out / "lines.json").exists() else {}
 for key, (voice, text, fit) in LINES.items():
     # the old line's effective on-screen duration (captions were timed from it)
+    if ONLY and key not in ONLY:
+        continue
     target = OLD[key]["duration"] / rate.get(key, 1.0) * 0.93
     speed = 1.0
     x, sr = kok.create(text, voice=voice, speed=speed, lang="en-us")

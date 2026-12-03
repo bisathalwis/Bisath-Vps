@@ -7,7 +7,10 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = __dirname;
-const FPS = 30, DUR = 60, TOTAL = DUR * FPS;
+const FPS = 30;
+const WARPF = path.join(__dirname, 'warp.json');
+const DUR = JSON.parse(fs.readFileSync(path.join(__dirname, 'events.json'))).warp ? JSON.parse(fs.readFileSync(WARPF)).dur : 60;  // output length after an optional warp
+const TOTAL = Math.round(DUR * FPS);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav', '.otf': 'font/otf', '.ttf': 'font/ttf' };
 
 function parseFrames(spec) {
