@@ -16,9 +16,15 @@ echo "== Chromium for Playwright"
 (cd template && npx playwright install chromium) || (cd template && npx playwright install --with-deps chromium)
 
 echo "== Python deps (piper-tts, numpy, pillow)"
-python3 -m pip install --user --quiet piper-tts numpy pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages piper-tts numpy pillow
+python3 -m pip install --user --quiet piper-tts kokoro-onnx soundfile numpy pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages piper-tts kokoro-onnx soundfile numpy pillow
 
-echo "== Narrator voice (Piper en_US-ryan-high)"
+echo "== Expressive voices (Kokoro v1.0, preferred)"
+mkdir -p voices
+for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+  [ -s "voices/$f" ] || curl -L --fail -o "voices/$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"
+done
+
+echo "== Fallback voice (Piper en_US-ryan-high)"
 mkdir -p voices
 for f in en_US-ryan-high.onnx en_US-ryan-high.onnx.json; do
   [ -s "voices/$f" ] || curl -L --fail -o "voices/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/$f"

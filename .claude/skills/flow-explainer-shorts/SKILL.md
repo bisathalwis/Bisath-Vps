@@ -147,6 +147,13 @@ When asked to make a video, produce these in order (write them as files under `v
 2. Contact sheets of the whole timeline at 2 fps (`sheet.py`), checked by eye: framing, readable action on every caption, no blank or washed-out frames, crowds that read as crowds, characters actually touching what they hold. Re-sample at a different frame offset (`1-1799:3`) to catch what the first pass skipped.
 3. Only then render all frames, encode, and spot-check the final MP4.
 
+**Voice and mix.**
+- Prefer Kokoro (`tts_kokoro.py`) over Piper. Narrator `am_michael`, a separate voice per character, emotion steered with punctuation in the spoken text.
+- Never low-pass the voice; that is the "radio" sound.
+- RMS-level every line, use a gentle voice compressor and a clean limiter at −2 dBFS (no saturation), and target −16 LUFS.
+- Keep the highs soft: pitched-down quiet squeaks, band-limited hats, low whooshes, SFX bus low-passed around 7 kHz, music ducked 60 % under the voice.
+- To change only the sound, remux onto the existing video (`-c:v copy`) and fit the new takes to the old caption timings.
+
 **Encode.** `ffmpeg -framerate 30 -i f%04d.jpg -i mix.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out.mp4`
 
 ## Final self-check before delivering

@@ -1,0 +1,104 @@
+{
+  "n1": {
+    "voice": "am_michael",
+    "text": "In the age of sail... one sailor brought a cat onto a warship!",
+    "duration": 2.929,
+    "speed": 1.317
+  },
+  "cap": {
+    "voice": "bm_george",
+    "text": "A cat?! We need cannons, not kittens!",
+    "duration": 2.176,
+    "speed": 1.09
+  },
+  "laugh": {
+    "voice": "bm_george",
+    "text": "Ha! Ha ha ha ha!",
+    "duration": 1.492,
+    "speed": 0.984
+  },
+  "n2": {
+    "voice": "am_michael",
+    "text": "But a wooden warship was really... a floating pantry.",
+    "duration": 2.399,
+    "speed": 1.316
+  },
+  "n3": {
+    "voice": "am_michael",
+    "text": "Below deck sat months of food. Biscuits! Salted meat! And grain.",
+    "duration": 3.366,
+    "speed": 1.309
+  },
+  "n4": {
+    "voice": "am_michael",
+    "text": "And where there's food... there are rats.",
+    "duration": 1.741,
+    "speed": 1.217
+  },
+  "n5": {
+    "voice": "am_michael",
+    "text": "Two rats can turn into hundreds, in a single voyage!",
+    "duration": 2.445,
+    "speed": 1.361
+  },
+  "n6": {
+    "voice": "am_michael",
+    "text": "They ate the food, chewed through ropes, and carried fleas that spread deadly disease.",
+    "duration": 3.795,
+    "speed": 1.391
+  },
+  "n7": {
+    "voice": "am_michael",
+    "text": "A ship could lose its crew... without firing a single cannon.",
+    "duration": 2.747,
+    "speed": 1.368
+  },
+  "n8": {
+    "voice": "am_michael",
+    "text": "Then... the cat went to work.",
+    "duration": 1.027,
+    "speed": 1.45
+  },
+  "n9": {
+    "voice": "am_michael",
+    "text": "Silent. Fast. And hunting all night! One ship's cat could catch dozens of rats a week!",
+    "duration": 4.303,
+    "speed": 1.312
+  },
+  "n10": {
+    "voice": "am_michael",
+    "text": "The food lasted! The ropes held! The sailors stayed healthy!",
+    "duration": 2.711,
+    "speed": 1.308
+  },
+  "n11": {
+    "voice": "am_michael",
+    "text": "Sailors even believed a ship's cat brought good luck.",
+    "duration": 2.379,
+    "speed": 1.246
+  },
+  "n12": {
+    "voice": "am_michael",
+    "text": "The rival ship? No cat.",
+    "duration": 1.198,
+    "speed": 1.364
+  },
+  "scream": {
+    "voice": "bm_lewis",
+    "text": "Aaaah! Rats! Rats!",
+    "duration": 1.342,
+    "speed": 1.0
+  },
+  "n13": {
+    "voice": "am_michael",
+    "text": "And a brand-new crew!",
+    "duration": 0.882,
+    "speed": 1.414
+  },
+  "n14": {
+    "voice": "am_michael",
+    "text": "That's why every good ship... had a cat!",
+    "duration": 1.413,
+    "speed": 1.45
+  }
+}

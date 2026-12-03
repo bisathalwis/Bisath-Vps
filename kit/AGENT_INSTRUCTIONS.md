@@ -60,7 +60,16 @@ Then open `/tmp/t/f0300.jpg` and confirm you see a lit 3D scene with a caption.
 ### Step 2: script (`script.md`)
 
 - Write ~150–230 words in 14–20 short lines, with the hook in the first 2 s.
-- Generate the audio with `python3 tts.py <voice.onnx> audio/vo` and read the durations from `lines.json`.
+- Generate the voices with **Kokoro**:
+
+  ```
+  python3 tts_kokoro.py ../voices/kokoro-v1.0.onnx ../voices/voices-v1.0.bin audio/vo2
+  ```
+
+  Kokoro is expressive. Piper (`tts.py`) is the flat fallback.
+  - Narrator `am_michael`; give each character its own voice (pompous captain `bm_george`, panicking rival `bm_lewis`).
+  - Steer emotion with punctuation in the *spoken* text: "..." for a dramatic pause, "!" for energy, "?!" for outrage. Keep the words identical to the captions.
+  - Read the durations from `lines.json`.
 - Set start times in `events.json` so no two lines overlap.
 - Leave the character lines (shouts, laughs, coughs) out of `captioned`.
 
@@ -198,8 +207,19 @@ Give the user:
 - Exterior exposure is about 0.6; interior with practical lights about 1.0.
 - Keep the bloom threshold above the sky.
 
-**Audio.**
-- Narration at full level; music ducked under the voice (about −55%).
+**Audio: comfortable, never harsh.** Users complained that the first mix "hurts the ears" and the voice "sounds like radio". These rules fix that:
+- **Never band-limit the voice** (no 2.5–3.5 kHz low-pass): that is the "radio" sound. Use a high-pass at 70 Hz, a slight sibilance softening and a little room reverb (≈7 % wet).
+- **Level every voice line by RMS** so a shouted line is not 9 dB louder. Add a gentle compressor on the voice bus (3:1, 10 ms attack, 150 ms release).
+- **No `tanh` saturation on the master.** Use a clean look-ahead peak limiter at −2 dBFS.
+- **Target −16 LUFS integrated.** Verify with `ffmpeg -af ebur128=peak=true` and check that no 0.4 s window rises more than ~6 dB above the median.
+- **Keep the highs soft:**
+  - squeaks and chirps are pitched down and quiet
+  - hi-hats band-limited to 5–9 kHz and low in the mix
+  - whooshes mostly low noise
+  - SFX bus low-passed around 7 kHz, music around 8 kHz
+  - a gentle high shelf on the master
+- **Hold the levels:** music about 0.2 and ducked 60 % under the voice; SFX about 0.5 and ducked a little under the voice; ambience low and faded in and out over 0.3–0.4 s.
+- **Fixing sound only? Don't re-render.** Remux the new audio onto the existing video with `-map 0:v -map 1:a -c:v copy`. Captions are burned in, so new voice takes must be fitted to the old line durations; `tts_kokoro.py` does this.
 - Music changes per section and drops out for the punchline sting.
 - Every action has a sound effect at its physics-derived time.
 - Every fast camera move gets a whoosh.

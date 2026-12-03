@@ -20,13 +20,17 @@ G = 9.81
 rng = np.random.default_rng(7)
 HERE = Path(__file__).parent
 VO = HERE / "audio" / "vo"
+VO2 = HERE / "audio" / "vo2"  # expressive Kokoro voices (tts_kokoro.py); falls back to the Piper takes
 EVENTS = json.loads((HERE / "events.json").read_text())
 t = np.arange(N) / SR
 
 
 # ----------------------------------------------------------------- helpers
 def load(name, rate=1.0):
-    with wave.open(str(VO / f"{name}.wav")) as wf:
+    path = VO2 / f"{name}.wav" if (VO2 / f"{name}.wav").exists() else VO / f"{name}.wav"
+    if path.parent == VO2:
+        rate = 1.0  # Kokoro takes are already fitted to the caption timing
+    with wave.open(str(path)) as wf:
         sr = wf.getframerate()
         x = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float64) / 32768
     n_out = int(len(x) * SR / sr / rate)
@@ -115,7 +119,7 @@ def tom(f0=110):
 
 
 def hat(d=0.05):
-    return fft_filter(rng.uniform(-1, 1, int(d * SR)), lo=6000) * np.exp(-np.arange(int(d * SR)) / SR * 70)
+    return fft_filter(rng.uniform(-1, 1, int(d * SR)), lo=5000, hi=9000) * np.exp(-np.arange(int(d * SR)) / SR * 70)
 
 
 # ----------------------------------------------------------------- timeline (mirrors lib/*.js)
@@ -158,16 +162,16 @@ for bar in range(60):
     t0 = bar * 1.0
     mel, root = MEL[bar % 8], CHORDS[bar % 8]
     for k, m in enumerate(mel):
-        place(jig, pluck(midi(m), 0.32, 0.7, 0.995), t0 + k * E8, 0.32)
+        place(jig, pluck(midi(m), 0.32, 0.42, 0.995), t0 + k * E8, 0.3)
     for k in (0, 3):
         place(bass, pluck(midi(root - 12 + (0 if k == 0 else 7)), 0.45, 0.3, 0.997), t0 + k * E8, 0.45)
         for iv in QUAL[root]:
             place(jig, pluck(midi(root + 12 + iv), 0.2, 0.4, 0.99), t0 + (k + 1) * E8, 0.11)
             place(jig, pluck(midi(root + 12 + iv), 0.2, 0.4, 0.99), t0 + (k + 2) * E8, 0.08)
-    place(jig, kick(), t0, 0.5)
+    place(jig, kick(), t0, 0.38)
     place(jig, kick(), t0 + 3 * E8, 0.3)
     for k in range(6):
-        place(jig, hat(), t0 + k * E8, 0.10 if k % 3 else 0.18)
+        place(jig, hat(), t0 + k * E8, 0.035 if k % 3 else 0.06)
 full = jig + bass
 muffled = fft_filter(full, hi=850) * 1.35
 
@@ -200,7 +204,7 @@ music = (
 music *= 1 - 0.55 * np.sin(np.pi * np.clip((t - 37.9) / 1.7, 0, 1))
 # the "No cat." sting: everything stops, then a stab
 for m in [50, 53, 56, 59]:  # diminished stab
-    place(music, fft_filter(tone(midi(m) * np.linspace(1, 0.94, 50), 0.9, "saw"), hi=2500) * env(int(0.9 * SR), 0.005, 0.6), 51.5, 0.16)
+    place(music, fft_filter(tone(midi(m) * np.linspace(1, 0.94, 50), 0.9, "saw"), hi=1600) * env(int(0.9 * SR), 0.01, 0.6), 51.5, 0.1)
 place(music, kick(40, 130), 51.5, 0.9)
 # end button
 for iv in [0, 7, 12, 15, 19]:
@@ -211,13 +215,13 @@ place(music, kick(), 59.4, 0.7)
 sfx = np.zeros(N)
 
 
-def whoosh(dur, peak=0.5, lo=300, hi=3000):
+def whoosh(dur, peak=0.5, lo=200, hi=1800):
     n = int(dur * SR)
     x = fft_filter(rng.normal(0, 1, n), lo=lo, hi=hi)
     tt = np.linspace(0, 1, n)
     e = np.exp(-((tt - peak) ** 2) / 0.04)
-    bright = fft_filter(rng.normal(0, 1, n), lo=2000, hi=8000) * e ** 2
-    return (x * e + 0.5 * bright) / max(1e-9, np.abs(x * e).max())
+    bright = fft_filter(rng.normal(0, 1, n), lo=1500, hi=4000) * e ** 2
+    return (x * e + 0.12 * bright) / max(1e-9, np.abs(x * e).max()) * 0.6
 
 
 # fast camera moves (the transitions)
@@ -232,7 +236,7 @@ water *= 0.6 + 0.4 * np.sin(2 * np.pi * t * 0.4)
 wind = fft_filter(rng.normal(0, 1, N), lo=200, hi=2500)
 wind /= np.abs(wind).max()
 wind *= 0.55 + 0.45 * np.sin(2 * np.pi * t * 0.13 + 1)
-sfx += water * 0.10 * win(-1, CUT1, 0.1) + (water * 0.13 + wind * 0.05) * win(CUT2, 61, 0.2)
+sfx += water * 0.07 * win(-1, CUT1, 0.3) + (water * 0.08 + wind * 0.025) * win(CUT2, 61, 0.4)
 sfx += fft_filter(water, hi=300) * 0.10 * win(CUT1, CUT2, 0.1)  # sea against the hull, heard from inside
 
 
@@ -251,7 +255,7 @@ def gull():
     d = 0.35
     n = int(d * SR)
     f = np.concatenate([np.linspace(1500, 2300, n // 3), np.linspace(2300, 1300, n - n // 3)]) * (1 + 0.03 * np.sin(np.linspace(0, 60, n)))
-    return fft_filter(tone(f, d, "saw") * 0.4 + tone(f * 2, d) * 0.3, hi=4500) * env(n, 0.02, 0.12)
+    return fft_filter(tone(f, d) * 0.5 + tone(f * 2, d) * 0.15, hi=3500) * env(n, 0.02, 0.12)
 
 
 for at in (0.5, 1.2, 1.45, 3.1, 5.6, 6.0, 41.6, 43.9, 44.2, 49.0, 57.2, 57.5):
@@ -279,18 +283,18 @@ while True:
 def squeak(f=3600, d=0.09):
     n = int(d * SR)
     ff = np.linspace(f, f * 1.35, n) * (1 + 0.05 * np.sin(np.linspace(0, 40, n)))
-    return tone(ff, d) * np.sin(np.linspace(0, np.pi, n)) ** 2
+    return tone(ff * 0.62, d) * np.sin(np.linspace(0, np.pi, n)) ** 2 * 0.45  # lower, softer chirps
 
 
 def crunch(d=0.06):
     n = int(d * SR)
-    return fft_filter(rng.normal(0, 1, n), lo=1200, hi=6000) * np.exp(-np.linspace(0, 6, n)) * (rng.uniform(0, 1, n) > 0.4)
+    return fft_filter(rng.normal(0, 1, n), lo=900, hi=3800) * np.exp(-np.linspace(0, 6, n)) * (rng.uniform(0, 1, n) > 0.4) * 0.6
 
 
 def scurry(dur):
     n = int(dur * SR)
     clicks = (rng.uniform(0, 1, n) > 0.9985).astype(float)
-    return fft_filter(np.convolve(clicks, np.exp(-np.arange(200) / 30), "same"), lo=2000, hi=9000)
+    return fft_filter(np.convolve(clicks, np.exp(-np.arange(200) / 30), "same"), lo=1200, hi=4500) * 0.6
 
 
 def thump(f0=70, amt=60, dec=16):
@@ -331,10 +335,10 @@ for k in range(30):
 # the rope: gnawing, snap, the sack drops (free fall) and bursts
 for k in range(12):
     place(sfx, crunch(0.05), 24.1 + k * 0.085, 0.22)
-snap = fft_filter(rng.normal(0, 1, int(0.12 * SR)), lo=1500, hi=9000) * np.exp(-np.linspace(0, 9, int(0.12 * SR)))
+snap = fft_filter(rng.normal(0, 1, int(0.12 * SR)), lo=800, hi=4500) * np.exp(-np.linspace(0, 9, int(0.12 * SR)))
 place(sfx, snap, SACK_SNAP, 0.55)
 place(sfx, thump(55, 50, 10), SACK_LAND, 0.75)
-grain = fft_filter(rng.normal(0, 1, int(1.2 * SR)), lo=2500, hi=10000) * np.exp(-np.linspace(0, 4, int(1.2 * SR)))
+grain = fft_filter(rng.normal(0, 1, int(1.2 * SR)), lo=1500, hi=5000) * np.exp(-np.linspace(0, 4, int(1.2 * SR)))
 place(sfx, grain, SACK_LAND + 0.02, 0.25)
 for k in range(8):  # startled rats
     place(sfx, squeak(rng.uniform(3800, 5200), 0.07), SACK_LAND + 0.03 + k * 0.05, 0.12)
@@ -364,11 +368,11 @@ for k in range(22):
     place(sfx, squeak(rng.uniform(2800, 5000), rng.uniform(0.06, 0.14)), RATS_BURST + k * 0.055 + rng.uniform(0, 0.04), 0.14)
 for k in range(16):
     place(sfx, squeak(rng.uniform(3000, 4600), 0.16), 52.8 + k * 0.09 + rng.uniform(0, 0.05), 0.09)
-place(sfx, tone(np.linspace(600, 1400, 100), 0.07) * env(int(0.07 * SR), 0.005, 0.03), HAT_POP, 0.3)
+place(sfx, tone(np.linspace(500, 1000, 100), 0.07) * env(int(0.07 * SR), 0.005, 0.03), HAT_POP, 0.18)
 sw_d = 0.75
 sw = np.concatenate([np.linspace(500, 2400, int(0.55 * SR)), np.linspace(2400, 2200, int(0.2 * SR))])
 sw = tone(sw * (1 + 0.012 * np.sin(np.linspace(0, 120, len(sw)))), sw_d) + 0.15 * tone(sw * 2, sw_d)
-place(sfx, sw * env(len(sw), 0.03, 0.12), 54.35, 0.2)
+place(sfx, fft_filter(sw, hi=3000) * env(len(sw), 0.03, 0.12), 54.35, 0.12)
 
 # ----------------------------------------------------------------- narration (start times from events.json)
 vo = np.zeros(N)
@@ -377,23 +381,67 @@ for key, start in EVENTS["vo"].items():
     x = load(key, rate.get(key, 1.0))
     if key == "laugh":  # fades as the camera dives into the hatch
         lt = np.arange(len(x)) / SR + start
-        x = fft_filter(x, hi=3200) * np.clip((9.2 - lt) / 0.4, 0, 1) * 0.75
+        x = x * np.clip((9.2 - lt) / 0.4, 0, 1) * 0.8
     elif key == "scream":
-        x = x * env(len(x), 0.01, 0.25) * 0.55
+        x = x * env(len(x), 0.01, 0.25) * 0.6
     elif key == "cough":
-        x = fft_filter(x, hi=2500) * 0.6
-    place(vo, x, start, 1.0)
+        x = fft_filter(x, hi=7000) * 0.55
+    voiced = x[np.abs(x) > 0.02]
+    level = {"laugh": 0.085, "scream": 0.08, "cough": 0.06, "cap": 0.1}.get(key, 0.11)
+    place(vo, x * level / max(1e-9, np.sqrt(np.mean(voiced ** 2))), start, 1.0)  # every line at the same loudness
 
-# ----------------------------------------------------------------- mix with ducking
-vo_env = np.convolve(np.abs(vo), np.ones(int(0.12 * SR)) / int(0.12 * SR), "same")
-duck = 1 - 0.55 * np.clip(vo_env / 0.05, 0, 1)
-mix = vo * 1.0 + music * 0.30 * duck + sfx * 0.9
-mix = np.tanh(mix * 1.1) / np.tanh(1.1)
-mix *= 0.89 / np.abs(mix).max()
+# ----------------------------------------------------------------- voice polish: even, warm, close, a touch of room
+vo = fft_filter(vo, lo=70)
+# gentle compressor (3:1 above -24 dBFS RMS, 10 ms attack / 150 ms release) so shouts don't jump out
+cw = int(0.01 * SR)
+lvl = np.sqrt(np.convolve(vo ** 2, np.ones(cw) / cw, "same")) + 1e-9
+thr = 10 ** (-24 / 20)
+gain = np.where(lvl > thr, (thr * (lvl / thr) ** (1 / 3)) / lvl, 1.0)
+rw = int(0.15 * SR)
+gain = -np.convolve(np.pad(-gain, (rw, 0), mode="edge"), np.ones(rw) / rw, "valid")[: len(vo)]  # smoothed release
+gain = np.minimum(gain, np.convolve(gain, np.ones(cw) / cw, "same"))
+vo = vo * gain
+vo = 0.82 * vo + 0.18 * fft_filter(vo, hi=5500)          # soften sibilance a little
+ir_n = int(0.35 * SR)
+ir = rng.normal(0, 1, ir_n) * np.exp(-np.arange(ir_n) / SR * 14)
+ir = fft_filter(ir, lo=300, hi=4000)
+room = np.fft.irfft(np.fft.rfft(vo, 2 * N) * np.fft.rfft(ir / np.abs(ir).sum() * 60, 2 * N), 2 * N)[:N]
+vo = vo + 0.07 * room / max(1e-9, np.abs(room).max()) * np.abs(vo).max()
+
+# ----------------------------------------------------------------- mix with smooth ducking
+win_n = int(0.25 * SR)
+vo_env = np.convolve(np.abs(vo), np.ones(win_n) / win_n, "same")
+duck = 1 - 0.6 * np.clip(vo_env / 0.04, 0, 1)
+music = fft_filter(music, lo=40, hi=8000)
+sfx = fft_filter(sfx, lo=40, hi=7000)
+mix = vo * 1.0 + music * 0.2 * duck + sfx * 0.5 * (1 - 0.35 * (1 - duck))
+mix = 0.75 * mix + 0.25 * fft_filter(mix, hi=6000)         # gentle high shelf: no ear-fatiguing fizz
+
+
+# loudness: about -16 LUFS for phones (measured with ffmpeg after this), clean peak limiter at -2 dBFS, no distortion
+def limiter(x, ceiling=10 ** (-2 / 20), look=int(0.005 * SR), rel=int(0.08 * SR)):
+    need = np.minimum(1.0, ceiling / np.maximum(np.abs(x), 1e-9))
+    from numpy.lib.stride_tricks import sliding_window_view
+    g = sliding_window_view(np.pad(need, (look, look), constant_values=1), 2 * look + 1).min(axis=1)
+    out = np.empty_like(g)
+    a = np.exp(-1 / rel)
+    cur = 1.0
+    for i in range(0, len(g), 64):  # block-wise release smoothing
+        blk = g[i:i + 64]
+        m = blk.min()
+        cur = m if m < cur else cur * a ** 64 + m * (1 - a ** 64)
+        out[i:i + 64] = np.minimum(cur, blk)
+    return x * out
+
+
+rms_vo = np.sqrt(np.mean(vo[np.abs(vo) > 0.02] ** 2))
+mix *= 0.185 / max(1e-9, rms_vo)   # narration sits at a comfortable, consistent level
+mix = limiter(mix)
 mix *= env(N, 0.0, 0.3)
-out = (mix * 32767).astype(np.int16)
+stereo = np.stack([mix, mix], axis=1)
+out = (np.clip(stereo, -1, 1) * 32767).astype(np.int16)
 with wave.open(sys.argv[1], "wb") as wf:
-    wf.setnchannels(1)
+    wf.setnchannels(2)
     wf.setsampwidth(2)
     wf.setframerate(SR)
     wf.writeframes(out.tobytes())
