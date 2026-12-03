@@ -1,0 +1,74 @@
+{
+  "n1": {
+    "text": "In the age of sail, one sailor brought a cat onto a warship.",
+    "duration": 3.135
+  },
+  "cap": {
+    "text": "A cat? We need cannons, not kittens!",
+    "duration": 2.055
+  },
+  "laugh": {
+    "text": "Ha ha ha ha!",
+    "duration": 1.358
+  },
+  "n2": {
+    "text": "But a wooden warship was really a floating pantry.",
+    "duration": 2.577
+  },
+  "n3": {
+    "text": "Below deck sat months of food. Biscuits, salted meat, and grain.",
+    "duration": 3.611
+  },
+  "n4": {
+    "text": "And where there's food, there are rats.",
+    "duration": 1.858
+  },
+  "n5": {
+    "text": "Two rats can turn into hundreds in a single voyage.",
+    "duration": 2.647
+  },
+  "n6": {
+    "text": "They ate the food, chewed through ropes, and carried fleas that spread deadly disease.",
+    "duration": 4.098
+  },
+  "n7": {
+    "text": "A ship could lose its crew without firing a single cannon.",
+    "duration": 2.972
+  },
+  "n8": {
+    "text": "Then the cat went to work.",
+    "duration": 1.103
+  },
+  "n9": {
+    "text": "Silent, fast, and hunting all night, one ship's cat could catch dozens of rats a week.",
+    "duration": 4.621
+  },
+  "n10": {
+    "text": "The food lasted. The ropes held. The sailors stayed healthy.",
+    "duration": 2.902
+  },
+  "n11": {
+    "text": "Sailors even believed a ship's cat brought good luck.",
+    "duration": 2.566
+  },
+  "n12": {
+    "text": "The rival ship? No cat.",
+    "duration": 1.3
+  },
+  "n13": {
+    "text": "And a brand-new crew.",
+    "duration": 0.964
+  },
+  "scream": {
+    "text": "Aaah! Rats! Rats!",
+    "duration": 1.11
+  },
+  "cough": {
+    "text": "Hkh! Hkh!",
+    "duration": 1.358
+  },
+  "n14": {
+    "text": "That's why every good ship had a cat.",
+    "duration": 1.521
+  }
+}

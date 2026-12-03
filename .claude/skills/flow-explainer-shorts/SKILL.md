@@ -93,6 +93,61 @@ When asked to make a video, produce these in order (write them as files under `v
 - If the **Higgsfield** connector is available, use it for character sheets (image), keyframes, image-to-video for each beat, and voice/audio; load its preset/workflow instructions first as its server instructions say. Always quote cost and get the user's OK before spending credits on a batch.
 - **vidIQ** can score titles/thumbnails and check trends; watching reference shorts costs credits — ask first.
 - Use **ffmpeg** locally for stitching, crossfade-on-motion seams (`xfade` with short durations), audio mix, and burning captions (`ass` subtitles with per-word `\t` scale pops). Captions: generate word timings from the VO (e.g. whisper-style word timestamps) then build the `.ass` file.
+- When the user says **"build it yourself" / no generation services**, use the local 3D pipeline below (working example: `videos/ships-cat-60/build/`).
+
+## Local 3D pipeline (no AI generation)
+
+**Stack.** Three.js (served locally from `node_modules` through an import map) rendered by headless Chromium through Playwright with SwiftShader (`--use-angle=swiftshader --enable-unsafe-swiftshader`), run with `NODE_PATH=$(npm root -g)`. Piper TTS for the narration (`tts.py`, one wav per line plus `lines.json` with durations). numpy for music and SFX (`audio.py`). ffmpeg encodes the frames and the mix. Budget about 2 s per frame per worker; run 4 workers.
+
+**Layout.** `main.js` exports `setup`, `renderFrame(i)` and `check(i)`. Each scene lives in its own `lib/<scene>.js` and returns `{scene, update(t) → {cam, subjects}, bloom, exposure, vignette}`. `render.js render <dir> <frames> <workers>` / `render.js check <out.json> <frames> <workers>`; frames accept `all`, `a-b[:step]` and comma lists of both. Everything is a pure function of `t`, so any frame renders in any order and on any worker.
+
+**Rendering.**
+- EffectComposer into a HalfFloat target with 4 MSAA samples: RenderPass → UnrealBloomPass → OutputPass, ACES filmic tone mapping.
+- Exposure and bloom are set per scene; an interior with practical lights wants exposure ~1.0, a sunny exterior ~0.6, and the bloom threshold must sit above the sky or the whole frame glows.
+- Sky shader plus a PMREM environment map plus a 4096 shadow map from the sun, re-aimed at the camera's focus every frame.
+- Gerstner-wave ocean in a ShaderMaterial. The same wave function drives the ships' buoyancy: heave, pitch and roll are sampled at points along the hull.
+- Motion blur: 1, 3 or 4 sub-frames, depending on the camera's speed between frames.
+- Vignette, captions and flash joins are drawn on a 2D canvas over the WebGL frame.
+
+**Hidden joins.** Change scene inside a frame-filling dark object, such as a hatch (fade to black over 0.2 s), or a bright one, such as a porthole (fade to white). The camera keeps moving through the join in both scenes.
+
+**Camera.** Use Catmull-Rom/Hermite keys `[t, pos, look, fov]` whose values may be *functions of t*: track a moving subject (`() => cat.head + offset`), or ride a moving ship (`() => ship.localToWorld(...)`). Rules learned the hard way:
+- A static key next to a fast-moving tracked key makes Hermite tangents overshoot, and the subject leaves the frame. Make neighbouring keys track the same subject.
+- 9:16 is narrow: about 29° horizontal at a 50° vertical FOV. Two characters side by side need ~5 m of distance, or line them up in depth.
+- Keep the camera at least 0.4 m from walls and ribs. For a side-tracking dolly, fix the camera on a line clear of the walls (`z = const`) instead of an offset from the subject.
+- Plan flights between ships around masts and rigging, not through them. A crane past a mast whose look target is behind the mast fills the frame with the mast.
+
+**Characters: no floating, ever.**
+- Every person is placed by `place(R, stage, {pos, yaw, fk, feet, hands})`: FK pose, then analytic two-bone **leg IK** to planted feet, then **arm IK** to real world targets (rope grips, rungs, the cat's body, a biscuit, the belly when laughing).
+- Feet come from a gait solver (a foot stays planted, then swings with lift) or from explicit step schedules. On slopes and rungs a **pelvis-drop solver** lowers the hips until the lower foot is reachable, instead of letting the foot float.
+- Characters are children of the surface they stand on, such as the ship group, so they move with it.
+- A carried object (the cat) is parented to the carrier's torso, and both hands are IK'd onto contact points on it: one under the rump, one around the chest.
+- Ropes are built through the **solved** hand positions after IK, never through the intended targets.
+- Proportions: arms (upper 0.345 + fore 0.365) must reach a cradled cat at chest height. If the checker reports arm IK out of reach, fix the reach or the target. Don't hide it.
+- Climbing (shrouds, ladders): the root rides halfway between the feet and the hands' comfortable hang, clamped so the lower foot and the top hand are both reachable. The body follows the real slope of the rigging. Hands lead the feet by about 3 rungs, one limb moving at a time. The first step goes onto the rail.
+
+**Physics.**
+- Jumps and pounces use `ballistic(A, B, t0, T)` with `T = hopTime(A, B, apex)`. Drops use `fallTime(h)`. Landings get a squash/recover. Thrown props (a hat) get a precomputed arc with tumble.
+- Hanging things (lanterns, hammocks, hams) swing against the hull roll. Ships heave, pitch and roll on the same waves the water shows.
+- SFX cue times are computed from the same formulas (fall time, hop time, path length ÷ speed), so a thud lands on the landing frame.
+
+**Crowds.** "Hundreds of rats" needs a visible swarm: 30–40 extra instances that enter through holes along obstacle-free routes, then arrive, feed and leave. Rejection-sample their spots against props, other rats and the camera's near zone. Time each arrival inside the shot by starting long routes earlier.
+
+**Light shafts.** Additive beam planes must fade with view distance (`smoothstep(0.6, 2.2, viewZ)` in `onBeforeCompile`), or the camera passing through them washes out the frame. Emissive sky holes and portholes need intensity ≲1.5 or bloom turns them into blank white rectangles.
+
+**Verification, before any full render.**
+1. `render.js check out.json 0-1799:3 4` checks, per frame:
+   - line of sight from the camera to each `subject` the scene declares for that moment (raycast with all materials DoubleSide)
+   - the subject inside the frame (NDC within ±0.95)
+   - near clip: any mesh within 0.16 m of the lens
+   - NEAR fill: a non-subject mesh within 0.45 m covering 3 of 5 central rays, i.e. a blurry blob filling the frame
+   - every IK solve that could not reach
+
+   Iterate until the only entries left are intentional, such as the fly-through into the hatch or porthole under a flash.
+2. Contact sheets of the whole timeline at 2 fps (`sheet.py`), checked by eye: framing, readable action on every caption, no blank or washed-out frames, crowds that read as crowds, characters actually touching what they hold. Re-sample at a different frame offset (`1-1799:3`) to catch what the first pass skipped.
+3. Only then render all frames, encode, and spot-check the final MP4.
+
+**Encode.** `ffmpeg -framerate 30 -i f%04d.jpg -i mix.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out.mp4`
 
 ## Final self-check before delivering
 
@@ -104,3 +159,6 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] Captions 1–2 words, white + black stroke, lower third, synced
 - [ ] 9:16, 60–65s, 30fps, ~190–230 spoken words
 - [ ] Original story/characters — not a copy of any specific existing video
+- [ ] (3D builds) `check` is clean: no occluded/off-frame subjects, no lens clipping, no unreachable IK — feet planted, hands on what they hold, nothing floating
+- [ ] (3D builds) Jumps, falls and thrown props follow ballistic arcs; floating objects ride the waves; SFX land on the physical events
+- [ ] (3D builds) Contact sheets reviewed for the whole timeline; every caption has readable matching action on screen
