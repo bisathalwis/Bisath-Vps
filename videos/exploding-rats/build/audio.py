@@ -1,6 +1,6 @@
-"""Music + SFX (numpy) mixed with the Kokoro narration, for "Bat Bombs" (49 s, loops).
+"""Music + SFX (numpy) mixed with the Kokoro narration, for "Exploding Rats" (55 s, loops).
 
-Cue times mirror lib/world.js (the glint join, the drop, the chute, the boom, the flash).
+Cue times mirror lib/world.js (the dark dip into the crate, the furnace, the boiler blast, the white flash).
 The mix follows the comfort rules: levelled voices, gentle compressor, no saturation, -2 dBFS limiter, soft highs.
 Usage: python3 audio.py <out.wav>
 """
@@ -165,13 +165,19 @@ def noiseband(d, lo, hi, a=0.05, r=0.2):
     return fft_filter(rng.normal(0, 1, n), lo=lo, hi=hi) * env(n, a, r)
 
 
+
+
+def S(*xs):
+    """sum sounds of different lengths."""
+    n = max(len(x) for x in xs)
+    out = np.zeros(n)
+    for x in xs:
+        out[: len(x)] += x
+    return out
+
 # ----------------------------------------------------------------- timeline (mirrors lib/world.js)
-JOIN = 8.3
-RELEASE, CHUTE, OPEN = 21.5, 22.9, 23.9
-BOOM = 40.05
-FLASH = 45.75
-TRAY_DOWN = 33.0
-ESCAPE = 34.5
+J1, J2, BOOM = 12.7, 22.2, 21.7
+V = EVENTS["vo"]
 
 # ----------------------------------------------------------------- music
 B = 0.5  # one beat
@@ -181,183 +187,178 @@ SNEAK_BASS = [38, 45, 41, 45, 43, 50, 45, 49]
 SNEAK_MEL = [74, None, 77, 76, 74, None, 69, None, 70, None, 74, 73, 69, None, 73, None]
 
 
-def sneaky(t0, t1, gain=1.0):
+def sneaky(t0, t1, gain=1.0, mel=True, k0=0):
     """tiptoeing pizzicato in D minor (the 'mischief' theme)."""
     out = np.zeros(N)
-    k = 0
-    while t0 + k * B / 2 < t1:
-        at = t0 + k * B / 2
+    k = k0
+    while t0 + (k - k0) * B / 2 < t1:
+        at = t0 + (k - k0) * B / 2
         if k % 2 == 0:
             place(out, pluck(midi(SNEAK_BASS[(k // 2) % 8]), 0.35, 0.35, 0.995), at, 0.42 * gain)
         else:
             for m in DM[SNEAK[(k // 8) % 4]][1:]:
                 place(out, pluck(midi(m), 0.16, 0.5, 0.985), at, 0.13 * gain)
         m = SNEAK_MEL[k % 16]
-        if m:
+        if m and mel:
             place(out, pluck(midi(m), 0.22, 0.55, 0.992), at, 0.22 * gain)
         k += 1
     return out
 
 
+def tense(t0, t1, gain=1.0, step=0.25):
+    """low ostinato (D - Eb) with a heartbeat kick: something is about to go wrong."""
+    out = np.zeros(N)
+    k = 0
+    while t0 + k * step < t1:
+        at = t0 + k * step
+        place(out, pluck(midi([38, 38, 39, 38][k % 4]), 0.3, 0.3, 0.994), at, 0.4 * gain)
+        if k % 4 == 0:
+            place(out, kick(50, 50), at, 0.35 * gain)
+        k += 1
+    return out
+
+
+def march(t0, t1, gain=1.0, bpm=120, key=46):
+    """a pompous little military march (Bb major): snare rolls, oom-pah bass, a brassy tune."""
+    out = np.zeros(N)
+    b = 60 / bpm
+    tune = [0, None, 4, 7, 12, None, 7, None, 9, 7, 5, 4, 2, None, 7, None]
+    k = 0
+    while t0 + k * b / 2 < t1:
+        at = t0 + k * b / 2
+        if k % 2 == 0:
+            place(out, pluck(midi(key - 12 + (0 if (k // 2) % 2 == 0 else 7)), 0.3, 0.3, 0.995), at, 0.45 * gain)
+        else:
+            for m in (key + 4, key + 7):
+                place(out, pluck(midi(m), 0.12, 0.5, 0.98), at, 0.1 * gain)
+        place(out, hat(0.04), at, 0.12 * gain)
+        if k % 8 in (2, 6):
+            sn = fft_filter(rng.normal(0, 1, int(0.12 * SR)), lo=800, hi=5000) * np.exp(-np.arange(int(0.12 * SR)) / SR * 30)
+            place(out, sn, at, 0.22 * gain)
+        m = tune[k % 16]
+        if m is not None:
+            nn = int(0.24 * SR)
+            br = fft_filter(tone(midi(key + 12 + m), 0.24, "saw"), hi=1800) * env(nn, 0.015, 0.08)
+            place(out, br, at, 0.09 * gain)
+        k += 1
+    return out
+
+
+def stab(ms, dur=0.6, g=1.0):
+    n = int(dur * SR)
+    return sum(fft_filter(tone(midi(m) * np.ones(2), dur, "saw"), hi=2200) for m in ms) * env(n, 0.005, dur * 0.7) * g
+
+
 music = np.zeros(N)
-music += sneaky(0.0, 5.9) * win(-1, 5.95, 0.05)
-# "Bats?!" stab
-stab = sum(fft_filter(tone(midi(m) * np.ones(2), 0.5, "saw"), hi=2200) for m in [50, 57, 62, 65]) * env(int(0.5 * SR), 0.005, 0.35)
-place(music, stab, 3.62, 0.09)
-# "A dentist's. Seriously." - music stops dead, one ding, then a rising shimmer into the glint
-place(music, tone(midi(81), 1.2) * env(int(1.2 * SR), 0.003, 1.0), 6.05, 0.08)
-shim = np.zeros(int(1.3 * SR))
-for i, m in enumerate([74, 78, 81, 86, 90]):
-    seg = tone(midi(m), 0.9) * env(int(0.9 * SR), 0.01, 0.6)
-    place(shim, seg, i * 0.09, 0.05)
-place(music, shim * np.linspace(0.4, 1, len(shim)), 7.2, 1.0)
-# the cave: wonder pad + rising arpeggio
-pad = np.zeros(N)
-for ch, at in [("Dm", JOIN), ("Bb", JOIN + 2.0), ("Gm", JOIN + 4.0)]:
-    for m in DM[ch]:
-        place(pad, fft_filter(tone(midi(m + 12) * np.ones(2), 2.4, "saw"), hi=1400) * env(int(2.4 * SR), 0.4, 0.8), at, 0.05)
-music += pad * win(JOIN, 12.6, 0.3)
-for i in range(16):
-    place(music, pluck(midi([62, 65, 69, 74][i % 4] + 12 * (i // 8)), 0.3, 0.6, 0.994), JOIN + 0.2 + i * 0.25, 0.12)
-# the village: koto-like pentatonic plucks
-PENT = [62, 64, 67, 69, 71, 74, 76]
-for i, at in enumerate(np.arange(12.3, 17.1, 0.3)):
-    m = PENT[[0, 2, 4, 3, 5, 4, 2, 1, 3, 2, 0, 1, 4, 6, 5, 3][i % 16]]
-    place(music, pluck(midi(m), 0.6, 0.75, 0.996), at, 0.16)
-# the bomber: engine drone + snare march building to the drop
-eng = np.zeros(N)
-nseg = int(7.6 * SR)
-tt = np.arange(nseg) / SR
-drone = (np.sin(2 * np.pi * 74 * tt) + 0.6 * np.sin(2 * np.pi * 77 * tt) + 0.4 * np.sin(2 * np.pi * 148 * tt)) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * tt))
-place(eng, fft_filter(drone, hi=600) * env(nseg, 1.0, 1.5), 16.8, 0.12)
-music += eng
-k = 0
-while 18.0 + k * 0.125 < RELEASE:
-    at = 18.0 + k * 0.125
-    place(music, fft_filter(rng.normal(0, 1, int(0.05 * SR)), lo=900, hi=4500) * np.exp(-np.linspace(0, 7, int(0.05 * SR))), at, 0.04 + 0.1 * (at - 18) / 3.5 * (1 if k % 2 == 0 else 0.6))
-    k += 1
-# the drop: falling whistle
-nn = int(1.3 * SR)
-place(music, np.sin(2 * np.pi * np.cumsum(np.linspace(1300, 420, nn)) / SR) * env(nn, 0.05, 0.3), RELEASE + 0.05, 0.05)
-# wake-up + fly: bright march in D major
-for i in range(12):
-    at = 24.6 + i * 0.25
-    place(music, pluck(midi([62, 66, 69, 74, 69, 66][i % 6]), 0.3, 0.6, 0.994), at, 0.15)
-    if i % 2 == 0:
-        place(music, kick(60, 70), at, 0.25)
-# the timer: sneaky theme returns under the tick-tock
-music += sneaky(27.3, 30.0, 0.7) * win(27.2, 30.05, 0.1)
-# "Ha! Prove it!": comic bassoon-ish laugh hits
-for i, m in enumerate([50, 53, 50]):
-    place(music, fft_filter(tone(midi(m) * np.ones(2), 0.14, "saw"), hi=900) * env(int(0.14 * SR), 0.005, 0.08), 30.3 + i * 0.16, 0.08)
-# the test: tense pizzicato, faster
-music += sneaky(31.4, 38.4, 0.85) * win(31.3, 38.45, 0.1)
-# the run: tremolo strings rising
-nn = int(1.6 * SR)
-trem = sum(fft_filter(tone(np.linspace(midi(m), midi(m + 5), 50) * np.ones(1), 1.6, "saw"), hi=2000) for m in [57, 62, 65]) * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * np.arange(nn) / SR))
-place(music, trem * env(nn, 0.2, 0.05), 38.35, 0.04)
-# after the boom: a slow sad trombone, then an ominous low drone into the "bigger bomb"
-for i, m in enumerate([50, 49, 48]):
-    d = 0.5 if i < 2 else 1.1
-    seg = fft_filter(tone(midi(m) * np.linspace(1, 0.97, 50), d, "saw"), hi=900) * env(int(d * SR), 0.03, 0.2)
-    place(music, seg, 40.9 + i * 0.5, 0.11)
-nn = int(4.0 * SR)
-place(music, fft_filter(tone(np.array([midi(38), midi(38.1)]), 4.0, "saw"), hi=400) * env(nn, 1.5, 0.6), 42.6, 0.12)
-# the loop: the sneaky theme is back, running into the start
-music += sneaky(47.0, DUR + 1) * win(46.9, DUR + 1, 0.15)
+# A. the workshop: the mischief theme
+music += sneaky(0.0, 12.5) * win(-1, 12.55, 0.15)
+place(music, stab([50, 57, 62, 65], 0.7, 0.08), 3.0)              # "...out of a dead rat."
+for i, m in enumerate([74, 78, 81]):                                # boffin's proud glint
+    place(music, pluck(midi(m), 0.5, 0.6, 0.997), 4.42 + i * 0.07, 0.2)
+# B. the plan: a low, tense ostinato
+music += tense(J1 + 0.1, 16.85) * win(J1, 16.9, 0.1)
+place(music, pluck(midi(62), 0.8, 0.5, 0.997), 16.95, 0.25)        # "What does he do?" - everything stops
+place(music, pluck(midi(63), 0.8, 0.5, 0.997), 17.45, 0.2)
+music += sneaky(17.95, 19.4, 0.9, k0=8) * win(17.9, 19.45, 0.05)  # "He shovels it into the fire."
+n = int((BOOM - 19.45) * SR)                                       # pressure: a rising tremolo cluster
+cl = sum(fft_filter(tone(np.linspace(midi(m), midi(m + 7), 4), BOOM - 19.45, "saw"), hi=2500) for m in [50, 53, 56])
+cl *= (0.6 + 0.4 * np.sin(2 * np.pi * 14 * np.arange(n) / SR)) * np.linspace(0.1, 1, n) ** 2
+place(music, cl * 0.12, 19.45)
+# C. what really happened: a pompous march...
+music += march(J2 + 0.3, 29.35) * win(J2 + 0.2, 29.4, 0.3)
+place(music, stab([46, 53, 58, 61], 0.9, 0.1), V["off1"] + 1.1)     # "...full of EXPLOSIVES!"
+pad = sum(tone(midi(m), 2.0) for m in [50, 53, 57]) * env(int(2.0 * SR), 0.6, 0.8)
+place(music, pad * 0.06, 31.7)                                     # "The plan had failed..."
+place(music, stab([50, 54, 57, 61], 0.8, 0.06), 33.15)            # "...or had it?"
+music += march(34.25, 43.75, 1.0, bpm=168, key=45) * win(34.2, 43.8, 0.2)   # panic: the march, double-time
+music += tense(43.85, 47.0, 0.8, step=0.3) * win(43.8, 47.05, 0.2)          # hunting rats that don't exist
+music += sneaky(47.0, DUR + 1, 1.0) * win(46.9, DUR + 2, 0.4)              # the mischief theme returns: loops to the start
+place(music, pluck(midi(81), 0.6, 0.6, 0.997), 53.05, 0.22)                 # the wink
+place(music, pluck(midi(86), 0.6, 0.6, 0.997), 53.12, 0.16)
 
 # ----------------------------------------------------------------- SFX
 sfx = np.zeros(N)
-# hangar room tone + cold hum of the ice chest (0 - JOIN)
-room = fft_filter(rng.normal(0, 1, N), lo=60, hi=400); room /= np.abs(room).max()
-sfx += room * 0.03 * win(-1, JOIN, 0.1)
-# whips / camera moves
-for at, d, g in [(1.6, 0.8, 0.25), (3.3, 0.8, 0.3), (5.3, 0.9, 0.45), (10.6, 1.4, 0.3), (12.3, 1.0, 0.35), (14.6, 0.9, 0.3), (17.2, 0.9, 0.3),
-                 (18.4, 0.9, 0.35), (25.0, 0.9, 0.3), (29.9, 0.8, 0.45), (31.4, 0.8, 0.4), (35.0, 0.9, 0.3), (36.5, 0.8, 0.3), (38.2, 0.8, 0.4),
-                 (41.0, 1.4, 0.3), (44.0, 1.5, 0.25), (46.6, 1.2, 0.4)]:
-    place(sfx, whoosh(d), at, g)
-# the glint join
-place(sfx, whoosh(0.7, 0.85, 400, 3000) * np.linspace(0.3, 1, int(0.7 * SR)), JOIN - 0.55, 0.35)
-# the cave swarm: a rising roar of wings
-fl = flutter(5.5, 24, 300, 2400)
-place(sfx, fl * env(len(fl), 0.8, 1.6), JOIN + 0.1, 0.22)
-for i in range(18):
-    q = rng.uniform(0, 1)
-    place(sfx, squeak(1800 + 900 * q, 0.07 + 0.05 * q), JOIN + 0.4 + i * 0.22 + 0.1 * q, 0.05)
-# attic: little snores and settling
-for i, at in enumerate([15.6, 16.1, 16.7]):
-    place(sfx, squeak(1500 + 200 * i, 0.12, 0.8), at, 0.05)
-# bomb bay: wind through the open doors
-wind = fft_filter(rng.normal(0, 1, N), lo=150, hi=1600); wind /= np.abs(wind).max()
-sfx += wind * 0.06 * win(18.6, 26.0, 0.5)
-# the bat in the case snores (Zzz)
-for at in [19.4, 20.5]:
-    nn = int(0.6 * SR)
-    place(sfx, fft_filter(rng.normal(0, 1, nn), lo=200, hi=900) * env(nn, 0.25, 0.25) * (0.5 + 0.5 * np.sin(2 * np.pi * 30 * np.arange(nn) / SR)), at, 0.05)
-# lid clunk, release clunk, chute pop, case opening clank
-place(sfx, thump(110, 40, 30), 21.12, 0.35)
-place(sfx, thump(90, 40, 26) + noiseband(0.12, 500, 2500, 0.002, 0.1)[: int(0.25 * SR)] if False else thump(90, 40, 26), RELEASE, 0.4)
-place(sfx, noiseband(0.25, 150, 1200, 0.003, 0.2) + 0, CHUTE, 0.55)
-place(sfx, thump(70, 30, 20), CHUTE + 0.03, 0.35)
-place(sfx, noiseband(0.15, 600, 3000, 0.002, 0.12), OPEN, 0.3)
-place(sfx, thump(140, 50, 30), OPEN, 0.3)
-# the bats wake: a burst of squeaks, then a flutter that rushes past
-for i in range(14):
-    q = rng.uniform(0, 1)
-    place(sfx, squeak(1900 + 900 * q, 0.06 + 0.05 * q), 24.6 + i * 0.07 + 0.05 * q, 0.07)
-fl = flutter(2.6, 26)
-place(sfx, fl * env(len(fl), 0.3, 0.8), 24.9, 0.25)
-# the timer: tick-tock (27.3-30.0), then again faster under the tank (36.9-39.95)
-for at in np.arange(27.4, 30.0, 0.25):
-    place(sfx, tick(2200 if int(at * 4) % 2 else 1500), at, 0.18)
-k = 0
-at = 36.9
-while at < BOOM - 0.05:
-    place(sfx, tick(2200 if k % 2 else 1500), at, 0.2)
-    at += max(0.09, 0.3 - 0.07 * k)
-    k += 1
-# the general's "Ha!" and the airman's footsteps + the tray going down
-for i in range(6):
-    place(sfx, thump(120, 30, 40) * 0.5, 31.05 + i * 0.29, 0.25)
-place(sfx, thump(100, 40, 28) + 0, TRAY_DOWN, 0.4)
-place(sfx, noiseband(0.1, 300, 1800, 0.002, 0.08), TRAY_DOWN, 0.2)
-# waking in the sun: one squeak each, then the escape
-for i, at in enumerate([33.3, 33.45, 33.6, 33.75, 33.95, 34.1]):
-    place(sfx, squeak(2000 + 150 * i, 0.08), at, 0.07)
-fl = flutter(2.2, 24)
-place(sfx, fl * env(len(fl), 0.1, 0.8), ESCAPE, 0.3)
-place(sfx, squeak(2600, 0.12, 0.7), ESCAPE + 0.05, 0.08)  # the airman's yelp-ish squeak
-# the general's run: footsteps
-for i in range(9):
-    place(sfx, thump(110, 30, 38) * 0.6, 37.65 + i * 0.26, 0.28)
-# BOOM: sub drop + blast + debris + crackling fire
-nn = int(3.0 * SR)
-tt = np.arange(nn) / SR
+# A. workshop room tone, a slow clock, the desk lamp's hum
+sfx += fft_filter(rng.normal(0, 1, N), lo=80, hi=500) * 0.02 * win(-1, J1, 0.2)
+sfx += tone(100, DUR) * 0.004 * win(-1, J1, 0.2)
+for i in range(13):
+    place(sfx, tick(2400, 0.03), 0.25 + i * 1.0, 0.1)
+place(sfx, whoosh(0.6, 0.6, 300, 1600), 3.0, 0.35)                 # whip to the boffin
+place(sfx, whoosh(0.6, 0.6, 300, 1600), 6.65, 0.3)                 # back to the rat
+nn = int(0.9 * SR)                                                  # putty squished into the belly
+sq = fft_filter(rng.normal(0, 1, nn), lo=150, hi=900) * (0.5 + 0.5 * np.sin(2 * np.pi * 7 * np.arange(nn) / SR)) * env(nn, 0.1, 0.3)
+place(sfx, sq, 8.0, 0.25)
+for i in range(7):                                                  # stitches: needle pricks + thread pulls
+    at = 9.65 + i * 0.18
+    place(sfx, tick(3000, 0.015), at, 0.12)
+    place(sfx, noiseband(0.12, 1500, 4500, 0.03, 0.08), at + 0.06, 0.05)
+place(sfx, whoosh(0.7, 0.5, 300, 2000), 11.05, 0.35)               # flicked into the crate
+place(sfx, S(thump(90, 40, 22), noiseband(0.25, 600, 3000, 0.005, 0.2) * 0.4), 11.75, 0.35)
+place(sfx, whoosh(1.0, 0.75, 120, 900), J1 - 0.75, 0.4)             # push into the dark crate
+# B. the boiler room: furnace roar + hiss
+roar = fft_filter(rng.normal(0, 1, N), lo=40, hi=400); roar /= np.abs(roar).max()
+sfx += roar * 0.12 * win(J1, J2, 0.25) + roar * 0.07 * win(40.4, 47.2, 0.3)
+place(sfx, whoosh(0.5, 0.85, 1200, 4000) * 0.5, 13.35, 0.3)        # the rat drops...
+place(sfx, S(thump(80, 40, 20), noiseband(0.3, 300, 2500, 0.005, 0.25) * 0.5), 13.72, 0.45)  # ...onto the coal
+for i in range(4):
+    place(sfx, S(thump(120, 30, 40) * 0.7, tick(1500, 0.03)), 14.95 + i * 0.25, 0.3)  # stoker's boots
+place(sfx, noiseband(0.45, 400, 3500, 0.03, 0.2), 17.95, 0.35)     # shovel into the coal
+place(sfx, tone(np.linspace(520, 380, 20), 0.35) * env(int(0.35 * SR), 0.02, 0.2), 18.15, 0.05)  # door creak
+place(sfx, whoosh(0.5, 0.6, 400, 2500), 18.6, 0.4)                 # toss
+nn = int(1.2 * SR)
+place(sfx, fft_filter(rng.normal(0, 1, nn), lo=80, hi=1400) * env(nn, 0.02, 1.0), 18.95, 0.5)  # WHOOMPH: the fire flares
+place(sfx, S(thump(150, 60, 18), tick(2200, 0.06)), 19.35, 0.4)      # door clangs shut
+nn = int((BOOM - 19.6) * SR)                                       # steam hiss rising
+place(sfx, fft_filter(rng.normal(0, 1, nn), lo=2500, hi=6500) * np.linspace(0, 1, nn) ** 2, 19.6, 0.22)
+nn = int((BOOM - 20.2) * SR)                                       # the boiler groans and rattles
+gr = fft_filter(rng.normal(0, 1, nn), lo=40, hi=300) * (0.5 + 0.5 * np.sin(2 * np.pi * 13 * np.arange(nn) / SR)) * np.linspace(0.2, 1, nn)
+place(sfx, gr, 20.2, 0.35)
+for i in range(24):                                                # rivets ping off
+    place(sfx, tone(np.linspace(2600, 1800, 5), 0.08) * np.exp(-np.arange(int(0.08 * SR)) / SR * 50), 20.7 + i * 0.04, 0.08)
+nn = int(2.4 * SR); tt = np.arange(nn) / SR                         # BOOM (cut by the white flash at J2)
 boom = np.sin(2 * np.pi * np.cumsum(38 + 50 * np.exp(-tt * 3)) / SR) * np.exp(-tt * 1.3)
 blast = fft_filter(rng.normal(0, 1, nn), lo=40, hi=1800) * np.exp(-tt * 2.2)
-place(sfx, boom * 0.9 + blast * 0.6, BOOM, 0.9)
-for i in range(10):
-    place(sfx, tick(1200, 0.04), BOOM + 0.6 + rng.uniform(0, 1.6), 0.12)
-crack = fft_filter(rng.normal(0, 1, N), lo=300, hi=3500)
-crack *= (rng.uniform(0, 1, N) > 0.9993) * 0 + 1
-pops = np.zeros(N)
-for at in np.sort(rng.uniform(BOOM + 0.3, DUR, 90)):
-    place(pops, tick(2600, 0.02), at, rng.uniform(0.05, 0.2))
-fire_bed = fft_filter(rng.normal(0, 1, N), lo=80, hi=900); fire_bed /= np.abs(fire_bed).max()
-sfx += (fire_bed * 0.09 + pops) * win(BOOM + 0.2, DUR + 1, 0.6) * (1 - 0.5 * win(42.6, 46.8, 0.6))
-# the far flash: a deep, slow rumble
-nn = int(2.8 * SR)
-rum = fft_filter(rng.normal(0, 1, nn), lo=25, hi=160) * env(nn, 0.5, 1.6)
-place(sfx, rum, FLASH + 0.1, 0.5)
-# end: the hero bat's little smug squeak
-place(sfx, squeak(1700, 0.14, 1.3), 48.2, 0.06)
+place(sfx, (boom * 0.9 + blast * 0.6) * np.clip(1 - (tt - 1.0) / 1.2, 0.15, 1), BOOM, 0.9)
+nn = int(1.6 * SR)
+place(sfx, sum(tone(f, 1.6) for f in [880, 1320]) * env(nn, 0.3, 1.2) * 0.4, J2, 0.03)  # soft white-out shimmer
+# C. courtyard: wind + far birds
+wind = fft_filter(rng.normal(0, 1, N), lo=150, hi=900); wind /= np.abs(wind).max()
+sfx += wind * 0.05 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.15 * t)) * win(J2, 36.4, 0.4)
+for at in [23.5, 24.6, 27.0, 32.4]:
+    place(sfx, tone(np.linspace(2600, 3100, 8), 0.12) * env(int(0.12 * SR), 0.02, 0.06), at, 0.025)
+cart = fft_filter(rng.normal(0, 1, N), lo=200, hi=1400) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 7 * t)))
+sfx += cart * 0.035 * win(J2 + 0.2, 25.7, 0.4)                       # cart wheels on cobbles
+for i in range(8):
+    place(sfx, S(thump(110, 30, 38) * 0.6, tick(1600, 0.03) * 0.5), 25.45 + i * 0.25, 0.25)  # officer's boots
+place(sfx, tone(np.linspace(300, 220, 30), 0.5) * env(int(0.5 * SR), 0.05, 0.3) * fft_filter(rng.normal(0, 1, int(0.5 * SR)), lo=200, hi=2000), 27.7, 0.15)  # crowbar strain
+place(sfx, S(noiseband(0.3, 300, 3500, 0.002, 0.25), thump(140, 50, 25) * 0.5), 28.25, 0.45)  # CRACK: lid off
+place(sfx, whoosh(0.9, 0.6, 200, 1500), 32.3, 0.3)                 # rise over the roof
+for i in range(14):
+    place(sfx, S(thump(120, 30, 40) * 0.6, tick(1600, 0.03) * 0.5), 34.35 + i * 0.15, 0.22)  # running boots
+bell = np.zeros(N)                                                  # the alarm bell
+for i in range(int((41.2 - 34.6) / 0.12)):
+    place(bell, tone(1250, 0.1) * np.exp(-np.arange(int(0.1 * SR)) / SR * 25) + 0.5 * tone(1890, 0.1) * np.exp(-np.arange(int(0.1 * SR)) / SR * 35), 34.6 + i * 0.12, 1.0)
+sfx += bell * 0.045 * win(34.6, 43.7, 0.3) * (1 - 0.6 * win(36.4, 39.2, 0.3))
+place(sfx, whoosh(0.8, 0.5, 250, 1800), 35.9, 0.3)                 # in through the window
+hall = fft_filter(rng.normal(0, 1, N), lo=150, hi=1100); hall /= np.abs(hall).max()
+sfx += hall * 0.03 * (win(36.4, 39.2, 0.3) + win(48.5, DUR + 1, 0.4))  # murmuring cadets
+place(sfx, whoosh(1.3, 0.5, 200, 1500), 39.1, 0.35)                # down the corridor
+for i in range(5):
+    place(sfx, tick(2800, 0.02), 40.7 + i * 0.6, 0.08)             # torch switches / shuffling
+for i in range(16):                                                # scurrying rats + squeaks
+    at = 41.0 + rng.uniform(0, 6)
+    place(sfx, noiseband(0.25, 2000, 5000, 0.02, 0.15) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 30 * np.arange(int(0.25 * SR)) / SR))), at, 0.03)
+place(sfx, squeak(1900, 0.12, 1.3), 42.7, 0.05)
+place(sfx, squeak(2100, 0.1, 0.8), 44.3, 0.05)                      # the live rat: "...?"
+place(sfx, whoosh(1.4, 0.5, 200, 1500), 47.05, 0.35)               # back to the display
+place(sfx, S(tick(3500, 0.03), squeak(1600, 0.1, 1.5) * 0.4), 53.1, 0.12)   # wink!
 
 # ----------------------------------------------------------------- narration (start times from events.json)
 vo = np.zeros(N)
 for key, start in EVENTS["vo"].items():
     x = load(key)
     voiced = x[np.abs(x) > 0.02]
-    level = {"gen": 0.105, "gen2": 0.1, "gen3": 0.1}.get(key, 0.11)
+    level = {"off1": 0.1, "off2": 0.1}.get(key, 0.11)
     place(vo, x * level / max(1e-9, np.sqrt(np.mean(voiced ** 2))), start, 1.0)
 
 
@@ -417,4 +418,4 @@ with wave.open(sys.argv[1], "wb") as wf:
     wf.setframerate(SR)
     wf.writeframes(out.tobytes())
 print("wrote", sys.argv[1], f"{N / SR:.2f}s")
-print(f"cues: boom {BOOM}, flash {FLASH}")
+print(f"cues: dark {J1}, boom {BOOM}, white {J2}")

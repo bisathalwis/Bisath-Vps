@@ -9,7 +9,7 @@ import { makePerson, makeHeroRat, makeRatCloud, exprAt, poseAt } from './puppet.
 // ---------------------------------------------------------------- timeline anchors (seconds; voice starts in events.json)
 export const JOINS = [{ t: 12.7, kind: 'dark', pre: 0.3, post: 0.4 }, { t: 22.2, kind: 'white', pre: 0.22, post: 0.35 }];
 const J1 = JOINS[0].t, J2 = JOINS[1].t;
-const BOOM = 21.95;
+const BOOM = 21.7;
 
 // ---------------------------------------------------------------- layout (metres)
 const SUN = v3(0.32, 0.62, 0.72).normalize();       // soft overcast sun from the south
@@ -176,6 +176,8 @@ function wallZ(parent, z0, z1, x, h, mat, holes = [], th = 0.3) {
   return m;
 }
 
+const rep = (tx, a, b) => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(a, b); return tx; };
+
 // ---------------------------------------------------------------- build
 export function buildWorld(renderer, EVENTS, LINES) {
   const scene = new THREE.Scene();
@@ -246,7 +248,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const shade = mesh(WS, new THREE.ConeGeometry(0.16, 0.18, 24, 1, true), std(0x2f5a3a, { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.4 }), [0.24, 1.62, -1.9], { cast: false });
   shade.rotation.z = 0.5; noOcclude(shade);
   mesh(WS, new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffd9a0, emissiveIntensity: 3 }), [0.2, 1.56, -1.88], { cast: false });
-  const lamp = new THREE.SpotLight(0xffcf96, 26, 6, 0.7, 0.55, 1.6); lamp.position.copy(ws(0.18, 1.55, -1.85)); lamp.target.position.copy(RAT0);
+  const lamp = new THREE.SpotLight(0xffcf96, 9, 6, 0.7, 0.6, 1.6); lamp.position.copy(ws(0.18, 1.55, -1.85)); lamp.target.position.copy(RAT0);
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.0006; scene.add(lamp, lamp.target);
   const bulb = new THREE.PointLight(0xffb870, 5, 9, 1.6); bulb.position.copy(ws(-1.2, 2.8, 0.2)); scene.add(bulb);
   mesh(WS, new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffc890, emissiveIntensity: 2.5 }), [-1.2, 2.8, 0.2], { cast: false });
@@ -265,7 +267,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // ground + courtyard cobbles
   const grass = std(0x6a6a4a, { roughness: 1 });
   mesh(scene, new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), grass, [0, -0.01, 0], { cast: false });
-  mesh(scene, new THREE.PlaneGeometry(52, 44).rotateX(-Math.PI / 2), std(0xffffff, { map: cobbleTex(), roughness: 0.9 }), [11, 0.005, 11], { cast: false });
+  mesh(scene, new THREE.PlaneGeometry(52, 44).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(cobbleTex(), 30, 25), roughness: 0.9 }), [11, 0.005, 11], { cast: false });
   const stoneWall = std(0xffffff, { map: plasterTex('#c9c0ae', 11), roughness: 0.95 });
   const redBrick = std(0xffffff, { map: brickTex('#7a3e2e', '#8a8070', 13), roughness: 0.9 });
   const roofM = std(0x4a3a34, { roughness: 0.85 });
@@ -317,7 +319,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   mesh(hall, new THREE.CylinderGeometry(0.008, 0.008, 2.8, 6), metal, [0, 3.6, -3], { cast: false });
   const hshade = mesh(hall, new THREE.ConeGeometry(0.3, 0.25, 24, 1, true), std(0x2f5a3a, { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.4 }), [0, 2.2, -3], { cast: false }); noOcclude(hshade);
   mesh(hall, new THREE.SphereGeometry(0.07, 12, 8), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffd9a0, emissiveIntensity: 3 }), [0, 2.12, -3], { cast: false });
-  const hlamp = new THREE.SpotLight(0xffcf96, 30, 7, 0.55, 0.6, 1.6); hlamp.position.set(0, 2.1, -3); hlamp.target.position.copy(RATD); hlamp.castShadow = true; hlamp.shadow.mapSize.set(1024, 1024); hlamp.shadow.bias = -0.0006; scene.add(hlamp, hlamp.target);
+  const hlamp = new THREE.SpotLight(0xffcf96, 14, 7, 0.55, 0.6, 1.6); hlamp.position.set(0, 2.1, -3); hlamp.target.position.copy(RATD); hlamp.castShadow = true; hlamp.shadow.mapSize.set(1024, 1024); hlamp.shadow.bias = -0.0006; scene.add(hlamp, hlamp.target);
   for (const x of [-6, 6]) { const pl = new THREE.PointLight(0xffd0a0, 10, 14, 1.6); pl.position.set(x, 4.2, -2); scene.add(pl); mesh(hall, new THREE.SphereGeometry(0.25, 16, 10), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffe0b0, emissiveIntensity: 2 }), [x, 4.3, -2], { cast: false }); }
   // benches (rows) at the sides, a lectern
   for (const x of [-7.5, -5, 5, 7.5]) for (const z of [-5, -2.5, 0, 2.5]) mesh(hall, new THREE.BoxGeometry(1.8, 0.08, 0.5), woodM, [x, 0.75, z]);
@@ -337,7 +339,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   wallX(bh, 15.85, 30.15, -7.15, 6.2, bhBrick);
   wallZ(bh, -7.3, 5.3, 16.0, 6.2, bhBrick, [[-3.0, -1.0, 0, 2.6]]);
   wallZ(bh, -7.3, 5.3, 30.0, 6.2, bhBrick, [[-1.5, 0.5, 3.0, 4.4]]);
-  mesh(bh, new THREE.PlaneGeometry(14, 12).rotateX(-Math.PI / 2), std(0xffffff, { map: concreteTex(), roughness: 0.9 }), [23, 0.01, -1], { cast: false });
+  mesh(bh, new THREE.PlaneGeometry(14, 12).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(concreteTex(), 5, 4), roughness: 0.9 }), [23, 0.01, -1], { cast: false });
   mesh(bh, new THREE.BoxGeometry(14.6, 0.3, 12.6), std(0x3a3532), [23, 5.35, -1]);
   mesh(bh, new THREE.BoxGeometry(15, 0.4, 13), roofM, [23, 6.4, -1]);
   for (let x = 17; x <= 29; x += 2.4) mesh(bh, new THREE.BoxGeometry(0.2, 0.3, 12), metal, [x, 5.05, -1], { cast: false });
@@ -387,7 +389,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   lumps.castShadow = true; lumps.receiveShadow = true; bh.add(lumps);
   wallZ(bh, -4.2, 0.5, 19.2, 1.1, std(0xffffff, { map: brickTex('#5a4a40', '#4a4440', 31) }), [], 0.25);
   // bulbs + furnace light
-  for (const [x, z] of [[20.5, 1.5], [24.5, -3.5]]) { const pl = new THREE.PointLight(0xffc080, 6, 9, 1.6); pl.position.set(x, 4.3, z); scene.add(pl); mesh(bh, new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffc890, emissiveIntensity: 2.5 }), [x, 4.4, z], { cast: false }); mesh(bh, new THREE.CylinderGeometry(0.006, 0.006, 0.8, 6), metal, [x, 4.85, z], { cast: false }); }
+  for (const [x, z] of [[20.5, 1.5], [24.5, -3.5]]) { const pl = new THREE.PointLight(0xffc080, 16, 12, 1.5); pl.position.set(x, 4.3, z); scene.add(pl); mesh(bh, new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0x222, emissive: 0xffc890, emissiveIntensity: 2.5 }), [x, 4.4, z], { cast: false }); mesh(bh, new THREE.CylinderGeometry(0.006, 0.006, 0.8, 6), metal, [x, 4.85, z], { cast: false }); }
   const furnL = new THREE.PointLight(0xff7a2a, 12, 10, 1.4); furnL.position.set(FURN.x, FURN.y, FURN.z + 0.7); scene.add(furnL);
   // shovel prop + crowbar
   const shovel = new THREE.Group(); scene.add(shovel);
@@ -455,8 +457,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [1.2, R0.clone().add(v3(0.12, 0.26, 1.05)), R0.clone().add(v3(0, 0.07, 0)), 40],
     [2.5, R0.clone().add(v3(0.35, 0.55, 1.7)), R0.clone().add(v3(0.1, 0.12, 0)), 44],
     [3.35, ws(0.05, 1.45, 1.1), BH.clone().add(v3(-0.25, -0.15, 0)), 44],
-    [4.3, ws(0.35, 1.55, 0.6), BH.clone().add(v3(0, -0.05, 0)), 42],
-    [6.2, ws(0.55, 1.62, 0.25), BH.clone(), 40],
+    [4.3, ws(0.3, 1.5, 0.95), BH.clone().add(v3(0, -0.2, 0)), 44],
+    [6.2, ws(0.5, 1.58, 0.6), BH.clone().add(v3(0, -0.1, 0)), 42],
     [7.05, R0.clone().add(v3(0.25, 0.55, 0.95)), R0.clone().add(v3(0, 0.05, 0)), 42],
     [8.3, R0.clone().add(v3(0.06, 0.42, 0.72)), R0.clone().add(v3(0, 0.04, 0)), 38],
     [10.4, R0.clone().add(v3(-0.1, 0.36, 0.66)), R0.clone().add(v3(0, 0.05, 0)), 36],
@@ -473,8 +475,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [18.25, v3(22.9, 1.35, 2.55), v3(23.6, 0.95, 0.4), 46],
     [19.15, v3(25.2, 1.25, 2.1), FURN.clone(), 44],
     [19.9, v3(24.8, 1.6, 3.3), v3(25.9, 1.3, 0.5), 46],
-    [21.0, v3(22.4, 2.4, 6.2), v3(25.7, 1.9, -1.0), 50],
-    [J2 - 0.01, v3(22.0, 2.6, 7.4), v3(25.8, 2.0, -1.2), 54],
+    [21.0, v3(22.7, 2.2, 4.3), v3(25.8, 1.9, -0.6), 52],
+    [J2 - 0.01, v3(22.3, 2.4, 4.75), v3(25.9, 2.0, -0.8), 56],
     // ---- C. what really happened: the war-school courtyard
     [J2 + 0.01, v3(16, 26, 50), v3(9, 3, 25), 52],
     [23.6, v3(14.5, 14, 40), v3(9.5, 1.0, 27.5), 50],
@@ -491,16 +493,18 @@ export function buildWorld(renderer, EVENTS, LINES) {
     // through the middle window into the lecture hall
     [36.45, v3(0.0, 2.25, 5.0), v3(0, 1.4, -3), 50],
     [37.4, v3(0.35, 1.75, 0.4), RD.clone().add(v3(0, 0.25, 0)), 46],
-    [38.5, v3(0.75, 1.45, -1.55), RD.clone().add(v3(0, 0.08, 0)), 42],
+    [38.15, v3(0.75, 1.45, -1.55), RD.clone().add(v3(0, 0.08, 0)), 42],
+    [38.8, v3(1.6, 1.55, -1.8), v3(4.0, 1.5, -4.4), 47],
     // through the side door and corridor into the boiler house
-    [39.2, v3(4.5, 1.7, -2.0), v3(12, 1.6, -2.0), 52],
-    [39.85, v3(11.6, 1.7, -2.0), v3(16, 1.6, -2.0), 54],
+    [39.55, v3(4.8, 1.7, -2.0), v3(12, 1.6, -2.0), 52],
+    [40.0, v3(11.6, 1.7, -2.0), v3(16, 1.6, -2.0), 54],
     [40.45, v3(16.6, 1.7, -1.9), v3(20.5, 1.2, -0.4), 54],
     [41.2, v3(18.2, 1.75, 2.4), v3(20.0, 1.5, 0.3), 48],
     [42.6, v3(18.4, 1.75, 2.75), v3(19.9, 1.6, 0.55), 44],
     [43.5, v3(20.6, 1.1, 3.0), v3(22.6, 0.7, 0.6), 46],
     [44.6, v3(22.8, 0.62, 2.6), v3(24.0, 0.45, 0.9), 44],
-    [46.3, v3(23.2, 0.55, 2.2), v3(24.6, 0.32, 1.0), 40],
+    [45.9, v3(23.2, 0.55, 2.2), v3(24.6, 0.32, 1.0), 40],
+    [46.6, v3(22.0, 1.1, 2.3), v3(21.5, 0.9, -1.5), 46],
     // back out, up the corridor, to the display
     [47.2, v3(20.5, 1.7, 1.2), v3(16.2, 1.7, -2.0), 54],
     [47.95, v3(16.2, 1.7, -2.0), v3(11, 1.6, -2.0), 56],
@@ -560,8 +564,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     sun.position.copy(focus).add(SUN.clone().multiplyScalar(80)); sun.target.position.copy(focus);
     const span = cam.position.y > 10 ? 45 : 16;
     const s2 = sun.shadow.camera; s2.left = -span; s2.right = span; s2.top = span; s2.bottom = -span; s2.near = 1; s2.far = 220; s2.updateProjectionMatrix();
-    scene.environmentIntensity = inWS ? 0.06 : inBoiler ? 0.12 : inHall ? 0.3 : 0.55;
-    hemi.intensity = inWS ? 0.06 : inBoiler ? 0.12 : inHall ? 0.3 : 0.6;
+    scene.environmentIntensity = inWS ? 0.06 : inBoiler ? 0.28 : inHall ? 0.3 : 0.55;
+    hemi.intensity = inWS ? 0.06 : inBoiler ? 0.3 : inHall ? 0.3 : 0.6;
     sun.intensity = inWS ? 0 : 2.4;
     const pTint = inWS ? W1 : inBoiler ? WB : inHall ? WH : WC;
 
@@ -573,7 +577,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const bulge = inPlan ? smooth(ramp(t, 21.3, BOOM + 0.1)) : 0;
     bshell.scale.set(1 + bulge * 0.12, 1 + bulge * 0.12, 1);
     RIV.forEach((R, i) => {
-      const pop = 20.9 + i * 0.045;
+      const pop = 20.7 + i * 0.04;
       if (inPlan && t > pop) { const u = t - pop; R.m.position.copy(R.home).add(R.dir.clone().multiplyScalar(u * 6)).add(v3(0, -0.5 * G * u * u, 0)); }
       else R.m.position.copy(R.home);
     });
@@ -586,7 +590,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const sp = smoke.geo.attributes;
     for (let i = 0; i < smoke.n; i++) {
       const q = mulberry(3000 + i);
-      const born = 20.3 + q() * 1.7, life = 0.8 + q() * 0.8, u = (t - born) / life;
+      const born = 20.2 + q() * 1.5, life = 0.8 + q() * 0.8, u = (t - born) / life;
       if (!inPlan || u < 0 || u > 1) { sp.size.setX(i, 0); continue; }
       const src = [v3(26, 3.55, -1.5), v3(24.6, 2.6, BTOP.z + 3.1), v3(27.4, 1.8, BTOP.z + 3.1), v3(26, 3.2, -4)][i % 4];
       const p = src.clone().add(v3((q() - 0.5) * u * 1.5, u * 1.8, (q() - 0.3) * u * 1.6));
@@ -613,7 +617,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
     // ---- puppets
     // boffin (workshop)
-    BOFF.update(t, cam, {
+    BOFF.update(t, cam.position, {
       visible: inWS, pos: BOF, yaw: t < 3.5 || (t > 6.7 && t < 11.0) ? Math.atan2(RAT0.x - BOF.x, RAT0.z - BOF.z) : Math.atan2(cam.position.x - BOF.x, cam.position.z - BOF.z) * 0 + 0.3,
       expr: exprAt([[0, 'deadpan'], [3.4, 'proud'], [5.2, 'smug'], [6.8, 'sly'], [9.5, 'deadpan'], [11.0, 'happy']], t),
       pose: poseAt([[0, 'sew'], [3.4, 'hips'], [4.6, 'present'], [6.8, 'sew'], [10.9, 'toss'], [11.6, 'stand']], t),
@@ -623,7 +627,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const stkPlan = inPlan;
     const sp2 = stkPlan ? stkPos(t) : v3(25.3, 0, 2.6);
     const walking = stkPlan && t > 14.9 && t < 15.9;
-    STK.update(t, cam, {
+    STK.update(t, cam.position, {
       visible: stkPlan || (t > 42.5 && t < 47.0), pos: sp2,
       yaw: stkPlan ? (t < 15.9 ? Math.atan2(S1.x - S0.x, S1.z - S0.z) : t < 16.8 ? Math.atan2(RCOAL.x - S1.x, RCOAL.z - S1.z) : t < 17.9 ? Math.atan2(cam.position.x - S1.x, cam.position.z - S1.z) : t < 18.45 ? Math.atan2(RCOAL.x - S1.x, RCOAL.z - S1.z) : Math.atan2(FURN.x - S1.x, FURN.z - S1.z)) : -2.4,
       expr: exprAt(stkPlan ? [[0, 'neutral'], [15.9, 'doubt'], [16.8, 'deadpan'], [17.9, 'happy'], [20.0, 'doubt'], [20.9, 'shock'], [21.4, 'fear']] : [[0, 'deadpan']], t),
@@ -645,7 +649,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     // officer
     const oP = t < 34.3 ? offPos(t) : t < 37.0 ? offPos(t) : t < 40.6 ? v3(2.3, 0, -6.6) : v3(19.6, 0, 0.7);
     const oRun = (t > 34.3 && t < 36.2);
-    OFF.update(t, cam, {
+    OFF.update(t, cam.position, {
       visible: t > J2, pos: oP,
       yaw: t < 27.4 ? Math.atan2(O1.x - O0.x, O1.z - O0.z) : t < 34.3 ? Math.atan2(CR.x - O1.x, CR.z - O1.z) : t < 37 ? Math.atan2(-15 - O1.x, 6 - O1.z) : t < 40.6 ? -0.6 : 2.4,
       expr: exprAt([[0, 'proud'], [27.6, 'doubt'], [28.9, 'shock'], [31.6, 'fear'], [34.3, 'fear'], [37.0, 'rage'], [41.2, 'fear'], [42.5, 'rage']], t),
@@ -657,7 +661,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const cP = cartAt(t);
     const pushing = t > J2 && t < 25.8;
     const sP = pushing ? cP.clone().add(v3(0.35, 0, 1.35)) : t < 34.4 ? SOLX : t < 40.6 ? runPos(SOLX, v3(-10, 0, 6.4), 34.4, 36.4, t) : v3(23.5, 0, 1.1);
-    SOL.update(t, cam, {
+    SOL.update(t, cam.position, {
       visible: t > J2, pos: sP,
       yaw: pushing ? Math.atan2(CR.x - CART0.x, CR.z - CART0.z) : t < 34.4 ? Math.atan2(CR.x - SOLX.x, CR.z - SOLX.z) : t < 40.6 ? -2.0 : 2.0,
       expr: exprAt([[0, 'neutral'], [28.9, 'shock'], [34.4, 'fear'], [40.6, 'doubt'], [45.0, 'shock']], t),
@@ -668,16 +672,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
     crowbar.visible = t > 27.6 && t < 29.2;
     if (crowbar.visible && SOL.anchors) { const h = SOL.world(SOL.anchors.hand[0], SOL.anchors.hand[1]); crowbar.position.copy(h); crowbar.rotation.set(0, 0, 0.9 - smooth(ramp(t, 28.2, 28.6)) * 0.8); }
     // soldier 2: searches the coal with a torch, holds up a live rat
-    SOL2.update(t, cam, {
+    SOL2.update(t, cam.position, {
       visible: t > 40.0 && t < 47.0, pos: v3(21.0, 0, 0.55), yaw: t < 42.6 ? -2.2 : 2.6,
       expr: exprAt([[0, 'doubt'], [42.6, 'happy'], [43.4, 'shock']], t),
       pose: poseAt([[0, 'torch'], [42.5, 'lift'], [43.6, 'torch']], t),
       torch: t < 42.5 || t > 43.6, crouch: t < 42.5 ? 0.45 : 0, tint: WB,
     });
     // cadets around the display
-    CAD.forEach((c, i) => c.update(t, cam, {
-      visible: t > 35.5 && t < 39.5 || t > 48.5, pos: [v3(-1.6, 0, -2.0), v3(-2.3, 0, -3.7), v3(1.8, 0, -1.9)][i],
-      yaw: Math.atan2(RATD.x - [-1.6, -2.3, 1.8][i], RATD.z - [-2.0, -3.7, -1.9][i]),
+    CAD.forEach((c, i) => c.update(t, cam.position, {
+      visible: t > 35.5 && t < 39.5, pos: [v3(-0.75, 0, -4.1), v3(0.8, 0, -4.3), v3(-1.2, 0, -2.6)][i],
+      yaw: Math.atan2(RATD.x - [-0.75, 0.8, -1.2][i], RATD.z - [-4.1, -4.3, -2.6][i]),
       expr: exprAt([[0, ['shock', 'fear', 'doubt'][i]], [48.5, ['doubt', 'shock', 'fear'][i]]], t),
       pose: poseAt([[0, ['stand', 'panic', 'fold'][i]]], t), tint: WH,
     }));
@@ -730,8 +734,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     else if (t > 14.0 && t < 14.6) subjects.push(['heroRat', RCOAL.clone().add(v3(0, 0.06, 0)), HERO.mesh]);
     else if (t > 17.1 && t < 17.8) subjects.push(['stoker', S1.clone().add(v3(0, 1.7, 0)), STK.root]);
     else if (t > 29.9 && t < 31.4) subjects.push(['officer', oHead, OFF.root]);
-    else if (t > 37.8 && t < 38.5) subjects.push(['displayRat', RATD.clone().add(v3(0, 0.06, 0)), HERO.mesh]);
-    else if (t > 41.4 && t < 43.0) subjects.push(['officer', v3(19.6, 1.7, 0.7), OFF.root]);
+    else if (t > 37.6 && t < 38.2) subjects.push(['displayRat', RATD.clone().add(v3(0, 0.06, 0)), HERO.mesh]);
+    else if (t > 41.4 && t < 42.8) subjects.push(['officer', v3(19.6, 1.7, 0.7), OFF.root]);
     else if (t > 53.0) subjects.push(['displayRat', RATD.clone().add(v3(0, 0.06, 0)), HERO.mesh]);
     void pTint; void tint;
     return { subjects };
@@ -739,7 +743,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   return {
     scene, camRaw, update,
-    exposure: (t) => (t < J1 ? 0.95 : t < J2 ? 0.9 : t < 36.3 ? 0.62 : t < 39.4 ? 0.8 : t < 47.6 ? 0.92 : 0.8),
+    exposure: (t) => (t < J1 ? 0.85 : t < J2 ? 1.05 : t < 36.3 ? 0.62 : t < 39.4 ? 0.8 : t < 47.6 ? 0.92 : 0.8),
     bloom: [1.0, 0.35, 0.45], vignette: 0.42,
   };
 }
