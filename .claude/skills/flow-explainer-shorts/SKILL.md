@@ -18,6 +18,52 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 5. **Captions:** 1–2 words at a time, word-by-word pop/scale-bounce synced to the voice, lower third, centred, heavy bold sans (Montserrat Black / Impact), white fill, thick black stroke, soft shadow; key words occasionally yellow.
 6. **Voice:** fast, upbeat, conversational male storyteller, ~3.2–4.0 words/sec (~200–240 words per minute → **~190–230 words for 60s**).
 
+## Look and feel: 2D characters, real world, butter-smooth camera (house style, required)
+
+Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon episodes). Don't do that again. **Characters stay 2D. Everything else feels real.**
+
+**Characters: flat 2D cut-outs that are alive.**
+- Draw each character as a flat 2D puppet on a canvas texture, mapped onto a plane in the 3D world. Use separate layers for the head, torso, arms and legs: thick black outlines, flat fills, no shading. The plane turns to face the camera on its vertical axis only, so the character stands on the ground and casts a real shadow (draw the shadow from an alpha-tested depth material).
+- **Breathing, always.** No character is ever frozen:
+  - the chest scales ±2 % on a 3–4 s cycle
+  - the shoulders and head rise 1–2 px with each breath
+  - blinks every 2–5 s, at random but seeded
+  - a slight idle sway
+  - big breaths before shouting, and a fast pant when scared
+- **Faces carry the story.** Every line gets an emotion: brows, eyes and mouth change with the beat.
+  - smug: half-lids, a one-sided smile
+  - shock: pupils shrink, the jaw drops, sweat drops
+  - rage: red face, V-brows, vibrating
+  - fear: wobbling pupils, teeth showing
+  - deadpan: flat line mouth
+  - Overlays sell the emotion: steam from the ears, anger veins, a question mark, sparkles.
+  - Hold an expression at least 0.4 s, and ease between expressions over 3–5 frames.
+- **Mouths move with the voice.** Flap the mouth from the line's amplitude envelope: closed, half or open.
+- Characters still obey physics. Feet are planted on the ground plane (no floating), held props are pinned to the hand layer, and jumps and falls follow ballistic arcs with squash on landing.
+
+**World: as real as the renderer allows.** Use PBR materials with real textures (wood grain, brick, rust, fabric), sky and environment lighting, soft shadows, volumetric light shafts, dust motes, fog depth, wet reflections and depth of field (`BokehPass`) on close-ups. The contrast between the real world and the flat characters is the look.
+
+**Camera: butter smooth, with motion blur.**
+- Motion blur is always on: 4–6 sub-frames over a 180° shutter, so half the frame interval. Use more sub-frames when the camera's screen-space speed is high. Never set it to 1 sub-frame "to avoid ghosting". If something ghosts, the move is too fast, so slow it or ease it.
+- Use a centripetal Catmull-Rom path for the position and a separately smoothed look target, so the subject never jerks in frame.
+- Every key eases in and out, and nothing changes direction instantly.
+- Limit acceleration: no frame-to-frame change in angular velocity above about 15 °/s².
+- Add a gentle handheld float: 2–3 low-frequency noise octaves, ≤ 0.3° in rotation.
+- Whips last 0.25–0.4 s with heavy blur, and land with a 2–4 frame settle.
+- Check smoothness numerically (`check` prints the peak camera jerk) as well as on the contact sheet.
+
+**Curiosity: the viewer must always wonder "what happens next?"**
+- **The hook (0–1.5 s)** shows an impossible or absurd result before it is explained ("They strapped bombs to bats."). It must make one question unavoidable: how? why? did it work?
+- **An open loop at least every 5–8 s.** Answer one question only after asking the next one:
+  - "But there was one problem…"
+  - "Then something nobody expected happened…"
+  - "And that's when it went horribly wrong."
+  - "It worked… almost too well."
+- **Visual teases.** Show the thing before naming it: a shadow, a crate with a label half-visible, a character staring at something off-screen.
+- **Escalate stakes each beat.** Each turn is bigger, weirder or funnier than the last.
+- Save the twist for 70–85 % of the runtime, then loop the ending straight back into the hook.
+- **Test it.** Read the script line by line and ask "would I swipe here?" Rewrite any line that only gives information without raising a new question.
+
 ## Transition toolbox (the camera move IS the transition)
 
 Use a different one at every scene change; pick the one the action motivates:
@@ -164,7 +210,7 @@ When asked to make a video, produce these in order (write them as files under `v
 - Exposure and bloom are set per scene; an interior with practical lights wants exposure ~1.0, a sunny exterior ~0.6, and the bloom threshold must sit above the sky or the whole frame glows.
 - Sky shader plus a PMREM environment map plus a 4096 shadow map from the sun, re-aimed at the camera's focus every frame.
 - Gerstner-wave ocean in a ShaderMaterial. The same wave function drives the ships' buoyancy: heave, pitch and roll are sampled at points along the hull.
-- Motion blur: 1, 3 or 4 sub-frames, depending on the camera's speed between frames.
+- Motion blur on every frame: 4–16 sub-frames over a 180° shutter (360° for the fastest whips), more as the image moves faster. The camera is a speed-limited Catmull-Rom path, Gaussian-smoothed over ±0.18 s and never across a join, plus a three-octave handheld float.
 - Vignette, captions and flash joins are drawn on a 2D canvas over the WebGL frame.
 
 **Hidden joins.** Change scene inside a frame-filling dark object, such as a hatch (fade to black over 0.2 s), or a bright one, such as a porthole (fade to white). The camera keeps moving through the join in both scenes.
@@ -175,7 +221,18 @@ When asked to make a video, produce these in order (write them as files under `v
 - Keep the camera at least 0.4 m from walls and ribs. For a side-tracking dolly, fix the camera on a line clear of the walls (`z = const`) instead of an offset from the subject.
 - Plan flights between ships around masts and rigging, not through them. A crane past a mast whose look target is behind the mast fills the frame with the mast.
 
-**Characters: no floating, ever.**
+**Characters: 2D puppets (`lib/puppet.js`, the house style since "Bat Bombs").** The older 3D rig notes below still apply to physics: feet planted, hands on held props, ballistic arcs.
+- `makePerson(kind)` redraws the character every frame on a 512×820 canvas, mapped to a plane that turns about its vertical axis to face the camera and flips to face its world direction.
+  - A `MeshDepthMaterial` with `alphaTest` casts the real shadow, plus a soft contact blob.
+  - The flat colours use `toneMapped: false`, tinted by the scene light (warm outside, flickering orange near fire).
+- Per frame it takes `{pos, yaw, expr: exprAt(list, t), pose: poseAt(list, t), talk: env, walk, glint, …}`.
+  - Breathing (±2 %) and blinks (every 2–5 s, seeded) are automatic.
+  - `pant` gives fast breathing; `shake` and `steam` overlays come with rage.
+- **Mouths:** `voice.py` saves a 60 Hz amplitude envelope per line, and `talk(who, t)` samples it.
+- **Hands:** `world(cx, cy)` maps a canvas point, such as `anchors.hand` or `anchors.mirror`, to world space, so props can be pinned to a 2D hand.
+- **Crowds:** `makeBatCloud` draws hundreds of creatures in one Points call over a 4×4 atlas (flight frames, sleeping or awake, silhouettes for far ones). Keep the camera at least 0.8 m from points, because point sizes are capped. Use `makeHeroBat` for close-ups.
+
+**Characters (3D rigs, legacy): no floating, ever.**
 - Every person is placed by `place(R, stage, {pos, yaw, fk, feet, hands})`: FK pose, then analytic two-bone **leg IK** to planted feet, then **arm IK** to real world targets (rope grips, rungs, the cat's body, a biscuit, the belly when laughing).
 - Feet come from a gait solver (a foot stays planted, then swings with lift) or from explicit step schedules. On slopes and rungs a **pelvis-drop solver** lowers the hips until the lower foot is reachable, instead of letting the foot float.
 - Characters are children of the surface they stand on, such as the ship group, so they move with it.
@@ -216,6 +273,9 @@ When asked to make a video, produce these in order (write them as files under `v
 
 ## Final self-check before delivering
 
+- [ ] Characters are flat 2D puppets that breathe, blink, emote on every line and lip-flap with the voice; the world around them is realistic PBR
+- [ ] Camera is butter smooth with motion blur on every frame (4–6 sub-frames, 180° shutter); there are no jerks, overshoots or ghosting
+- [ ] An open loop every 5–8 s; no line just delivers information without raising the next question
 - [ ] Zero hard cuts; every seam hidden inside a camera move
 - [ ] Camera never fully stops; speed varies with story energy
 - [ ] Hook in the first second: a weird visible action plus a paradox line, with the voice and caption starting at 0.0 s

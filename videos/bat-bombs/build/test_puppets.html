@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:'Inter';font-weight:900;src:url('fonts/Inter-Black.otf')}body{margin:0;background:#c8b28a}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { drawPerson, drawBat, exprAt, POSE } from './lib/puppet.js';
+await document.fonts.load('900 34px Inter');
+const big = document.createElement('canvas'); big.width = 512*6; big.height = 820*3 + 512; document.body.appendChild(big);
+const G = big.getContext('2d'); G.fillStyle='#c8b28a'; G.fillRect(0,0,big.width,big.height);
+const tmp = document.createElement('canvas'); tmp.width=512; tmp.height=820; const g = tmp.getContext('2d');
+const rows = [['general',[['rage','fists'],['shock','panic'],['laugh','belly'],['doubt','fold'],['scorched','stand'],['fear','panic']]],
+ ['dentist',[['deadpan','hold'],['proud','present'],['sly','point'],['shock','stand'],['happy','shrug'],['scorched','stand']]],
+ ['airman',[['neutral','tray'],['fear','tray'],['shock','panic'],['happy','stand'],['neutral','stand'],['deadpan','hips']]]];
+rows.forEach(([kind, list], r) => list.forEach(([e,p], c) => {
+  drawPerson(g, {kind, t: 1.3 + c, e: exprAt([[0,e]], 5), p: {...POSE[p]}, blink: 0, talk: c===0?0.6:0, breath: 0.5, walk: c===4&&kind==='airman'?{phase:1,amt:1}:{phase:0,amt:0}, glint: kind==='dentist'&&c===1?1:0, capSmoke: e==='scorched'});
+  G.drawImage(tmp, c*512, r*820);
+}));
+const st=[{hang:true,wrap:true,eyes:'sleep',bomb:true,frost:true,zzz:true},{hang:true,wrap:true,eyes:'smirk',bomb:true},{flap:0.2,eyes:'wide',bomb:true,timer:0.7},{flap:0.9,eyes:'open',bomb:true},{flap:0.5,eyes:'panic'},{flap:0.5,eyes:'smirk',bomb:true,timer:0.95}];
+st.forEach((s,i)=>drawBat(G, i*512, 820*3, 512, {...s, t:0.4}));
+window.__url = big.toDataURL('image/jpeg', 0.85);
+</script></body></html>

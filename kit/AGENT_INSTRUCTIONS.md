@@ -101,35 +101,40 @@ Every scene change must be a move, never a cut. The first beat (frame 0) already
 
 ### Step 4: build the scenes
 
-Copy the template. **Reuse these as they are:**
+Copy the template (`template/`, taken from the "Bat Bombs" build). **House style: characters are flat 2D puppets in a realistic 3D world.** Don't build 3D character rigs.
 
-- `lib/core.js`: maths, ballistic arcs, waves and buoyancy, textures
-- `lib/rigs.js`: person, cat, rat and gull rigs plus IK
-- `lib/act.js`: `place()` and walking/route helpers
-- `lib/cam.js`
-- `main.js`
+**Reuse these as they are:**
+
+- `lib/core.js`: maths, ballistic arcs, textures, PBR helpers
+- `lib/puppet.js`: the 2D cast. Characters are redrawn on a canvas every frame, on a camera-facing plane with a real shadow. It provides:
+  - `makePerson(kind)`: always breathes and blinks; eases between expressions with `exprAt`; changes poses with `poseAt`; flaps its mouth from the voice envelope.
+  - `makeHeroBat()`, for close-ups.
+  - `makeBatCloud()`, for crowds: one Points draw over an atlas.
+  - Add new kinds to `KINDS`, new faces to `EXPR` and new poses to `POSE`.
+- `main.js`: captions, the Gaussian-smoothed camera, motion blur on every frame, and the join flash
 - `render.js`
-- `sheet.py`
+- `voice.py`: Kokoro TTS. It also writes each line's mouth envelope into `lines.json`.
+- `audio.py` helpers
+- `retention_check.py`
+- `test_puppets.html`, a contact sheet of every expression and pose
 
-**Write new:**
+**Write new:** `lib/world.js` for the story. It holds:
 
-- one `lib/<scene>.js` per world
-- additions to `lib/world.js` for new environments and props
-- new rigs in `rigs.js` if needed, using the same joint conventions
+- the environment and props
+- the puppet timelines: `[[t, 'rage'], [t2, 'shock'], …]` per character
+- the camera keys `[t, pos, look, fov]`, where pos and look may be functions of t
 
-Each scene module exports `build<Scene>(renderer)` and returns:
+It exports `buildWorld(renderer, EVENTS, LINES)` and returns:
 
 ```
-{ scene, update(t) -> { cam, subjects }, bloom: [threshold, strength, radius], exposure, vignette, handheld }
+{ scene, camRaw(t) -> {pos, look, fov}, update(t, camera) -> { subjects }, exposure(t), bloom: [threshold, strength, radius], vignette }
 ```
 
-`update(t)` must:
+Rules for the camera:
 
-1. Pose everything for time t: characters via `place()`, animals via their pose functions, props via physics.
-2. Compute the camera with `camAt(keys, t)`.
-3. Return `subjects`: `[name, worldPoint, rootObject]` for whatever *must* be visible at that moment. The checker uses this list.
-
-Then wire the scenes and their time ranges into `main.js` (`sceneAt`, the flash joins, captions, `HILITE` words).
+- **Smoothness.** The speed-limited spline in `camRaw` never overshoots, and `main.js` Gaussian-smooths it. Spread big turns over at least 1.5 s. `check` prints any turn faster than 160°/s.
+- **Joins.** One hidden join at most, behind a frame-filling bright or dark object (`JOIN` in world.js).
+- **Curiosity.** Every 5–8 s a line opens a new question. Show the thing before you name it.
 
 ### Step 5: the verification loop. Repeat until clean.
 

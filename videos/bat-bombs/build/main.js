@@ -1,0 +1,223 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { lerp, smooth, ramp, v3 } from './lib/core.js';
+import { buildWorld, JOIN } from './lib/world.js';
+
+const W = 1080, H = 1920, FPS = 30;
+export let DUR = 60;
+
+let renderer, camera, composer, renderPass, bloom, out2d, outCtx, W0, EVENTS, LINES, WARP;
+
+// optional retention edit: output time -> scene time (speed-ramped silent gaps, see warp.py). Off unless events.json has "warp": true.
+function sceneT(o) {
+  if (!WARP) return o;
+  const x = Math.max(0, o) / WARP.dt, i = Math.min(Math.floor(x), WARP.scene.length - 2), f = Math.min(1, x - i);
+  return WARP.scene[i] + (WARP.scene[i + 1] - WARP.scene[i]) * f;
+}
+
+// ---------------------------------------------------------------- captions
+const HILITE = new Set(['BOMBS', 'BATS', "DENTIST'S", 'SERIOUSLY', 'MILLIONS', 'CAVE', 'IDEA', 'WOOD', 'PAPER', 'ATTICS', 'ASLEEP', 'THOUSAND', 'DROP', 'PARACHUTE', 'OPENS', 'WAKE', 'FIREBOMB', 'TIMER', 'PROVE', 'TOO', 'WELL', 'ESCAPED', 'FUEL', 'TANK', 'NO', 'BURNED', 'BASE', 'CANCELLED', 'BIGGER', 'WON']);
+const hi = (w) => HILITE.has(w.replace(/[^A-Z'-]/g, '').replace(/'S$/, ''));
+let CHUNKS = [];
+function buildCaptions() {
+  CHUNKS = [];
+  for (const [key, start] of Object.entries(EVENTS.vo)) {
+    if (!EVENTS.captioned.includes(key)) continue;
+    const { text, duration } = LINES[key];
+    const rate = EVENTS.rate?.[key] || 1;
+    const dur = duration / rate;
+    const words = text.replace(/\?!/g, '?').toUpperCase().split(/\s+/);
+    const wts = words.map((w) => w.length + 2 + (/[,.!?]$/.test(w) ? 3 : 0));
+    const total = wts.reduce((a, b) => a + b, 0);
+    let acc = 0;
+    const times = words.map((w, i) => { const s = start + 0.05 + (acc / total) * dur * 0.94; acc += wts[i]; return s; });
+    let i = 0;
+    while (i < words.length) {
+      const take = (i + 1 < words.length && !/[,.!?]$/.test(words[i]) && words[i].length + words[i + 1].length <= 12) ? 2 : 1;
+      CHUNKS.push({ words: words.slice(i, i + take), start: times[i], end: i + take < words.length ? times[i + take] : start + dur + 0.25 });
+      i += take;
+    }
+  }
+}
+function drawCaption(g, t) {
+  const c = CHUNKS.find((k) => t >= k.start && t < k.end);
+  if (!c) return;
+  const age = t - c.start;
+  const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
+  g.save();
+  g.translate(W / 2, H * 0.71);
+  g.scale(sc, sc);
+  g.font = '900 104px Inter';
+  g.textBaseline = 'middle';
+  const widths = c.words.map((w) => g.measureText(w).width);
+  const space = 26;
+  let total = widths.reduce((a, b) => a + b, 0) + space * (c.words.length - 1);
+  const fit = Math.min(1, (W - 90) / total);
+  g.scale(fit, fit);
+  let x = -total / 2;
+  c.words.forEach((w, i) => {
+    g.lineJoin = 'round';
+    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+    g.lineWidth = 22; g.strokeStyle = '#000';
+    g.strokeText(w, x, 0);
+    g.shadowColor = 'transparent';
+    g.fillStyle = hi(w) ? '#ffd400' : '#ffffff';
+    g.fillText(w, x, 0);
+    x += widths[i] + space;
+  });
+  g.restore();
+}
+
+// ---------------------------------------------------------------- setup
+export async function setup() {
+  EVENTS = await (await fetch('events.json')).json();
+  DUR = EVENTS.scene_end ?? 60;
+  LINES = await (await fetch('audio/vo/lines.json')).json();
+  WARP = EVENTS.warp ? await (await fetch('warp.json')).json() : null;
+  buildCaptions();
+  await document.fonts.load('900 104px Inter');
+  renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 6000);
+  W0 = buildWorld(renderer, EVENTS, LINES);
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, rt);
+  renderPass = new RenderPass(W0.scene, camera);
+  composer.addPass(renderPass);
+  bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.25, 0.4, 1.05);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  out2d = document.createElement('canvas');
+  out2d.width = W; out2d.height = H;
+  outCtx = out2d.getContext('2d');
+  document.body.appendChild(out2d);
+}
+
+// ---------------------------------------------------------------- butter-smooth camera
+// Gaussian-smoothed key path (never across the hidden join), plus a gentle multi-octave handheld float.
+const TAPS = 9, SIG = 0.09;
+function camSmooth(t) {
+  const lo = t < JOIN ? 0 : JOIN + 0.011, hi = t < JOIN ? JOIN - 0.001 : DUR;
+  const pos = new THREE.Vector3(), look = new THREE.Vector3();
+  let fov = 0, wsum = 0;
+  for (let k = 0; k < TAPS; k++) {
+    const d = (k / (TAPS - 1) - 0.5) * 4 * SIG;
+    const tt = Math.min(hi, Math.max(lo, t + d));
+    const w = Math.exp(-0.5 * (d / SIG) ** 2);
+    const c = W0.camRaw(tt);
+    pos.addScaledVector(c.pos, w); look.addScaledVector(c.look, w); fov += c.fov * w; wsum += w;
+  }
+  return { pos: pos.divideScalar(wsum), look: look.divideScalar(wsum), fov: fov / wsum };
+}
+function float3(t, f, p) { return Math.sin(t * f + p) * 0.55 + Math.sin(t * f * 2.17 + p * 1.3) * 0.3 + Math.sin(t * f * 4.9 + p * 2.1) * 0.15; }
+
+function stage(t) {
+  const c = camSmooth(t);
+  const dist = c.pos.distanceTo(c.look);
+  const amp = 0.0035 * dist; // <= ~0.2 deg of rotation
+  const hh = new THREE.Vector3(float3(t, 0.9, 0.3), float3(t, 0.7, 1.9), float3(t, 0.8, 4.1)).multiplyScalar(amp);
+  camera.position.copy(c.pos);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(c.look.clone().add(hh));
+  camera.fov = c.fov;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld(true);
+  const info = W0.update(t, camera);
+  return { info };
+}
+
+function renderAt(t) {
+  stage(t);
+  renderer.toneMappingExposure = W0.exposure(t);
+  [bloom.threshold, bloom.strength, bloom.radius] = W0.bloom;
+  composer.render();
+}
+
+// motion blur on every frame: a 180-degree shutter sampled by 4-6 sub-frames (more when the image moves fast)
+function subframes(t) {
+  const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
+  const dp = a.pos.distanceTo(b.pos) / Math.max(0.5, a.pos.distanceTo(a.look));
+  const da = a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize());
+  const v = Math.max(dp / 0.02, da / 0.01);
+  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 ? 5 : 4;
+}
+
+export function renderFrame(i) {
+  const o = i / FPS, t = sceneT(o);
+  const n = Math.abs(t - JOIN) < 0.05 ? 1 : subframes(t);
+  const g = outCtx;
+  for (let k = 0; k < n; k++) {
+    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : 0.5) / FPS) : 0));
+    renderAt(Math.max(0, Math.min(DUR - 1e-4, tt)));
+    g.globalAlpha = 1 / (k + 1);
+    g.drawImage(renderer.domElement, 0, 0);
+  }
+  g.globalAlpha = 1;
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.62);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, `rgba(0,0,0,${W0.vignette})`);
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  // the head-mirror glint join: white
+  const white = t < JOIN ? smooth(ramp(t, JOIN - 0.22, JOIN)) : 1 - smooth(ramp(t, JOIN, JOIN + 0.3));
+  if (white > 0.001 && Math.abs(t - JOIN) < 0.35) { g.fillStyle = `rgba(255,252,240,${white})`; g.fillRect(0, 0, W, H); }
+  const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
+  if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
+  drawCaption(g, t);
+  return out2d.toDataURL('image/jpeg', 0.92);
+}
+
+// ---------------------------------------------------------------- verification
+const ray = new THREE.Raycaster();
+let prepared = false;
+function occluders(scene) {
+  if (!prepared) { scene.traverse((o) => { if (o.isMesh && o.material && !o.material.isShaderMaterial) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.side = THREE.DoubleSide; }); }); prepared = true; }
+  const list = [];
+  scene.traverse((o) => {
+    let vis = true;
+    for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
+    if (vis && o.isMesh && !o.userData.noOcclude && !(o.material && o.material.transparent && o.material.opacity < 0.5) && !(o.material && o.material.isShaderMaterial)) list.push(o);
+  });
+  return list;
+}
+const isUnder = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
+const label = (o) => { const n = []; for (let p = o; p && n.length < 4; p = p.parent) n.push(p.name || p.type); const w = o.getWorldPosition(new THREE.Vector3()); return `${n.join('<')}@${w.x.toFixed(1)},${w.y.toFixed(1)},${w.z.toFixed(1)}`; };
+let prevAng = null;
+export function check(i) {
+  const t = sceneT(i / FPS);
+  const { info } = stage(t);
+  W0.scene.updateMatrixWorld(true);
+  const list = occluders(W0.scene);
+  const out = { t: +t.toFixed(2), occl: [], clip: [], ik: [] };
+  for (const [name, p, root] of info.subjects || []) {
+    const d = p.clone().sub(camera.position);
+    const dist = d.length();
+    ray.set(camera.position, d.normalize());
+    ray.near = 0; ray.far = dist - 0.15;
+    const hit = ray.intersectObjects(list, false).find((h) => !isUnder(h.object, root));
+    if (hit) out.occl.push(`${name} by ${label(hit.object)} at ${hit.distance.toFixed(2)}/${dist.toFixed(2)}`);
+    const ndc = p.clone().project(camera);
+    if (Math.abs(ndc.x) > 0.9 || Math.abs(ndc.y) > 0.9 || ndc.z > 1) out.occl.push(`${name} off-frame ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+  }
+  for (const [x, y] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const dir = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    ray.set(camera.position, dir);
+    ray.near = 0; ray.far = 0.12;
+    const hit = ray.intersectObjects(list, false)[0];
+    if (hit) { out.clip.push(`${x},${y} ${label(hit.object)} ${hit.distance.toFixed(3)}`); break; }
+  }
+  // camera smoothness: angular speed (deg/s) of the view direction
+  const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
+  out.angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);
+  out.speed = +(a.pos.distanceTo(b.pos) * FPS).toFixed(1);
+  out.cam = [camera.position.x, camera.position.y, camera.position.z].map((x) => +x.toFixed(2));
+  void prevAng;
+  return out;
+}
