@@ -1,0 +1,72 @@
+{
+  "n1": {
+    "voice": "am_michael",
+    "text": "In World War Two, America built a missile... steered by pigeons!",
+    "duration": 3.489
+  },
+  "gen": {
+    "voice": "am_onyx",
+    "text": "Pigeons?! Is this a joke?!",
+    "duration": 1.715
+  },
+  "n2": {
+    "voice": "am_michael",
+    "text": "But scientist B. F. Skinner wasn't joking.",
+    "duration": 2.619
+  },
+  "n3": {
+    "voice": "am_michael",
+    "text": "He knew pigeons learn fast. Peck the right picture... get a seed!",
+    "duration": 3.397
+  },
+  "n4": {
+    "voice": "am_michael",
+    "text": "So he trained them to peck at photos of enemy ships. Over, and over, and over.",
+    "duration": 4.401
+  },
+  "n5": {
+    "voice": "am_michael",
+    "text": "Then he built a missile with a secret cockpit... for three pigeons!",
+    "duration": 3.357
+  },
+  "n6": {
+    "voice": "am_michael",
+    "text": "A lens in the nose projected the view ahead onto a screen in front of each bird.",
+    "duration": 4.45
+  },
+  "n7": {
+    "voice": "am_michael",
+    "text": "Ship drifts left? The pigeon pecks left... and the fins steer the missile back on target!",
+    "duration": 4.823
+  },
+  "n8": {
+    "voice": "am_michael",
+    "text": "And if one bird got distracted? Two out of three had to agree!",
+    "duration": 3.3
+  },
+  "n9": {
+    "voice": "am_michael",
+    "text": "In tests, the pigeons kept the target dead centre.",
+    "duration": 2.629
+  },
+  "n10": {
+    "voice": "am_michael",
+    "text": "So Skinner showed the top brass.",
+    "duration": 1.582
+  },
+  "gen2": {
+    "voice": "am_onyx",
+    "text": "Cancelled.",
+    "duration": 0.713
+  },
+  "n11": {
+    "voice": "am_michael",
+    "text": "Too weird to trust! The Navy brought it back years later... until electronics finally beat the birds.",
+    "duration": 5.469
+  },
+  "n12": {
+    "voice": "am_michael",
+    "text": "Still... it's true:",
+    "duration": 0.981
+  }
+}

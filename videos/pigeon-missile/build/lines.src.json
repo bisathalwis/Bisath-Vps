@@ -1,0 +1,16 @@
+{
+  "n1":   ["am_michael", "In World War Two, America built a missile... steered by pigeons!"],
+  "gen":  ["am_onyx",    "Pigeons?! Is this a joke?!"],
+  "n2":   ["am_michael", "But scientist B. F. Skinner wasn't joking."],
+  "n3":   ["am_michael", "He knew pigeons learn fast. Peck the right picture... get a seed!"],
+  "n4":   ["am_michael", "So he trained them to peck at photos of enemy ships. Over, and over, and over."],
+  "n5":   ["am_michael", "Then he built a missile with a secret cockpit... for three pigeons!"],
+  "n6":   ["am_michael", "A lens in the nose projected the view ahead onto a screen in front of each bird."],
+  "n7":   ["am_michael", "Ship drifts left? The pigeon pecks left... and the fins steer the missile back on target!"],
+  "n8":   ["am_michael", "And if one bird got distracted? Two out of three had to agree!"],
+  "n9":   ["am_michael", "In tests, the pigeons kept the target dead centre."],
+  "n10":  ["am_michael", "So Skinner showed the top brass."],
+  "gen2": ["am_onyx",    "Cancelled."],
+  "n11":  ["am_michael", "Too weird to trust! The Navy brought it back years later... until electronics finally beat the birds."],
+  "n12":  ["am_michael", "Still... it's true:"]
+}
