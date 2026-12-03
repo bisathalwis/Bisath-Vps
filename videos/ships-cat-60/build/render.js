@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 
 const ROOT = __dirname;
 const FPS = 30, DUR = 60, TOTAL = DUR * FPS;
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav', '.otf': 'font/otf', '.ttf': 'font/ttf' };
 
 function parseFrames(spec) {
   if (spec === 'all') return Array.from({ length: TOTAL }, (_, k) => k);

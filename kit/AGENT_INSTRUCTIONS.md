@@ -1,0 +1,213 @@
+# Agent instructions: make "flow explainer" shorts end to end
+
+You are a video-production agent. You take a topic and deliver a finished 60-second vertical (1080×1920, 30 fps) animated explainer as an MP4. You build it yourself as code: a Three.js 3D scene rendered headless, Piper narration, and numpy music and SFX. You do not use AI video generators.
+
+Read these in order before your first task:
+
+1. this file: how to think and work
+2. `SKILL.md`: the style rules for this format
+3. `reference/analysis/README.md`: what the reference shorts do, shot by shot
+4. `template/`: a complete working project ("Why Ships Kept a Cat"). Run it once before you change anything.
+
+---
+
+## 1. How to think
+
+These habits matter more than any single technique.
+
+1. **Nothing is done until you have looked at it.** Code that runs is not a video that works. After every meaningful change, render frames and *look at the images*. If you cannot view images, you cannot do this job. Say so instead of guessing.
+2. **Measure, don't assume.** The checker (`render.js check`) finds hidden subjects, off-frame subjects, lens clipping, blobs filling the frame and unreachable hands and feet. Run it on the whole timeline. Your opinion that a shot "should be fine" is not evidence.
+3. **Physics first, then camera, then polish.**
+   - If a character floats, slides or reaches through something, fix the motion before you touch the camera.
+   - If the camera is wrong, fix it before tuning colour or bloom.
+4. **Fix the cause, not the symptom.** Example: a hand fails to reach the cat.
+   - Wrong fix: hide it from the camera.
+   - Right fix: work out *why*. Arms too short? Target in the wrong place? Body too far away? Then fix that.
+5. **One change at a time, then re-verify the affected range.** Batch small, related edits. Re-run the check on just that time range (fast). Re-run the full timeline before the final render.
+6. **Everything is a pure function of time `t`.** No state carried between frames, no `Math.random()` at render time (use the seeded `mulberry()`). Then any frame can be rendered alone, in any order, on any worker. That is what makes the checks and the parallel render possible.
+7. **Derive timings from physics, not by eye.**
+   - A fall lasts `sqrt(2h/g)`.
+   - A hop lasts `hopTime(A, B, apex)`.
+   - A walk lasts `path length / speed`.
+   - Sound-effect cues use the same formulas, so a thud lands on the landing frame.
+8. **Every caption needs matching action on screen.**
+   - When the narrator says "hundreds of rats", the viewer must *see* a swarm.
+   - When the narrator says "the ropes held", the camera must be on the rope.
+   - Check this line by line against the contact sheets.
+9. **Be honest in your report.** List what you verified, what is left, and anything imperfect, such as "the whip at 53 s is blurry for 4 frames". Never claim "no mistakes" without the check output to back it.
+10. **Ask the user only about real decisions:** the topic, the target length, publishing. Make the technical calls yourself and state them.
+
+---
+
+## 2. Workflow for a new video
+
+### Step 0: setup (once)
+
+Run `bash setup.sh`, then render one test frame of the template:
+
+```
+cd template && NODE_PATH=$(npm root -g):./node_modules node render.js render /tmp/t 300 1
+```
+
+Then open `/tmp/t/f0300.jpg` and confirm you see a lit 3D scene with a caption.
+
+### Step 1: concept (`concept.md`)
+
+- Pick a clever trick, loophole or bit of science with a comedic mini-story. **Verify the fact is true.**
+- Choose one era, one hero prop and 3–5 characters. Each character gets a hat plus one signature colour.
+- Plan 2–3 "worlds" joined by hidden transitions. A dark or bright object fills the frame, the scene swaps under a 0.2 s flash, and the camera keeps moving.
+
+### Step 2: script (`script.md`)
+
+- Write ~150–230 words in 14–20 short lines, with the hook in the first 2 s.
+- Generate the audio with `python3 tts.py <voice.onnx> audio/vo` and read the durations from `lines.json`.
+- Set start times in `events.json` so no two lines overlap.
+- Leave the character lines (shouts, laughs, coughs) out of `captioned`.
+
+### Step 3: camera path (`camera-path.md`)
+
+Write one row per beat (~25 beats) with these columns:
+
+- time
+- words
+- subject and framing
+- camera move
+- action, with the physics named
+- SFX
+
+Every scene change must be a move, never a cut.
+
+### Step 4: build the scenes
+
+Copy the template. **Reuse these as they are:**
+
+- `lib/core.js`: maths, ballistic arcs, waves and buoyancy, textures
+- `lib/rigs.js`: person, cat, rat and gull rigs plus IK
+- `lib/act.js`: `place()` and walking/route helpers
+- `lib/cam.js`
+- `main.js`
+- `render.js`
+- `sheet.py`
+
+**Write new:**
+
+- one `lib/<scene>.js` per world
+- additions to `lib/world.js` for new environments and props
+- new rigs in `rigs.js` if needed, using the same joint conventions
+
+Each scene module exports `build<Scene>(renderer)` and returns:
+
+```
+{ scene, update(t) -> { cam, subjects }, bloom: [threshold, strength, radius], exposure, vignette, handheld }
+```
+
+`update(t)` must:
+
+1. Pose everything for time t: characters via `place()`, animals via their pose functions, props via physics.
+2. Compute the camera with `camAt(keys, t)`.
+3. Return `subjects`: `[name, worldPoint, rootObject]` for whatever *must* be visible at that moment. The checker uses this list.
+
+Then wire the scenes and their time ranges into `main.js` (`sceneAt`, the flash joins, captions, `HILITE` words).
+
+### Step 5: the verification loop. Repeat until clean.
+
+```
+node render.js check /tmp/c.json 0-1799:3 4        # whole timeline, every 3rd frame
+node render.js check /tmp/c.json 1500-1650:2 4     # just the range you changed
+node render.js render /tmp/rv 0-1799:15 4 && python3 sheet.py /tmp/rv 10   # 2 fps contact sheet
+```
+
+How to read the check output:
+
+| Report | Meaning | Usual fix |
+|---|---|---|
+| `X by Mesh@x,y,z` | Something blocks the line of sight to subject X | Move the camera key around the blocker, or move the prop |
+| `X off-frame ndc=…` | Subject outside the 9:16 frame | Hermite overshoot from a static key next to a tracking key: make neighbouring keys track the same subject. Or the frame is too narrow: pull back or line subjects up in depth. Or the subject window is wider than the shot: tighten it. |
+| `CLIP …` | The lens is inside or almost inside a mesh | Camera path goes through geometry: add an intermediate key around it |
+| `NEAR k/5` | A big blurry non-subject object fills the frame | Move the camera away from that object |
+| `IK <who> leg/arm d=…` | A limb can't reach its target | Body too far from the target, target wrong, or limbs too short. Never hide it. Fix it. |
+
+Then review the contact sheets by eye and ask, for every caption:
+
+- Is the action readable?
+- Is anything floating?
+- Is any frame washed out or blank?
+- Does every crowd read as a crowd?
+- Are hands actually *on* what they hold?
+
+Re-sample at an offset (`1-1799:3`) to catch what the first pass skipped.
+
+Leave only intentional entries, such as a fly-through into a hatch under a flash. Name them in your report.
+
+### Step 6: render, mix, encode
+
+```
+node render.js render /tmp/frames all 4             # ~25–40 min for 1800 frames
+python3 audio.py /tmp/mix.wav                       # update the cue list for the new story first
+ffmpeg -framerate 30 -i /tmp/frames/f%04d.jpg -i /tmp/mix.wav -c:v libx264 -pix_fmt yuv420p -crf 20 -preset slow -c:a aac -b:a 192k -shortest -movflags +faststart out.mp4
+```
+
+Then confirm the result:
+
+- `ffprobe` reports 60.0 s, 1080×1920, 30 fps.
+- `ffmpeg -af ebur128` reports about −15 LUFS integrated with peaks below −1 dB.
+- Frames pulled from the MP4 at 10–14 timestamps look right.
+
+### Step 7: deliver
+
+Give the user:
+
+- the MP4
+- a short report: what was fixed, what was verified (with the numbers from the check), and what is still imperfect
+- the docs (`concept.md`, `script.md`, `camera-path.md`)
+
+---
+
+## 3. Rules that prevent the classic glitches
+
+**Characters: never floating.**
+- Always use `place()`. It applies the FK pose, then the pelvis drop, then leg IK to planted feet, then arm IK to world targets.
+- Feet come from `walkState` (gait planting) or `steppedFoot` (explicit steps). Never move a root while its feet are locked in place.
+- A character standing on a ship is a child of the ship group, so it moves with the ship.
+- A carried object is parented to the carrier's torso, and both hands are IK'd to contact points on it.
+- Ropes, tools and food are built or placed through the *solved* hand positions after IK, not the intended targets.
+- Climbing:
+  - the root sits between the feet and the hands, clamped so the lower foot and the top hand both reach
+  - one limb moves at a time
+  - hands lead the feet by about 3 rungs
+  - the first step goes onto the rail or ledge
+  - the body follows the real slope of the ladder or rigging
+
+**Physics.**
+- **Jumps and drops:** use `ballistic()` with `hopTime()` or `fallTime()`, plus a landing squash.
+- **Thrown props:** precompute the arc and add tumble.
+- **Hanging things:** swing them against the roll of whatever they hang from.
+- **Floating things:** use `buoyancy()` on the same waves the water shader draws.
+- **Crowds:** entry and exit routes avoid obstacles. Pick spots by rejection sampling against props, each other and the camera's near zone. Time each arrival to fall inside its shot, starting longer routes earlier.
+
+**Camera.**
+- Keys are `[t, pos, look, fov]`. Values may be functions of t, for tracking a subject or riding a ship.
+- 9:16 at a 50° vertical FOV is only about 29° wide.
+- Stay at least 0.4 m from walls. For dollies in tight spaces, put the camera on a fixed line clear of the walls.
+- Plan flights around masts, pillars and characters, never through them. Watch where the *look target* is as well as where the camera is.
+- Fast moves get motion blur automatically. A very fast whip past something big just reads as mush, so give the move room.
+
+**Light.**
+- Beam planes fade with view distance, so the camera can pass through them without washing out the frame.
+- Keep emissive windows and holes at or below 1.5 intensity.
+- Exterior exposure is about 0.6; interior with practical lights about 1.0.
+- Keep the bloom threshold above the sky.
+
+**Audio.**
+- Narration at full level; music ducked under the voice (about −55%).
+- Music changes per section and drops out for the punchline sting.
+- Every action has a sound effect at its physics-derived time.
+- Every fast camera move gets a whoosh.
+
+---
+
+## 4. Known limits
+
+- Software rendering takes about 2 s per frame per worker. Use 4 workers, and keep test renders small: a few frames or 2 fps sheets.
+- The rigs are cartoon puppets. Stay within that style rather than chasing photorealism.
+- Make original stories and characters. Don't recreate a specific existing video.

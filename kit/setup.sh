@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# One-time setup for the Flow Shorts Kit. Safe to re-run.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing: $1 — $2"; exit 1; }; }
+need node "install Node 18+ (https://nodejs.org)"
+need npm "comes with Node"
+need python3 "install Python 3.10+"
+need ffmpeg "install ffmpeg (apt install ffmpeg / brew install ffmpeg)"
+
+echo "== Node deps (three, playwright)"
+(cd template && npm install --no-audit --no-fund)
+
+echo "== Chromium for Playwright"
+(cd template && npx playwright install chromium) || (cd template && npx playwright install --with-deps chromium)
+
+echo "== Python deps (piper-tts, numpy, pillow)"
+python3 -m pip install --user --quiet piper-tts numpy pillow 2>/dev/null || python3 -m pip install --quiet --break-system-packages piper-tts numpy pillow
+
+echo "== Narrator voice (Piper en_US-ryan-high)"
+mkdir -p voices
+for f in en_US-ryan-high.onnx en_US-ryan-high.onnx.json; do
+  [ -s "voices/$f" ] || curl -L --fail -o "voices/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/$f"
+done
+
+echo "== Smoke test: render one frame"
+(cd template && node render.js render ../test-frame 300 1)
+echo "OK. Look at test-frame/f0300.jpg — you should see the ship's hold with a caption."
