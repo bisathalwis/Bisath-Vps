@@ -4,6 +4,8 @@
 - Published: 2026-10-26 · Views: 634K (lowest in set) · Length: 78s
 - Source: vidIQ AI watch-through (not literal frame-by-frame)
 
+> **Correction:** the real video has **no hard cuts** and no fixed shot types. It is one continuous, dynamic camera flow, and every scene change is a camera move (fly-through, whip pan, crane, orbit, or following an object). Read each row below as a **beat along that continuous path**. Where a row says "hard cut", "smash cut" or "match cut", the real transition is a camera-movement transition. See README §5–6.
+
 ## Shot-by-shot
 
 | Timestamp | Shot | Angle | Movement & easing | Transition out / motivation |

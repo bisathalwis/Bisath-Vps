@@ -25,7 +25,7 @@ This covers 14 of the channel's latest 20 shorts (published Oct 26 to Nov 20, 20
 | 15 | Every Memory Has a Price | 634K | 78s | 27 | 2.86s | [15](15-every-memory-has-a-price.md) |
 | 16–20 | Winning Tickets · Grave Bell · Cashiers Lottery · Job Nobody Wants in Japan · Burglar Who Only Moved Furniture | | | | | *not analysed (out of vidIQ credits)* |
 
-**Across the 13 complete analyses:** about 24.5 shots per video, and an average shot length (ASL) of about **2.7s**. The fastest is #06 at 1.78s and the slowest is #14 at 4.05s. Almost every video runs 56–67s.
+**Across the 13 complete analyses:** about 24.5 "shots" per video, and an average length of about **2.7s**. These are really **beats within one continuous camera move**, not separate shots (see section 5). The fastest is #06 at 1.78s and the slowest is #14 at 4.05s. Almost every video runs 56–67s.
 
 ---
 
@@ -66,23 +66,37 @@ Titles use one of three templates: **"Why X …"**, **"How X …"**, or **"The [
 - Common views: **cross-sections** (tunnels, soil, vaults), **wide aerial establishing shots** showing scale ("10,000 samurai"), and **macro inserts** of the mechanism.
 - Night, rain and storm scenes are used as the mid-video "tension" act.
 
-## 5. Camera language
+## 5. Camera language: one continuous, flowing camera
 
-- **The push-in is the default move.** Almost every shot has a slow push-in. Emphasis comes from a **fast push-in or snap zoom**, sometimes with bounce easing.
-- **Big moves are kept for scale and action:** a fast crane or pull-out reveals an army, a town or a wall; side-scrolling lateral tracks follow running or rolling objects; chase or dolly cams follow vehicles, bullets, carts and dynamite; orbits are used around a hero prop or a 3D diagram.
-- **POV shots:** dashboard views, roller-coaster drops, looking down a gun barrel, through a magnifying glass, or through binoculars with a vignette.
-- **Camera shake on every impact:** crashes, explosions, slaps, screams, gunshots.
-- **Dutch angles and low angles** for tension and authority. **Top-down** for prop inserts such as chips, gold flakes, a soup bowl or a passbook.
+> **Correction from watching the videos:** vidIQ's AI described these shorts as sequences of hard-cut "shots". They aren't. **There are no hard cuts and no fixed shot types.** The whole video plays as **one smooth, unbroken camera flow**, and every scene change happens *through* a camera move. Read the "shots" and timestamps in the per-video files as **beats or waypoints along one continuous camera path**, not as separate shots.
 
-## 6. Transitions
+- **The camera never stops.** It is always moving, easing from one move into the next with no static holds. Framing changes continuously, sliding from wide to close-up to aerial within a single move instead of being set per shot.
+- **Dynamic, energetic moves:** fast fly-throughs, swooping cranes, sweeping orbits around characters and props, aggressive push-ins that slow at the end, fast pull-backs that reveal scale, and lateral tracks that race alongside moving objects.
+- **The camera follows the action and hands off between subjects:** it rides with a bullet, a mine cart, an oil stream, dynamite or a car, and whatever it follows leads it into the next scene.
+- **Scale changes in one move:** pushing from a character's face out to an aerial view of an army or town, or diving from a wide shot down into a macro of the mechanism.
+- **POV moments are flown into, not cut to:** the camera pushes into the dashboard, the coaster seat, the gun barrel, the magnifying glass or the binoculars.
+- **Camera shake on impacts** (crashes, explosions, slaps, gunshots) is added on top of the move without breaking the flow.
+- **Angles shift as the camera travels:** low and Dutch angles for tension and authority, top-down as it passes over props.
 
-- **About 85% are hard cuts**, made on narration beats or action.
-- **Match cuts** link scenes in space: tunnel → vault, poor side → rich side, bullet → holster.
-- **Smash cuts and white-flash cuts** for time jumps ("next morning") and punchlines.
-- **Zoom-through cuts** take the viewer into an eye, pupil, puddle or polaroid when moving into a metaphor or memory, then a **match zoom-out** brings them back.
-- **Whip pans and whip tilts** follow motion: an oil stream, a track expanding, a thrown rock.
-- **Iris or telescope wipes** for binocular POVs.
-- **Cross-dissolves are rare.** They appear mostly in the mystery or drama videos (#13, #15).
+## 6. Transitions: the camera move is the transition
+
+Each scene flows into the next through one of these camera techniques; none of them is a cut:
+
+- **Push-through or fly-through:** the camera flies into or through an object (a wall, a hole, a doorway, a window, an eye, a puddle, a polaroid, the glass of a gauge) and comes out in the next scene. It is used for metaphors, memories and changes of location.
+- **Whip pan or whip tilt:** a fast swing with motion blur that lands on the next scene. It is often motivated by motion such as an oil stream, a thrown rock or the track stretching out.
+- **Follow-the-object hand-off:** the camera tracks a moving object (bullet, cart, dynamite, car, rolling bomb) and that object carries it into the next place.
+- **Crane or rise and descend:** the camera rises into the sky or an aerial view, then drops down into a new location or time of day (day to night, "next morning").
+- **Orbit reveal:** the camera circles a character or prop, and the background behind it becomes the next scene as it comes around.
+- **Pull-out or zoom-out reveal:** the camera pulls back from a close-up to reveal a new context, such as a cross-section, the other side of a wall, or the full scale.
+- **Dive-in and dive-out:** a continuous zoom into a macro or diagram for the explanation, then back out to the story.
+- **Match moves:** the camera keeps one continuous motion while the scene changes underneath it (tunnel → vault, poor side → rich side).
+
+## 6b. Making this flow (production notes)
+
+- In 3D, build it as **one long camera path**, or as several paths joined with **matched velocity and direction** at each hand-off, so the motion never jerks or stops.
+- Hide each scene change inside a move: motion blur on whips, a dark or solid object filling the frame on a push-through, or sky or ground filling the frame on a crane move.
+- Use **ease-in and ease-out curves** on every move. Speed is the tool: fast moves give energy and transitions, slower drifts give the explanation beats, but the camera never fully stops.
+- Time the moves to the narration: the camera arrives at each beat as the narrator says the key word.
 
 ## 7. Lighting
 
@@ -109,13 +123,16 @@ Titles use one of three templates: **"Why X …"**, **"How X …"**, or **"The [
 
 - **Narrator:** an upbeat, conversational American male storyteller at about **3.2–4.0 words per second**. The emotional piece (#15) drops to about 2.5–3.0 words per second with a deeper, calmer voice.
 - **Music matches the era:** banjo and acoustic for the West, pizzicato for comedy, ragtime for the 1920s, orchestral and percussion for samurai, synth arpeggios for mystery. It builds toward the climax and **drops out for comic or dramatic hits**.
-- **Foley is timed to every cut and action:** impacts, cash drops, metal clangs, fuse hiss, slide-whistle and cartoon stingers on punchlines, and a sub-bass explosion at the payoff.
+- **Foley is timed to every camera move and action:** whooshes on whip pans and fly-throughs, impacts, cash drops, metal clangs, fuse hiss, slide-whistle and cartoon stingers on punchlines, and a sub-bass explosion at the payoff.
 
-## 11. Shot-length rhythm
+## 11. Movement rhythm
 
-- Action beats use 0.8–1.5s shots. Ordinary narrative uses 2–3s. **Explanation and diagram shots run 4–7.6s**, the longest in each video.
-- The first 5 seconds usually contain 3–5 cuts.
-- The final payoff shot is held a little longer (3–7s) for the reaction or the explosion.
+Since there are no cuts, the pace comes from **how fast the camera moves and how often it changes direction**, not from shot length. The beat timings vidIQ reported as "shots" show the rhythm:
+
+- **Fast, high-energy moves (about 1–1.5s per beat):** the hook and action moments. The first 5 seconds pass through 3–5 locations or subjects.
+- **Medium flow (about 2–3s per beat):** ordinary narration.
+- **Slow drifts and orbits (about 4–7s):** the explanation or diagram section, and the final payoff, so viewers have time to take it in.
+- On average the camera reaches a new subject or framing about every **2.7s**, which is about 25 beats in a 60–65s video.
 
 ## 12. Checklist for making your own
 
@@ -123,7 +140,7 @@ Titles use one of three templates: **"Why X …"**, **"How X …"**, or **"The [
 2. Cast the hero (deadpan worker), the authority figure who doubts them, and the smug rival who gets destroyed.
 3. Choose one era, one palette and one hero prop.
 4. Build 3D sets and draw 2D stick puppets with hat-based character design.
-5. Use about 25 shots in 60–65s, with an average of about 2.7s. Push-in on everything, add shake on impacts, and use hard cuts.
-6. Put the "why" at 40–55s as a macro, cross-section or metaphor shot, held for 4–7s.
+5. Plan **one continuous camera path** of 60–65s with about 25 beats (a new subject roughly every 2.7s). **Don't use hard cuts.** Every scene change is a camera move: a fly-through, whip pan, crane, orbit reveal, or following a moving object. Keep the camera moving dynamically, and add shake on impacts.
+6. Put the "why" at 40–55s as a dive into a macro, cross-section or metaphor, with slower drifting for 4–7s, then fly back out.
 7. End on an explosion or destruction with the hero calm in the foreground, or loop back to the first shot.
 8. Add word-by-word white/black captions in the lower third, a fast narrator, an era-specific music bed, and foley on every cut.
