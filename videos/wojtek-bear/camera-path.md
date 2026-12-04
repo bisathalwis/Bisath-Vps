@@ -63,4 +63,4 @@ One continuous camera through three worlds. There are no cuts. The two kinds of 
 - The thrown beret in the last beat is a visual flourish. The narration makes no claim about it.
 - The "WOJTEK" plaque at the zoo is set dressing.
 
-**Next stage (after approval):** music and sound effects, the full 60 fps-smoothed render at 30 fps, and `publish.md`.
+**Next stage (after approval):** music and sound effects, the full motion-blurred render, and `publish.md`.
