@@ -1,5 +1,7 @@
 # Stage 2: voice-over (approved: option B, Chatterbox)
 
+**Hook update:** n1 was re-recorded as "This bear was a real corporal in World War Two, and how he joined is ridiculous." The take is the best of six Chatterbox seeds (seed 5): every word correct, 8.5 semitones of pitch range, "corporal" at 1.58 s. The other lines keep their times. `hook-preview.mp4` shows the first 5.5 s with the snare hit and salute whoosh.
+
 The Chatterbox takes are now the build voice (`build/audio/vo/`); the Kokoro takes are kept in `build/audio/vo_kokoro/`. The timing in `build/events.json` is the Chatterbox timing.
 
 **Runtime:** 59.5 s.
@@ -33,7 +35,7 @@ For Chatterbox, each line is the best of several takes. "Edinburgh" is respelled
 
 | # | Start (s) | Length (s) | Speaker | Mood | Line |
 |---|---|---|---|---|---|
-| 01 |  0.00 | 5.33 | Narrator | sly | This bear was a real corporal in World War Two, and how he joined is ridiculous. |
+| 01 |  0.00 | 4.89 | Narrator | sly | This bear was a real corporal in World War Two, and how he joined is ridiculous. |
 | 02 |  5.54 | 5.22 | Narrator | neutral | In 1942, Polish soldiers in Iran bought an orphaned bear cub from a young boy. |
 | 03 | 10.95 | 4.97 | Narrator | warm | They named him Wojtek and fed him milk from a vodka bottle. He grew, and grew, and grew. |
 | 04 | 16.12 | 4.01 | Narrator | amused | He wrestled with the soldiers, drank their beer, and even ate their cigarettes. |
