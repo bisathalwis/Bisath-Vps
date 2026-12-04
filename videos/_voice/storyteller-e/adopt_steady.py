@@ -10,10 +10,14 @@ from pathlib import Path
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 B, T, TAG = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]; DRY = '--dry' in sys.argv
-VO = B / 'audio' / 'vo'; src = json.loads((B / 'lines.src.json').read_text()); L = json.loads((VO / 'lines.json').read_text())
-ev = json.loads((B / 'events.json').read_text()); starts = ev['vo']; order = sorted(starts, key=starts.get)
+VO = B / 'audio' / 'vo'; src = json.loads((B / 'lines.src.json').read_text())
+L = json.loads((VO / 'lines.json').read_text()) if (VO / 'lines.json').exists() else {}
+EVP = B / 'events.json'; NEW = not EVP.exists()   # a new video: no camera timing yet, so no slots (tempo 1.0)
+ev = json.loads(EVP.read_text()) if not NEW else {'vo': {k: float(i) for i, k in enumerate(src)}, 'scene_end': 1e9}
+starts = ev['vo']; order = sorted(starts, key=starts.get)
 asr = WhisperModel("base.en", device="cpu", compute_type="int8")
 ALIAS = {'voitek': 'wojtek', 'voytek': 'wojtek', 'vojtek': 'wojtek', 'voitec': 'wojtek', 'boytek': 'wojtek', 'voightech': 'wojtek', 'voightec': 'wojtek', 'voytec': 'wojtek', 'voitech': 'wojtek', 'voytech': 'wojtek', 'wojciech': 'wojtek', 'edinburra': 'edinburgh', 'two': '2', 'ii': '2'}
+if (B / 'aliases.json').exists(): ALIAS.update(json.loads((B / 'aliases.json').read_text()))  # per-video name variants heard by speech-to-text
 def norm(t): return [ALIAS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('-', ' ')).split()]
 
 def analyse(y, sr):
@@ -95,16 +99,17 @@ def trim_tail(y, sr, text, ws):
         end = int((ws[n-1].end + 0.12)*sr); y = y[:end].copy(); f = int(0.04*sr); y[-f:] *= np.linspace(1, 0, f)
     return y
 
-narr = [k for k in order if src[k][0] == 'storyteller_c']
+narr = [k for k in order if glob.glob(str(T / f'{k}_{TAG}*.wav'))]   # narrator AND character lines that have takes
+is_n = lambda k: src[k][0] == 'storyteller_c'
 cands = {}
 for k in narr:
-    i = order.index(k); slot = (starts[order[i+1]] if i + 1 < len(order) else ev['scene_end']) - starts[k] - 0.12
+    i = order.index(k); slot = 1e9 if NEW else (starts[order[i+1]] if i + 1 < len(order) else ev['scene_end']) - starts[k] - 0.12
     for f in sorted(glob.glob(str(T / f'{k}_{TAG}*.wav'))):
         y, sr = sf.read(f); y = y if y.ndim == 1 else y.mean(1)
         ws = transcribe(y, sr); a = analyse(y, sr)
-        a.update(f=f, ok=norm(' '.join(w.word for w in ws)) == norm(src[k][1]), dur=len(y)/sr, tempo=max(1.0, len(y)/sr/slot), slot=slot)
+        a.update(f=f, ok=''.join(norm(' '.join(w.word for w in ws))) == ''.join(norm(src[k][1])), dur=len(y)/sr, tempo=max(1.0, len(y)/sr/slot), slot=slot)
         cands.setdefault(k, []).append(a)
-allc = [c for v in cands.values() for c in v if c['ok'] and c['clip'] == 0]
+allc = [c for k, v in cands.items() if is_n(k) for c in v if c['ok'] and c['clip'] == 0]
 CEN, PIT = np.median([c['cen'] for c in allc]), np.median([c['pitch'] for c in allc])
 PIT = 180  # one fixed narrator pitch for every line: the voice never 'changes' between lines
 print(f'narration targets: centroid {CEN:.0f} Hz, pitch {PIT:.0f} Hz')
@@ -112,9 +117,9 @@ chosen = {}
 for k in narr:
     best = None
     for c in cands.get(k, []):
-        shift = 12*np.log2(PIT/c['pitch']); nudge = float(np.clip(shift, -2.5, 2.5))
+        shift = 12*np.log2(PIT/c['pitch']) if is_n(k) else 0.0; nudge = float(np.clip(shift, -2.5, 2.5))
         good = c['ok'] and c['clip'] == 0 and c['tempo'] <= 1.18 and abs(shift) <= 3
-        tone = np.exp(-3*abs(c['cen']-CEN)/CEN) * np.exp(-0.5*abs(shift - nudge))
+        tone = np.exp(-3*abs(c['cen']-CEN)/CEN) * np.exp(-0.5*abs(shift - nudge)) if is_n(k) else 1.0
         score = c['move']*min(c['rng'], 11) / (1 + 0.3*c['cracks']/c['dur'] * 4 + 0.15*c['crackle']/c['dur'] * 4) * tone / c['tempo']**4
         print(f"  {Path(c['f']).name:28s} {'OK ' if c['ok'] else 'BAD'} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} tempo {c['tempo']:.3f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{'' if good else '  (rejected)'}")
         if good and (best is None or score > best[0]): best = (score, c, nudge)
@@ -140,6 +145,12 @@ for k, (y, sr, lv) in levels.items():
     sf.write(VO / f'{k}.wav', y, sr, subtype='PCM_24')
     ws = transcribe(y, sr)
     hop = sr // 60; rms = np.sqrt(np.convolve(y**2, np.ones(hop)/hop, 'same')[::hop])
-    L[k].update(text=src[k][1], duration=round(len(y)/sr, 3), words=script_times(src[k][1], ws),
+    L.setdefault(k, {}).update(voice=src[k][0], engine='chatterbox', mood=src[k][2].get('mood', 'neutral'), gain_db=0, text=src[k][1], duration=round(len(y)/sr, 3), words=script_times(src[k][1], ws),
                 env=[round(float(e), 2) for e in np.clip(rms/max(1e-9, np.percentile(rms, 95)), 0, 1)])
+L = {k: L[k] for k in src if k in L}
 (VO / 'lines.json').write_text(json.dumps(L, indent=1)); print('lines.json updated')
+if NEW:  # first timing for a new video: lines back to back, 0.17 s apart (the animation is then built to these times)
+    t, vo = 0.0, {}
+    for k in src:
+        vo[k] = round(t, 2); t += L[k]['duration'] + 0.17
+    EVP.write_text(json.dumps({'vo': vo, 'captioned': list(src), 'scene_end': round(t + 0.03, 2), 'loop': True}, indent=1)); print('events.json written', vo)

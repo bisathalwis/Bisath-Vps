@@ -15,9 +15,12 @@ temp = float(sys.argv[7]) if len(sys.argv) > 7 else 0.8
 src = json.loads((B / "lines.src.json").read_text())
 vo = B / "audio" / "vo"
 import os
-refs = {"storyteller_c": O.parent / "cbxout" / os.environ.get("CBX_REF", "ref_narrator.wav"), "bm_fable": vo / "off.wav", "am_puck": vo / "sgt.wav"}
+NARR_REF = O.parent / "cbxout" / os.environ.get("CBX_REF", "ref_narrator.wav")  # an absolute CBX_REF path wins
+def ref_for(k, voice):
+    """narrator: the Storyteller E reference; a character: its own Kokoro take audio/vo/<key>.wav (voice.py) as timbre."""
+    return NARR_REF if voice == "storyteller_c" else vo / f"{k}.wav"
 MOOD = {"sly": 0.0, "warm": -0.1, "amused": 0.1, "proud": 0.15, "deadpan": -0.3, "neutral": 0.0, "excited": 0.2}
-RESPELL = {"Edinburgh": "Edinburra"}
+RESPELL = json.loads(os.environ.get("CBX_RESPELL", "{}"))  # e.g. {"Edinburgh": "Edinburra"}; or use {"say": ...} per line
 m = ChatterboxTTS.from_pretrained(device="cpu")
 
 
@@ -37,7 +40,7 @@ for k in keys:
         torch.manual_seed(sd)
         out = []
         for i, p in enumerate(parts):
-            w = m.generate(p, audio_prompt_path=str(refs[voice]), exaggeration=ex, cfg_weight=cfg if voice == "storyteller_c" else 0.5, temperature=temp)
+            w = m.generate(p, audio_prompt_path=str(ref_for(k, voice)), exaggeration=ex, cfg_weight=cfg if voice == "storyteller_c" else 0.5, temperature=temp)
             out.append(trim(w.squeeze(0).numpy(), m.sr))
             if i + 1 < len(parts):
                 out.append(np.zeros(int(0.26 * m.sr)))

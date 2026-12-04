@@ -15,6 +15,13 @@ Run these from the video's `build/` folder. In `lines.src.json`, the narrator li
 - `neutral`
 - `excited`
 
+### 0. A new video (no camera timing yet)
+
+- **Characters:** first voice them with Kokoro: `python3 voice.py <kokoro.onnx> <voices.bin> kid,inv`. `cbx_voice3.py` then uses each Kokoro take (`audio/vo/<key>.wav`) as that character's timbre reference.
+- **Name variants:** put the names that speech-to-text mishears in `build/aliases.json`, for example `{"hwang": "huang", "kooda": "cuda"}`. Both `adopt_steady.py` and `voice_qa.py` read it.
+- **Spoken text:** respell for the voice with `{"say": ...}`. Don't write dotted abbreviations right before a `...` beat (write "Open AI..." and not "Open A.I...."), because the beat splitter cuts on three dots.
+- **Timing:** with no `events.json`, `adopt_steady.py` keeps the takes' natural speed. It then writes `events.json` with the lines back to back, 0.17 s apart, and the animation is built to those times.
+
 ### 1. Five takes per line
 
 The model loads in about 50 s, then each take needs about 1 minute on CPU. `HF_HUB_OFFLINE=1` is required, because the online load hangs.

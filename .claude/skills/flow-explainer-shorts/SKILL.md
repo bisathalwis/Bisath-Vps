@@ -130,12 +130,16 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - "ChatGPT, Claude, Gemini and Grok Ran Towns" (1.3M);
 - "How Facebook will win the AI race?" (1.2M).
 
+**Make it OUR OWN (the user's standing rule): take the idea, never copy the reference.**
+- Don't reuse its lines, catchphrases or re-hooks, such as "secret master plan", "Still not enough?" or "not even halfway".
+- Don't reuse its look (white low-poly), its music, or its title wording.
+- Write fresh lines in our voice. Use our 2.5D puppets, colourful 3D worlds, butter-smooth camera, word captions, top title card and Storyteller E.
+
 **The engine is a chain of needs, in the second person.**
-- **Open with the viewer in the hero's shoes and a problem.** "You're Elon Musk, the richest man alive... and you're LOSING the AI race." End with "But they don't know your secret master plan."
-- **Every beat follows "Now you need X. So you build/buy Y."** Each Y is a real company, product or move, and each one creates the next need. The camera flies from one to the next: no cuts, and each new piece joins one growing world map.
-- **Escalate in scale:** company, then country, then planet, then space (the Moon, a Dyson swarm, Mars).
-- **Mid-video re-hooks:** "Still not enough?", "And you're not even halfway.", "Then you hit a wall."
-- **End with a twist that loops** into the hook: "...because you already own the Earth."
+- **Open with the viewer in the hero's shoes,** with a paradox and the payoff word last. For example: "You're Jensen Huang. You sell chips for video games... and you're about to win the AI race."
+- **Each beat is a real problem plus the real move that solves it.** Each move creates the next problem. The camera flies from one to the next with no cuts.
+- **Escalate in scale and time** (a diner booth, then a lab, then the world). Re-hook every 10–15 s with our own lines: a setback, a doubter, or "Then, 2012."
+- **End on a line that loops** straight back into the hook.
 
 **Facts.**
 - Every real step must be true: real dates, real numbers, real company names. Don't retcon. For example, don't say he "started Tesla": Musk invested in and led Tesla, and the founders were Eberhard and Tarpenning.
