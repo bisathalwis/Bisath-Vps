@@ -1,5 +1,6 @@
 """High-energy Chatterbox takes. Same pause rule as v2 ('...' -> 0.30 s), but a much hotter delivery:
 higher exaggeration (more emotion), lower cfg_weight (quicker, livelier pacing), mood offsets on top.
+Output is peak-normalised to -1 dBFS and written as 24-bit, so a hot take can never clip.
 Usage: cbx/bin/python cbx_voice3.py <build dir> <out dir> <keys> <seeds> [exag_base] [cfg] [temp]"""
 import json, re, sys
 from pathlib import Path
@@ -40,5 +41,6 @@ for k in keys:
             out.append(trim(w.squeeze(0).numpy(), m.sr))
             if i + 1 < len(parts):
                 out.append(np.zeros(int(0.26 * m.sr)))
-        sf.write(O / f"{k}_{os.environ.get('CBX_TAG', '')}e{base}_c{cfg}_s{sd}.wav", np.concatenate(out), m.sr)
+        x = np.concatenate(out); x = x / max(1e-9, np.abs(x).max()) * 0.89   # headroom: never clip
+        sf.write(O / f"{k}_{os.environ.get('CBX_TAG', '')}e{base}_c{cfg}_s{sd}.wav", x, m.sr, subtype="PCM_24")
         print(k, base, cfg, sd, flush=True)
