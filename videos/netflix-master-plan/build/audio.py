@@ -1,4 +1,8 @@
-"""Music + SFX (numpy) mixed with the Storyteller E narration, for "Netflix's Master Plan" (75.8 s, loops).
+"""Music + SFX (numpy) mixed with the Storyteller E narration, for "Netflix's Master Plan" v2 (81.0 s, loops).
+
+v2: a 5.22 s cold open in the 2000 boardroom. Story cues below stay in STORY time (buffers of the story length) and are
+placed CO s later; the boardroom cold open + ending is ONE continuous cue (loop time c = -3.14 .. CO) split across the
+end and the start of the video, so the loop is seamless.
 
 One theme (A minor rising to C major) on a soft felt piano, a new colour per world: plaza = pedalled arpeggio,
 1997 town = playful staccato, 1998 office = bright arpeggio, video store = grumpy staccato then relief,
@@ -20,7 +24,10 @@ import soundfile as sf
 SR = 48000
 HERE = Path(__file__).parent
 EVENTS = json.loads((HERE / "events.json").read_text())
-DUR = float(EVENTS["scene_end"])
+CO = float(EVENTS.get("cold", 0.0))           # the cold open (scene time 0..CO)
+DUR_F = float(EVENTS["scene_end"])            # the whole video
+NF = int(round(SR * DUR_F))
+DUR = DUR_F - CO                              # the story (story time 0..DUR)
 N = int(SR * DUR)
 V = EVENTS["vo"]
 rng = np.random.default_rng(11)
@@ -365,8 +372,6 @@ place(music, chord([33, 45, 57, 64, 69, 72, 76], 2.2, 0.66), 67.54, 0.34)       
 # J. Oregon: gentle music box over a warm pad
 music += pad(J[10] + 0.05, J[11], 0.9) * win(J[10], J[11], 0.3)
 music += groove(J[10] + 0.1, J[11], "music_box", 0.9, drums=False) * win(J[10], J[11], 0.1)
-# A. the ending: the hook's arpeggio again (loop)
-music += groove(J[11] + 0.05, DUR + 1, "piano", 0.9) * win(J[11], DUR + 2, 0.05)
 
 # ----------------------------------------------------------------- SFX (cues mirror lib/world.js); no claps, nothing harsh
 sfx = np.zeros(N)
@@ -395,9 +400,8 @@ def soft_hit(at, g=0.3):       # a soft, low "no" thud (instead of a buzzer)
 
 
 # A. the plaza (hook + ending): air, the envelope's glint, the whip up, pins popping
-sfx += air * 0.05 * (win(-1, J[0], 0.1) + win(J[11], DUR + 1, 0.2))
+sfx += air * 0.05 * win(-1, J[0], 0.1)
 place(sfx, sparkle(0.7, 86), 0.05, 0.3)
-place(sfx, sparkle(0.7, 86), DUR - 0.75, 0.22)                                 # the loop: same glint just before frame 1
 place(sfx, whoosh(0.9, 0.55, 250, 1800), 3.0, 0.35)                            # whip up to the sign
 for i in range(22):
     place(sfx, blip(79 + (i % 5) * 2, 0.04), 3.6 + i * 0.065, 0.03)           # the pins pop in
@@ -519,6 +523,32 @@ for at in [69.2, 70.4, 71.6]:
 sfx += tone(120, DUR) * 0.006 * win(70.4, J[11], 0.3)
 place(sfx, whoosh(0.8, 0.8, 400, 3000), J[11] - 0.7, 0.35)
 
+# ----------------------------------------------------------------- the boardroom loop cue (cold open + ending)
+# loop time c = u - C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
+C0 = J[11] + CO - DUR_F                       # -3.14: the ending starts at the OPEN-sign flash
+LU = CO - C0                                  # cue length
+U = lambda c: c - C0
+lmus = groove(U(C0) + 0.05, U(1.85), "piano", 0.85) * win(U(C0), U(1.9), 0.08)       # the hook's arpeggio, across the wrap
+place(lmus, chord([45, 57, 64, 69, 72], 1.4, 0.55), U(1.84), 0.26)                   # "$50 million"
+lmus += swell(U(2.0), U(3.5), [57, 60, 64], 0.03)                                    # the pause...
+place(lmus, piano(40, 1.6, 0.5), U(3.54), 0.3)                                       # ...he tries not to laugh
+lmus += groove(U(3.7), U(CO), "stacc", 0.55, drums=False, mel=False, transpose=-1) * win(U(3.65), U(CO), 0.08)
+lsfx = np.zeros(N)
+lsfx += room * 0.025 * win(U(C0), U(CO), 0.25)                                       # quiet boardroom, high up
+place(lsfx, sparkle(0.7, 86), U(C0 + 0.15), 0.25)                                   # the CD envelope glints
+place(lsfx, noiseband(2.2, 600, 2000, 0.15, 0.6), U(-0.8), 0.06)                     # the folder slides across the table
+place(lsfx, S(tick(2000, 0.02), tick(2000, 0.02)), U(3.5), 0.08)                     # a chair creaks as he holds it in
+place(lsfx, whoosh(0.8, 0.8, 400, 3000), U(CO - 0.7), 0.35)                          # into the white flash
+iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
+music_f = np.zeros(NF); sfx_f = np.zeros(NF)
+for buf, story, loop in ((music_f, music, lmus), (sfx_f, sfx, lsfx)):
+    place(buf, story, CO)                                                            # the story, CO s later
+    fo = int(0.25 * SR); buf[NF - iU: NF - iU + fo] *= np.linspace(1, 0, fo); buf[NF - iU + fo:] = 0   # story tails fade in the flash
+    buf[NF - iU:] += loop[: iU]                                                      # c < 0: the end of the video
+    place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                     # c >= 0 (+ its ringing tails): the start
+music, sfx = music_f, sfx_f
+N = NF
+
 # ----------------------------------------------------------------- narration: placed exactly at events.json, never retimed
 vo = np.zeros(N)
 for key, start in V.items():
@@ -566,4 +596,4 @@ rms_vo = np.sqrt(np.mean(vo[np.abs(vo) > 0.02] ** 2))
 mix *= float(sys.argv[2]) if len(sys.argv) > 2 else 0.185 / max(1e-9, rms_vo)
 mix = limiter(mix)
 sf.write(sys.argv[1], np.stack([mix, mix], axis=1), SR, subtype="PCM_16")
-print("wrote", sys.argv[1], f"{N / SR:.2f}s", "music rms", f"{np.sqrt(np.mean((music * 0.5) ** 2)):.4f}", "sfx rms", f"{np.sqrt(np.mean((sfx * 0.45) ** 2)):.4f}", "vo rms", f"{rms_vo:.4f}")
+print("wrote", sys.argv[1], f"{N / SR:.2f}s (cold open {CO:.2f}s)", "music rms", f"{np.sqrt(np.mean((music * 0.5) ** 2)):.4f}", "sfx rms", f"{np.sqrt(np.mean((sfx * 0.45) ** 2)):.4f}", "vo rms", f"{rms_vo:.4f}")
