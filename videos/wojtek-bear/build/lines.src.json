@@ -1,0 +1,94 @@
+{
+ "n1": [
+  "storyteller_c",
+  "This bear was an actual soldier in World War Two... and the reason he joined is ridiculous.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "n2": [
+  "storyteller_c",
+  "In 1942, Polish soldiers in Iran bought an orphaned bear cub from a young boy.",
+  {
+   "say": "In nineteen forty-two, Polish soldiers in Iran bought an orphaned bear cub from a young boy."
+  }
+ ],
+ "n3": [
+  "storyteller_c",
+  "They named him Wojtek and fed him milk from a vodka bottle. He grew, and grew, and grew.",
+  {
+   "mood": "warm",
+   "say": "They named him Voy-tek and fed him milk from a vodka bottle. He grew, and grew, and grew."
+  }
+ ],
+ "n4": [
+  "storyteller_c",
+  "He wrestled with the soldiers, drank their beer, and even ate their cigarettes.",
+  {
+   "mood": "amused"
+  }
+ ],
+ "n5": [
+  "storyteller_c",
+  "Then the army was sent to Italy. But there was one big problem.",
+  {}
+ ],
+ "off": [
+  "bm_fable",
+  "Sorry, chaps. Absolutely no animals on this ship.",
+  {
+   "mood": "deadpan"
+  }
+ ],
+ "n6": [
+  "storyteller_c",
+  "So the soldiers had an idea... they made him a soldier too.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "sgt": [
+  "am_puck",
+  "Private Wojtek, reporting for duty, sir!",
+  {
+   "mood": "proud",
+   "say": "Private Voy-tek, reporting for duty, sir!"
+  }
+ ],
+ "n7": [
+  "storyteller_c",
+  "Then came the Battle of Monte Cassino. Soldiers say Wojtek carried heavy crates of artillery shells, right in the middle of the battle.",
+  {
+   "say": "Then came the Battle of Monte Cassino. Soldiers say Voy-tek carried heavy crates of artillery shells, right in the middle of the battle."
+  }
+ ],
+ "n8": [
+  "storyteller_c",
+  "So they promoted him to corporal... and made him their badge: a bear, carrying a shell.",
+  {
+   "mood": "proud"
+  }
+ ],
+ "n9": [
+  "storyteller_c",
+  "After the war, Corporal Wojtek retired to Edinburgh Zoo.",
+  {
+   "mood": "warm",
+   "say": "After the war, Corporal Voy-tek retired to Edinburgh Zoo."
+  }
+ ],
+ "n10": [
+  "storyteller_c",
+  "His old army friends still came to visit, and tossed him cigarettes, just like old times.",
+  {
+   "mood": "warm"
+  }
+ ],
+ "n11": [
+  "storyteller_c",
+  "Not bad, for a bear who joined the army... just to catch a boat.",
+  {
+   "mood": "sly"
+  }
+ ]
+}

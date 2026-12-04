@@ -1,0 +1,38 @@
+# Stage 2: voice-over (for your approval)
+
+**Runtime:** 59.5 s.
+
+**Retention check:**
+- First word at 0.00 s
+- 3.01 words/s
+- 96 % voice coverage
+- Longest gap 0.21 s
+
+**Gates:** every line passed the speech-to-text word check and `voice_qa`, which checks words, pauses, rushing, pitch, flatness and pace.
+
+**Files** (all in `voice/`):
+- `full.mp3`: the whole voice track, in final timing, with no music yet.
+- `lines/NN-key.mp3`: one file per line. To re-voice a line, name it by its number.
+- `before-after.mp3`: three lines, each read first the old way, then the new way.
+
+**What changed to make it more natural (voice engine v3):**
+- **Whole sentences in one pass.** Before, every sentence was voiced separately and glued together, so each one sounded isolated. Now each line is read in one go, so the intonation flows like a real reader. The only inserted pause is the written "..." beat.
+- **No artificial pitch lifts.** Moods now change only pace and loudness, which removes the slightly processed sound.
+- **New gentle moods:** `warm` and `amused`.
+- **The name:** "Wojtek" is respelled for the voice engine as "Voy-tek", the real Polish pronunciation. The old spelling came out as "Voidek".
+
+| # | Start (s) | Length (s) | Speaker | Mood | Line |
+|---|---|---|---|---|---|
+| 01 |  0.00 | 5.33 | Narrator | sly | This bear was an actual soldier in World War Two... and the reason he joined is ridiculous. |
+| 02 |  5.54 | 5.22 | Narrator | neutral | In 1942, Polish soldiers in Iran bought an orphaned bear cub from a young boy. |
+| 03 | 10.95 | 4.97 | Narrator | warm | They named him Wojtek and fed him milk from a vodka bottle. He grew, and grew, and grew. |
+| 04 | 16.12 | 4.01 | Narrator | amused | He wrestled with the soldiers, drank their beer, and even ate their cigarettes. |
+| 05 | 20.33 | 3.40 | Narrator | neutral | Then the army was sent to Italy. But there was one big problem. |
+| 06 | 23.93 | 3.54 | British officer | deadpan | Sorry, chaps. Absolutely no animals on this ship. |
+| 07 | 27.67 | 3.52 | Narrator | sly | So the soldiers had an idea... they made him a soldier too. |
+| 08 | 31.39 | 2.18 | Sergeant | proud | Private Wojtek, reporting for duty, sir! |
+| 09 | 33.77 | 7.46 | Narrator | neutral | Then came the Battle of Monte Cassino. Soldiers say Wojtek carried heavy crates of artillery shells, right in the middle of the battle. |
+| 10 | 41.44 | 4.60 | Narrator | proud | So they promoted him to corporal... and made him their badge: a bear, carrying a shell. |
+| 11 | 46.24 | 3.52 | Narrator | warm | After the war, Corporal Wojtek retired to Edinburgh Zoo. |
+| 12 | 49.96 | 5.35 | Narrator | warm | His old army friends still came to visit, and tossed him cigarettes, just like old times. |
+| 13 | 55.51 | 3.78 | Narrator | sly | Not bad, for a bear who joined the army... just to catch a boat. |

@@ -28,7 +28,7 @@ Wojtek himself has no lines, just bear grunts and happy huffs as sound effects.
 | 45.1 | Narrator | proud | So they promoted him to corporal... and made him their badge: a bear, carrying a shell. | A stripe is pinned on; the camera flies onto a truck door where the bear-and-shell emblem is painted. |
 | 51.0 | Narrator | warm | After the war, Corporal Wojtek retired to Edinburgh Zoo. | A grey Scottish day; Wojtek in a zoo enclosure, a little older. |
 | 54.3 | Narrator | warm | His old army friends still came to visit, and tossed him cigarettes, just like old times. | Old veterans at the fence wave and toss a cigarette; Wojtek catches it and salutes. |
-| 60.0 | Narrator | sly | Not bad for a bear who joined the army... just to catch a boat. | Close-up of Wojtek saluting, matching the first frame for the loop. |
+| 60.0 | Narrator | sly | Not bad, for a bear who joined the army... just to catch a boat. | Close-up of Wojtek saluting, matching the first frame for the loop. |
 
 **Open loops:**
 1. *"The reason he joined is ridiculous"*: the viewer waits for the reason, which arrives at ~30 s.
