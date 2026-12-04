@@ -19,7 +19,8 @@ NARR_REF = O.parent / "cbxout" / os.environ.get("CBX_REF", "ref_narrator.wav")  
 def ref_for(k, voice):
     """narrator: the Storyteller E reference; a character: its own Kokoro take audio/vo/<key>.wav (voice.py) as timbre."""
     return NARR_REF if voice == "storyteller_c" else vo / f"{k}.wav"
-MOOD = {"sly": 0.0, "warm": -0.1, "amused": 0.1, "proud": 0.15, "deadpan": -0.3, "neutral": 0.0, "excited": 0.2}
+# deadpan was -0.3: it dropped the narrator into a lower register (sounded like a different voice)
+MOOD = {"sly": 0.0, "warm": -0.1, "amused": 0.1, "proud": 0.15, "deadpan": -0.1, "neutral": 0.0, "excited": 0.2}
 RESPELL = json.loads(os.environ.get("CBX_RESPELL", "{}"))  # e.g. {"Edinburgh": "Edinburra"}; or use {"say": ...} per line
 m = ChatterboxTTS.from_pretrained(device="cpu")
 

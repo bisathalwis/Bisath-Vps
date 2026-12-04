@@ -34,10 +34,19 @@ Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon e
     - `README.md`, the exact recipe.
   - Use Chatterbox with `HF_HUB_OFFLINE=1` and `CBX_REF=<abs path>/reference.wav`, exaggeration 0.7 and cfg 0.5.
   - Voice five takes per line: three at temperature 0.8 and two at 0.65.
-  - Pick and process with `adopt_steady.py`. It rewards real intonation and penalises voice cracks and crackle. It also does one rubberband pass, sets one fixed pitch of 180 Hz, levels to a speech RMS of 0.1 with a −1 dBFS limiter, caps silences, trims tails, adds 15 ms fades, and maps caption timings onto the script words.
+  - **NEVER time-stretch or pitch-shift the voice: no rubberband, no atempo, no resampling.** This is the user's standing rule since the Jensen video ("It sounds robotic... do not make that mistake again ever"). Stretching every line to 1.15× and shifting it up to 2.5 semitones made the narrator robotic.
+    - **Pace comes from the script.** Budget about 2.6 words per second of natural Storyteller E speech: 60–65 s is about 160–170 words, including character lines. When the take is too long, cut words or voice more seeds. Never squeeze the audio.
+    - **Steady pitch comes from choosing takes near the narration's natural centre (within 1.5 semitones), never from shifting them.** Voice extra seeds for lines with no take close enough. Narrator moods stay small; deadpan is −0.1, because −0.3 dropped the register.
+  - **Pick with `adopt_steady.py`.** It rewards real intonation and penalises voice cracks and crackle. The only edits it makes:
+    - trims silence at the ends;
+    - shortens inner silences (never speech) to 0.35 s;
+    - cuts a murmur after the last word;
+    - applies one gain (speech RMS 0.1) and a −1 dBFS safety limiter;
+    - adds 10 ms fades;
+    - maps caption timings onto the script words.
   - **Never level the voice hot and squash it with a limiter.** That was the "crackled" voice the user heard. Never save float takes over full scale to 16-bit either.
   - **Gate the voice before showing it:**
-    - `steady.py`: 0 clips, crackle mostly under 10, narrator lines within 165–190 Hz;
+    - `steady.py`: 0 clips, crackle mostly under 10, narrator lines within about 1.5 semitones of each other (natural, never shifted);
     - `voice_qa.py`: every line OK.
 - **Turnaround views (house style since the Wojtek video):** never a single fixed three-quarter drawing.
   - `makePerson` works out the view angle (0 front, 45 three-quarter, 90 profile, 180 back) from the character's yaw and the camera, and passes it to the draw functions as `s.view`.
@@ -167,7 +176,7 @@ Viewers decide to stay or swipe within about the first second (that's stayed-to-
 3. **No dead air.**
    - Voice covers at least 75 % of the runtime.
    - No silent gap is longer than 0.6 s; most are about 0.3 s.
-   - Pace is at least 3.0 words per second.
+   - Pace comes from tight writing and short pauses, never from speeding up the voice. Natural Storyteller E reads about 2.6 words per second, and pauses are capped at 0.35 s.
    - Action that needs time (a hunt, a chase) plays *under* narration, not in silence.
 4. **Re-hook every 10–15 s** with an open loop: "But there was one problem...", "And that's when...", "Then... the cat went to work."
 5. **Short beats padded.** Aim for 45–55 s unless the story truly needs 60. Cut a beat rather than stretch one.
@@ -233,7 +242,7 @@ Make every new video in four stages, and **stop after each one** until the user 
 When asked to make a video, produce these in order (write them as files under `videos/<slug>/` unless the user says otherwise):
 
 1. **`concept.md`** — topic, the real fact/science (verify it's true), title (template above), era, palette, hero prop, cast with hat + colour.
-2. **`script.md`** — narration only, ~190–230 words, hook line first, timed to the story formula. Read-aloud check: ~60–65s at 3.5 wps.
+2. **`script.md`** — narration only, **~160–170 words** (natural Storyteller E reads ~2.6 words per second, and the voice is never sped up), hook line first, timed to the story formula.
 3. **`camera-path.md`** — the core deliverable. A continuous beat sheet, ~22–28 beats (a new subject roughly every 2.7s). For each beat:
    - `time` (start–end), `narration` words landing here
    - `subject / framing` (it drifts, so give start → end framing)
@@ -402,7 +411,7 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] Real, accurate science/history explained at 40–55s via a dive-in visual
 - [ ] Rival destroyed, hero deadpan at the end
 - [ ] Captions 1–2 words, white + black stroke, lower third, synced
-- [ ] 9:16, 60–65s, 30fps, ~190–230 spoken words
+- [ ] 9:16, 60–65s, 30fps, ~160–170 spoken words, natural voice (never stretched or pitch-shifted)
 - [ ] Original story/characters — not a copy of any specific existing video
 - [ ] `publish.md` written: researched keywords, 3 titles, description, tags, hashtags, pinned comment, cover frame, TikTok/Reels captions
 - [ ] (3D builds) `check` is clean: no occluded/off-frame subjects, no lens clipping, no unreachable IK — feet planted, hands on what they hold, nothing floating

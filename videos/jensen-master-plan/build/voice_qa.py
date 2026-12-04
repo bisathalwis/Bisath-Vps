@@ -145,7 +145,7 @@ for key, L in LINES.items():
         rng = 12 * np.log2(np.percentile(f0, 90) / np.percentile(f0, 10))
         if med < 100:
             issues.append(f"PITCH deep ({med:.0f} Hz)")
-        if med > (200 if L["voice"] == "storyteller_c" else 190) and not L["voice"].startswith(("af", "bf")):  # Storyteller E (energetic) lives at 180-198 Hz
+        if med > (225 if L["voice"] == "storyteller_c" else 190) and not L["voice"].startswith(("af", "bf")):  # Storyteller E (energetic, natural, never shifted) lives at about 185-220 Hz
             issues.append(f"PITCH thin ({med:.0f} Hz)")
         if rng < 3.5:
             issues.append(f"FLAT range {rng:.1f} st")
