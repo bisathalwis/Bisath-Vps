@@ -59,6 +59,8 @@ One continuous camera through three worlds. There are no cuts. The two kinds of 
 
 **Characters are 2.5D:** they keep their hand-drawn outlines and flat colours, plus soft rounded shading lit by each world's sun. They are not 3D models.
 
+**Turnaround views:** characters are no longer one fixed three-quarter drawing. Each one has front, three-quarter, side, back three-quarter and back views, picked from the angle between where the character faces and the camera. Features slide smoothly between views as the camera orbits (see `turnaround.jpg`). Backs show the back of the head, hair, ears, a back seam on the uniform, and a tail on the bear. Arms reaching forward hide behind the body. In emotional beats the main characters are cheated toward the camera so their faces stay readable: the bear up to a near-profile, the sergeant and the officer up to three-quarter. Extras, gunners and veterans turn fully away when the camera is behind them.
+
 **Colourful worlds:** each world has its own sky, sun colour and colour grade.
 
 | World | Light | Scenery |

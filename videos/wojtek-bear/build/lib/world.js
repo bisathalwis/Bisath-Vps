@@ -712,7 +712,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       const beretOn = !end || t >= berFly.t0 + berFly.T;
       const saluting = !end || t >= 57.85;
       BEAR.update(t, cp, {
-        pos: ZB, yaw: 0.4, tint,
+        pos: ZB, yaw: 0.4, tint, maxView: 95,
         sit: sitting, beret: beretOn, stripe: true, armBehind: saluting,
         prop: hasCig ? 'cig' : null,
         expr: exprAt(end ? [[0, 'neutral'], [50.9, 'happy'], [53.9, 'laugh'], [55.2, 'happy'], [56.6, 'doubt'], [57.5, 'proud']] : [[0, 'proud'], [3.2, 'sly']], t),
@@ -741,7 +741,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
         const standing = t >= 15.6;
         const wrestle = t > 16.5 && t < 17.85, beer = t > 17.9 && t < 18.95, cig = t > 19.0 && t < 20.4;
         BEAR.update(t, cp, {
-          pos: C, yaw: wrestle ? -1.4 : 1.2, size: sz, sit: !standing, tint,
+          pos: C, yaw: wrestle ? -1.4 : 1.2, maxView: 95, size: sz, sit: !standing, tint,
           prop: t > 12.2 && t < 13.85 ? 'milk' : beer ? 'beer' : cig ? 'cig' : null,
           expr: exprAt([[0, 'neutral'], [9.0, 'happy'], [12.2, 'happy'], [14.0, 'shock'], [14.6, 'happy'], [15.6, 'proud'], [16.5, 'sly'], [17.9, 'happy'], [18.95, 'laugh'], [19.3, 'happy']], t),
           pose: poseAt([[0, 'paws'], [12.2, 'bdrink'], [13.9, 'paws'], [16.5, 'wrestle'], [17.85, 'paws'], [17.95, 'bdrink'], [18.95, 'paws'], [19.05, 'bdrink'], [20.3, 'paws']], t),
@@ -787,19 +787,19 @@ export function buildWorld(renderer, EVENTS, LINES) {
         const beretOn = t >= 31.0;
         const sad = t > 25.9 && t < 30.4;
         BEAR.update(t, cp, {
-          pos: HB, yaw: t < 28.3 ? 0.2 : t < 31.6 ? -1.4 : 0.6, tint, stripe: false, beret: beretOn,
+          pos: HB, yaw: t < 28.3 ? 0.2 : t < 31.6 ? -1.4 : 0.6, maxView: 95, tint, stripe: false, beret: beretOn,
           armBehind: t >= 32.25,
           expr: exprAt([[0, 'happy'], [24.9, 'neutral'], [25.9, 'doubt'], [26.6, 'fear'], [28.4, 'doubt'], [30.4, 'happy'], [32.2, 'proud']], t),
           pose: poseAt([[0, 'paws'], [32.25, 'bsalute']], t),
           leanAdd: sad ? 6 : 0,
         });
         BRIT.update(t, cp, {
-          pos: BRITP, yaw: yawTo(BRITP, HB), tint, prop: 'clipboard', talk: talk('brit', t),
+          pos: BRITP, yaw: yawTo(BRITP, HB), tint, maxView: 80, prop: 'clipboard', talk: talk('brit', t),
           expr: exprAt([[0, 'neutral'], [24.8, 'deadpan'], [28.0, 'smug'], [32.4, 'doubt'], [33.0, 'shock']], t),
           pose: poseAt([[0, 'hold'], [24.6, 'block'], [33.0, 'stand']], t),
         });
         SGT.update(t, cp, {
-          pos: SGTH, yaw: t > 30.2 && t < 31.8 ? yawTo(SGTH, TABLE) : yawTo(SGTH, HB), tint, talk: talk('sgt', t),
+          maxView: 55, pos: SGTH, yaw: t > 30.2 && t < 31.8 ? yawTo(SGTH, TABLE) : yawTo(SGTH, HB), tint, talk: talk('sgt', t),
           expr: exprAt([[0, 'neutral'], [25.9, 'doubt'], [28.9, 'sly'], [30.4, 'smug'], [32.2, 'proud']], t),
           pose: poseAt([[0, 'stand'], [28.9, 'point'], [30.2, 'stampUp'], [30.95, 'stampDown'], [31.6, 'hips'], [32.25, 'salute']], t),
           prop: t > 30.2 && t < 31.6 ? 'stamp' : null,
@@ -835,7 +835,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       const carrying = t < 41.55;
       const walking = t > 37.3 && t < 41.5;
       BEAR.update(t, cp, {
-        pos: bp, yaw: walking ? yawTo(BW0, BW1) : 0.9, tint, beret: true, stripe: t >= 43.25,
+        pos: bp, yaw: walking ? yawTo(BW0, BW1) : 0.9, tint, maxView: 95, beret: true, stripe: t >= 43.25,
         prop: carrying ? 'crate' : null,
         expr: exprAt([[0, 'neutral'], [37.3, 'proud'], [41.0, 'deadpan'], [41.6, 'happy'], [43.25, 'proud']], t),
         pose: poseAt([[0, 'carry'], [41.55, 'paws'], [44.1, 'bsalute']], t),
@@ -846,7 +846,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       const sgOn = t > 41.8;
       const sp = sgOn ? runPos(c3(-1.5, 0, -1.2), SGTC, 41.8, 42.7, t) : c3(-1.5, 0, -1.2);
       SGT.update(t, cp, {
-        visible: sgOn, pos: sp, yaw: yawTo(sp, BW1), tint, talk: 0,
+        visible: sgOn, pos: sp, yaw: yawTo(sp, BW1), tint, maxView: 80, talk: 0,
         expr: exprAt([[0, 'happy'], [42.8, 'proud'], [43.4, 'happy']], t),
         pose: poseAt([[0, 'stand'], [42.7, 'give'], [43.3, 'salute']], t),
         walk: t > 41.8 && t < 42.7 ? { phase: t * 10, amt: 0.8 } : { phase: 0, amt: 0 },

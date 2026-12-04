@@ -113,10 +113,11 @@ export const KINDS = {
   vet2: { body: '#6a5640', dark: '#54442f', pants: '#3a3a40', w: 0.46, hair: '#d9d9d4', cap: 'beret', capCol: '#3f4a2e', stache: true, medals: 'few', old: true },
 };
 
-function limb(g, ax, ay, a1, l1, a2, l2, col, w) {
-  // angles: 0 = straight down, positive rotates toward +x (facing side)
-  const kx = ax + Math.sin(a1) * l1, ky = ay + Math.cos(a1) * l1;
-  const ex2 = kx + Math.sin(a1 + a2) * l2, ey2 = ky + Math.cos(a1 + a2) * l2;
+function limb(g, ax, ay, a1, l1, a2, l2, col, w, fs = 1) {
+  // angles: 0 = straight down, positive rotates toward +x (facing side). fs squashes the sideways reach
+  // (front/back views: a limb pointing "forward" points at or away from the camera, so it looks short)
+  const kx = ax + Math.sin(a1) * l1 * fs, ky = ay + Math.cos(a1) * l1;
+  const ex2 = kx + Math.sin(a1 + a2) * l2 * fs, ey2 = ky + Math.cos(a1 + a2) * l2;
   g.lineCap = 'round'; g.lineJoin = 'round';
   g.strokeStyle = INK; g.lineWidth = w + 12;
   g.beginPath(); g.moveTo(ax, ay); g.lineTo(kx, ky); g.lineTo(ex2, ey2); g.stroke();
@@ -125,6 +126,17 @@ function limb(g, ax, ay, a1, l1, a2, l2, col, w) {
   return [ex2, ey2, a1 + a2];
 }
 const D = Math.PI / 180;
+// ---------------------------------------------------------------- turnaround
+// a = angle (degrees) between where the character faces and the direction to the camera:
+// 0 front, 45 three-quarter (the authored drawing), 90 profile, 135 back three-quarter, 180 back.
+// Every feature is keyed at front / 3/4 / profile and blended smoothly, so an orbiting camera turns the character.
+function viewOf(a = 45) {
+  const b = a <= 90 ? a : 180 - a;   // the back half mirrors the front half's layout
+  const k = (f, q, p) => (b <= 45 ? lerp(f, q, smooth(b / 45)) : lerp(q, p, smooth((b - 45) / 45)));
+  const face = 1 - smooth(clamp01((a - 98) / 24));   // face, buttons, belly patch fade as it turns away
+  const back = smooth(clamp01((a - 100) / 40));      // back of the head (hair, ears) and the bear's tail
+  return { a, b, k, face, back, fs: k(0.32, 1, 1) };
+}
 function circle(g, x, y, r, fill, lw = 7) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } }
 function ellipse(g, x, y, rx, ry, fill, lw = 6, rot = 0) { g.beginPath(); g.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } }
 
@@ -132,6 +144,7 @@ function ellipse(g, x, y, rx, ry, fill, lw = 6, rot = 0) { g.beginPath(); g.elli
 export function drawPerson(g, s) {
   const K = KINDS[s.kind];
   const { e, p, t } = s;
+  const V = viewOf(s.view);
   g.clearRect(0, 0, CW, CH);
   const r = mulberry(Math.floor(t * 30) * 7 + 3);
   const shake = e.shake * 3.2;
@@ -146,24 +159,43 @@ export function drawPerson(g, s) {
   const hipY = GY - legL * 2 + 6 - lift * 0.4 + jy + (s.crouch || 0) * 60;
   const hipX = cx;
   const torsoH = 215 * (1 + br * 0.018), torsoW = K.w * PX * (1 + br * 0.022);
-  const lean = (p.lean + (s.leanAdd || 0)) * D;
+  const lean = (p.lean + (s.leanAdd || 0)) * D * V.k(0.2, 1, 1);
   const shY = hipY - torsoH;
   const shX = hipX + Math.sin(lean) * torsoH;
   // back leg, back arm (shaded)
   const legW = 26;
   const cr = (s.crouch || 0) * 50;
   const kB = Math.max(0, Math.sin(w.phase + Math.PI)) * 45 * w.amt + cr, kF = Math.max(0, Math.sin(w.phase)) * 45 * w.amt + cr;
-  const bk = limb(g, hipX - 10, hipY, (-4 - swing + kB * 0.5) * D, legL, -kB * D, legL, K.pants, legW);
-  ellipse(g, bk[0] + 14, Math.min(GY - 8, bk[1] + 4), K.boots ? 34 : 30, K.boots ? 16 : 13, '#1b1b1b', 5);
-  const fk = limb(g, hipX + 10, hipY, (4 + swing + kF * 0.5) * D, legL, -kF * D, legL, K.pants, legW);
-  ellipse(g, fk[0] + 14, Math.min(GY - 8, fk[1] + 4), K.boots ? 34 : 30, K.boots ? 16 : 13, '#1b1b1b', 5);
+  const hs = V.k(24, 10, 4), toe = V.k(0, 14, 18), shoe = V.k(0.8, 1, 1.1);
+  const bk = limb(g, hipX - hs, hipY, (-4 - swing + kB * 0.5) * D, legL, -kB * D, legL, K.pants, legW, V.fs);
+  ellipse(g, bk[0] + toe, Math.min(GY - 8, bk[1] + 4), (K.boots ? 34 : 30) * shoe, K.boots ? 16 : 13, '#1b1b1b', 5);
+  const fk = limb(g, hipX + hs, hipY, (4 + swing + kF * 0.5) * D, legL, -kF * D, legL, K.pants, legW, V.fs);
+  ellipse(g, fk[0] + toe, Math.min(GY - 8, fk[1] + 4), (K.boots ? 34 : 30) * shoe, K.boots ? 16 : 13, '#1b1b1b', 5);
   const armL = 118, armW = 22;
-  const bArm = limb(g, shX - 8, shY + 22, -p.b[0] * D * -1, armL, p.b[1] * D, armL, K.dark, armW);
+  const sp = V.k(torsoW * 0.36, 0, -6);   // shoulders spread apart when seen from the front or back
+  const bArm = limb(g, shX - 8 - sp, shY + 22, -p.b[0] * D * -1, armL, p.b[1] * D, armL, K.dark, armW, V.fs);
   circle(g, bArm[0], bArm[1], 15, K.bare ? '#c9a07a' : '#e9e9e4', 6);
+  // from behind, an arm reaching forward goes behind the body
+  const armFirst = V.back > 0.5 && p.f[0] > 45;
+  let fArm = null;
+  const frontArm = () => {
+    fArm = limb(g, shX + 8 + sp, shY + 22, p.f[0] * D, armL, p.f[1] * D, armL, K.body === '#eef1f2' ? '#e4e8ea' : K.body, armW, V.fs);
+    if (s.torch) { // flashlight in the front hand, beam along the forearm
+      const a = fArm[2]; const dx = Math.sin(a), dy = Math.cos(a);
+      const grd = g.createLinearGradient(fArm[0], fArm[1], fArm[0] + dx * 240, fArm[1] + dy * 240);
+      grd.addColorStop(0, 'rgba(255,240,170,0.75)'); grd.addColorStop(1, 'rgba(255,240,170,0)');
+      g.fillStyle = grd; g.beginPath(); g.moveTo(fArm[0] + dx * 30, fArm[1] + dy * 30); g.lineTo(fArm[0] + dx * 240 - dy * 70, fArm[1] + dy * 240 + dx * 70); g.lineTo(fArm[0] + dx * 240 + dy * 70, fArm[1] + dy * 240 - dx * 70); g.closePath(); g.fill();
+      g.save(); g.translate(fArm[0], fArm[1]); g.rotate(-a); g.fillStyle = '#333'; g.fillRect(-9, -6, 18, 40); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-9, -6, 18, 40); g.fillStyle = '#fff6c0'; g.fillRect(-11, 30, 22, 8); g.restore();
+    }
+    if (K.chev) { const mx2 = (shX + 8 + sp + fArm[0]) / 2, my2 = (shY + 22 + fArm[1]) / 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(mx2 - 16, my2 - 20 + k * 9); g.lineTo(mx2, my2 - 10 + k * 9); g.lineTo(mx2 + 16, my2 - 20 + k * 9); g.lineWidth = 5; g.strokeStyle = '#e8dcb0'; g.stroke(); } }
+    circle(g, fArm[0], fArm[1], 16, K.bare ? '#d9b08a' : '#f4f4ef', 6);
+    if (s.prop) drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
+  };
+  if (armFirst) frontArm();
   // torso
   g.save();
   g.translate(hipX, hipY); g.rotate(lean);
-  const tw = torsoW, belly = (K.belly || 0) * 22;
+  const tw = torsoW, belly = (K.belly || 0) * 22 * V.k(0.3, 1, 1.1);
   g.beginPath();
   g.moveTo(-tw * 0.42, 0);
   g.bezierCurveTo(-tw * 0.55, -torsoH * 0.5, -tw * 0.5, -torsoH * 0.95, -tw * 0.3, -torsoH);
@@ -171,6 +203,11 @@ export function drawPerson(g, s) {
   g.bezierCurveTo(tw * 0.5 + belly * 0.3, -torsoH * 0.9, tw * 0.55 + belly, -torsoH * 0.35, tw * 0.42, 0);
   g.closePath();
   g.fillStyle = K.body; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  if (K.belt) { g.fillStyle = K.belt; g.fillRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); }
+  if (V.b < 30 && V.back > 0.5) { g.beginPath(); g.moveTo(0, -torsoH + 8); g.lineTo(0, -34); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.stroke(); } // back seam
+  const FA = V.face;
+  g.save(); g.translate(V.k(-tw * 0.25, 0, tw * 0.12), 0); g.globalAlpha = FA;
+  if (FA > 0.01) {
   if (K.coat) { // white coat: skirt, lapels, tie, pocket
     g.beginPath(); g.moveTo(-tw * 0.44, -4); g.lineTo(-tw * 0.5, 70); g.lineTo(tw * 0.5, 70); g.lineTo(tw * 0.44, -4); g.closePath();
     g.fillStyle = K.body; g.fill(); g.stroke();
@@ -179,12 +216,12 @@ export function drawPerson(g, s) {
     g.fillStyle = '#9aa'; g.fillRect(-tw * 0.3, -torsoH * 0.55, 34, 6);
   }
   if (K.vest) { g.beginPath(); g.moveTo(-tw * 0.4, -torsoH * 0.2); g.lineTo(-tw * 0.3, -torsoH * 0.92); g.lineTo(-tw * 0.05, -torsoH * 0.92); g.lineTo(-tw * 0.02, -torsoH * 0.1); g.closePath(); g.fillStyle = K.vest; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
-  if (K.tweed) { g.save(); g.beginPath(); g.rect(-tw * 0.4, -torsoH + 6, tw * 0.8, torsoH - 8); g.clip(); g.globalAlpha = 0.18; g.strokeStyle = '#3a2a18'; g.lineWidth = 2; for (let k = -6; k < 7; k++) { g.beginPath(); g.moveTo(k * 18, 0); g.lineTo(k * 18 + 40, -torsoH); g.stroke(); } g.globalAlpha = 1; g.restore();
+  if (K.tweed) { g.save(); g.beginPath(); g.rect(-tw * 0.4, -torsoH + 6, tw * 0.8, torsoH - 8); g.clip(); g.globalAlpha = 0.18; g.strokeStyle = '#3a2a18'; g.lineWidth = 2; for (let k = -6; k < 7; k++) { g.beginPath(); g.moveTo(k * 18, 0); g.lineTo(k * 18 + 40, -torsoH); g.stroke(); } g.restore(); g.globalAlpha = FA;
     g.beginPath(); g.moveTo(tw * 0.05, -torsoH); g.lineTo(tw * 0.2, -torsoH * 0.5); g.lineTo(tw * 0.08, -10); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
     for (const by of [0.55, 0.35]) circle(g, tw * 0.16, -torsoH * by, 6, '#3a2a18', 3); }
   if (K.bowtie) { g.save(); g.translate(tw * 0.22, -torsoH + 8); g.fillStyle = K.bowtie; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(sd * 26, -14); g.lineTo(sd * 26, 14); g.closePath(); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); } circle(g, 0, 0, 7, K.bowtie, 4); g.restore(); }
-  if (K.grime) { g.globalAlpha = 0.35; g.fillStyle = '#1a1a1a'; for (let k = 0; k < 5; k++) { const q = mulberry(k + 31); g.beginPath(); g.arc((q() - 0.5) * tw * 0.7, -q() * torsoH * 0.8, 10 + q() * 14, 0, 7); g.fill(); } g.globalAlpha = 1; }
-  if (K.belt) { g.fillStyle = K.belt; g.fillRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); g.lineWidth = 4; g.strokeRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); g.fillStyle = '#d8b24a'; g.fillRect(tw * 0.18, -28, 18, 16); }
+  if (K.grime) { g.globalAlpha = 0.35 * FA; g.fillStyle = '#1a1a1a'; for (let k = 0; k < 5; k++) { const q = mulberry(k + 31); g.beginPath(); g.arc((q() - 0.5) * tw * 0.7, -q() * torsoH * 0.8, 10 + q() * 14, 0, 7); g.fill(); } g.globalAlpha = FA; }
+  if (K.belt) { g.fillStyle = '#d8b24a'; g.fillRect(tw * 0.18, -28, 18, 16); g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(tw * 0.18, -28, 18, 16); }
   if (K.medals === 'few') { ['#c03', '#2a6', '#04a'].forEach((c, j) => { g.fillStyle = c; g.fillRect(tw * 0.04 + j * 17, -torsoH * 0.7, 16, 11); g.lineWidth = 2; g.strokeStyle = INK; g.strokeRect(tw * 0.04 + j * 17, -torsoH * 0.7, 16, 11); }); }
   else if (K.medals) {
     const cols = [['#c03', '#fff', '#04a'], ['#2a6', '#fd2', '#c03'], ['#04a', '#c03', '#fd2']];
@@ -192,29 +229,43 @@ export function drawPerson(g, s) {
     g.fillStyle = '#d8b24a'; g.fillRect(-tw * 0.32, -torsoH - 4, tw * 0.62, 10); // shoulder board
   }
   if (K.tie) { g.beginPath(); g.moveTo(tw * 0.18, -torsoH + 4); g.lineTo(tw * 0.25, -torsoH * 0.55); g.lineTo(tw * 0.31, -torsoH + 4); g.closePath(); g.fillStyle = K.tie; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); }
-  if (e.soot > 0) { g.globalAlpha = 0.7 * e.soot; g.fillStyle = '#222'; for (let k = 0; k < 6; k++) { const q = mulberry(k + 11); g.beginPath(); g.arc((q() - 0.5) * tw * 0.8, -q() * torsoH, 12 + q() * 18, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  if (e.soot > 0) { g.globalAlpha = 0.7 * e.soot * FA; g.fillStyle = '#222'; for (let k = 0; k < 6; k++) { const q = mulberry(k + 11); g.beginPath(); g.arc((q() - 0.5) * tw * 0.8, -q() * torsoH, 12 + q() * 18, 0, 7); g.fill(); } g.globalAlpha = FA; }
+  }
+  g.restore(); g.globalAlpha = 1;
   g.restore();
   // head
   const tilt = (s.headTilt || 0) * D + lean * 0.4;
   const hR = 84;
-  const hx = shX + Math.sin(tilt) * 30 + 6, hy = shY - 20 - hR + br * 2.5;
+  const hx = shX + Math.sin(tilt) * 30 + V.k(0, 6, 8), hy = shY - 20 - hR + br * 2.5;
   g.save();
   g.translate(hx, hy); g.rotate(tilt);
   const skin = K.bare ? '#d9b08a' : e.soot > 0.5 ? '#9a9a96' : `rgb(${246},${Math.round(lerp(246, 120, e.red))},${Math.round(lerp(242, 105, e.red))})`;
   // hair (behind)
-  if (K.hair && !K.cap && !K.bald) { ellipse(g, -14, -34, 84, 58, K.hair, 6); }
+  if (K.hair && !K.cap && !K.bald) { ellipse(g, V.k(0, -14, -24), -34, 84, 58, K.hair, 6); }
+  if (V.back > 0.01 && K.hair) { g.globalAlpha = V.back * V.k(1, 0.6, 0); for (const sd of [-1, 1]) ellipse(g, sd * (hR - 2), 10, 15, 22, K.bare ? '#d9b08a' : '#f0e6dc', 5); g.globalAlpha = 1; } // ears from behind
   if (K.bald) { ellipse(g, -70, 2, 26, 34, K.hair, 5); ellipse(g, -40, 34, 22, 20, K.hair, 0); }
   if (K.hair && K.cap === 'side') { ellipse(g, -6, -36, 84, 52, K.hair, 6); }
   circle(g, 0, 0, hR, skin, 7);
-  if (e.soot > 0) { g.globalAlpha = 0.55 * e.soot; g.fillStyle = '#333'; [[-30, 20, 30], [30, -30, 22], [10, 40, 18], [-45, -20, 20]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+  if (V.back > 0.01 && K.hair) { // back of the head: hair (under the cap, or all over for bare heads)
+    g.save(); g.beginPath(); g.arc(0, 0, hR - 3.5, 0, 7); g.clip(); g.globalAlpha = V.back;
+    const bx = V.k(0, -34, -50);
+    if (K.bald) ellipse(g, bx, 40, 80, 34, K.hair, 0);
+    else if (K.cap) ellipse(g, bx, 52, 92, 58, K.hair, 0);
+    else ellipse(g, bx, -18, 100, 92, K.hair, 0);
+    g.restore(); g.globalAlpha = 1; g.beginPath(); g.arc(0, 0, hR, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+  }
+  const fx = V.k(-14, 22, 50); // features shifted toward the facing side (3/4 view)
+  g.globalAlpha = FA;
+  if (FA > 0.01) {
+  if (e.soot > 0) { g.globalAlpha = 0.55 * e.soot * FA; g.fillStyle = '#333'; [[-30, 20, 30], [30, -30, 22], [10, 40, 18], [-45, -20, 20]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }); g.globalAlpha = FA; }
   // eyes
-  const fx = 22; // features shifted toward the facing side (3/4 view)
+  const EYES = [[V.k(-30, 10, 48), V.k(1, 0.92, 1.02), 1, 1], [V.k(30, 62, 76), 1, V.k(1, 1, 0.32), -1]]; // x, size, width, brow side
   const blink = s.blink;
   const open = Math.max(0.04, e.open * (1 - blink));
   const look = [e.lookX * 7, e.lookY * 7];
-  for (const [ox, sc] of [[-12, 0.92], [40, 1]]) {
-    const exx = fx + ox, eyy = -6 - e.browY * 2;
-    const rx = 20 * sc, ry = 25 * sc * Math.min(1.25, Math.max(open, 0.04));
+  for (const [ex0, sc, wk, inner] of EYES) {
+    const exx = ex0, eyy = -6 - e.browY * 2;
+    const rx = 20 * sc * wk, ry = 25 * sc * Math.min(1.25, Math.max(open, 0.04));
     ellipse(g, exx, eyy, rx * (open > 1 ? 1 + (open - 1) * 0.6 : 1), ry, '#fff', 5);
     if (open > 0.12) {
       const pr = 8.5 * e.pupil * sc;
@@ -230,27 +281,26 @@ export function drawPerson(g, s) {
     }
     if (open <= 0.12) { g.beginPath(); g.moveTo(exx - rx, eyy); g.quadraticCurveTo(exx, eyy + 7, exx + rx, eyy); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
     // brow: inner end toward the face centre (between the eyes, x ~ fx+14)
-    const inner = ox < fx - 4 ? 1 : -1; // left eye's inner end is to its right
     const by = eyy - 34 * sc - e.browY * 10 - (open > 1 ? (open - 1) * 20 : 0);
     const tiltB = e.brow * 9; // + = worried (inner up)
     const yIn = by - tiltB, yOut = by + tiltB * 0.4;
-    const xIn = exx + 18 * inner, xOut = exx - 18 * inner;
+    const xIn = exx + 18 * wk * inner, xOut = exx - 18 * wk * inner;
     g.beginPath(); g.moveTo(xOut, yOut); g.lineTo(xIn, yIn);
     g.lineWidth = 9; g.lineCap = 'round'; g.strokeStyle = INK; g.stroke();
   }
-  if (K.glasses === 'round') for (const [ox, sc] of [[-12, 0.92], [40, 1]]) { g.beginPath(); g.arc(fx + ox, -6, 27 * sc, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#3a2a18'; g.stroke(); if (s.glint) { g.globalAlpha = s.glint; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(fx + ox + 8, -16, 8, 14, 0.6, 0, 7); g.fill(); g.globalAlpha = 1; } }
-  if (K.glasses === 'round') { g.beginPath(); g.moveTo(fx + 12, -8); g.lineTo(fx + 15, -8); g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(fx - 38, -8); g.lineTo(-80, -14); g.stroke(); }
-  if (K.glasses === 'monocle') { g.beginPath(); g.arc(fx + 40, -6, 30, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#c9a03a'; g.stroke(); g.beginPath(); g.moveTo(fx + 40, 24); g.quadraticCurveTo(fx + 30, 70, fx - 10, 90); g.lineWidth = 2; g.strokeStyle = '#c9a03a'; g.stroke(); if (e.open > 1.2 && s.monoclePop) { /* popped */ } }
-  if (K.grime) { g.globalAlpha = 0.4; g.fillStyle = '#222'; [[-40, 30, 16], [55, 40, 12], [-20, -50, 10]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+  if (K.glasses === 'round') for (const [ex0, sc, wk] of EYES) { g.beginPath(); g.ellipse(ex0, -6, 27 * sc * wk, 27 * sc, 0, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#3a2a18'; g.stroke(); if (s.glint) { g.globalAlpha = s.glint * FA; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex0 + 8 * wk, -16, 8 * wk, 14, 0.6, 0, 7); g.fill(); g.globalAlpha = FA; } }
+  if (K.glasses === 'round') { const [a0, , w0] = EYES[0], [a1, s1, w1] = EYES[1]; g.beginPath(); g.moveTo(a0 + 27 * 0.92 * w0, -8); g.lineTo(a1 - 27 * s1 * w1, -8); g.lineWidth = 5; g.stroke(); g.beginPath(); g.moveTo(a0 - 27 * 0.92 * w0, -8); g.lineTo(-80, -14); g.stroke(); }
+  if (K.glasses === 'monocle') { g.beginPath(); g.arc(EYES[1][0], -6, 30, 0, Math.PI * 2); g.lineWidth = 5; g.strokeStyle = '#c9a03a'; g.stroke(); g.beginPath(); g.moveTo(EYES[1][0], 24); g.quadraticCurveTo(EYES[1][0] - 10, 70, EYES[1][0] - 50, 90); g.lineWidth = 2; g.strokeStyle = '#c9a03a'; g.stroke(); if (e.open > 1.2 && s.monoclePop) { /* popped */ } }
+  if (K.grime) { g.globalAlpha = 0.4 * FA; g.fillStyle = '#222'; [[-40, 30, 16], [55, 40, 12], [-20, -50, 10]].forEach(([a, b, c]) => { g.beginPath(); g.arc(a, b, c, 0, 7); g.fill(); }); g.globalAlpha = FA; }
   // nose (small)
-  g.beginPath(); g.arc(fx + 20, 18, 8, -0.6, 2.2); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.arc(V.k(2, 42, 80), 18, 8, V.k(-0.2, -0.6, -0.9), V.k(2.6, 2.2, 2.0)); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
   // mouth
   const talk = s.talk || 0;
-  const mo = clamp01(e.mo + talk * 0.75), mw = (e.mw + talk * 0.15) * 62, mc = e.mc;
-  const mx = fx + 16 + e.skew * 6, my = 46;
+  const mo = clamp01(e.mo + talk * 0.75), mw = (e.mw + talk * 0.15) * 62 * V.k(1.1, 1, 0.62), mc = e.mc;
+  const mx = V.k(2, 38, 66) + e.skew * 6, my = 46;
   if (K.stache) {
     // big moustache over the mouth
-    g.save(); g.translate(fx + 18, 32);
+    g.save(); g.translate(V.k(0, 40, 64), 32); g.scale(V.k(1, 1, 0.62), 1);
     for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 22, 0, 28, 13, sd * 0.25 - mc * 0.15 * sd, 0, Math.PI * 2); g.fillStyle = K.stacheCol || '#e8e6e0'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
     g.restore();
   }
@@ -270,20 +320,25 @@ export function drawPerson(g, s) {
     g.beginPath(); g.moveTo(mx - mw / 2, my - mc * 8 - e.skew * 6); g.quadraticCurveTo(mx, my + mc * 12, mx + mw / 2, my - mc * 8 + e.skew * 6); g.lineWidth = 6; g.lineCap = 'round'; g.strokeStyle = INK; g.stroke();
   }
   // blush
-  g.globalAlpha = 0.35; circle(g, fx + 58, 28, 12, '#ff7a7a', 0); g.globalAlpha = 1;
+  g.globalAlpha = 0.35 * FA * V.k(1, 1, 0); circle(g, V.k(54, 80, 84), 28, 12, '#ff7a7a', 0);
+  g.globalAlpha = 0.35 * FA * V.k(1, 0, 0); circle(g, -54, 28, 12, '#ff7a7a', 0); g.globalAlpha = FA;
+  }
+  g.globalAlpha = 1;
   // hats / gear
   if (K.cap === 'peaked') {
     g.save(); g.translate(0, -hR + 18);
     g.beginPath(); g.moveTo(-82, 0); g.quadraticCurveTo(-70, -66, 10, -70); g.quadraticCurveTo(92, -64, 92, -6); g.closePath();
     g.fillStyle = K.body; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
     g.fillStyle = K.capBand || '#3a2a18'; g.fillRect(-80, -12, 168, 16); g.strokeRect(-80, -12, 168, 16);
-    g.beginPath(); g.moveTo(40, 2); g.quadraticCurveTo(98, 0, 118, 16); g.lineTo(60, 14); g.closePath(); g.fillStyle = '#151515'; g.fill(); g.stroke();
-    circle(g, 40, -34, 12, '#e3bd4f', 4);
+    if (FA > 0.01) { g.globalAlpha = FA; g.save(); g.translate(V.k(4, 79, 98), 0); g.scale(V.k(1.9, 1, 1), 1); g.translate(-79, 0);
+      g.beginPath(); g.moveTo(40, 2); g.quadraticCurveTo(98, 0, 118, 16); g.lineTo(60, 14); g.closePath(); g.fillStyle = '#151515'; g.fill(); g.lineWidth = 7 / V.k(1.9, 1, 1); g.stroke(); g.restore();
+      circle(g, V.k(0, 40, 66), -34, 12, '#e3bd4f', 4); g.globalAlpha = 1; }
     if (s.capSmoke) { g.globalAlpha = 0.5; for (let k = 0; k < 4; k++) circle(g, 10 + Math.sin(t * 3 + k) * 12, -90 - ((t * 60 + k * 30) % 120), 14 + k * 4, '#555', 0); g.globalAlpha = 1; }
     g.restore();
   }
   if (K.cap === 'flat') {
-    g.beginPath(); g.moveTo(-86, -hR + 52); g.quadraticCurveTo(-80, -hR - 20, 10, -hR - 22); g.quadraticCurveTo(84, -hR - 18, 96, -hR + 36); g.lineTo(122, -hR + 46); g.quadraticCurveTo(60, -hR + 40, -86, -hR + 52); g.closePath();
+    if (FA > 0.01) { g.globalAlpha = FA; ellipse(g, V.k(0, 104, 112), -hR + 40, V.k(62, 30, 26), 10, K.capCol, 6); g.globalAlpha = 1; } // the peak
+    g.beginPath(); g.moveTo(-86, -hR + 52); g.quadraticCurveTo(-80, -hR - 20, 6, -hR - 22); g.quadraticCurveTo(V.k(80, 84, 84), -hR - 18, V.k(86, 96, 96), -hR + 40); g.quadraticCurveTo(0, -hR + 30, -86, -hR + 52); g.closePath();
     g.fillStyle = K.capCol; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
   }
   if (K.cap === 'helmet') {
@@ -295,7 +350,7 @@ export function drawPerson(g, s) {
     g.save(); g.translate(-6, -hR + 6); g.rotate(-0.12);
     g.beginPath(); g.ellipse(0, 0, 100, 34, 0, Math.PI, 0); g.quadraticCurveTo(108, 10, 60, 14); g.lineTo(-90, 10); g.closePath();
     g.fillStyle = K.capCol; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
-    circle(g, 40, -10, 11, '#d8c07a', 4);
+    if (FA > 0.01) { g.globalAlpha = FA; circle(g, V.k(0, 40, 64), -10, 11, '#d8c07a', 4); g.globalAlpha = 1; }
     g.restore();
   }
   if (K.cap === 'brodie') {
@@ -334,17 +389,7 @@ export function drawPerson(g, s) {
     g.restore(); g.globalAlpha = 1;
   }
   // front arm last (over the torso)
-  const fArm = limb(g, shX + 8, shY + 22, p.f[0] * D, armL, p.f[1] * D, armL, K.body === '#eef1f2' ? '#e4e8ea' : K.body, armW);
-  if (s.torch) { // flashlight in the front hand, beam along the forearm
-    const a = fArm[2]; const dx = Math.sin(a), dy = Math.cos(a);
-    const grd = g.createLinearGradient(fArm[0], fArm[1], fArm[0] + dx * 240, fArm[1] + dy * 240);
-    grd.addColorStop(0, 'rgba(255,240,170,0.75)'); grd.addColorStop(1, 'rgba(255,240,170,0)');
-    g.fillStyle = grd; g.beginPath(); g.moveTo(fArm[0] + dx * 30, fArm[1] + dy * 30); g.lineTo(fArm[0] + dx * 240 - dy * 70, fArm[1] + dy * 240 + dx * 70); g.lineTo(fArm[0] + dx * 240 + dy * 70, fArm[1] + dy * 240 - dx * 70); g.closePath(); g.fill();
-    g.save(); g.translate(fArm[0], fArm[1]); g.rotate(-a); g.fillStyle = '#333'; g.fillRect(-9, -6, 18, 40); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-9, -6, 18, 40); g.fillStyle = '#fff6c0'; g.fillRect(-11, 30, 22, 8); g.restore();
-  }
-  if (K.chev) { const mx2 = (shX + 8 + fArm[0]) / 2, my2 = (shY + 22 + fArm[1]) / 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(mx2 - 16, my2 - 20 + k * 9); g.lineTo(mx2, my2 - 10 + k * 9); g.lineTo(mx2 + 16, my2 - 20 + k * 9); g.lineWidth = 5; g.strokeStyle = '#e8dcb0'; g.stroke(); } }
-  circle(g, fArm[0], fArm[1], 16, K.bare ? '#d9b08a' : '#f4f4ef', 6);
-  if (s.prop) drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
+  if (!armFirst) frontArm();
   return { hand: fArm, backHand: bArm, head: [hx, hy], mirror: [hx + fx + 14, hy - 64] };
 }
 
@@ -381,6 +426,7 @@ export function drawProp(g, prop, x, y, a, t) {
 const FUR = '#6e4b2c', FUR_D = '#553820', FUR_L = '#b08a5e', PAD = '#3a2a1e';
 export function drawBear(g, s) {
   const { e, p, t } = s;
+  const V = viewOf(s.view);
   g.clearRect(0, 0, CW, CH);
   const S = s.size ?? 1;
   const r = mulberry(Math.floor(t * 30) * 7 + 5);
@@ -391,26 +437,50 @@ export function drawBear(g, s) {
   const sit = s.sit ? 1 : 0;
   const hipY = GY - (sit ? 70 : 215) * S - bob;
   const torsoH = (sit ? 300 : 330) * S * (1 + br * 0.02), torsoW = 300 * S * (1 + br * 0.03);
-  const lean = ((p.lean || 0) + (s.leanAdd || 0)) * D * 0.6;
+  const lean = ((p.lean || 0) + (s.leanAdd || 0)) * D * 0.6 * V.k(0.2, 1, 1);
   const shY = hipY - torsoH * 0.86, shX = cx + Math.sin(lean) * torsoH * 0.86;
   const legW = 74 * S, armW = 64 * S, armL = 112 * S;
   // legs
   if (sit) {
-    for (const [ox, col] of [[-30, FUR_D], [30, FUR]]) {
-      const lg = limb(g, cx + ox * S, hipY - 30 * S, 80 * D, 95 * S, 10 * D, 60 * S, col, legW);
-      ellipse(g, lg[0] + 18 * S, lg[1] - 6 * S, 36 * S, 44 * S, FUR, 6); ellipse(g, lg[0] + 26 * S, lg[1] - 6 * S, 20 * S, 26 * S, PAD, 0);
+    const lx = V.k(62, 30, 10), po = V.k(0, 18, 22), pp = V.k(0, 26, 30);
+    for (const [ox, col] of [[-lx, FUR_D], [lx, FUR]]) {
+      const lg = limb(g, cx + ox * S, hipY - 30 * S, 80 * D, 95 * S, 10 * D, 60 * S, col, legW, V.fs);
+      if (V.back > 0.5) { ellipse(g, lg[0] + po * S, lg[1] - 6 * S, 34 * S, 24 * S, FUR_D, 6); continue; }
+      ellipse(g, lg[0] + po * S, lg[1] - 6 * S, 36 * S, 44 * S, FUR, 6); ellipse(g, lg[0] + pp * S, lg[1] - 6 * S, 20 * S, 26 * S, PAD, 0);
     }
   } else {
     const sw = Math.sin(w.phase) * 26 * w.amt;
-    for (const [ox, sg, col] of [[-26, -1, FUR_D], [26, 1, FUR]]) {
+    const lx = V.k(52, 26, 10), toe = V.k(0, 22, 28);
+    for (const [ox, sg, col] of [[-lx, -1, FUR_D], [lx, 1, FUR]]) {
       const kn = Math.max(0, Math.sin(w.phase + (sg < 0 ? Math.PI : 0))) * 30 * w.amt;
-      const lg = limb(g, cx + ox * S, hipY, (sg * sw + kn * 0.5) * D, 110 * S, -kn * D, 100 * S, col, legW);
-      ellipse(g, lg[0] + 22 * S, Math.min(GY - 10, lg[1] + 8 * S), 48 * S, 20 * S, FUR_D, 6);
+      const lg = limb(g, cx + ox * S, hipY, (sg * sw + kn * 0.5) * D, 110 * S, -kn * D, 100 * S, col, legW, V.fs);
+      ellipse(g, lg[0] + toe * S, Math.min(GY - 10, lg[1] + 8 * S), V.k(40, 48, 50) * S, 20 * S, FUR_D, 6);
     }
   }
   // back arm
-  const bArm = limb(g, shX - 30 * S, shY + 40 * S, -p.b[0] * D * -1, armL, p.b[1] * D, armL * 0.95, FUR_D, armW);
-  circle(g, bArm[0], bArm[1], 30 * S, FUR_D, 6);
+  const sp = V.k(torsoW * 0.3, 0, -10 * S);   // shoulders spread apart seen from the front or back
+  const behind = V.back > 0.5;
+  // front view carrying a crate: both arms come down the sides and the paws grip its edges
+  const hold = s.prop === 'crate' ? 1 - smooth((V.b - 18) / 24) : 0;
+  const pf = [lerp(p.f[0], -14, hold), lerp(p.f[1], 40, hold)], pb = [lerp(p.b[0], 14, hold), lerp(p.b[1], -40, hold)];
+  let bArm = null;
+  const backArm = () => { bArm = limb(g, shX - 30 * S - sp, shY + 40 * S, pb[0] * D, armL, pb[1] * D, armL * 0.95, FUR_D, armW, V.fs); circle(g, bArm[0], bArm[1], 30 * S, FUR_D, 6); };
+  const reach = (a) => behind && a > 45;   // from behind, an arm reaching forward is hidden by the body
+  const armsFront = V.b < 35;  // seen from the front (or straight behind) both arms hang outside the body
+  if (!armsFront && !reach(pb[0])) backArm();  // from behind: a crate and forward-reaching arms are hidden by the body
+  const crate = () => {
+    const cxx = shX + V.k(0, 90, 112) * S, cyy = shY + 60 * S;
+    g.save(); g.translate(cxx, cyy); g.rotate(-0.06 * V.k(0, 1, 1)); g.scale(V.k(1.05, 1, 0.7), 1);
+    g.fillStyle = '#9a7a4a'; g.fillRect(-92 * S, -62 * S, 184 * S, 124 * S); g.lineWidth = 7; g.strokeStyle = INK; g.strokeRect(-92 * S, -62 * S, 184 * S, 124 * S);
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 4; for (const y of [-20, 22]) { g.beginPath(); g.moveTo(-90 * S, y * S); g.lineTo(90 * S, y * S); g.stroke(); }
+    g.fillStyle = '#2a2a1a'; g.font = `bold ${Math.round(30 * S)}px sans-serif`; g.textAlign = 'center'; g.fillText('25 PDR', 0, 10 * S);
+    g.restore();
+  };
+  const fArmStart = [shX + 26 * S + sp, shY + 40 * S];
+  let fArmLate = null;
+  const frontArm = () => { fArmLate = limb(g, fArmStart[0], fArmStart[1], pf[0] * D, armL, pf[1] * D, armL * 0.95, FUR, armW, V.fs); };
+  if (behind && s.prop === 'crate') crate();
+  const hideFront = !s.armBehind && reach(pf[0]);
   // torso (a soft egg) + belly patch
   g.save(); g.translate(cx, hipY); g.rotate(lean);
   g.beginPath();
@@ -419,19 +489,20 @@ export function drawBear(g, s) {
   g.bezierCurveTo(torsoW * 0.4, -torsoH, torsoW * 0.62, -torsoH * 0.55, torsoW * 0.52, -torsoH * 0.08);
   g.bezierCurveTo(torsoW * 0.45, torsoH * 0.12, -torsoW * 0.45, torsoH * 0.12, -torsoW * 0.5, -torsoH * 0.1);
   g.closePath(); g.fillStyle = FUR; g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
-  ellipse(g, torsoW * 0.12, -torsoH * 0.38, torsoW * 0.3, torsoH * 0.34, FUR_L, 0);
+  if (V.face > 0.01) { g.globalAlpha = V.face; ellipse(g, torsoW * V.k(0, 0.12, 0.2), -torsoH * 0.38, torsoW * V.k(0.34, 0.3, 0.22), torsoH * 0.34, FUR_L, 0); g.globalAlpha = 1; }
   // fur tufts
   g.strokeStyle = FUR_D; g.lineWidth = 4 * S; for (let k = 0; k < 6; k++) { const q = mulberry(k + 3); const x = (q() - 0.5) * torsoW * 0.7, y = -q() * torsoH * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 * S, y + 14 * S); g.stroke(); }
+  if (V.back > 0.01) { g.globalAlpha = V.back; circle(g, V.k(0, -torsoW * 0.36, -torsoW * 0.46), -torsoH * 0.1, 26 * S, FUR_D, 6); g.globalAlpha = 1; } // tail
   g.restore();
+  if (armsFront) backArm();
   // saluting: the arm goes behind the head, only the paw shows at the brow (reads clearly in 3/4 view)
-  const fArmStart = [shX + 26 * S, shY + 40 * S];
   const hR = 112 * S;
   const tilt = (s.headTilt || 0) * D + lean * 0.5;
-  const hx = shX + 18 * S, hy = shY - hR * 0.62 + br * 2.5;
+  const hx = shX + V.k(0, 18, 26) * S, hy = shY - hR * 0.62 + br * 2.5;
   let fArmEarly = null, armMid = null;
   if (s.armBehind) {
     // elbow out in front of the snout, forearm up behind the head, paw drawn over the brow afterwards
-    const P = [hx + 40 * S, hy - 80 * S], E = [hx + hR + 64 * S, hy + 40 * S];
+    const P = [hx + V.k(38, 40, 30) * S, hy - 80 * S], E = [hx + hR + V.k(36, 64, 44) * S, hy + V.k(56, 40, 40) * S];
     g.lineCap = 'round'; g.lineJoin = 'round';
     for (const [w, c] of [[armW + 12, INK], [armW, FUR]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(fArmStart[0], fArmStart[1]); g.lineTo(E[0], E[1]); g.lineTo(P[0], P[1]); g.stroke(); }
     fArmEarly = [P[0], P[1], Math.PI];
@@ -439,58 +510,62 @@ export function drawBear(g, s) {
   }
   g.save(); g.translate(hx, hy); g.rotate(tilt);
   const fx = 26 * S;
-  for (const ox of [-70, 40]) { circle(g, ox * S, -hR * 0.78, 36 * S, FUR, 7); circle(g, ox * S, -hR * 0.78, 18 * S, FUR_L, 0); }
+  for (const ox of [V.k(-76, -70, -44), V.k(76, 40, -18)]) { circle(g, ox * S, -hR * 0.78, 36 * S, FUR, 7); g.globalAlpha = 1 - V.back; circle(g, ox * S, -hR * 0.78, 18 * S, FUR_L, 0); g.globalAlpha = 1; }
   circle(g, 0, 0, hR, FUR, 8);
+  if (V.back > 0.01) { g.globalAlpha = V.back * 0.6; g.strokeStyle = FUR_D; g.lineWidth = 4 * S; for (let k = 0; k < 5; k++) { const q = mulberry(k + 9); const x = (q() - 0.5) * hR, y = (q() - 0.3) * hR * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 * S, y + 14 * S); g.stroke(); } g.globalAlpha = 1; }
+  const FA = V.face;
   if (s.beret) {
     g.save(); g.translate(-10 * S, -hR * 0.8); g.rotate(-0.18);
     g.beginPath(); g.ellipse(0, 0, 92 * S, 30 * S, 0, Math.PI, 0); g.quadraticCurveTo(98 * S, 10 * S, 50 * S, 12 * S); g.lineTo(-84 * S, 8 * S); g.closePath();
-    g.fillStyle = '#3f4a2e'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); circle(g, 34 * S, -8 * S, 10 * S, '#d8c07a', 4); g.restore();
+    g.fillStyle = '#3f4a2e'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); if (FA > 0.01) { g.globalAlpha = FA; circle(g, V.k(0, 34, 58) * S, -8 * S, 10 * S, '#d8c07a', 4); g.globalAlpha = 1; } g.restore();
   }
   // muzzle
   const talk = s.talk || 0;
   const mo = clamp01(e.mo + talk * 0.8 + (s.huff || 0) * 0.6), mc = e.mc;
-  ellipse(g, fx + 46 * S, 34 * S, 66 * S, 50 * S, FUR_L, 6);
+  g.globalAlpha = FA;
+  if (FA > 0.01) {
+  ellipse(g, V.k(0, 72, 98) * S, V.k(44, 34, 34) * S, V.k(56, 66, 66) * S, V.k(44, 50, 48) * S, FUR_L, 6);
   // eyes
   const open = Math.max(0.04, e.open * (1 - s.blink));
-  for (const [ox, sc] of [[-18, 0.9], [36, 1]]) {
-    const ex = fx + ox * S, ey = -22 * S - e.browY * 2;
-    const rx = 15 * S * sc, ry = 19 * S * sc * Math.min(1.3, open);
+  for (const [ex0, sc, wk, inner] of [[V.k(-40, 8, 50), V.k(1, 0.9, 1), 1, 1], [V.k(40, 62, 72), 1, V.k(1, 1, 0.3), -1]]) {
+    const ex = ex0 * S, ey = V.k(-30, -22, -22) * S - e.browY * 2;
+    const rx = 15 * S * sc * wk, ry = 19 * S * sc * Math.min(1.3, open);
     if (open > 0.15) { ellipse(g, ex, ey, rx, ry, '#fff', 4); circle(g, ex + e.lookX * 5 * S, ey + 2, 8 * S * e.pupil * sc, INK, 0); circle(g, ex + e.lookX * 5 * S + 2, ey - 2, 2.4 * S, '#fff', 0); }
     else { g.beginPath(); g.moveTo(ex - rx, ey); g.quadraticCurveTo(ex, ey + 7 * S, ex + rx, ey); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
-    const by = ey - 28 * S * sc - e.browY * 8, inner = ox < 0 ? 1 : -1, tb = e.brow * 7 * S;
-    g.beginPath(); g.moveTo(ex - 16 * S * inner, by + tb * 0.4); g.lineTo(ex + 16 * S * inner, by - tb); g.lineWidth = 8 * S + 2; g.lineCap = 'round'; g.strokeStyle = '#2a1a10'; g.stroke();
+    const by = ey - 28 * S * sc - e.browY * 8, tb = e.brow * 7 * S;
+    g.beginPath(); g.moveTo(ex - 16 * S * wk * inner, by + tb * 0.4); g.lineTo(ex + 16 * S * wk * inner, by - tb); g.lineWidth = 8 * S + 2; g.lineCap = 'round'; g.strokeStyle = '#2a1a10'; g.stroke();
   }
   // nose + mouth
-  ellipse(g, fx + 96 * S, 18 * S, 20 * S, 14 * S, '#1a1210', 4);
-  circle(g, fx + 92 * S, 13 * S, 4 * S, '#777', 0);
-  const mx = fx + 72 * S, my = 52 * S, mw = 52 * S * (0.6 + e.mw * 0.5);
+  const nx = V.k(0, 122, 146) * S, ny = V.k(24, 18, 16) * S;
+  ellipse(g, nx, ny, V.k(24, 20, 18) * S, V.k(16, 14, 14) * S, '#1a1210', 4);
+  circle(g, nx - 4 * S, ny - 5 * S, 4 * S, '#777', 0);
+  const mx = V.k(0, 98, 124) * S, my = V.k(64, 52, 50) * S, mw = 52 * S * (0.6 + e.mw * 0.5) * V.k(1.1, 1, 0.7);
   if (mo > 0.1) {
     const h = (8 + mo * 34) * S;
     g.beginPath(); g.moveTo(mx - mw / 2, my - mc * 6 * S); g.quadraticCurveTo(mx, my + mc * 8 * S - 3, mx + mw / 2, my - mc * 6 * S);
     g.quadraticCurveTo(mx, my + h, mx - mw / 2, my - mc * 6 * S); g.closePath(); g.fillStyle = '#5a1418'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
     g.save(); g.clip(); g.fillStyle = '#e0626a'; g.beginPath(); g.ellipse(mx, my + h * 0.8, mw * 0.3, h * 0.35, 0, 0, 7); g.fill(); g.restore();
   } else { g.beginPath(); g.moveTo(mx - mw / 2, my - mc * 8 * S); g.quadraticCurveTo(mx, my + mc * 12 * S, mx + mw / 2, my - mc * 8 * S); g.lineWidth = 6; g.lineCap = 'round'; g.strokeStyle = INK; g.stroke(); }
-  g.beginPath(); g.moveTo(fx + 96 * S, 30 * S); g.lineTo(fx + 90 * S, 44 * S); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
-  g.globalAlpha = 0.3; circle(g, fx + 70 * S, 6 * S, 12 * S, '#ff8a7a', 0); g.globalAlpha = 1;
+  g.beginPath(); g.moveTo(nx, ny + 12 * S); g.lineTo(nx + V.k(0, -6, -6) * S, ny + V.k(28, 26, 26) * S); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+  g.globalAlpha = 0.3 * FA * V.k(1, 1, 0); circle(g, V.k(66, 96, 110) * S, V.k(14, 6, 6) * S, 12 * S, '#ff8a7a', 0);
+  g.globalAlpha = 0.3 * FA * V.k(1, 0, 0); circle(g, -66 * S, 14 * S, 12 * S, '#ff8a7a', 0);
+  }
+  g.globalAlpha = 1;
   g.restore();
   if (e.sweat > 0.05) { const ph = (t * 0.9) % 1; g.globalAlpha = e.sweat; g.save(); g.translate(hx - hR * 0.6, hy - hR * 0.3 + ph * 50); g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(13, 4, 0, 10); g.quadraticCurveTo(-13, 4, 0, -18); g.fillStyle = '#7fd4ff'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore(); g.globalAlpha = 1; }
   // crate held in both arms (drawn between the arms)
-  if (s.prop === 'crate') {
-    const cxx = shX + 90 * S, cyy = shY + 60 * S;
-    g.save(); g.translate(cxx, cyy); g.rotate(-0.06);
-    g.fillStyle = '#9a7a4a'; g.fillRect(-92 * S, -62 * S, 184 * S, 124 * S); g.lineWidth = 7; g.strokeStyle = INK; g.strokeRect(-92 * S, -62 * S, 184 * S, 124 * S);
-    g.strokeStyle = '#6a4a2a'; g.lineWidth = 4; for (const y of [-20, 22]) { g.beginPath(); g.moveTo(-90 * S, y * S); g.lineTo(90 * S, y * S); g.stroke(); }
-    g.fillStyle = '#2a2a1a'; g.font = `bold ${Math.round(30 * S)}px sans-serif`; g.textAlign = 'center'; g.fillText('25 PDR', 0, 10 * S);
-    g.restore();
-  }
+  if (s.prop === 'crate' && !behind) crate();
   // front arm
-  const fArm = fArmEarly || limb(g, fArmStart[0], fArmStart[1], p.f[0] * D, armL, p.f[1] * D, armL * 0.95, FUR, armW);
+  if (!fArmEarly && !hideFront) frontArm();
+  if (!bArm) bArm = [fArmStart[0] - 40 * S, fArmStart[1] + 60 * S, 0];
+  const fArm = fArmEarly || fArmLate || [fArmStart[0], fArmStart[1] + 60 * S, 0];
+  if (hideFront) { return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx, hy] }; }
   circle(g, fArm[0], fArm[1], (fArmEarly ? 36 : 32) * S, FUR, 6);
   if (fArmEarly) { g.lineWidth = 4; g.strokeStyle = PAD; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(fArm[0] + k * 10 * S, fArm[1] - 28 * S); g.lineTo(fArm[0] + k * 10 * S, fArm[1] - 14 * S); g.stroke(); } }
   if (false && s.stripe && armMid) { const [mx2, my2] = armMid; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.stripe && !fArmEarly) { const mx2 = (fArmStart[0] + fArm[0]) / 2, my2 = (fArmStart[1] + fArm[1]) / 2; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.prop && s.prop !== 'crate') drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
-  return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx + fx + 72 * S, hy + 52 * S] };
+  return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx + V.k(0, 98, 124) * S, hy + V.k(64, 52, 50) * S] };
 }
 
 // ---------------------------------------------------------------- bats
@@ -640,12 +715,14 @@ export function makePerson(kind, seed = 1) {
       const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw); // the plane's +x in world
       const side = fwx * rightX + fwz * rightZ;
       mesh.scale.x = o.face ?? (side >= 0 ? 1 : -1);
+      const toCam = (fwx * dx + fwz * dz) / (Math.hypot(dx, dz) || 1);
+      const view = o.view ?? Math.min(o.maxView ?? 180, Math.acos(Math.max(-1, Math.min(1, toCam))) / D);   // 0 front .. 180 back; maxView cheats a face toward the camera
       const breathRate = o.pant ? 0.55 : 3.4;
       const st = {
         kind, t, e: o.expr, p: o.pose, blink: blinkAt(seed, t), talk: o.talk || 0,
         breath: Math.sin((t / breathRate) * Math.PI * 2 + seed), walk: o.walk, glint: o.glint, capSmoke: o.capSmoke,
         headTilt: o.headTilt, leanAdd: o.leanAdd, crouch: o.crouch, torch: o.torch, prop: o.prop,
-        size: o.size, sit: o.sit, beret: o.beret, stripe: o.stripe, huff: o.huff, armBehind: o.armBehind,
+        size: o.size, sit: o.sit, beret: o.beret, stripe: o.stripe, huff: o.huff, armBehind: o.armBehind, view,
       };
       anchors = kind === 'bear' ? drawBear(g, st) : drawPerson(g, st);
       root.scale.setScalar(o.scale || 1);

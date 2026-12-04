@@ -23,6 +23,12 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon episodes). Don't do that again. **Characters stay 2D. Everything else feels real.**
 
 **Characters: flat 2D cut-outs that are alive.**
+- **Turnaround views (house style since the Wojtek video):** never a single fixed three-quarter drawing.
+  - `makePerson` works out the view angle (0 front, 45 three-quarter, 90 profile, 180 back) from the character's yaw and the camera, and passes it to the draw functions as `s.view`.
+  - Every face and body feature is keyed at front, three-quarter and profile with `viewOf(a).k(front, 3q, profile)`. The back half mirrors that layout, and faces fade out as the head turns away.
+  - Back views get hair, ears, a back seam, and a tail for animals. Forward-reaching arms hide behind the body.
+  - Use `maxView` on the main characters in emotional beats so their faces stay readable. Let extras turn fully away.
+  - Check new characters with `build/test_views.html`: `node snap.js test_views.html out.jpg`.
 - **Colourful, well-lit worlds (house style since the Wojtek video):** never grey or flat.
   - Give every world a strong time of day: a sunny afternoon, golden hour or sunset.
   - Use a coloured sun, sky and hemisphere light, light fog, and cloud cards tinted to the light.
