@@ -46,10 +46,10 @@ export function makeLeafyTree(q, s = 1, color = 0x4a8a2c) {
   return T;
 }
 
-const PASTELS = ['#8fd6c0', '#ffc98a', '#ffe08a', '#ff9f8f', '#c7b3f0', '#9ccff5', '#f7b6cf', '#b9e48f'];
+export const PASTELS = ['#8fd6c0', '#ffc98a', '#ffe08a', '#ff9f8f', '#c7b3f0', '#9ccff5', '#f7b6cf', '#b9e48f'];
 const TRIMS = ['#ffffff', '#fff7e6', '#f4f0ff'];
 
-function clapTex(base, seed) {
+export function clapTex(base, seed) {
   const r = mulberry(seed);
   return canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -60,7 +60,7 @@ function clapTex(base, seed) {
     for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${r() * 0.05})`; g.fillRect(r() * w, r() * h, 3, 1); }
   }, { repeat: [3, 3] });
 }
-function shingleTex(base, seed) {
+export function shingleTex(base, seed) {
   const r = mulberry(seed);
   return canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -71,7 +71,7 @@ function shingleTex(base, seed) {
     }
   }, { repeat: [4, 3] });
 }
-function concreteTex() {
+export function concreteTex() {
   const r = mulberry(5);
   return canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = '#d9d2c6'; g.fillRect(0, 0, w, h);
@@ -82,7 +82,7 @@ function concreteTex() {
     for (let i = 0; i < 6; i++) { g.strokeStyle = 'rgba(70,60,50,0.3)'; g.lineWidth = 1; g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 40; y += (r() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }
   }, { repeat: [20, 1] });
 }
-function roadTex() {
+export function roadTex() {
   const r = mulberry(8);
   return canvasTex(1024, 256, (g, w, h) => {
     g.fillStyle = '#4a4a50'; g.fillRect(0, 0, w, h);
@@ -92,7 +92,7 @@ function roadTex() {
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(0, 10, w, 5); g.fillRect(0, h - 15, w, 5);
   }, { repeat: [6, 1] });
 }
-function skyDome(top, mid, horizon, sunDir) {
+export function skyDome(top, mid, horizon, sunDir) {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color(top) }, mid: { value: new THREE.Color(mid) }, hor: { value: new THREE.Color(horizon) }, sun: { value: sunDir.clone().normalize() } },
@@ -177,18 +177,18 @@ export function makeCar(color = '#2a9d8f', seed = 1) {
   return C;
 }
 
-function pole(x, z) {
+export function pole(x, z) {
   const P = new THREE.Group(); P.position.set(x, 0, z);
   mesh(P, new THREE.CylinderGeometry(0.13, 0.17, 9, 8), std('#6a5240', { roughness: 1 }), [0, 4.5, 0]);
   mesh(P, new THREE.BoxGeometry(2.2, 0.14, 0.14), std('#6a5240', { roughness: 1 }), [0, 8.4, 0]);
   for (const k of [-0.9, -0.3, 0.3, 0.9]) mesh(P, new THREE.CylinderGeometry(0.05, 0.05, 0.16, 6), std('#e8eef0', { roughness: 0.3 }), [k, 8.55, 0]);
   return P;
 }
-function wire(a, b, sag = 0.8) {
+export function wire(a, b, sag = 0.8) {
   const pts = []; for (let i = 0; i <= 20; i++) { const k = i / 20; const p = a.clone().lerp(b, k); p.y -= Math.sin(k * Math.PI) * sag; pts.push(p); }
   return noOcclude(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 4), std('#1a1a1a', { roughness: 0.8 })));
 }
-function picket(len, color = '#ffffff') {
+export function picket(len, color = '#ffffff') {
   const F = new THREE.Group(), m = std(color, { roughness: 0.6 });
   for (let x = 0; x < len; x += 0.22) { mesh(F, new THREE.BoxGeometry(0.09, 0.9, 0.04), m, [x, 0.45, 0]); mesh(F, new THREE.ConeGeometry(0.065, 0.12, 4), m, [x, 0.96, 0]).rotation.y = Math.PI / 4; }
   for (const y of [0.25, 0.7]) mesh(F, new THREE.BoxGeometry(len, 0.07, 0.03), m, [len / 2, y, -0.03]);
@@ -212,10 +212,10 @@ export function buildTown(scene, { sunDir = new THREE.Vector3(-0.75, 0.2, 0.45),
   for (const z of [0.5, 11.5]) mesh(G, new THREE.BoxGeometry(200, 0.14, 2.4), std(0xffffff, { map: concreteTex(), roughness: 0.9 }), [0, 0.07, z]);
   mesh(G, new THREE.BoxGeometry(200, 0.1, 10), lawn, [0, 0.05, -5]);
   // houses along the far side, with fences, bushes, flowers, trees and palms
-  const xs = [-36, -24, -12, 0, 12, 24, 36];
+  const xs = [-36, -24, -12, 0, 12, 24, 36], houses = [];
   xs.forEach((x, i) => {
     const Hs = makeBungalow(q, { w: 7 + q() * 1.5, d: 6, h: 2.8 + q() * 0.6, color: PASTELS[(i + 2) % PASTELS.length], trim: TRIMS[i % 3], roof: ['#6a4e44', '#4e5a6a', '#7a3e36', '#5a6a4a'][i % 4], door: ['#c0392b', '#2a6a9a', '#f2c230', '#2a8a6a'][i % 4] });
-    Hs.position.set(x + (q() - 0.5) * 1.5, 0, -9.5); G.add(Hs);
+    Hs.position.set(x + (q() - 0.5) * 1.5, 0, -9.5); G.add(Hs); houses.push(Hs);
     const F = picket(8.5, TRIMS[i % 3]); F.position.set(x - 5.4, 0.05, -1.4); G.add(F);
     for (let k = 0; k < 3; k++) { const b = makeBush(q, 0.7 + q() * 0.4, [0x3f8a36, 0x4f9a2a, 0x2f7a46][k]); b.position.set(x - 3 + k * 3 + (q() - 0.5), 0.05, -4.4 + q() * 0.8); G.add(b); }
     if (i % 2) { const p = makePalm(q, 1.05); p.position.set(x + 5.5, 0, -2.6); G.add(p); } else { const t = makeLeafyTree(q, 1.0, [0x4f9a30, 0x6aaa2a, 0x3f8a40][i % 3]); t.position.set(x + 5.5, 0, -3.4); G.add(t); }
@@ -235,5 +235,5 @@ export function buildTown(scene, { sunDir = new THREE.Vector3(-0.75, 0.2, 0.45),
   for (let i = 0; i < 9; i++) { const h = mesh(G, new THREE.SphereGeometry(30 + q() * 30, 24, 12), hillM, [-160 + i * 45, -18, -120 - q() * 40]); h.scale.y = 0.55; h.castShadow = false; }
   const sea = mesh(G, new THREE.PlaneGeometry(800, 200).rotateX(-Math.PI / 2), std('#3aa0d8', { roughness: 0.15, metalness: 0.4 }), [-300, 0.0, -60]); sea.receiveShadow = false;
   const clouds = makeClouds(22, 11); G.add(clouds);
-  return { G, sun, hemi };
+  return { G, sun, hemi, houses };
 }

@@ -44,6 +44,35 @@ export const PRESETS = {
     beard: null, outfit: { kind: 'tee', top: '#e0663a', pants: '#3a4a6a', shoes: '#eeeeee' },
   },
   cofounder2: null,
+  // made-up extras (office team, a family, a film crew): varied looks, no real people
+  wA: { height: 1.66, build: 0.86, skin: '#f2c9ae', eye: '#3e6a4a',
+    face: { long: 1.12, width: 0.88, jaw: 0.62, chin: 0.78, cheek: 0.8, brow: 0.6, nose: { len: 0.9, width: 0.8, tip: 0.8, bridge: 0.8 }, lips: 1.1, ears: 0.9, smileLines: 0.3 },
+    hair: { style: 'bob', color: '#7a4a2a', grey: 0, vol: 1.0, hairline: 0.4 }, brows: '#5a3a22', beard: null,
+    outfit: { kind: 'sweater', top: '#e86a8a', shirt: '#fff4e8', pants: '#3a3e5a', shoes: '#4a2a1a' } },
+  wB: { height: 1.63, build: 0.84, skin: '#a8714e', eye: '#3a2618',
+    face: { long: 1.1, width: 0.9, jaw: 0.64, chin: 0.8, cheek: 0.9, brow: 0.6, nose: { len: 0.9, width: 1.0, tip: 0.9, bridge: 0.8 }, lips: 1.2, ears: 0.9, smileLines: 0.3 },
+    hair: { style: 'bob', color: '#1e1612', grey: 0, vol: 1.15, hairline: 0.5 }, brows: '#1a120c', beard: null,
+    outfit: { kind: 'tee', top: '#2fb5a0', pants: '#2c3450', shoes: '#f0f0f0' } },
+  wC: { height: 1.7, build: 0.86, skin: '#f6d6c0', eye: '#4a6aa8',
+    face: { long: 1.14, width: 0.86, jaw: 0.6, chin: 0.8, cheek: 0.75, brow: 0.6, nose: { len: 0.95, width: 0.8, tip: 0.8, bridge: 0.9 }, lips: 1.1, ears: 0.9, smileLines: 0.3 },
+    hair: { style: 'bob', color: '#e8c27a', grey: 0, vol: 1.0, hairline: 0.4 }, brows: '#a8844e', beard: null,
+    outfit: { kind: 'blazer', top: '#1e2a44', shirt: '#f4f4f8', stripe: '#f4f4f8', pants: '#1e2a44', shoes: '#141414' } },
+  mA: { height: 1.8, build: 1.0, skin: '#e8b898', eye: '#4a6a8a',
+    face: { long: 1.12, width: 0.98, jaw: 0.9, chin: 0.9, cheek: 0.8, brow: 1.0, nose: { len: 1.0, width: 1.0, tip: 1.0, bridge: 1.0 }, lips: 0.9, ears: 1.0, smileLines: 0.5 },
+    hair: { style: 'short', color: '#d8b060', grey: 0, vol: 1.0, hairline: 0.5 }, brows: '#a88848', beard: null,
+    outfit: { kind: 'tee', top: '#3a6ad8', pants: '#3a4a6a', shoes: '#eeeeee' } },
+  mB: { height: 1.84, build: 1.05, skin: '#7a4e34', eye: '#2a1a10',
+    face: { long: 1.14, width: 0.98, jaw: 0.95, chin: 0.95, cheek: 0.9, brow: 1.1, nose: { len: 1.0, width: 1.2, tip: 1.1, bridge: 0.9 }, lips: 1.2, ears: 1.0, smileLines: 0.5 },
+    hair: { style: 'short', color: '#120c08', grey: 0, vol: 0.5, hairline: 0.5 }, brows: '#120c08', beard: null,
+    outfit: { kind: 'suit', top: '#2a2a30', shirt: '#e8eef8', pattern: '#c8d0e0', pants: '#2a2a30', shoes: '#141010' } },
+  mC: { height: 1.76, build: 1.1, skin: '#d8a882', eye: '#4a3a2a',
+    face: { long: 1.08, width: 1.02, jaw: 0.95, chin: 0.85, cheek: 0.9, brow: 1.0, nose: { len: 1.05, width: 1.1, tip: 1.1, bridge: 1.0 }, lips: 0.9, ears: 1.05, smileLines: 0.6 },
+    hair: { style: 'short', color: '#5a3a22', grey: 0, vol: 0.8, hairline: 0.3 }, brows: '#4a2e1a', beard: { style: 'goatee', color: '#4a2e1a' },
+    outfit: { kind: 'sweater', top: '#5aa04a', shirt: '#f0e8d8', pants: '#5a4a3a', shoes: '#3a2a1a' } },
+  kid: { height: 1.3, build: 0.9, skin: '#f0c2a0', eye: '#4a6a8a',
+    face: { long: 1.0, width: 1.0, jaw: 0.75, chin: 0.75, cheek: 1.0, brow: 0.6, nose: { len: 0.8, width: 0.85, tip: 1.0, bridge: 0.7 }, lips: 0.9, ears: 1.05, smileLines: 0.2 },
+    hair: { style: 'short', color: '#8a5a2a', grey: 0, vol: 1.4, hairline: 0.3 }, brows: '#6a4a2a', beard: null,
+    outfit: { kind: 'tee', top: '#ffc42a', pants: '#4a5aa8', shoes: '#e84a3a' } },
 };
 PRESETS.reedOld = { ...PRESETS.reed, age: 0.6, hair: { ...PRESETS.reed.hair, grey: 0.75, vol: 1.05 }, brows: '#7a6e64', beard: { style: 'goatee', color: '#c4beb6' } };
 PRESETS.reedMid = { ...PRESETS.reed, hair: { ...PRESETS.reed.hair, grey: 0.35 } };
@@ -456,7 +485,7 @@ export function makeHuman(preset, seed = 1) {
   };
   M(head, buildHeadGeo(f, 160, 120, null, 0, null, null, skinVar), headSkin);
   // ears
-  for (const s of [-1, 1]) {
+  for (const s of (P.hair.style === 'bob' ? [] : [-1, 1])) {
     const e = new THREE.Group(); head.add(e);
     const p = headPoint(f, s * 0.985, 0.02, -0.17, sculptFn(f)); e.position.copy(p).add(new THREE.Vector3(s * 0.004, 0, 0));
     e.rotation.set(0.12, s * 0.5, 0); e.scale.setScalar(f.ears);
@@ -527,6 +556,10 @@ export function makeHuman(preset, seed = 1) {
       return Math.min(top, bot, face, side > 0.7 ? ear + 0.08 : 1) * 0.8;
     }
     const front = 0.6 + 0.12 * P.hair.hairline - 0.32 * side * side; // forehead line, lower at the temples
+    if (hs === 'bob') { // chin-length bob: sides fall past the ears, a soft fringe line, the back to the nape
+      const foreB = (ny - front + 0.1) + 2.2 * smooth((0.42 - nz) / 0.3);
+      return Math.min(foreB, ny + 0.58 + 0.1 * smooth((-nz) / 0.6));
+    }
     const fore = (ny - front) + 2.0 * smooth((0.25 - nz) / 0.45);
     // hair hugs the ear: sideburn to mid-ear, an arc over the ear, then the nape tapers lower at the back
     const ear = Math.hypot(side - 0.97, ny - 0.03, (nz + 0.13) * 1.05) - 0.16;
@@ -542,6 +575,7 @@ export function makeHuman(preset, seed = 1) {
       let th = 0.0035;
       if (hs === 'swept') th += 0.024 * vol * smooth((ny - 0.2) / 0.5) * (1 - 0.75 * smooth((side - 0.5) / 0.35)) * (0.5 + 0.5 * smooth((nz + 0.3) / 0.9)) + 0.005 * vol + 0.007 * vol * smooth((nz - 0.2) / 0.5) * smooth((ny - 0.45) / 0.3) + 0.004 * vol * Math.sin(Math.atan2(nx, nz) * 5 + ny * 3);
       if (hs === 'short') th += 0.007 * vol * smooth((ny + 0.1) / 0.6);
+      if (hs === 'bob') th += 0.02 * vol * (0.55 + 0.45 * smooth((ny - 0.1) / 0.6)) + 0.012 * vol * smooth((side - 0.6) / 0.3) * smooth((0.2 - ny) / 0.6);
       const comb = hs === 'fringe' ? 0.0008 : 0.0022;
       const groove = Math.sin(phi * 34 + 2.5 * Math.sin(ny * 5)) * 0.5 + Math.sin(phi * 13 + ny * 9) * 0.5;
       return (th + comb * groove) * edge + 0.0006;
