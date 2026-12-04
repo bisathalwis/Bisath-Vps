@@ -1,22 +1,21 @@
-<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:'Inter';font-weight:900;src:url('fonts/Inter-Black.otf')}body{margin:0;background:#c8b28a}</style>
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#c8b28a}</style>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head><body>
 <script type="module">
-import { drawPerson, drawRat, exprAt, POSE } from './lib/puppet.js';
-await document.fonts.load('900 34px Inter');
-const big = document.createElement('canvas'); big.width = 512*6; big.height = 820*5 + 512*2; document.body.appendChild(big);
+import { drawPerson, drawBear, exprAt, POSE } from './lib/puppet.js';
+const big = document.createElement('canvas'); big.width = 512*6; big.height = 820*4; document.body.appendChild(big);
 const G = big.getContext('2d'); G.fillStyle='#c8b28a'; G.fillRect(0,0,big.width,big.height);
 const tmp = document.createElement('canvas'); tmp.width=512; tmp.height=820; const g = tmp.getContext('2d');
-const rows = [['boffin',[['proud','hips'],['smug','present'],['deadpan','sew'],['sly','point'],['shock','stand'],['happy','shrug']]],
- ['stoker',[['doubt','stand'],['neutral','shovel'],['happy','toss'],['shock','panic'],['deadpan','fold'],['sly','hold']]],
- ['officer',[['shock','lift'],['rage','point'],['fear','panic'],['doubt','fold'],['proud','present'],['rage','fists']]],
- ['soldier',[['neutral','torch'],['fear','torch'],['doubt','stand'],['shock','panic'],['neutral','salute'],['deadpan','torch']]],
- ['cadet',[['shock','stand'],['fear','stand'],['doubt','fold'],['neutral','stand'],['happy','stand'],['shock','salute']]]];
-rows.forEach(([kind, list], r) => list.forEach(([e,p], c) => {
-  drawPerson(g, {kind, t: 1.3 + c, e: exprAt([[0,e]], 5), p: {...POSE[p]}, blink: 0, talk: c===0?0.6:0, breath: 0.5, walk: {phase:0,amt:0}, glint: kind==='boffin'&&c===1?1:0, torch: kind==='soldier' && p==='torch'});
+const B = (e,p,o={}) => ({kind:'bear', e, p, ...o});
+const rows = [
+ [B('proud','bsalute',{armBehind:true,beret:true}), B('happy','carry',{prop:'crate',walk:{phase:1,amt:0.6}}), B('laugh','bdrink',{prop:'beer'}), B('happy','paws',{size:0.42,sit:true}), B('happy','bdrink',{size:0.42,sit:true,prop:'milk'}), B('laugh','wrestle',{size:0.8})],
+ [B('sly','bsalute',{armBehind:true,sit:true}), B('happy','bsalute',{armBehind:true,beret:true,stripe:true}), B('doubt','stand',{huff:1}), B('happy','paws',{sit:true,talk:0.6}), B('shock','stand',{size:0.6}), B('happy','give',{prop:'cig',sit:true})],
+ [{kind:'pol',e:'happy',p:'feed',prop:'milk'},{kind:'pol',e:'laugh',p:'wrestle'},{kind:'polsgt',e:'sly',p:'stampUp',prop:'stamp'},{kind:'polsgt',e:'proud',p:'salute'},{kind:'polgun',e:'shock',p:'stand'},{kind:'brit',e:'deadpan',p:'block',prop:'clipboard'}],
+ [{kind:'brit',e:'shock',p:'hold',prop:'clipboard'},{kind:'boy',e:'happy',p:'give',prop:'coins'},{kind:'pol',e:'happy',p:'give',prop:'coins'},{kind:'vet',e:'happy',p:'salute'},{kind:'vet2',e:'laugh',p:'wave',prop:'cig'},{kind:'vet',e:'proud',p:'give',prop:'cig'}],
+];
+rows.forEach((list, r) => list.forEach((o, c) => {
+  const st = {...o, t: 1.3 + c, e: exprAt([[0,o.e]], 5), p: {...POSE[o.p]}, blink: 0, talk: o.talk||0, breath: 0.5, walk: o.walk||{phase:0,amt:0}};
+  if (o.kind==='bear') drawBear(g, st); else drawPerson(g, st);
   G.drawImage(tmp, c*512, r*820);
 }));
-const st=[{},{belly:'open',putty:0.5},{belly:'stitch',stitch:0.4,needle:0.4},{belly:'stitch',stitch:1,fuse:true},{belly:'stitch',stitch:1,fuse:true,spark:true},{belly:'stitch',stitch:1,eyes:'sly',wink:1},
- {pose:'hang',belly:'stitch',stitch:1,fuse:true},{pose:'alive'},{pose:'alive',t:0.1},{soot:1},{belly:'stitch',stitch:1,eyes:'sly',wink:0.5},{belly:'open',putty:1}];
-st.forEach((s,i)=>drawRat(G, (i%6)*512, 820*5 + Math.floor(i/6)*512, 512, {...s, t:(s.t||0)+0.4}));
 window.__url = big.toDataURL('image/jpeg', 0.85);
 </script></body></html>

@@ -69,7 +69,19 @@ export const POSE = {
   sew: { f: [70, 70], b: [50, 60], lean: 12 },
   torch: { f: [80, -10], b: [-10, 20], lean: 6 },
   lift: { f: [150, 0], b: [-20, 18], lean: -4 },
-  salute: { f: [150, 140], b: [-6, 10], lean: -2 },
+  salute: { f: [122, 88], b: [-6, 10], lean: -2 },
+  bsalute: { f: [150, 40], b: [-6, 10], lean: -2 },
+  bdrink: { f: [80, 112], b: [-6, 14], lean: -8 },
+  carry: { f: [100, 50], b: [92, 58], lean: -6 },
+  drink: { f: [125, 115], b: [-6, 14], lean: -8 },
+  wrestle: { f: [105, 20], b: [98, 26], lean: 12 },
+  paws: { f: [40, 95], b: [30, 100], lean: 0 },
+  feed: { f: [58, 8], b: [-8, 14], lean: 8 },
+  stampUp: { f: [118, 40], b: [-8, 14], lean: -4 },
+  stampDown: { f: [62, 44], b: [-8, 14], lean: 10 },
+  wave: { f: [118, 45], b: [-8, 14], lean: 0 },
+  give: { f: [72, 12], b: [-8, 14], lean: 6 },
+  block: { f: [96, 6], b: [40, 90], lean: -2 },
 };
 export function poseAt(list, t) {
   let i = 0;
@@ -91,6 +103,14 @@ export const KINDS = {
   officer: { body: '#626a5a', dark: '#4b5246', pants: '#4b5246', w: 0.46, hair: '#c9b48a', cap: 'peaked', capBand: '#7a2a24', glasses: 'monocle', belt: '#2a2018', boots: true },
   soldier: { body: '#626a5a', dark: '#4b5246', pants: '#4b5246', w: 0.44, hair: '#5a4026', cap: 'helmet', belt: '#2a2018', boots: true },
   cadet: { body: '#6c7464', dark: '#555c4e', pants: '#555c4e', w: 0.4, hair: '#a07a4a', cap: 'side', capCol: '#555c4e', belt: '#2a2018' },
+  // Wojtek
+  pol: { body: '#8c7a4e', dark: '#72633e', pants: '#7d6c44', w: 0.44, hair: '#5a4026', cap: 'beret', capCol: '#3f4a2e', belt: '#c2b48a', boots: true },
+  polsgt: { body: '#8c7a4e', dark: '#72633e', pants: '#7d6c44', w: 0.5, belly: 0.7, hair: '#3a2a18', cap: 'beret', capCol: '#3f4a2e', belt: '#c2b48a', boots: true, stache: true, stacheCol: '#5a4026', chev: true },
+  polgun: { body: '#8c7a4e', dark: '#72633e', pants: '#7d6c44', w: 0.44, hair: '#5a4026', cap: 'brodie', belt: '#c2b48a', boots: true },
+  brit: { body: '#a08b5a', dark: '#85724a', pants: '#85724a', w: 0.44, hair: '#c9a46a', cap: 'peaked', capBand: '#a0282c', stache: true, stacheCol: '#c9a46a', belt: '#5a3a1e', boots: true, tie: '#5a4a30' },
+  boy: { body: '#ece2c8', dark: '#cfc3a4', pants: '#6a5a44', w: 0.38, hair: '#1a120c', bare: true },
+  vet: { body: '#4a5262', dark: '#3a4150', pants: '#3a3a40', w: 0.48, belly: 0.6, hair: '#e6e6e0', cap: 'flat', capCol: '#3a3a3a', stache: true, medals: 'few', old: true },
+  vet2: { body: '#6a5640', dark: '#54442f', pants: '#3a3a40', w: 0.46, hair: '#d9d9d4', cap: 'beret', capCol: '#3f4a2e', stache: true, medals: 'few', old: true },
 };
 
 function limb(g, ax, ay, a1, l1, a2, l2, col, w) {
@@ -139,7 +159,7 @@ export function drawPerson(g, s) {
   ellipse(g, fk[0] + 14, Math.min(GY - 8, fk[1] + 4), K.boots ? 34 : 30, K.boots ? 16 : 13, '#1b1b1b', 5);
   const armL = 118, armW = 22;
   const bArm = limb(g, shX - 8, shY + 22, -p.b[0] * D * -1, armL, p.b[1] * D, armL, K.dark, armW);
-  circle(g, bArm[0], bArm[1], 15, '#e9e9e4', 6);
+  circle(g, bArm[0], bArm[1], 15, K.bare ? '#c9a07a' : '#e9e9e4', 6);
   // torso
   g.save();
   g.translate(hipX, hipY); g.rotate(lean);
@@ -165,11 +185,13 @@ export function drawPerson(g, s) {
   if (K.bowtie) { g.save(); g.translate(tw * 0.22, -torsoH + 8); g.fillStyle = K.bowtie; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(sd * 26, -14); g.lineTo(sd * 26, 14); g.closePath(); g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); } circle(g, 0, 0, 7, K.bowtie, 4); g.restore(); }
   if (K.grime) { g.globalAlpha = 0.35; g.fillStyle = '#1a1a1a'; for (let k = 0; k < 5; k++) { const q = mulberry(k + 31); g.beginPath(); g.arc((q() - 0.5) * tw * 0.7, -q() * torsoH * 0.8, 10 + q() * 14, 0, 7); g.fill(); } g.globalAlpha = 1; }
   if (K.belt) { g.fillStyle = K.belt; g.fillRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); g.lineWidth = 4; g.strokeRect(-tw * 0.45, -30, tw * 0.9 + belly * 0.6, 20); g.fillStyle = '#d8b24a'; g.fillRect(tw * 0.18, -28, 18, 16); }
-  if (K.medals) {
+  if (K.medals === 'few') { ['#c03', '#2a6', '#04a'].forEach((c, j) => { g.fillStyle = c; g.fillRect(tw * 0.04 + j * 17, -torsoH * 0.7, 16, 11); g.lineWidth = 2; g.strokeStyle = INK; g.strokeRect(tw * 0.04 + j * 17, -torsoH * 0.7, 16, 11); }); }
+  else if (K.medals) {
     const cols = [['#c03', '#fff', '#04a'], ['#2a6', '#fd2', '#c03'], ['#04a', '#c03', '#fd2']];
     cols.forEach((row, i) => row.forEach((c, j) => { g.fillStyle = c; g.fillRect(tw * 0.02 + j * 17, -torsoH * 0.7 + i * 13, 16, 11); g.lineWidth = 2; g.strokeRect(tw * 0.02 + j * 17, -torsoH * 0.7 + i * 13, 16, 11); }));
     g.fillStyle = '#d8b24a'; g.fillRect(-tw * 0.32, -torsoH - 4, tw * 0.62, 10); // shoulder board
   }
+  if (K.tie) { g.beginPath(); g.moveTo(tw * 0.18, -torsoH + 4); g.lineTo(tw * 0.25, -torsoH * 0.55); g.lineTo(tw * 0.31, -torsoH + 4); g.closePath(); g.fillStyle = K.tie; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); }
   if (e.soot > 0) { g.globalAlpha = 0.7 * e.soot; g.fillStyle = '#222'; for (let k = 0; k < 6; k++) { const q = mulberry(k + 11); g.beginPath(); g.arc((q() - 0.5) * tw * 0.8, -q() * torsoH, 12 + q() * 18, 0, 7); g.fill(); } g.globalAlpha = 1; }
   g.restore();
   // head
@@ -178,7 +200,7 @@ export function drawPerson(g, s) {
   const hx = shX + Math.sin(tilt) * 30 + 6, hy = shY - 20 - hR + br * 2.5;
   g.save();
   g.translate(hx, hy); g.rotate(tilt);
-  const skin = e.soot > 0.5 ? '#9a9a96' : `rgb(${246},${Math.round(lerp(246, 120, e.red))},${Math.round(lerp(242, 105, e.red))})`;
+  const skin = K.bare ? '#d9b08a' : e.soot > 0.5 ? '#9a9a96' : `rgb(${246},${Math.round(lerp(246, 120, e.red))},${Math.round(lerp(242, 105, e.red))})`;
   // hair (behind)
   if (K.hair && !K.cap && !K.bald) { ellipse(g, -14, -34, 84, 58, K.hair, 6); }
   if (K.bald) { ellipse(g, -70, 2, 26, 34, K.hair, 5); ellipse(g, -40, 34, 22, 20, K.hair, 0); }
@@ -229,7 +251,7 @@ export function drawPerson(g, s) {
   if (K.stache) {
     // big moustache over the mouth
     g.save(); g.translate(fx + 18, 32);
-    for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 22, 0, 28, 13, sd * 0.25 - mc * 0.15 * sd, 0, Math.PI * 2); g.fillStyle = '#e8e6e0'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
+    for (const sd of [-1, 1]) { g.beginPath(); g.ellipse(sd * 22, 0, 28, 13, sd * 0.25 - mc * 0.15 * sd, 0, Math.PI * 2); g.fillStyle = K.stacheCol || '#e8e6e0'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
     g.restore();
   }
   if (mo > 0.08) {
@@ -269,6 +291,19 @@ export function drawPerson(g, s) {
     g.fillStyle = '#56604e'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
     g.globalAlpha = 0.25; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-20, -hR - 12, 40, 12, -0.2, 0, 7); g.fill(); g.globalAlpha = 1;
   }
+  if (K.cap === 'beret') {
+    g.save(); g.translate(-6, -hR + 6); g.rotate(-0.12);
+    g.beginPath(); g.ellipse(0, 0, 100, 34, 0, Math.PI, 0); g.quadraticCurveTo(108, 10, 60, 14); g.lineTo(-90, 10); g.closePath();
+    g.fillStyle = K.capCol; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    circle(g, 40, -10, 11, '#d8c07a', 4);
+    g.restore();
+  }
+  if (K.cap === 'brodie') {
+    g.save(); g.translate(0, -hR + 20);
+    g.beginPath(); g.ellipse(0, 0, 118, 20, 0, 0, Math.PI * 2); g.fillStyle = '#5c5a40'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.ellipse(0, -8, 74, 46, 0, Math.PI, 0); g.closePath(); g.fillStyle = '#66643f'; g.fill(); g.stroke();
+    g.restore();
+  }
   if (K.cap === 'side') {
     g.beginPath(); g.moveTo(-70, -hR + 30); g.lineTo(-40, -hR - 18); g.lineTo(60, -hR - 10); g.lineTo(76, -hR + 34); g.closePath();
     g.fillStyle = K.capCol || K.dark; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
@@ -307,8 +342,148 @@ export function drawPerson(g, s) {
     g.fillStyle = grd; g.beginPath(); g.moveTo(fArm[0] + dx * 30, fArm[1] + dy * 30); g.lineTo(fArm[0] + dx * 240 - dy * 70, fArm[1] + dy * 240 + dx * 70); g.lineTo(fArm[0] + dx * 240 + dy * 70, fArm[1] + dy * 240 - dx * 70); g.closePath(); g.fill();
     g.save(); g.translate(fArm[0], fArm[1]); g.rotate(-a); g.fillStyle = '#333'; g.fillRect(-9, -6, 18, 40); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-9, -6, 18, 40); g.fillStyle = '#fff6c0'; g.fillRect(-11, 30, 22, 8); g.restore();
   }
-  circle(g, fArm[0], fArm[1], 16, '#f4f4ef', 6);
+  if (K.chev) { const mx2 = (shX + 8 + fArm[0]) / 2, my2 = (shY + 22 + fArm[1]) / 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(mx2 - 16, my2 - 20 + k * 9); g.lineTo(mx2, my2 - 10 + k * 9); g.lineTo(mx2 + 16, my2 - 20 + k * 9); g.lineWidth = 5; g.strokeStyle = '#e8dcb0'; g.stroke(); } }
+  circle(g, fArm[0], fArm[1], 16, K.bare ? '#d9b08a' : '#f4f4ef', 6);
+  if (s.prop) drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
   return { hand: fArm, backHand: bArm, head: [hx, hy], mirror: [hx + fx + 14, hy - 64] };
+}
+
+// ---------------------------------------------------------------- props held in a hand (x, y = hand centre, a = forearm angle)
+export function drawProp(g, prop, x, y, a, t) {
+  g.save(); g.translate(x, y);
+  if (prop === 'bottle' || prop === 'beer' || prop === 'milk') { // a bottle along the forearm direction, neck pointing out
+    g.rotate(-a + Math.PI);
+    const glass = prop === 'beer' ? '#6a3a14' : 'rgba(230,240,235,0.95)';
+    g.beginPath(); g.roundRect(-14, -10, 28, 62, 6); g.fillStyle = glass; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    if (prop === 'milk') { g.fillStyle = '#fffdf6'; g.fillRect(-11, 12, 22, 37); }
+    g.beginPath(); g.rect(-6, -34, 12, 26); g.fillStyle = glass; g.fill(); g.stroke();
+    g.fillStyle = prop === 'beer' ? '#e8d27a' : '#d8e8ee'; g.fillRect(-12, 18, 24, 16);
+  } else if (prop === 'cig') {
+    g.rotate(0.3); g.fillStyle = '#f6f2e6'; g.fillRect(-4, -26, 8, 30); g.lineWidth = 3; g.strokeStyle = INK; g.strokeRect(-4, -26, 8, 30); g.fillStyle = '#d88a3a'; g.fillRect(-4, -4, 8, 8);
+  } else if (prop === 'clipboard') {
+    g.rotate(-0.25); g.beginPath(); g.rect(-34, -86, 70, 92); g.fillStyle = '#9a6a3a'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = '#f2ecda'; g.fillRect(-28, -76, 58, 78); g.fillStyle = '#888'; g.fillRect(-12, -92, 26, 12);
+    g.strokeStyle = '#555'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(-22, -64 + k * 11); g.lineTo(22, -64 + k * 11); g.stroke(); }
+  } else if (prop === 'stamp') {
+    g.beginPath(); g.ellipse(0, -40, 16, 22, 0, 0, Math.PI * 2); g.fillStyle = '#6a3a1a'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    g.fillStyle = '#333'; g.fillRect(-22, -18, 44, 16); g.strokeRect(-22, -18, 44, 16);
+  } else if (prop === 'coins') {
+    for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(-6 + k * 9, -14 - k * 3, 11, 6, 0, 0, Math.PI * 2); g.fillStyle = '#d8b24a'; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); }
+  } else if (prop === 'papers') {
+    g.rotate(-0.15); g.beginPath(); g.rect(-30, -70, 60, 78); g.fillStyle = '#f2ecda'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+    g.strokeStyle = '#777'; g.lineWidth = 2; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-22, -58 + k * 12); g.lineTo(22, -58 + k * 12); g.stroke(); }
+  }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- the bear (Wojtek). Same canvas and ground line as a person.
+// s = {t, e, p (arm pose), blink, breath, walk, size 0.35..1 (cub..adult), sit, beret, stripe, prop, talk, huff}
+const FUR = '#6e4b2c', FUR_D = '#553820', FUR_L = '#b08a5e', PAD = '#3a2a1e';
+export function drawBear(g, s) {
+  const { e, p, t } = s;
+  g.clearRect(0, 0, CW, CH);
+  const S = s.size ?? 1;
+  const r = mulberry(Math.floor(t * 30) * 7 + 5);
+  const shake = e.shake * 3;
+  const cx = CW / 2 + (r() - 0.5) * shake, br = s.breath;
+  const w = s.walk || { phase: 0, amt: 0 };
+  const bob = Math.abs(Math.sin(w.phase)) * 8 * w.amt * S;
+  const sit = s.sit ? 1 : 0;
+  const hipY = GY - (sit ? 70 : 215) * S - bob;
+  const torsoH = (sit ? 300 : 330) * S * (1 + br * 0.02), torsoW = 300 * S * (1 + br * 0.03);
+  const lean = ((p.lean || 0) + (s.leanAdd || 0)) * D * 0.6;
+  const shY = hipY - torsoH * 0.86, shX = cx + Math.sin(lean) * torsoH * 0.86;
+  const legW = 74 * S, armW = 64 * S, armL = 112 * S;
+  // legs
+  if (sit) {
+    for (const [ox, col] of [[-30, FUR_D], [30, FUR]]) {
+      const lg = limb(g, cx + ox * S, hipY - 30 * S, 80 * D, 95 * S, 10 * D, 60 * S, col, legW);
+      ellipse(g, lg[0] + 18 * S, lg[1] - 6 * S, 36 * S, 44 * S, FUR, 6); ellipse(g, lg[0] + 26 * S, lg[1] - 6 * S, 20 * S, 26 * S, PAD, 0);
+    }
+  } else {
+    const sw = Math.sin(w.phase) * 26 * w.amt;
+    for (const [ox, sg, col] of [[-26, -1, FUR_D], [26, 1, FUR]]) {
+      const kn = Math.max(0, Math.sin(w.phase + (sg < 0 ? Math.PI : 0))) * 30 * w.amt;
+      const lg = limb(g, cx + ox * S, hipY, (sg * sw + kn * 0.5) * D, 110 * S, -kn * D, 100 * S, col, legW);
+      ellipse(g, lg[0] + 22 * S, Math.min(GY - 10, lg[1] + 8 * S), 48 * S, 20 * S, FUR_D, 6);
+    }
+  }
+  // back arm
+  const bArm = limb(g, shX - 30 * S, shY + 40 * S, -p.b[0] * D * -1, armL, p.b[1] * D, armL * 0.95, FUR_D, armW);
+  circle(g, bArm[0], bArm[1], 30 * S, FUR_D, 6);
+  // torso (a soft egg) + belly patch
+  g.save(); g.translate(cx, hipY); g.rotate(lean);
+  g.beginPath();
+  g.moveTo(-torsoW * 0.5, -torsoH * 0.1);
+  g.bezierCurveTo(-torsoW * 0.62, -torsoH * 0.6, -torsoW * 0.35, -torsoH, 0, -torsoH);
+  g.bezierCurveTo(torsoW * 0.4, -torsoH, torsoW * 0.62, -torsoH * 0.55, torsoW * 0.52, -torsoH * 0.08);
+  g.bezierCurveTo(torsoW * 0.45, torsoH * 0.12, -torsoW * 0.45, torsoH * 0.12, -torsoW * 0.5, -torsoH * 0.1);
+  g.closePath(); g.fillStyle = FUR; g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  ellipse(g, torsoW * 0.12, -torsoH * 0.38, torsoW * 0.3, torsoH * 0.34, FUR_L, 0);
+  // fur tufts
+  g.strokeStyle = FUR_D; g.lineWidth = 4 * S; for (let k = 0; k < 6; k++) { const q = mulberry(k + 3); const x = (q() - 0.5) * torsoW * 0.7, y = -q() * torsoH * 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 * S, y + 14 * S); g.stroke(); }
+  g.restore();
+  // saluting: the arm goes behind the head, only the paw shows at the brow (reads clearly in 3/4 view)
+  const fArmStart = [shX + 26 * S, shY + 40 * S];
+  let fArmEarly = null;
+  if (s.armBehind) fArmEarly = limb(g, fArmStart[0], fArmStart[1], p.f[0] * D, armL, p.f[1] * D, armL * 0.95, FUR, armW);
+  // head
+  const hR = 112 * S;
+  const tilt = (s.headTilt || 0) * D + lean * 0.5;
+  const hx = shX + 18 * S, hy = shY - hR * 0.62 + br * 2.5;
+  g.save(); g.translate(hx, hy); g.rotate(tilt);
+  const fx = 26 * S;
+  for (const ox of [-70, 40]) { circle(g, ox * S, -hR * 0.78, 36 * S, FUR, 7); circle(g, ox * S, -hR * 0.78, 18 * S, FUR_L, 0); }
+  circle(g, 0, 0, hR, FUR, 8);
+  if (s.beret) {
+    g.save(); g.translate(-10 * S, -hR * 0.8); g.rotate(-0.18);
+    g.beginPath(); g.ellipse(0, 0, 92 * S, 30 * S, 0, Math.PI, 0); g.quadraticCurveTo(98 * S, 10 * S, 50 * S, 12 * S); g.lineTo(-84 * S, 8 * S); g.closePath();
+    g.fillStyle = '#3f4a2e'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); circle(g, 34 * S, -8 * S, 10 * S, '#d8c07a', 4); g.restore();
+  }
+  // muzzle
+  const talk = s.talk || 0;
+  const mo = clamp01(e.mo + talk * 0.8 + (s.huff || 0) * 0.6), mc = e.mc;
+  ellipse(g, fx + 46 * S, 34 * S, 66 * S, 50 * S, FUR_L, 6);
+  // eyes
+  const open = Math.max(0.04, e.open * (1 - s.blink));
+  for (const [ox, sc] of [[-18, 0.9], [36, 1]]) {
+    const ex = fx + ox * S, ey = -22 * S - e.browY * 2;
+    const rx = 15 * S * sc, ry = 19 * S * sc * Math.min(1.3, open);
+    if (open > 0.15) { ellipse(g, ex, ey, rx, ry, '#fff', 4); circle(g, ex + e.lookX * 5 * S, ey + 2, 8 * S * e.pupil * sc, INK, 0); circle(g, ex + e.lookX * 5 * S + 2, ey - 2, 2.4 * S, '#fff', 0); }
+    else { g.beginPath(); g.moveTo(ex - rx, ey); g.quadraticCurveTo(ex, ey + 7 * S, ex + rx, ey); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); }
+    const by = ey - 28 * S * sc - e.browY * 8, inner = ox < 0 ? 1 : -1, tb = e.brow * 7 * S;
+    g.beginPath(); g.moveTo(ex - 16 * S * inner, by + tb * 0.4); g.lineTo(ex + 16 * S * inner, by - tb); g.lineWidth = 8 * S + 2; g.lineCap = 'round'; g.strokeStyle = '#2a1a10'; g.stroke();
+  }
+  // nose + mouth
+  ellipse(g, fx + 96 * S, 18 * S, 20 * S, 14 * S, '#1a1210', 4);
+  circle(g, fx + 92 * S, 13 * S, 4 * S, '#777', 0);
+  const mx = fx + 72 * S, my = 52 * S, mw = 52 * S * (0.6 + e.mw * 0.5);
+  if (mo > 0.1) {
+    const h = (8 + mo * 34) * S;
+    g.beginPath(); g.moveTo(mx - mw / 2, my - mc * 6 * S); g.quadraticCurveTo(mx, my + mc * 8 * S - 3, mx + mw / 2, my - mc * 6 * S);
+    g.quadraticCurveTo(mx, my + h, mx - mw / 2, my - mc * 6 * S); g.closePath(); g.fillStyle = '#5a1418'; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    g.save(); g.clip(); g.fillStyle = '#e0626a'; g.beginPath(); g.ellipse(mx, my + h * 0.8, mw * 0.3, h * 0.35, 0, 0, 7); g.fill(); g.restore();
+  } else { g.beginPath(); g.moveTo(mx - mw / 2, my - mc * 8 * S); g.quadraticCurveTo(mx, my + mc * 12 * S, mx + mw / 2, my - mc * 8 * S); g.lineWidth = 6; g.lineCap = 'round'; g.strokeStyle = INK; g.stroke(); }
+  g.beginPath(); g.moveTo(fx + 96 * S, 30 * S); g.lineTo(fx + 90 * S, 44 * S); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+  g.globalAlpha = 0.3; circle(g, fx + 70 * S, 6 * S, 12 * S, '#ff8a7a', 0); g.globalAlpha = 1;
+  g.restore();
+  if (e.sweat > 0.05) { const ph = (t * 0.9) % 1; g.globalAlpha = e.sweat; g.save(); g.translate(hx - hR * 0.6, hy - hR * 0.3 + ph * 50); g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(13, 4, 0, 10); g.quadraticCurveTo(-13, 4, 0, -18); g.fillStyle = '#7fd4ff'; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore(); g.globalAlpha = 1; }
+  // crate held in both arms (drawn between the arms)
+  if (s.prop === 'crate') {
+    const cxx = shX + 90 * S, cyy = shY + 60 * S;
+    g.save(); g.translate(cxx, cyy); g.rotate(-0.06);
+    g.fillStyle = '#9a7a4a'; g.fillRect(-92 * S, -62 * S, 184 * S, 124 * S); g.lineWidth = 7; g.strokeStyle = INK; g.strokeRect(-92 * S, -62 * S, 184 * S, 124 * S);
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 4; for (const y of [-20, 22]) { g.beginPath(); g.moveTo(-90 * S, y * S); g.lineTo(90 * S, y * S); g.stroke(); }
+    g.fillStyle = '#2a2a1a'; g.font = `bold ${Math.round(30 * S)}px sans-serif`; g.textAlign = 'center'; g.fillText('25 PDR', 0, 10 * S);
+    g.restore();
+  }
+  // front arm
+  const fArm = fArmEarly || limb(g, fArmStart[0], fArmStart[1], p.f[0] * D, armL, p.f[1] * D, armL * 0.95, FUR, armW);
+  circle(g, fArm[0], fArm[1], 32 * S, FUR, 6);
+  if (fArmEarly) { g.lineWidth = 4; g.strokeStyle = PAD; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(fArm[0] + k * 10 * S, fArm[1] - 28 * S); g.lineTo(fArm[0] + k * 10 * S, fArm[1] - 14 * S); g.stroke(); } }
+  if (s.stripe && !fArmEarly) { const mx2 = (fArmStart[0] + fArm[0]) / 2, my2 = (fArmStart[1] + fArm[1]) / 2; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
+  if (s.prop && s.prop !== 'crate') drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
+  return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx + fx + 72 * S, hy + 52 * S] };
 }
 
 // ---------------------------------------------------------------- bats
@@ -433,11 +608,14 @@ export function makePerson(kind, seed = 1) {
       const side = fwx * rightX + fwz * rightZ;
       mesh.scale.x = o.face ?? (side >= 0 ? 1 : -1);
       const breathRate = o.pant ? 0.55 : 3.4;
-      anchors = drawPerson(g, {
+      const st = {
         kind, t, e: o.expr, p: o.pose, blink: blinkAt(seed, t), talk: o.talk || 0,
         breath: Math.sin((t / breathRate) * Math.PI * 2 + seed), walk: o.walk, glint: o.glint, capSmoke: o.capSmoke,
-        headTilt: o.headTilt, leanAdd: o.leanAdd, crouch: o.crouch, torch: o.torch,
-      });
+        headTilt: o.headTilt, leanAdd: o.leanAdd, crouch: o.crouch, torch: o.torch, prop: o.prop,
+        size: o.size, sit: o.sit, beret: o.beret, stripe: o.stripe, huff: o.huff, armBehind: o.armBehind,
+      };
+      anchors = kind === 'bear' ? drawBear(g, st) : drawPerson(g, st);
+      root.scale.setScalar(o.scale || 1);
       tex.needsUpdate = true;
       mat.color.copy(o.tint || WHITE);
     },
