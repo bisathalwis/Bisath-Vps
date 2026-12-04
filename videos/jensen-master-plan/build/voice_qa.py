@@ -118,6 +118,7 @@ for key, L in LINES.items():
     a16 = np.interp(np.arange(0, len(x), sr / 16000), np.arange(len(x)), x).astype(np.float32)
     segs, _ = model.transcribe(a16, word_timestamps=True, language="en", beam_size=5)
     words = [w for s in segs for w in s.words]
+    words = [w for w in words if norm(w.word)]  # e.g. "dollar" in "$5 million" (aliases map it to nothing)
     text = L["text"]
     ref_tokens = toks(text)
     ref = [norm(w) for w in ref_tokens if norm(w)]
@@ -144,7 +145,7 @@ for key, L in LINES.items():
         rng = 12 * np.log2(np.percentile(f0, 90) / np.percentile(f0, 10))
         if med < 100:
             issues.append(f"PITCH deep ({med:.0f} Hz)")
-        if med > 190 and not L["voice"].startswith(("af", "bf")):
+        if med > (200 if L["voice"] == "storyteller_c" else 190) and not L["voice"].startswith(("af", "bf")):  # Storyteller E (energetic) lives at 180-198 Hz
             issues.append(f"PITCH thin ({med:.0f} Hz)")
         if rng < 3.5:
             issues.append(f"FLAT range {rng:.1f} st")

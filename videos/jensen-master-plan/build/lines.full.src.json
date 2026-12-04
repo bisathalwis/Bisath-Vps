@@ -1,0 +1,17 @@
+{
+ "n1": ["storyteller_c", "You're Jensen Huang. You sell chips for video games... and you're about to win the AI race.", {"mood": "sly", "say": "You're Jensen Hwong. You sell chips for video games... and you're about to win the A.I. race."}],
+ "n2": ["storyteller_c", "First, you need a company. So in 1993, you start one in a Denny's booth.", {"mood": "neutral", "say": "First, you need a company. So in nineteen ninety-three, you start one in a Denny's booth."}],
+ "n3": ["storyteller_c", "Your first chip flops. You're almost broke. So you fly to Japan and talk Sega into a $5 million lifeline.", {"mood": "amused", "say": "Your first chip flops. You're almost broke. So you fly to Japan and talk Sega into a five million dollar lifeline."}],
+ "n4": ["storyteller_c", "Now you need a hit. So you bet everything on one chip... and it sells about a million in four months.", {"mood": "excited"}],
+ "kid": ["am_puck", "Whoa! It's so smooth!", {"mood": "excited"}],
+ "n5": ["storyteller_c", "Then you notice something weird: your chip does thousands of tiny sums at once.", {"mood": "sly"}],
+ "n6": ["storyteller_c", "So in 2006, you launch CUDA, so scientists can use game chips too.", {"mood": "proud", "say": "So in two thousand six, you launch Cooda, so scientists can use game chips too."}],
+ "n7": ["storyteller_c", "It costs a fortune. Investors think it's a mistake.", {"mood": "deadpan"}],
+ "inv": ["bm_george", "Game chips? For science?", {"mood": "deadpan"}],
+ "n8": ["storyteller_c", "Then, 2012. A student trains an AI on two of your gaming cards, at his parents' house... and it crushes the world's biggest image contest.", {"mood": "excited", "say": "Then, twenty twelve. A student trains an A.I. on two of your gaming cards, at his parents' house... and it crushes the world's biggest image contest."}],
+ "n9": ["storyteller_c", "Now every AI lab needs you. So in 2016, you drive the first AI supercomputer to a tiny lab called OpenAI... yourself.", {"mood": "proud", "say": "Now every A.I. lab needs you. So in twenty sixteen, you drive the first A.I. supercomputer to a tiny lab called Open AI... yourself."}],
+ "n10": ["storyteller_c", "Six years later, that lab launches ChatGPT... on tens of thousands of your chips.", {"mood": "excited", "say": "Six years later, that lab launches Chat GPT... on tens of thousands of your chips."}],
+ "n11": ["storyteller_c", "Now everyone wants in. In a gold rush, don't dig for gold... sell the shovels.", {"mood": "sly"}],
+ "n12": ["storyteller_c", "In 2025, you become the first company ever worth $5 trillion.", {"mood": "proud", "say": "In twenty twenty-five, you become the first company ever worth five trillion dollars."}],
+ "n13": ["storyteller_c", "And it all started with chips for video games.", {"mood": "warm"}]
+}
