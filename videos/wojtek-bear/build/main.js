@@ -21,7 +21,7 @@ function sceneT(o) {
 }
 
 // ---------------------------------------------------------------- captions
-const HILITE = new Set(['BOMB', 'DEAD', 'RAT', 'CLEVER', 'PLAN', 'EXPLOSIVES', 'STITCH', 'GERMAN', 'COAL', 'FIRE', 'BOILER', 'INSIDE', 'HUNDRED', 'GERMANY', 'FIRST', 'FULL', 'FAILED', 'PANICKED', 'DISPLAY', 'SCHOOLS', 'EVERYWHERE', 'EXPLODING', 'EVERY', 'EXIST', 'PANIC', 'WORTH', 'EXPLODED', 'STILL', 'WORKED']);
+const HILITE = new Set(['BEAR', 'SOLDIER', 'RIDICULOUS', '1942', 'IRAN', 'CUB', 'WOJTEK', 'VODKA', 'GREW', 'BEER', 'CIGARETTES', 'ITALY', 'PROBLEM', 'ANIMALS', 'IDEA', 'PRIVATE', 'MONTE', 'CASSINO', 'CRATES', 'SHELLS', 'BATTLE', 'CORPORAL', 'BADGE', 'SHELL', 'EDINBURGH', 'ZOO', 'BOAT']);
 const hi = (w) => HILITE.has(w.replace(/[^A-Z'-]/g, '').replace(/'S$/, ''));
 let CHUNKS = [];
 function buildCaptions() {

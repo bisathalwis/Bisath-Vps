@@ -425,12 +425,18 @@ export function drawBear(g, s) {
   g.restore();
   // saluting: the arm goes behind the head, only the paw shows at the brow (reads clearly in 3/4 view)
   const fArmStart = [shX + 26 * S, shY + 40 * S];
-  let fArmEarly = null;
-  if (s.armBehind) fArmEarly = limb(g, fArmStart[0], fArmStart[1], p.f[0] * D, armL, p.f[1] * D, armL * 0.95, FUR, armW);
-  // head
   const hR = 112 * S;
   const tilt = (s.headTilt || 0) * D + lean * 0.5;
   const hx = shX + 18 * S, hy = shY - hR * 0.62 + br * 2.5;
+  let fArmEarly = null, armMid = null;
+  if (s.armBehind) {
+    // elbow out in front of the snout, forearm up behind the head, paw drawn over the brow afterwards
+    const P = [hx + 40 * S, hy - 80 * S], E = [hx + hR + 64 * S, hy + 40 * S];
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const [w, c] of [[armW + 12, INK], [armW, FUR]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(fArmStart[0], fArmStart[1]); g.lineTo(E[0], E[1]); g.lineTo(P[0], P[1]); g.stroke(); }
+    fArmEarly = [P[0], P[1], Math.PI];
+    armMid = [fArmStart[0] * 0.68 + E[0] * 0.32, fArmStart[1] * 0.68 + E[1] * 0.32 + 18 * S];
+  }
   g.save(); g.translate(hx, hy); g.rotate(tilt);
   const fx = 26 * S;
   for (const ox of [-70, 40]) { circle(g, ox * S, -hR * 0.78, 36 * S, FUR, 7); circle(g, ox * S, -hR * 0.78, 18 * S, FUR_L, 0); }
@@ -479,8 +485,9 @@ export function drawBear(g, s) {
   }
   // front arm
   const fArm = fArmEarly || limb(g, fArmStart[0], fArmStart[1], p.f[0] * D, armL, p.f[1] * D, armL * 0.95, FUR, armW);
-  circle(g, fArm[0], fArm[1], 32 * S, FUR, 6);
+  circle(g, fArm[0], fArm[1], (fArmEarly ? 36 : 32) * S, FUR, 6);
   if (fArmEarly) { g.lineWidth = 4; g.strokeStyle = PAD; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(fArm[0] + k * 10 * S, fArm[1] - 28 * S); g.lineTo(fArm[0] + k * 10 * S, fArm[1] - 14 * S); g.stroke(); } }
+  if (false && s.stripe && armMid) { const [mx2, my2] = armMid; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.stripe && !fArmEarly) { const mx2 = (fArmStart[0] + fArm[0]) / 2, my2 = (fArmStart[1] + fArm[1]) / 2; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.prop && s.prop !== 'crate') drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
   return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx + fx + 72 * S, hy + 52 * S] };

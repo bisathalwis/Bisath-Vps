@@ -1,4 +1,6 @@
-# Stage 2: voice-over (for your approval)
+# Stage 2: voice-over (approved: option B, Chatterbox)
+
+The Chatterbox takes are now the build voice (`build/audio/vo/`); the Kokoro takes are kept in `build/audio/vo_kokoro/`. The timing in `build/events.json` is the Chatterbox timing.
 
 **Runtime:** 59.5 s.
 
