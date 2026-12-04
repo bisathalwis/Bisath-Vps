@@ -23,6 +23,14 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon episodes). Don't do that again. **Characters stay 2D. Everything else feels real.**
 
 **Characters: flat 2D cut-outs that are alive.**
+- **Hands with fingers (house style since the Wojtek video):** never plain circles for hands.
+  - People: `drawHand` draws a palm, a thumb and four fingers. The thumb points forward on a hanging hand and up on a pointing hand. Fingers curl into a fist around a held prop, and `drawKnuckles` redraws them over it.
+  - Animals: `drawPaw` draws a fat palm, four toes, small claws and an optional pad.
+  - The character canvas is 640 px wide so reaching hands aren't clipped.
+- **High-energy narrator (the user's standing choice since the Wojtek video):** the narrator must sound excited and expressive, never calm.
+  - Use Chatterbox `cbx_voice3.py` with `CBX_REF=ref_energetic.wav` (our own synthetic voice, bootstrapped from hot takes), exaggeration 0.7 and cfg 0.5.
+  - Voice three seeds per line and keep the most expressive take that fits its slot (`adopt_hot.py`: pitch movement × range).
+  - Aim for a narrator pitch around 180–210 Hz and a range of 9 semitones or more.
 - **Turnaround views (house style since the Wojtek video):** never a single fixed three-quarter drawing.
   - `makePerson` works out the view angle (0 front, 45 three-quarter, 90 profile, 180 back) from the character's yaw and the camera, and passes it to the draw functions as `s.view`.
   - Every face and body feature is keyed at front, three-quarter and profile with `viewOf(a).k(front, 3q, profile)`. The back half mirrors that layout, and faces fade out as the head turns away.
