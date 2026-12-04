@@ -152,6 +152,21 @@ Identity comes from **hat + one signature colour**, not faces. Reactions are big
 - Narrator as above. Music bed matched to era (banjo/western, pizzicato comedy, ragtime, taiko/orchestral, synth arpeggio for mystery), builds to the climax and **drops out for comic/dramatic hits**.
 - Foley on every camera move and action: whooshes on whips/fly-throughs, impacts, cash, clangs, fuse hiss, slide-whistle stingers on punchlines, sub-bass boom on payoff.
 
+## Staged approval (the user's standing rule)
+
+Make every new video in four stages, and **stop after each one** until the user accepts it. Never start the next stage on your own. Track progress in `videos/<slug>/STAGES.md`.
+
+| Stage | What you deliver | The user checks |
+|---|---|---|
+| 1. Script | `script.md`: every line with its speaker, voice and mood, a rough time, and what is on screen; facts and sources; two alternative stories | Story, facts, wording, hook, ending |
+| 2. Voice-over | `voice/` MP3s: the full voice track in timing, plus one file per line; the timing table | Naturalness, pronunciation, emotion, pauses. Re-voice single lines on request |
+| 3. Storyboard | `storyboard.jpg`: one still per beat, rendered from the real 3D world with the caption burned in; `camera-path.md` | Characters, sets, framing, transitions |
+| 4. Video | The final MP4 and `publish.md` (pasted in the reply) | The finished Short |
+
+- Changes requested at a stage are made and re-delivered at that same stage.
+- A change to an earlier, accepted stage re-opens it: re-voice only the changed lines, and re-time the later stages.
+- Commit and push at the end of every stage.
+
 ## Workflow
 
 When asked to make a video, produce these in order (write them as files under `videos/<slug>/` unless the user says otherwise):

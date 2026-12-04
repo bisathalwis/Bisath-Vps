@@ -41,6 +41,8 @@ These habits matter more than any single technique.
 
 ## 2. Workflow for a new video
 
+**Staged approval.** Deliver the video in four stages and stop after each one until the user accepts it: 1. script, 2. voice-over (MP3s), 3. storyboard (rendered stills), 4. final video plus `publish.md`. Track progress in `videos/<slug>/STAGES.md`. See SKILL.md, "Staged approval".
+
 ### Step 0: setup (once)
 
 Run `bash setup.sh`, then render one test frame of the template:
