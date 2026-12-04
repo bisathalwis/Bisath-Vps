@@ -1,0 +1,80 @@
+{
+ "n0": [
+  "storyteller_c",
+  "10 million balloons. That's what it takes to lift your house... and someone actually tried it.",
+  {
+   "mood": "excited",
+   "say": "Ten million balloons. That's what it takes to lift your house... and someone actually tried it."
+  }
+ ],
+ "n1": [
+  "storyteller_c",
+  "Start with one balloon. It lifts about 10 grams: two sheets of paper.",
+  {
+   "mood": "neutral",
+   "say": "Start with one balloon. It lifts about ten grams: two sheets of paper."
+  }
+ ],
+ "n2": [
+  "storyteller_c",
+  "Your house? Bricks, roof, fridge, bathtub... around 100 tonnes.",
+  {
+   "mood": "sly",
+   "say": "Your house? Bricks, roof, fridge, bathtub... around a hundred tonnes."
+  }
+ ],
+ "n3": [
+  "storyteller_c",
+  "Divide it out, and you need about 10 million balloons.",
+  {
+   "mood": "proud",
+   "say": "Divide it out, and you need about ten million balloons."
+  }
+ ],
+ "n4": [
+  "storyteller_c",
+  "That's a balloon cloud 75 metres wide, taller than a 20-storey building.",
+  {
+   "mood": "excited",
+   "say": "That's a balloon cloud seventy-five metres wide, taller than a twenty-storey building."
+  }
+ ],
+ "n5": [
+  "storyteller_c",
+  "Blowing them up yourself, one a minute, nonstop? 19 years.",
+  {
+   "mood": "deadpan",
+   "say": "Blowing them up yourself, one a minute, nonstop? Nineteen years."
+  }
+ ],
+ "n6": [
+  "storyteller_c",
+  "And the moment you lift off... you can't steer. You go wherever the wind wants.",
+  {
+   "mood": "amused"
+  }
+ ],
+ "n7": [
+  "storyteller_c",
+  "But in 2011, a TV crew actually did it, with a tiny, super-light house...",
+  {
+   "mood": "sly",
+   "say": "But in twenty eleven, a TV crew actually did it, with a tiny, super-light house..."
+  }
+ ],
+ "n8": [
+  "storyteller_c",
+  "...and about 300 giant weather balloons. It floated 10,000 feet up.",
+  {
+   "mood": "excited",
+   "say": "And about three hundred giant weather balloons. It floated ten thousand feet up."
+  }
+ ],
+ "n9": [
+  "storyteller_c",
+  "So yes, a house can fly. You just need a really, really big party.",
+  {
+   "mood": "warm"
+  }
+ ]
+}
