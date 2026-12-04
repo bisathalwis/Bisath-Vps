@@ -1,0 +1,114 @@
+{
+ "n1": [
+  "storyteller_c",
+  "You're Reed Hastings. You mail movies in envelopes... and you're about to sink a giant.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "n2": [
+  "storyteller_c",
+  "First: can a disc survive the mail? So in 1997, you post a CD a few streets away...",
+  {
+   "mood": "neutral",
+   "say": "First: can a disc survive the mail? So in nineteen ninety-seven, you post a CD a few streets away..."
+  }
+ ],
+ "n3": [
+  "storyteller_c",
+  "And it arrives in one piece!",
+  {
+   "mood": "excited"
+  }
+ ],
+ "n4": [
+  "storyteller_c",
+  "So in 1998, you open a website that rents DVDs by mail.",
+  {
+   "mood": "proud",
+   "say": "So in nineteen ninety-eight, you open a website that rents DVDs by mail."
+  }
+ ],
+ "cust": [
+  "am_michael",
+  "Late fees?! Again?!",
+  {
+   "mood": "deadpan"
+  }
+ ],
+ "n5": [
+  "storyteller_c",
+  "Everyone hates late fees. So you kill them: one monthly price, no due dates.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "n6": [
+  "storyteller_c",
+  "Now you need cash. So in 2000, you offer to sell the whole company to Blockbuster... for fifty million dollars.",
+  {
+   "mood": "neutral",
+   "say": "Now you need cash. So in two thousand, you offer to sell the whole company to Blockbuster... for fifty million dollars."
+  }
+ ],
+ "n7": [
+  "storyteller_c",
+  "They say no. Then the dot-com crash hits, and you lay off a third of your team.",
+  {
+   "mood": "deadpan",
+   "say": "They say no. Then the dot com crash hits, and you lay off a third of your team."
+  }
+ ],
+ "n8": [
+  "storyteller_c",
+  "But you've spotted something: the internet is getting faster every year.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "n9": [
+  "storyteller_c",
+  "So in 2007, you start streaming. No envelope, no store, no waiting.",
+  {
+   "mood": "excited",
+   "say": "So in two thousand seven, you start streaming. No envelope, no store, no waiting."
+  }
+ ],
+ "n10": [
+  "storyteller_c",
+  "Three years later... Blockbuster goes bankrupt.",
+  {
+   "mood": "deadpan"
+  }
+ ],
+ "n11": [
+  "storyteller_c",
+  "Then, in 2013, you stop just streaming other people's shows... and start making your own.",
+  {
+   "mood": "proud",
+   "say": "Then, in twenty thirteen, you stop just streaming other people's shows... and start making your own."
+  }
+ ],
+ "n12": [
+  "storyteller_c",
+  "Today, over 325 million accounts pay you. The company they wouldn't buy for fifty million? Worth hundreds of billions.",
+  {
+   "mood": "proud",
+   "say": "Today, over three hundred twenty-five million accounts pay you. The company they wouldn't buy for fifty million? Worth hundreds of billions."
+  }
+ ],
+ "n13": [
+  "storyteller_c",
+  "And the last Blockbuster on Earth? One little store in Oregon.",
+  {
+   "mood": "sly"
+  }
+ ],
+ "n14": [
+  "storyteller_c",
+  "And it all started with a CD in an envelope.",
+  {
+   "mood": "warm"
+  }
+ ]
+}

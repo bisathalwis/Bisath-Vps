@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { makeHuman, EXPR } from './lib/human.js';
+import { buildTown, makeMailbox } from './lib/town.js';
+const q = new URLSearchParams(location.search);
+const W = 1080, H = 1920;
+const r = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(q.get('exp') || 0.95);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.25;
+const T = buildTown(scene, {});
+const mb = makeMailbox(); mb.position.set(1.0, 0.14, 0.9); mb.rotation.y = -Math.PI / 2; scene.add(mb);
+const reed = makeHuman('reed', 1), marc = makeHuman('marc', 2);
+scene.add(reed.root, marc.root);
+// envelope (mint, with the CD showing through a window)
+const env = new THREE.Group();
+env.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.135, 0.006), new THREE.MeshStandardMaterial({ color: '#7fe0c4', roughness: 0.6 })));
+const cd = new THREE.Mesh(new THREE.CircleGeometry(0.045, 32), new THREE.MeshStandardMaterial({ color: '#e8eef8', metalness: 0.9, roughness: 0.15 })); cd.position.z = 0.0035; env.add(cd);
+env.traverse((o) => { o.castShadow = true; });
+scene.add(env);
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 46), W / H, 0.05, 2000);
+const t = 2.0;
+const camPos = new THREE.Vector3(+(q.get('cx') || 2.9), +(q.get('cy') || 1.35), +(q.get('cz') || 4.4));
+reed.update(t, { pos: new THREE.Vector3(0.28, 0.14, 0.95), yaw: 1.2, turn: 0.35, expr: EXPR.grin, look: camPos,
+  arms: { R: { target: new THREE.Vector3(0.66, 1.1, 0.98), grip: 0.55 }, L: { fk: [0.1, 0.1, 0.35], grip: 0.45 } } });
+marc.update(t, { pos: new THREE.Vector3(-0.75, 0.14, 1.15), yaw: 1.0, expr: EXPR.smile, look: new THREE.Vector3(0.6, 1.1, 1.0),
+  arms: { L: { fk: [0.6, 0.15, 1.4], grip: 0.8 }, R: { fk: [0.1, 0.1, 0.3] } } });
+// pin the envelope to Reed's right hand
+reed.root.updateMatrixWorld(true);
+const hand = reed.arms.R.hand.root; const hp = hand.localToWorld(new THREE.Vector3(0, -0.07, 0.025));
+env.position.copy(hp); env.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion())); env.rotateY(Math.PI / 2); env.rotateZ(Math.PI / 2);
+cam.position.copy(camPos); cam.lookAt(+(q.get('lx') || -0.1), +(q.get('ly') || 1.55), +(q.get('lz') || 0.2));
+T.sun.target.position.set(0, 0, 0);
+const comp = new EffectComposer(r, new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }));
+comp.addPass(new RenderPass(scene, cam)); comp.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.3, 0.5, 0.92)); comp.addPass(new OutputPass());
+comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec3 x = texture2D(tDiffuse, vUv).rgb; float l = dot(x, vec3(0.299,0.587,0.114));
+    x = mix(vec3(l), x, 1.28); x = (x - 0.5) * 1.1 + 0.5; x *= vec3(1.05, 1.0, 0.94); float v = smoothstep(1.25, 0.35, length(vUv - 0.5) * 1.6); x *= mix(0.78, 1.0, v); gl_FragColor = vec4(clamp(x, 0.0, 1.0), 1.0); }` }));
+comp.render();
+window.__url = r.domElement.toDataURL('image/jpeg', 0.9);
+</script></body></html>
