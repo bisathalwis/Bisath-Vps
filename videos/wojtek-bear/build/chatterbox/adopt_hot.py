@@ -1,5 +1,5 @@
 """Pick and adopt the energetic narrator takes. Per line: every word right, fits its slot (next start - start - 0.12 s,
-time-stretched up to 8 % if needed, pitch kept), pitch median <= 215 Hz; then the most expressive
+time-stretched up to 18 % with rubberband if needed, pitch kept), pitch median <= 215 Hz; then the most expressive
 (pitch movement x range). Rebuilds those lines in lines.json; events.json starts stay the same.
 Usage: python3 adopt_hot.py build_dir takes_dir [--dry]"""
 import sys, re, json, glob, subprocess
@@ -18,7 +18,8 @@ def f0(x, sr):
         ac = np.correlate(fr, fr, 'full')[n-1:]; lo, hi = int(sr/400), int(sr/60); k = lo + np.argmax(ac[lo:hi])
         out.append(sr/k if ac[k] > 0.3*ac[0] else np.nan)
     return np.array(out)
-def norm(t): return re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('two', '2').replace('ii', '2').replace('edinburra', 'edinburgh')).split()
+ALIAS = {'voitek': 'wojtek', 'voytek': 'wojtek', 'vojtek': 'wojtek', 'voitec': 'wojtek', 'boytek': 'wojtek', 'wojciech': 'wojtek', 'edinburra': 'edinburgh', 'two': '2', 'ii': '2'}
+def norm(t): return [ALIAS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('-', ' ')).split()]
 def transcribe(y, sr):
     a16 = np.interp(np.arange(0, len(y), sr/16000), np.arange(len(y)), y).astype(np.float32)
     segs, _ = asr.transcribe(a16, word_timestamps=True, language='en', beam_size=5)
@@ -29,14 +30,11 @@ for k in [k for k in order if src[k][0] == 'storyteller_c']:
     for f in sorted(glob.glob(str(T / f'{k}_hot*.wav'))):
         y, sr = sf.read(f); y = y if y.ndim == 1 else y.mean(1)
         ws = transcribe(y, sr)
-        ok = norm(' '.join(w.word for w in ws)) == norm(src[k][2].get('say', src[k][1]).replace('Wojtek', 'wojtek'))
-        if not ok:
-            got = ' '.join(w.word for w in ws)
-            ok = norm(got.replace('Voytek', 'wojtek').replace('Vojtek', 'wojtek')) == norm(src[k][2].get('say', src[k][1]))
+        ok = norm(' '.join(w.word for w in ws)) == norm(src[k][1])
         p = f0(y/np.abs(y).max()*0.5, sr); v = p[~np.isnan(p)]; st = 12*np.log2(v/np.median(v))
         rng = 12*np.log2(np.percentile(v, 90)/np.percentile(v, 10)); move = np.mean(np.abs(np.diff(st)))
         dur = len(y)/sr; tempo = max(1.0, dur/slot)
-        fits = tempo <= 1.08 and np.median(v) <= 215
+        fits = tempo <= 1.18 and np.median(v) <= 215
         score = move*rng/tempo**4
         print(f"  {Path(f).name:26s} words {'OK' if ok else 'BAD'} dur {dur:.2f}/{slot:.2f} tempo {tempo:.3f} pitch {np.median(v):.0f} range {rng:.1f} move {move:.2f} score {score:.1f}")
         if ok and fits and (best is None or score > best[0]): best = (score, f, tempo)
@@ -45,7 +43,7 @@ for k in [k for k in order if src[k][0] == 'storyteller_c']:
     if DRY: continue
     out = VO / f'{k}.wav'
     if best[2] > 1.0:
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', best[1], '-filter:a', f'atempo={best[2]:.4f}', str(out)], check=True)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', best[1], '-filter:a', f'rubberband=tempo={best[2]:.4f}:formant=preserved', str(out)], check=True)
     else:
         subprocess.run(['cp', best[1], str(out)], check=True)
     y, sr = sf.read(out); ws = transcribe(y, sr)
