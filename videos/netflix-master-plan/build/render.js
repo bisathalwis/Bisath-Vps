@@ -70,10 +70,10 @@ async function worker(port, frames, fn) {
   if (mode === 'check') {
     results.sort((a, b) => a.f - b.f);
     fs.writeFileSync(out, JSON.stringify(results, null, 1));
-    const bad = results.filter((r) => r.occl.length || r.clip.length || r.ik.length);
+    const bad = results.filter((r) => r.occl.length || r.clip.length || r.ik.length || (r.miss || []).length);
     const fast = results.filter((r) => r.angv > 160).map((r) => `${r.t}:${r.angv}`);
     if (fast.length) console.log("fast turns (deg/s):", fast.join(" "));
-    for (const r of bad) console.log(r.f, r.t, [...r.occl, ...r.clip.map((c) => 'CLIP ' + c), ...r.ik.map((c) => 'IK ' + c)].join(' | '));
+    for (const r of bad) console.log(r.f, r.t, [...(r.miss || []).map((c) => 'MISS ' + c), ...r.occl, ...r.clip.map((c) => 'CLIP ' + c), ...r.ik.map((c) => 'IK ' + c)].join(' | '));
     console.log(`${bad.length} problem frames of ${results.length}`);
   }
   server.close();

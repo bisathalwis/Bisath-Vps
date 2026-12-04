@@ -1,5 +1,12 @@
 # Stage 2: voice-over (for your approval)
 
+**v2 addition: new first line n0 (5.05 s).** Listen to `voice/n0.mp3`, or `voice/full_v2.mp3` (81.4 s) for the whole read with n0 in front.
+- "Blockbuster could've bought Netflix for $50 million... They tried not to laugh."
+- It's Storyteller E, natural: take 2 of 7, at 195 Hz, close to the narrator's centre of about 202 Hz. Every word was verified by speech-to-text.
+- It was never stretched or pitch-shifted. The only edits are a silence trim and plain gain (+1.5 dB, to sit level with n1).
+- The pause after "million..." is the narrator's own and is kept as the beat before the punchline.
+- Every other line moves 5.22 s later, unchanged.
+
 **Listen:** `voice/full.mp3` (76.1 s, the voice alone, with no music yet).
 
 **Natural voice, as recorded.** Every line is Storyteller E exactly as it was spoken.

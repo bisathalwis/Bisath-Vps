@@ -1,5 +1,32 @@
 # Netflix's Master Plan: camera path (Stage 3)
 
+## v2 (81.0 s): cold open, loop and a more energetic camera
+
+**Cold open, 0–5.2 s, Dallas boardroom.**
+- Frame 1 is low between Reed and Marc. In one frame you see the mint CD envelope standing on the table, the "$50M" price card on the sliding folder, the Blockbuster boss and his colleague, and the city through the glass, under the title "THEY COULD'VE BOUGHT NETFLIX FOR $50M".
+- The camera rides the folder across the table. On "They tried not to laugh" it pushes into the boss with a growing dutch tilt.
+- A white flash leads into "You're Reed Hastings".
+
+**Ending, 77.9–81.0 s.** Out of the OPEN-sign flash, the camera is back in the boardroom, close on the mint CD envelope ("...a CD in an envelope"). It pulls back to exactly the frame-1 shot, so the video loops on the same image.
+
+**More energy everywhere:**
+- Every shot now has a keyed dutch tilt (roll ±3–9°). The tunnel does a 36° barrel roll.
+- There's a quick 8 % zoom punch on each story hit: the stamp, the "no", the crash, play, the banner drop and others.
+- Hook shots are tighter: the CD, the customer, the remote and the clapper.
+- The hook now arcs round Reed instead of holding still.
+
+**"Capture everything important":**
+- Every key object is listed per beat in `world.js` (`fc(...)`), 30 of them, from the envelope, CD and receipt to the signs, folder, boss, chart, remote, icons, banner, clapper, phone, board edges and OPEN sign.
+- The frame-by-frame check (`render.js check`, all 2,431 frames) confirms each one is:
+  - inside the frame;
+  - not under the caption or title;
+  - not blocked by anything.
+- **Result:** clean, except one frame where the flying envelope touches down behind the porch rail it lands on.
+- No whip pans: away from the hidden joins the view never turns faster than about 85°/s.
+
+The table below is v1's story path. In v2 it starts 5.22 s later; the shot list is the same, with the moves above.
+
+
 One continuous camera for 75.8 s. There are no hard cuts: each of the 12 world changes is hidden inside a white flash or a dark dip while the camera keeps moving. The camera move is Hermite-smoothed, with motion blur and a light handheld float. Times follow the approved natural voice (`build/events.json`).
 
 | Time | World | Camera move | Join out |

@@ -14,6 +14,7 @@ Real people never get invented lines. Reed is "you", so he only reacts: grins, s
 
 | ~Start (s) | Speaker | Mood | Line | On screen |
 |---|---|---|---|---|
+| v2 0.0 | Narrator | sly | Blockbuster could've bought Netflix for $50 million... They tried not to laugh. | **v2 cold open.** Frame 1 shows the title "THEY COULD'VE BOUGHT NETFLIX FOR $50M". In the 2000 boardroom, Reed's $50M folder is already sliding across the table. Push into the boss holding back a laugh (true: Marc Randolph wrote that Blockbuster's boss was "struggling not to laugh"). White flash. Everything below then starts 5.2 s later. |
 |  0.0 | Narrator | sly | You're Reed Hastings. You mail movies in envelopes... and you're about to sink a giant. | Frame 1 shows the title "HE MAILED DVDs. THEN HE SANK A GIANT". Reed, in a sweater, looks into the lens and flicks a mint envelope like a playing card. On "a giant", the camera whips up a towering purple video megastore. Behind it, a map lights up with 9,000 store pins. |
 |  5.0 | Narrator | neutral | First: can a disc survive the mail? So in 1997, you post a CD a few streets away... | A 1997 seaside town street at golden hour. Reed and his co-founder drop a CD in a small envelope into a mailbox. The camera rides along with the envelope through the post: a sorting machine, a mail bag, a bike. |
 | 10.5 | Narrator | excited | ...and it arrives in one piece! | The envelope lands on a doormat. They tear it open and the CD shines, unbroken. High-five. |

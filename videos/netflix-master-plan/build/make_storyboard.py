@@ -2,8 +2,14 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
+CO = 5.22  # the cold open; story beats below are in story time and shift by CO
+cold = [
+(0.0, 'COLD OPEN (frame 1)', 'Title "THEY COULD\'VE BOUGHT NETFLIX FOR $50M". Already moving: the $50M folder slides across the boardroom table.'),
+(1.9, '"...for $50 million"', 'The camera rides the folder to the Blockbuster boss.'),
+(4.4, '"They tried not to laugh."', 'Dutch-tilted push into the boss holding back a laugh. WHITE FLASH.'),
+]
 beats = [
-(0.5, 'HOOK: the envelope', 'Title "HE MAILED DVDs. THEN SANK A GIANT". Reed holds up a mint envelope like a card. "You\'re Reed Hastings..."'),
+(1.2, 'You\'re Reed Hastings', 'Arc in on Reed holding up the mint envelope like a card.'),
 (4.6, 'The giant', 'Whip up to the purple "VIDEO GIANT" megastore; 9,000 pins pop on the map. WHITE FLASH.'),
 (6.3, '1997: one test CD', 'A seaside town at golden hour. Reed holds up a CD; co-founder Marc looks worried.'),
 (9.6, 'Into the mailbox', 'Into an envelope, into the blue mailbox.'),
@@ -37,8 +43,10 @@ beats = [
 (67.6, 'Hundreds of billions', 'It rolls up to "$ HUNDREDS OF BILLIONS". DARK DIP.'),
 (69.5, 'The last one', 'A pine-forest town in Oregon at dusk; one little video store left.'),
 (72.0, 'OPEN', 'Push to the flickering OPEN sign. WHITE FLASH.'),
-(75.0, 'LOOP', 'Back to Reed and the envelope = frame 1. "...started with a CD in an envelope."'),
+(73.6, '"...a CD in an envelope"', 'Out of the flash: the boardroom again, past Reed\'s mint CD envelope on the table.'),
+(75.6, 'LOOP', 'Reed starts sliding the $50M folder: the last frame IS frame 1.'),
 ]
+beats = cold + [(t + CO, a, b) for t, a, b in beats]
 BLK = 'fonts/Inter-Black.otf'
 fb, ft, fh = ImageFont.truetype(BLK, 30), ImageFont.truetype(BLK, 22), ImageFont.truetype(BLK, 30)
 fr = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
@@ -46,7 +54,7 @@ cw, ch, cap, cols = 360, 640, 150, 5
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "NETFLIX'S MASTER PLAN: Stage 3 storyboard (stills from the real 3D world, final camera and voice timing)", font=fh, fill='#f2c94c')
+d.text((16, 24), "NETFLIX'S MASTER PLAN: v2 storyboard: cold open + energetic camera (stills from the real 3D world)", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():

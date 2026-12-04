@@ -154,15 +154,15 @@ const TAPS = 9, SIG = 0.09;
 function camSmooth(t) {
   const [lo, h0] = segOf(t), hi = Math.min(h0, DUR);
   const pos = new THREE.Vector3(), look = new THREE.Vector3();
-  let fov = 0, wsum = 0;
+  let fov = 0, roll = 0, wsum = 0;
   for (let k = 0; k < TAPS; k++) {
     const d = (k / (TAPS - 1) - 0.5) * 4 * SIG;
     const tt = Math.min(hi, Math.max(lo, t + d));
     const w = Math.exp(-0.5 * (d / SIG) ** 2);
     const c = W0.camRaw(tt);
-    pos.addScaledVector(c.pos, w); look.addScaledVector(c.look, w); fov += c.fov * w; wsum += w;
+    pos.addScaledVector(c.pos, w); look.addScaledVector(c.look, w); fov += c.fov * w; roll += (c.roll || 0) * w; wsum += w;
   }
-  return { pos: pos.divideScalar(wsum), look: look.divideScalar(wsum), fov: fov / wsum };
+  return { pos: pos.divideScalar(wsum), look: look.divideScalar(wsum), fov: fov / wsum, roll: roll / wsum };
 }
 function float3(t, f, p) { return Math.sin(t * f + p) * 0.55 + Math.sin(t * f * 2.17 + p * 1.3) * 0.3 + Math.sin(t * f * 4.9 + p * 2.1) * 0.15; }
 
@@ -174,6 +174,7 @@ function stage(t) {
   camera.position.copy(c.pos);
   camera.up.set(0, 1, 0);
   camera.lookAt(c.look.clone().add(hh));
+  if (c.roll) camera.rotateZ(c.roll); // dutch tilt (radians), keyed per shot
   camera.fov = c.fov;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
@@ -246,7 +247,7 @@ export function check(i) {
   const { info } = stage(t);
   W0.scene.updateMatrixWorld(true);
   const list = occluders(W0.scene);
-  const out = { t: +t.toFixed(2), occl: [], clip: [], ik: [] };
+  const out = { t: +t.toFixed(2), occl: [], clip: [], ik: [], miss: [] };
   for (const [name, p, root] of info.subjects || []) {
     const d = p.clone().sub(camera.position);
     const dist = d.length();
@@ -256,6 +257,18 @@ export function check(i) {
     if (hit) out.occl.push(`${name} by ${label(hit.object)} at ${hit.distance.toFixed(2)}/${dist.toFixed(2)}`);
     const ndc = p.clone().project(camera);
     if (Math.abs(ndc.x) > 0.9 || Math.abs(ndc.y) > 0.9 || ndc.z > 1) out.occl.push(`${name} off-frame ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+  }
+  for (const [name, p, root, need] of info.focus || []) {
+    const ndc = p.clone().project(camera);
+    const lim = need || 0.8;
+    if (Math.abs(ndc.x) > lim || ndc.y > lim || ndc.y < -0.86 || ndc.z > 1) { out.miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)} p=${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`); continue; }
+    if (ndc.y < -0.32 && ndc.y > -0.54 && Math.abs(ndc.x) < 0.42 && CHUNKS.some((k) => t >= k.start && t < k.end)) out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+    if (W0.title && t < W0.title.hold + W0.title.out && ndc.y > 0.42) out.miss.push(`${name} under title`);
+    const d = p.clone().sub(camera.position), dist = d.length();
+    ray.set(camera.position, d.normalize()); ray.near = 0; ray.far = dist - 0.1;
+    const hit = ray.intersectObjects(list, false).find((h) => !root || !isUnder(h.object, root));
+    if (hit) out.miss.push(`${name} blocked by ${label(hit.object)} at ${hit.distance.toFixed(2)}/${dist.toFixed(2)}`);
+    out.focus = (out.focus || 0) + 1;
   }
   for (const [x, y] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const dir = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();

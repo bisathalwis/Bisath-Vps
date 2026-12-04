@@ -23,7 +23,8 @@ import { makeBush, makeFlowers, makeClouds } from './nature.js';
 import * as P from './props.js';
 
 // ---------------------------------------------------------------- timeline (voice starts are in events.json)
-export const JOINS = [
+// story joins (story time s = scene time - the cold open D); the scene-time JOINS are filled in buildWorld
+const SJ = [
   { t: 5.17, kind: 'white' },   // megastore -> 1997 town
   { t: 14.38, kind: 'white' },  // into the CD's shine -> 1998 office
   { t: 19.11, kind: 'dark' },   // after the envelope flock -> video store
@@ -37,7 +38,8 @@ export const JOINS = [
   { t: 68.32, kind: 'dark' },   // the board -> Oregon
   { t: 72.68, kind: 'white' },  // into the OPEN sign -> back to Reed
 ];
-const JT = JOINS.map((j) => j.t);
+export const JOINS = [];
+const JT = SJ.map((j) => j.t);
 const segIdx = (t) => { let i = 0; while (i < JT.length && t >= JT[i]) i++; return i; };
 const SEGSET = ['A', 'B', 'C', 'D', 'E', 'C', 'F', 'G', 'A', 'H', 'I', 'J', 'A'];
 const O = { A: v3(0, 0, 0), B: v3(400, 0, 0), C: v3(-400, 0, 0), D: v3(0, 0, 400), E: v3(800, 0, 0), F: v3(-800, 0, 0), G: v3(0, 0, -400), H: v3(1200, 0, 0), I: v3(-1200, 0, 0), J: v3(0, 0, 800) };
@@ -74,7 +76,10 @@ function posterTex(i, w = 256, h = 384) {
 }
 
 export function buildWorld(renderer, EVENTS) {
-  const END = EVENTS.scene_end;
+  // v2 timeline: a cold open in the Dallas boardroom (0..D), then the story (s = t - D), and the video ends back in the
+  // boardroom so the last frame flows into frame 1 (the loop). END stays the story's end, in story time.
+  const CO = EVENTS.cold || 0, NEW_END = EVENTS.scene_end, END = NEW_END - CO, SLAST = SJ[SJ.length - 1].t;
+  JOINS.length = 0; if (CO > 0) JOINS.push({ t: CO, kind: 'white' }); JOINS.push(...SJ.map((j) => ({ ...j, t: j.t + CO })));
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.3;
@@ -201,6 +206,7 @@ export function buildWorld(renderer, EVENTS) {
   const B = mk('B');
   const T = buildTown(B, { seed: 3 }); FOG.B = B.fog; B.fog = undefined;
   T.G.children.forEach((c) => { if (Math.abs(c.position.x - T.houses[5].position.x) < 1.3 && c.position.z < -3.3 && c.position.z > -4.7 && c.type === 'Group') c.visible = false; });
+  T.G.children.forEach((c) => { if (c.type === 'Group' && (Math.hypot(c.position.x - 14, c.position.z - 1.2) < 2.2 || Math.hypot(c.position.x - 17.5, c.position.z + 3.4) < 1)) c.visible = false; }); // trees in the envelope's flight path
   const mbox = makeMailbox(); mbox.position.set(1.0, 0.14, 0.9); mbox.rotation.y = -Math.PI / 2; B.add(mbox);
   const HX = T.houses[5].position.x;
   mesh(B, new THREE.BoxGeometry(0.9, 0.02, 0.6), std('#8a5a3a', { roughness: 1, map: P.texOf(128, 96, (g, w, h) => { g.fillStyle = '#9a6a42'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(40,20,10,0.5)'; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, h - 12); g.font = P.FONT(28); g.fillStyle = 'rgba(40,20,10,0.6)'; g.textAlign = 'center'; g.fillText('HELLO', w / 2, h / 2 + 10); }) }), [HX, 0.71, -5.75]);
@@ -360,7 +366,9 @@ export function buildWorld(renderer, EVENTS) {
   mesh(E, new THREE.CylinderGeometry(0.35, 0.28, 0.7, 14), std('#e8e4dc'), [-5.6, FL0 + 0.35, -2.8]);
   // the folder
   const folder = new THREE.Group(); mesh(folder, new THREE.BoxGeometry(0.34, 0.018, 0.26), std('#1e3a6a', { roughness: 0.5 }), [0, 0, 0]);
-  mesh(folder, new THREE.PlaneGeometry(0.26, 0.12).rotateX(-Math.PI / 2), P.basic({ map: P.signTex('$50M', { w: 256, h: 120, bg: '#f2ead8', fg: '#1e3a6a', px: 80 }) }), [0, 0.0101, 0]); E.add(folder);
+  mesh(folder, new THREE.PlaneGeometry(0.26, 0.12).rotateX(-Math.PI / 2), P.basic({ map: P.signTex('$50M', { w: 256, h: 120, bg: '#f2ead8', fg: '#1e3a6a', px: 80 }) }), [0, 0.0101, 0]);
+  { const card = mesh(folder, new THREE.PlaneGeometry(0.3, 0.14), P.basic({ map: P.signTex('$50M', { w: 512, h: 240, bg: '#ffd23f', fg: '#1e3a6a', px: 170 }), side: THREE.DoubleSide }), [0, 0.075, -0.07], { cast: false }); card.rotation.x = -0.28; }
+  E.add(folder);
   // the city around (no tower in the camera lane z in (-8, 120), |x| < 18)
   E.add(cityBlocks2(mulberry(12)));
   function cityBlocks2(r) {
@@ -550,114 +558,140 @@ export function buildWorld(renderer, EVENTS) {
   // =====================================================================================================================
   // ---------------------------------------------------------------- camera keys [t, pos, look, fov]
   const flyCam = (dx, dy, dz, lx = 0.5, ly = 0, lz = -0.4) => [(t) => flyPath(t).add(v3(dx, dy, dz)), (t) => flyPath(t).add(v3(lx, ly, lz))];
+  // ---- the boardroom loop, in loop time c: the end (c < 0) flies in over the CD envelope and lands on frame 1;
+  // the cold open (c >= 0) rides the $50M folder across the table, then pushes into the boss trying not to laugh.
+  const LK = [
+    [-3.13, e3(-0.05, FL0 + 1.1, 1.75), e3(-0.3, FL0 + 0.88, 0.85), 40, 6],
+    [-1.6, e3(0.05, FL0 + 1.25, 2.3), e3(-0.05, FL0 + 0.88, -0.2), 50, 2],
+    [-0.6, e3(0.0, FL0 + 1.28, 2.15), e3(0.1, FL0 + 0.9, -0.5), 52, -2],
+    [0.0, e3(-0.05, FL0 + 1.3, 2.0), e3(-0.12, FL0 + 0.91, -1.0), 54, -4],
+    [1.3, e3(-0.2, FL0 + 1.3, 1.5), e3(-0.35, FL0 + 0.9, -1.35), 52, 2],
+    [2.4, e3(-0.25, FL0 + 1.35, 1.0), e3(-0.45, FL0 + 0.75, -1.2), 54, 0],
+    [3.6, e3(-0.45, FL0 + 1.38, -0.45), e3(-0.6, FL0 + 1.3, -1.35), 40, 4],
+    [CO, e3(-0.5, FL0 + 1.38, -0.6), e3(-0.6, FL0 + 1.32, -1.35), 38, 6],
+  ];
   const KEYS = [
-    // ---- A. hook: eye to eye with Reed and the envelope, then whip up to the giant
-    [0.0, a3(0.3, 1.6, 3.25), a3(0.02, 1.5, 1.4), 40],
-    [0.6, a3(0.3, 1.6, 3.22), a3(0.02, 1.5, 1.4), 40],
-    [2.9, a3(0.42, 1.55, 2.95), a3(0.02, 1.48, 1.4), 40],
-    [3.7, a3(0.9, 1.3, 3.9), a3(0.0, 4.5, -4), 46],
-    [4.5, a3(1.6, 1.4, 6.6), a3(-1.5, 8.5, -5), 54],
-    [JT[0] - 0.01, a3(2.4, 1.8, 8.6), a3(-5, 9.0, -5), 58],
-    // ---- B. 1997 town
-    [JT[0] + 0.01, b3(1.6, 1.65, 4.3), b3(-0.15, 1.4, 1.0), 48],
-    [7.4, b3(1.5, 1.55, 3.7), b3(0.1, 1.35, 1.0), 46],
-    [9.2, b3(1.85, 1.5, 2.7), b3(0.75, 1.3, 0.95), 44],
-    [10.05, b3(0.7, 1.55, 3.1), b3(1.25, 1.25, 0.9), 46],
-    [10.7, ...flyCam(-2.2, 0.7, 2.6), 50],
-    [11.3, ...flyCam(-2.3, 0.8, 2.6), 50],
-    [11.8, ...flyCam(-1.6, 0.9, 2.6), 48],
-    [12.4, b3(HX + 0.1, 2.3, -2.3), b3(HX, 1.2, -5.5), 56],
-    [12.9, b3(HX + 0.05, 1.95, -2.9), b3(HX - 0.05, 1.55, -5.3), 44],
-    [13.75, b3(HX + 0.0, 1.95, -3.2), b3(HX - 0.05, 1.8, -5.2), 46],
-    [JT[1] - 0.01, b3(HX - 0.2, 1.95, -4.25), b3(HX - 0.32, 1.95, -5.0), 44],
-    // ---- C. 1998 office: the website, then the team, then the flock
-    [JT[1] + 0.01, c3(4.15, 1.5, -0.45), c3(3.45, 1.02, 0.8), 40],
-    [15.8, c3(4.1, 1.45, -0.3), c3(3.45, 1.02, 0.8), 40],
-    [16.9, c3(4.7, 2.0, -2.2), c3(2.6, 1.2, 1.6), 48],
-    [17.7, c3(2.0, 2.5, -4.2), c3(0.4, 1.7, 3.0), 54],
-    [18.5, c3(0.6, 2.45, -1.6), c3(0, 2.3, 6), 54],
-    [JT[2] - 0.01, c3(0.2, 2.2, 2.6), c3(0, 3.0, 14), 54],
-    // ---- D. video store
-    [JT[2] + 0.01, d3(0.32, 1.62, -5.7), d3(0.0, 1.45, -2.8), 40],
-    [20.9, d3(0.55, 1.7, -5.9), d3(0.2, 1.6, -2.6), 44],
-    [22.0, d3(1.2, 1.95, -6.3), d3(0.5, 2.0, -2.0), 52],
-    [23.4, d3(1.0, 2.05, -6.3), d3(0.35, 2.3, -1.6), 52],
-    [24.6, d3(0.9, 2.0, -6.2), d3(0.4, 2.3, -1.6), 50],
-    [25.5, d3(1.9, 1.95, -5.2), d3(3.0, 1.9, -2.3), 46],
-    [JT[3] - 0.01, d3(2.7, 1.9, -3.55), d3(3.2, 1.9, -2.4), 44],
-    // ---- E. Dallas: fly in, the folder, the boss, "they say no", out to the crash
-    [JT[3] + 0.01, e3(20, FL0 + 16, 64), e3(0, FL0 + 2, 0), 50],
-    [28.6, e3(7, FL0 + 4, 22), e3(0, FL0 + 1.4, 0), 48],
-    [29.7, e3(2.2, FL0 + 1.9, 7.2), e3(0, FL0 + 1.1, 0), 46],
-    [30.7, e3(1.35, FL0 + 1.62, 3.1), e3(-0.4, FL0 + 1.0, -1.2), 44],
-    [32.0, e3(0.95, FL0 + 1.55, 2.65), e3(-0.55, FL0 + 1.2, -1.3), 40],
-    [33.4, e3(0.05, FL0 + 1.42, 1.0), e3(-0.6, FL0 + 1.33, -1.35), 36],
-    [35.2, e3(0.0, FL0 + 1.48, 0.8), e3(-0.6, FL0 + 1.36, -1.35), 36],
-    [36.0, e3(-0.15, FL0 + 1.9, -0.2), e3(-0.3, FL0 + 1.9, -6), 46],
-    [36.8, e3(-0.2, FL0 + 2.0, -4.6), e3(0, FL0 + 1.5, -30), 54],
-    [37.5, e3(0.0, FL0 + 0.6, -11), e3(0, FL0 - 3, -46), 56],
-    [JT[4] - 0.01, e3(0.0, FL0 - 6, -20), e3(0, FL0 - 14, -46), 58],
+    // ---- A. "You're Reed Hastings": arc in to Reed and the envelope, swing low, whip up to the giant
+    [0.0, a3(-1.2, 1.35, 4.4), a3(0.05, 1.45, 1.4), 46, 6],
+    [1.2, a3(-0.5, 1.55, 3.4), a3(0.02, 1.48, 1.4), 40, 2],
+    [2.4, a3(-0.15, 1.56, 2.9), a3(0.06, 1.42, 1.4), 36, 0],
+    [3.2, a3(-0.5, 1.45, 3.1), a3(0.0, 1.6, 1.3), 38, -3],
+    [3.9, a3(0.5, 1.15, 4.4), a3(0.0, 4.5, -4), 46, 7],
+    [4.6, a3(1.3, 1.3, 6.9), a3(-1.5, 8.5, -5), 54, 4],
+    [JT[0] - 0.01, a3(2.2, 1.8, 8.8), a3(-5, 9.0, -5), 58, 0],
+    // ---- B. 1997 town: crane down onto the CD, the mailbox, ride with the envelope, the porch
+    [JT[0] + 0.01, b3(2.8, 2.4, 5.0), b3(0.2, 1.3, 1.0), 52, 6],
+    [6.3, b3(1.6, 1.55, 2.95), b3(0.62, 1.4, 1.3), 38, 1],
+    [7.4, b3(1.5, 1.55, 3.7), b3(0.1, 1.35, 1.0), 46, -3],
+    [8.4, b3(1.9, 1.45, 3.2), b3(0.5, 1.25, 1.0), 44, 0],
+    [9.2, b3(1.85, 1.5, 2.7), b3(0.55, 1.28, 1.1), 44, 2],
+    [10.05, b3(0.7, 1.55, 3.1), b3(0.9, 1.15, 0.95), 46, 0],
+    [10.7, ...flyCam(-2.2, 0.7, 2.6), 52, -7],
+    [11.3, ...flyCam(-2.3, 1.3, 2.6), 52, 6],
+    [11.8, ...flyCam(-0.4, 2.4, 2.4), 48, -3],
+    [12.4, b3(HX + 0.1, 2.3, -2.3), b3(HX, 1.2, -5.5), 56, 0],
+    [12.9, b3(HX + 0.05, 1.95, -2.9), b3(HX - 0.15, 1.6, -5.3), 44, -2],
+    [13.75, b3(HX + 0.0, 1.95, -3.2), b3(HX - 0.22, 1.85, -5.1), 44, 3],
+    [JT[1] - 0.01, b3(HX - 0.2, 1.95, -4.25), b3(HX - 0.32, 1.95, -5.0), 42, 0],
+    // ---- C. 1998 office: tight on the website, swing out to the team, rise with the flock
+    [JT[1] + 0.01, c3(4.25, 1.45, -0.3), c3(3.45, 1.02, 0.8), 34, -3],
+    [15.7, c3(4.1, 1.5, -0.5), c3(3.45, 1.02, 0.8), 40, 2],
+    [16.9, c3(4.7, 2.0, -2.2), c3(2.6, 1.2, 1.6), 48, 0],
+    [17.7, c3(2.0, 2.5, -4.2), c3(0.4, 1.7, 3.0), 54, -4],
+    [18.5, c3(0.6, 2.45, -1.6), c3(0, 2.3, 6), 54, 2],
+    [JT[2] - 0.01, c3(0.2, 2.2, 2.6), c3(0, 3.0, 14), 54, 0],
+    // ---- D. video store: low and tight on the angry customer, up to the sign, the smash, the new price
+    [JT[2] + 0.01, d3(0.5, 1.38, -6.0), d3(0.0, 1.4, -2.8), 40, -5],
+    [20.3, d3(0.3, 1.6, -5.45), d3(0.0, 1.4, -3.0), 38, 0],
+    [21.2, d3(0.6, 1.7, -5.9), d3(0.2, 1.55, -2.6), 44, 2],
+    [22.2, d3(1.2, 1.95, -6.3), d3(0.5, 2.1, -2.0), 52, 3],
+    [23.4, d3(1.0, 2.05, -6.3), d3(0.35, 2.3, -1.6), 50, 0],
+    [24.6, d3(0.9, 2.0, -6.2), d3(0.4, 2.3, -1.6), 50, -2],
+    [25.5, d3(1.9, 1.95, -5.2), d3(3.0, 1.9, -2.3), 46, 0],
+    [JT[3] - 0.01, d3(2.7, 1.9, -3.55), d3(3.2, 1.9, -2.4), 44, 0],
+    // ---- E. Dallas: banking fly-in, the folder, the boss, "they say no", out through the glass into the crash
+    [JT[3] + 0.01, e3(20, FL0 + 16, 64), e3(0, FL0 + 2, 0), 50, 9],
+    [28.6, e3(7, FL0 + 4, 22), e3(0, FL0 + 1.4, 0), 48, -4],
+    [29.7, e3(2.2, FL0 + 1.9, 7.2), e3(0, FL0 + 1.1, 0), 46, 0],
+    [30.7, e3(1.6, FL0 + 2.3, 1.2), e3(-0.2, FL0 + 0.72, -0.4), 44, 2],
+    [32.0, e3(1.6, FL0 + 1.9, 1.9), e3(-0.55, FL0 + 0.88, -0.9), 40, 0],
+    [33.4, e3(0.05, FL0 + 1.42, 1.0), e3(-0.6, FL0 + 1.33, -1.35), 36, -3],
+    [34.4, e3(-0.2, FL0 + 1.4, 0.6), e3(-0.6, FL0 + 1.34, -1.35), 32, 3],
+    [35.2, e3(0.0, FL0 + 1.48, 0.8), e3(-0.6, FL0 + 1.36, -1.35), 36, 0],
+    [36.0, e3(-0.15, FL0 + 1.9, -0.2), e3(-0.3, FL0 + 1.9, -6), 46, 0],
+    [36.8, e3(-0.2, FL0 + 2.0, -4.6), e3(0, FL0 + 1.5, -30), 54, 5],
+    [37.5, e3(0.0, FL0 + 0.6, -11), e3(0, FL0 - 3, -46), 56, -4],
+    [JT[4] - 0.01, e3(0.0, FL0 - 6, -20), e3(0, FL0 - 14, -46), 58, 0],
     // ---- C. 2001: a third of the team leaves; Reed and the loading bar
-    [JT[4] + 0.01, c3(-5.2, 2.7, -4.6), c3(1.0, 0.95, 0.4), 50],
-    [40.0, c3(-1.8, 2.3, -4.4), c3(2.4, 0.95, 0.6), 48],
-    [40.55, c3(2.6, 2.0, -3.2), c3(3.4, 1.05, 0.75), 46],
-    [41.05, c3(4.2, 1.6, -0.6), c3(3.6, 1.1, 0.75), 44],
-    [41.5, c3(3.75, 1.25, -0.15), c3(3.6, 1.06, 0.75), 40],
-    [JT[5] - 0.01, c3(3.62, 1.08, 0.45), c3(3.6, 1.06, 0.75), 38],
-    // ---- F. the tunnel
-    [JT[5] + 0.01, (t) => f3(0.6 * Math.sin(t * 2), 0.4 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.5, -10 + tunZ(t)), 70],
-    [43.3, (t) => f3(0.6 * Math.sin(t * 2), 0.4 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.4, -10 + tunZ(t)), 76],
-    [JT[6] - 0.01, (t) => f3(0.2 * Math.sin(t * 2), 0.2 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.0, -10 + tunZ(t)), 80],
-    // ---- G. out of the TV, press play, the three crossed-out icons
-    [JT[6] + 0.01, g3(0, 1.12, -3.9), g3(0, 1.0, 1.5), 62],
-    [45.5, g3(0, 1.3, -1.6), g3(0, 0.98, 1.5), 50],
-    [46.25, g3(0.3, 1.35, -1.2), g3(0.25, 1.0, 1.5), 48],
-    [47.2, g3(0.5, 1.75, -1.9), g3(0.1, 1.6, 2.2), 52],
-    [48.3, g3(0.4, 2.0, -1.6), g3(0, 2.0, 2.6), 52],
-    [49.6, g3(0.2, 2.15, -0.6), g3(0, 2.3, 2.7), 48],
-    [JT[7] - 0.01, g3(0.1, 2.25, 0.6), g3(0, 2.35, 2.7), 46],
+    [JT[4] + 0.01, c3(-5.2, 2.7, -4.6), c3(1.0, 0.95, 0.4), 50, -4],
+    [40.0, c3(-1.8, 2.3, -4.4), c3(2.4, 0.95, 0.6), 48, 0],
+    [40.55, c3(2.6, 2.0, -3.2), c3(3.4, 1.05, 0.75), 46, 3],
+    [41.05, c3(4.2, 1.6, -0.6), c3(3.6, 1.1, 0.75), 42, 0],
+    [41.5, c3(3.95, 1.35, 0.05), c3(3.5, 1.05, 0.75), 38, -2],
+    [JT[5] - 0.01, c3(3.6, 1.12, 0.5), c3(3.5, 1.05, 0.75), 36, 0],
+    // ---- F. the tunnel: a barrel roll on the way through
+    [JT[5] + 0.01, (t) => f3(0.6 * Math.sin(t * 2), 0.4 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.5, -10 + tunZ(t)), 70, 0],
+    [43.3, (t) => f3(0.6 * Math.sin(t * 2), 0.4 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.4, -10 + tunZ(t)), 76, 18],
+    [JT[6] - 0.01, (t) => f3(0.2 * Math.sin(t * 2), 0.2 * Math.cos(t * 1.7), 6 + tunZ(t)), (t) => f3(0, 0.0, -10 + tunZ(t)), 80, 36],
+    // ---- G. out of the TV, close on the remote, press play, the three crossed-out icons
+    [JT[6] + 0.01, g3(0, 1.12, -3.9), g3(0, 1.0, 1.5), 62, 8],
+    [45.5, g3(0.15, 1.25, -1.7), g3(0.3, 1.0, 1.3), 48, -3],
+    [46.35, g3(0.75, 1.15, -0.35), g3(0.56, 1.08, 1.0), 40, 2],
+    [47.2, g3(0.5, 1.75, -1.9), g3(0.1, 1.6, 2.2), 52, 0],
+    [48.3, g3(0.4, 2.0, -1.6), g3(0, 2.0, 2.6), 52, -2],
+    [49.6, g3(0.15, 2.05, -1.8), g3(0, 2.3, 2.7), 52, 2],
+    [JT[7] - 0.01, g3(0.1, 2.2, -1.5), g3(0, 2.35, 2.7), 52, 0],
     // ---- A. dusk: lights out, the banner, the pins go out
-    [JT[7] + 0.01, a3(-9, 2.2, 23), a3(0, 6, -5), 50],
-    [51.6, a3(-6, 2.0, 18.5), a3(0, 5.5, -5), 48],
-    [52.6, a3(-9.5, 2.6, 14), a3(-16, 9, -2), 50],
-    [JT[8] - 0.01, a3(-11.5, 3.2, 10.5), a3(-18, 10.5, -1.5), 50],
+    [JT[7] + 0.01, a3(-9, 2.2, 23), a3(0, 6, -5), 50, 5],
+    [51.6, a3(-6, 1.7, 18.5), a3(0, 5.5, -5), 46, -4],
+    [52.95, a3(-8.0, 2.5, 15.0), a3(-3.5, 7.0, -4.0), 50, 3],
+    [JT[8] - 0.01, a3(-10, 3.0, 12.5), a3(-8, 8.5, -3.5), 50, 0],
     // ---- H. the film set
-    [JT[8] + 0.01, h3(-3.2, 3.1, 6.6), h3(-7.6, 2.3, -0.6), 52],
-    [55.6, h3(-2.6, 2.6, 5.4), h3(-7.8, 2.3, 0.0), 48],
-    [57.2, h3(-0.6, 2.4, 5.8), h3(-3.0, 1.8, -1.0), 50],
-    [58.0, h3(2.9, 1.85, 5.2), h3(0.4, 1.4, -0.8), 46],
-    [58.8, h3(1.3, 1.7, 3.8), h3(0, 1.45, -3.6), 44],
-    [59.5, h3(0.5, 1.68, 1.4), h3(-0.8, 1.6, -4.6), 46],
-    [JT[9] - 0.01, h3(0.0, 1.75, -0.4), h3(-1.9, 2.1, -5.4), 48],
+    [JT[8] + 0.01, h3(-3.2, 3.1, 6.6), h3(-7.6, 2.3, -0.6), 52, -5],
+    [55.6, h3(-2.6, 2.6, 5.4), h3(-8.0, 2.3, 0.1), 48, 0],
+    [57.2, h3(-0.6, 2.4, 5.8), h3(-4.8, 1.9, -0.6), 50, 3],
+    [58.0, h3(1.2, 1.75, 1.2), h3(0.15, 1.45, -0.7), 44, -2],
+    [58.8, h3(0.9, 1.75, 3.8), h3(0, 1.45, -3.6), 44, 0],
+    [59.5, h3(0.5, 1.68, 1.4), h3(-0.8, 1.6, -4.6), 46, 2],
+    [JT[9] - 0.01, h3(0.0, 1.75, -0.4), h3(-1.9, 2.1, -5.4), 48, 0],
     // ---- I. the phone, the city, the board
-    [JT[9] + 0.01, i3(0.36, RY + 1.32, -0.34), i3(0.1, RY + 1.06, 0.42), 40],
-    [61.0, i3(0.7, RY + 1.62, -1.5), i3(0, RY + 1.0, 0.8), 48],
-    [62.3, i3(2.6, RY + 3.5, -7.0), i3(0, RY + 8, 40), 56],
-    [63.7, i3(1.0, RY + 8, -13), i3(0, 74, 140), 50],
-    [65.2, i3(0.4, RY + 13, -4), i3(0, 76, 140), 48],
-    [66.6, i3(0.2, RY + 20, 28), i3(0, 78, 140), 48],
-    [JT[10] - 0.01, i3(0.0, RY + 28, 68), i3(0, 78, 140), 46],
+    [JT[9] + 0.01, i3(0.6, RY + 1.4, 0.1), i3(0.1, RY + 1.06, 0.42), 38, 4],
+    [61.0, i3(1.0, RY + 1.7, -0.9), i3(0, RY + 1.0, 0.8), 48, -4],
+    [62.3, i3(2.6, RY + 3.5, -7.0), i3(0, RY + 8, 40), 56, 3],
+    [63.7, i3(1.0, RY + 8, -13), i3(0, 74, 140), 50, 0],
+    [65.2, i3(0.4, RY + 13, -4), i3(0, 76, 140), 48, 0],
+    [66.6, i3(0.2, RY + 20, 22), i3(0, 78, 140), 52, 0],
+    [JT[10] - 0.01, i3(0.0, RY + 24, 34), i3(0, 78, 140), 52, 0],
     // ---- J. Oregon
-    [JT[10] + 0.01, j3(-34, 34, -64), j3(10, 4, 0), 50],
-    [69.8, j3(-16, 16, -32), j3(11, 3, 0.5), 48],
-    [71.0, j3(-4, 4.6, -11), j3(12, 2.2, 1.0), 46],
-    [72.0, j3(4.5, 2.4, -2.6), j3(13.6, 2.0, 2.0), 42],
-    [JT[11] - 0.01, j3(11.6, 2.12, 2.4), j3(13.9, 2.12, 2.6), 40],
-    // ---- A. the ending: back to Reed and the envelope (= frame 1)
-    [JT[11] + 0.01, a3(3.0, 2.5, 7.6), a3(0, 2.3, -1.5), 50],
-    [74.4, a3(0.9, 1.75, 4.4), a3(0.05, 1.5, 1.4), 44],
-    [END - 0.6, a3(0.3, 1.6, 3.22), a3(0.02, 1.5, 1.4), 40],
-    [END, a3(0.3, 1.6, 3.25), a3(0.02, 1.5, 1.4), 40],
+    [JT[10] + 0.01, j3(-34, 34, -64), j3(10, 4, 0), 50, 8],
+    [69.8, j3(-16, 16, -32), j3(11, 3, 0.5), 48, -4],
+    [71.0, j3(-4, 4.6, -11), j3(12, 2.2, 1.0), 46, 2],
+    [72.0, j3(4.5, 2.4, -2.6), j3(13.6, 2.0, 2.0), 42, 0],
+    [JT[11] - 0.01, j3(11.6, 2.12, 2.4), j3(13.9, 2.12, 2.6), 40, 0],
   ];
   const val = (x, t) => (typeof x === 'function' ? x(t) : x);
   function segKeys(t) {
     let lo = -1, hi = 1e9;
-    for (const j of JOINS) { if (t < j.t) hi = Math.min(hi, j.t); else lo = Math.max(lo, j.t); }
+    for (const j of SJ) { if (t < j.t) hi = Math.min(hi, j.t); else lo = Math.max(lo, j.t); }
     return KEYS.filter((k) => k[0] >= lo && k[0] < hi + (hi > END ? 1 : 0));
   }
+  // keys [t, pos, look, fov, roll (deg, optional)]; fov and roll are interpolated together
+  const D2R = Math.PI / 180;
+  function camKeys(list, t) {
+    const ev = list.map((k) => { const p = val(k[1], t), l = val(k[2], t); return [k[0], [p.x, p.y, p.z], [l.x, l.y, l.z], [k[3], k[4] || 0, 0]]; });
+    const fr = herm(ev, t, 3);
+    return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: fr.x, roll: fr.y * D2R };
+  }
+  const camS = (s) => camKeys(segKeys(s), s);
+  // energy: a quick zoom punch (fov -8 %) on each story hit, eased out over ~0.4 s
+  const HITS = [2.35, 4.44, 6.3, 13.1, 16.2, 19.3, 23.15, 26.9, 31.0, 33.51, 35.64, 37.28, 39.4, 41.5, 44.9, 46.66, 47.75, 51.95, 52.43, 56.65, 58.06, 60.3, 62.7, 64.0, 69.6, 71.94];
+  const LHITS = [1.84, 3.62];
+  const punch = (x, hits) => hits.reduce((m, h) => { const u = x - h; return Math.max(m, u < 0 ? Math.exp(-((u / 0.07) ** 2)) : Math.exp(-u / 0.32)); }, 0);
+  const mode = (t) => (t < CO ? 'cold' : t - CO >= SLAST ? 'end' : 'story');
   function camRaw(t) {
-    const ev = segKeys(t).map((k) => { const p = val(k[1], t), l = val(k[2], t); return [k[0], [p.x, p.y, p.z], [l.x, l.y, l.z], [k[3], 0, 0]]; });
-    return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: herm(ev, t, 3).x };
+    const m = mode(t);
+    if (m === 'story') { const c = camS(t - CO); c.fov *= 1 - 0.08 * punch(t - CO, HITS); return c; }
+    const lc = m === 'cold' ? t : t - NEW_END; const c = camKeys(LK, lc); c.fov *= 1 - 0.08 * punch(lc, LHITS); return c;
   }
   function herm(keys, t, idx) {
     const n = keys.length, V3 = (a) => v3(a[0], a[1], a[2]);
@@ -692,15 +726,19 @@ export function buildWorld(renderer, EVENTS) {
     if (flick) envR.g.rotateY(flick * Math.PI);
     return Hm;
   };
-  function update(t, camera) {
-    const si = segIdx(t), S = SEGSET[si];
+  function updS(t, camera, LC) {
+    const si = LC === undefined ? segIdx(t) : -1, S = LC === undefined ? SEGSET[si] : 'E';
     for (const k in SETS) SETS[k].visible = k === S;
     scene.fog = FOG[S];
     for (const k in H) H[k].root.visible = false;
     handProps.forEach((p) => { p.visible = false; });
+    envR.g.scale.setScalar(1);
     const cam = camera.position.clone();
     const subjects = [];
     const subj = (k) => subjects.push([k, headOf(k), H[k].root]);
+    const focus = [];
+    const fc = (name, p, root, a, b, need) => { if (t >= a && t < b) focus.push([name, p, root || null, need]); };
+    const wp = (o) => o.getWorldPosition(v3());
 
     if (S === 'A') {
       const dusk = si === 8 ? 1 : 0;
@@ -802,7 +840,8 @@ export function buildWorld(renderer, EVENTS) {
         inHand(Hm, 'R', stamp, { off: [0, -0.06, 0.0], ry: 0, rz: Math.PI, rx: 0 }); subj('reed');
       }
     }
-    if (S === 'E') {
+    if (S === 'E' && LC !== undefined) loopE(LC, subj, focus);
+    else if (S === 'E') {
       const fOut = smooth(ramp(t, 30.6, 31.6)), fBack = smooth(ramp(t, 35.45, 36.1));
       folder.position.set(lerp(0.45, -0.5, fOut * (1 - fBack)), FL0 + 0.79, lerp(0.55, -0.45, fOut * (1 - fBack))); folder.rotation.y = 0.2 - 0.3 * fOut * (1 - fBack);
       const push = smooth(ramp(t, 30.4, 30.8)) * (1 - smooth(ramp(t, 31.6, 32.0)));
@@ -867,7 +906,62 @@ export function buildWorld(renderer, EVENTS) {
       const fl = Math.sin(t * 37) + Math.sin(t * 23.7) > 1.3 || (t > 71.2 && t < 71.35) ? 0.25 : 1;
       openMat.color.setScalar(fl); openGlow.intensity = 2.5 * fl;
     }
-    return { subjects };
+    // ---- what the camera must keep in frame, clear of the caption and title, and unblocked
+    if (LC === undefined) {
+      fc('envelope', wp(envR.g), envR.g, 0.3, 3.3);
+      fc('reed', headOf('reed'), H.reed.root, 0.3, 3.3);
+      fc('cd', wp(cdR), cdR, JT[0] + 0.6, 7.8);
+      fc('mail envelope', wp(envR.g), envR.g, 8.5, 9.7);
+      fc('flying envelope', wp(fly.g), fly.g, 10.7, 11.85);
+      fc('cd porch', wp(cdR), cdR, 13.1, 14.2);
+      fc('website', wp(C_crts.A4.scr), C_crts.A4.g, JT[1] + 0.2, 16.3);
+      fc('customer', headOf('customer'), H.customer.root, 19.3, 21.0);
+      fc('receipt', wp(rcpt), rcpt, 19.8, 20.7);
+      fc('late fees sign', wp(lateSign), lateSign, 21.7, 23.1);
+      fc('price sign', wp(priceSign), priceSign, 24.1, 24.85);
+      fc('folder', wp(folder), folder, 30.9, 32.8);
+      fc('antioco', headOf('antioco'), H.antioco.root, 33.0, 35.25);
+      fc('chart', wp(chartG).add(v3(0, 0, 0.3)), chartG, 37.0, 38.0);
+      fc('box', wp(boxes[0]), boxes[0], 39.4, 40.5);
+      fc('loading', wp(C_crts.A4.scr), C_crts.A4.g, 41.2, 41.85);
+      fc('remote', wp(remote), remote, 46.05, 46.8);
+      icons.forEach((ic, i) => { const tt = [47.75, 48.6, 49.45][i]; fc('icon' + i, wp(ic.grp), ic.grp, tt - 0.15, Math.min(tt + 0.6, 50.0)); });
+      fc('banner', wp(A_banner), A_banner, 52.1, 53.0);
+      fc('tiles', h3(-8.2, 2.5, 0.2), null, 55.3, 56.62);
+      fc('clapper', wp(clapper.g), clapper.g, 57.85, 58.3);
+      fc('phone', wp(phone.g), phone.g, JT[9] + 0.1, 60.8);
+      fc('board', wp(bigBoard), bigBoard, 63.3, 68.2);
+      for (const x of [-27, 27]) fc('board edge ' + x, i3(x, 78, 140), bigBoard, 64.2, 68.2, 0.97);
+      fc('store window', j3(13.98, 1.75, 1.2), null, 70.7, 72.0);
+      fc('open sign', wp(openSign), openSign, 72.0, 72.6);
+    }
+    return { subjects, focus };
+  }
+  // ---- the cold open (c = 0..D) and the end (c = -3.1..0, so the last frame IS frame 1): the boardroom, 2000.
+  // The $50M folder slides to the Blockbuster boss; he tries not to laugh. Reed's mint CD envelope lies on the table.
+  function loopE(c, subj, focus) {
+    const tt = 200 + c, slide = smooth(ramp(c, -0.8, 1.4));
+    folder.position.set(lerp(0.45, -0.5, slide), FL0 + 0.79, lerp(0.55, -0.45, slide)); folder.rotation.y = 0.2 - 0.3 * slide;
+    const push = smooth(ramp(c, -1.2, -0.75)) * (1 - smooth(ramp(c, 1.4, 1.9)));
+    envR.g.visible = true; envR.g.scale.setScalar(1.6); envR.g.position.copy(e3(-0.3, FL0 + 0.89, 0.85)); envR.g.rotation.set(-0.25, 0.27, 0, 'YXZ'); // stood up on the table, facing the end shot
+    pose('reed', tt, { pos: e3(0.6, FL0, 1.35), yaw: Math.PI, expr: EX([[0, 'proud'], [203.6, 'sly']], tt), look: c < 0.2 ? folder.position.clone().add(O.E) : e3(-0.6, FL0 + 1.35, -1.35), lean: 0.12 + 0.15 * push,
+      arms: { L: { target: folder.position.clone().add(O.E).add(v3(0.08, 0.02, 0.1)).lerp(e3(0.35, FL0 + 0.82, 0.75), 1 - push), grip: 0.2 }, R: { fk: [0.6, 0.05, 1.1], grip: 0.3 } } }, 0.5);
+    pose('marc', tt, { pos: e3(-0.7, FL0, 1.35), yaw: Math.PI, expr: EXPR.smile, look: e3(-0.6, FL0 + 1.35, -1.35), arms: { L: { fk: [0.6, 0.05, 1.1], grip: 0.3 }, R: { fk: [0.6, 0.05, 1.1], grip: 0.3 } } }, 0.5);
+    const laugh = c > 3.45;
+    pose('antioco', tt, { pos: e3(-0.6, FL0, -1.35), yaw: 0, expr: EX([[0, 'neutral'], [201.9, 'sly'], [203.45, 'laughHold']], tt), look: c < -0.6 ? e3(0.6, FL0 + 1.35, 1.35) : c < 3.3 ? folder.position.clone().add(O.E) : e3(0.6, FL0 + 1.35, 1.35),
+      tilt: laugh ? 0.06 * Math.sin(c * 7) : 0, nod: laugh ? -0.05 : 0, arms: { L: { fk: [0.6, 0.05, 1.15], grip: 0.3 }, R: { fk: [0.6, 0.05, 1.15], grip: 0.3 } } }, 0.5);
+    pose('wC', tt, { pos: e3(0.7, FL0, -1.35), yaw: 0, expr: EX([[0, 'neutral'], [203.7, 'smile']], tt), look: e3(0.6, FL0 + 1.35, 1.35), arms: { L: { fk: [0.6, 0.05, 1.15], grip: 0.3 }, R: { fk: [0.6, 0.05, 1.15], grip: 0.3 } } }, 0.5);
+    ['reed', 'marc', 'antioco', 'wC'].forEach((k) => { H[k].root.updateMatrixWorld(true); subj(k); });
+    chartG.visible = false;
+    const f = (name, p, root, a, b) => { if (c >= a && c < b) focus.push([name, p, root, undefined]); };
+    f('folder $50M', folder.getWorldPosition(v3()), folder, 0, 2.3);
+    f('antioco', headOf('antioco'), H.antioco.root, 2.9, CO);
+    f('cd envelope', envR.g.position.clone(), envR.g, -3.0, -1.45);
+    f('folder', folder.getWorldPosition(v3()), folder, -0.48, 0);
+  }
+  function update(t, camera) {
+    const m = mode(t);
+    return m === 'story' ? updS(t - CO, camera) : updS(0, camera, m === 'cold' ? t : t - NEW_END);
   }
   // the phone shows a made-up show
   let phoneKey = '';
@@ -886,10 +980,10 @@ export function buildWorld(renderer, EVENTS) {
   const GRADE = { A: { sat: 1.22, con: 1.07, gain: [1.04, 1.0, 0.95] }, B: { sat: 1.22, con: 1.07, gain: [1.04, 1.0, 0.94] }, C: { sat: 1.15, con: 1.05, gain: [1.02, 1.0, 0.97] }, D: { sat: 1.2, con: 1.06, gain: [1.0, 0.98, 1.04] }, E: { sat: 1.12, con: 1.05, gain: [0.98, 1.0, 1.04] }, F: { sat: 1.25, con: 1.08, gain: [1, 1, 1.04] }, G: { sat: 1.18, con: 1.05, gain: [1.05, 1.0, 0.94] }, H: { sat: 1.12, con: 1.1, gain: [1.0, 0.99, 1.03] }, I: { sat: 1.2, con: 1.08, gain: [0.97, 0.99, 1.06] }, J: { sat: 1.18, con: 1.06, gain: [1.03, 0.98, 1.0] } };
   return {
     scene, camRaw, update,
-    exposure: (t) => { const S = SEGSET[segIdx(t)]; return S === 'A' && segIdx(t) === 8 ? 1.0 : EXPO[S]; },
+    exposure: (t) => { if (mode(t) !== 'story') return EXPO.E; const s = t - CO, S = SEGSET[segIdx(s)]; return S === 'A' && segIdx(s) === 8 ? 1.0 : EXPO[S]; },
     bloom: [0.88, 0.35, 0.5], vignette: 0.3,
-    title: { lines: ['HE MAILED DVDs.', 'THEN SANK A GIANT'], hi: ['DVDs.', 'GIANT'], hold: 1.9, out: 0.4 },
-    hilite: new Set(['REED', 'HASTINGS', 'ENVELOPES', 'GIANT', 'DISC', '1997', 'CD', 'ONE', 'PIECE', '1998', 'WEBSITE', 'DVDS', 'LATE', 'FEES', 'KILL', 'MONTHLY', 'DUE', 'CASH', '2000', 'BLOCKBUSTER', '$50', 'MILLION', 'NO', 'CRASH', 'THIRD', 'FASTER', '2007', 'STREAMING', 'ENVELOPE', 'STORE', 'WAITING', 'BANKRUPT', '2013', 'OWN', '325', 'HUNDREDS', 'BILLIONS', 'LAST', 'OREGON']),
-    grade: (t) => GRADE[SEGSET[segIdx(t)]],
+    title: { lines: ['THEY COULD\'VE BOUGHT', 'NETFLIX FOR $50M'], hi: ['NETFLIX', '$50M'], hold: 1.9, out: 0.4 },
+    hilite: new Set(['REED', 'HASTINGS', 'ENVELOPES', 'GIANT', 'DISC', '1997', 'CD', 'ONE', 'PIECE', '1998', 'WEBSITE', 'DVDS', 'LATE', 'FEES', 'KILL', 'MONTHLY', 'DUE', 'CASH', '2000', 'BLOCKBUSTER', '$50', 'MILLION', 'NO', 'CRASH', 'THIRD', 'FASTER', '2007', 'STREAMING', 'ENVELOPE', 'STORE', 'WAITING', 'BANKRUPT', '2013', 'OWN', '325', 'HUNDREDS', 'BILLIONS', 'LAST', 'OREGON', 'LAUGH']),
+    grade: (t) => (mode(t) !== 'story' ? GRADE.E : GRADE[SEGSET[segIdx(t - CO)]]),
   };
 }
