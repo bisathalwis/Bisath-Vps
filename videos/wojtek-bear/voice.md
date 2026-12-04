@@ -1,4 +1,36 @@
-# Stage 2: voice-over (re-voiced: high-energy narrator)
+# Stage 2: voice-over (steady high-energy narrator)
+
+**Steady version (current):** you liked the full energy, but some lines crackled and the voice seemed to change between lines. Both are fixed, and the energy is kept.
+
+**What caused it:**
+1. **Clipping.** Hot takes went over full scale when saved, so the peaks broke up into crackle.
+2. **A crackly reference.** The energetic reference clip had crackle baked in, and every take copied it.
+3. **Over-loud levelling.** Every line was pushed hot and squashed by a limiter, which crushed each peak. This was the biggest cause.
+4. **Pitch shifting each line by a different amount,** plus a rubberband click at the start of each line.
+
+**What changed:**
+- A **new clean reference** (`build/chatterbox/ref_energetic_v2.wav`). It is still our own synthetic voice.
+- **Five takes per line**, saved with headroom, so they can never clip.
+- **A new picker** (`adopt_steady.py`). It chooses the take with the most real intonation and penalises voice cracks and crackle; cracks no longer count as "expression".
+- **One gentle processing pass** (rubberband with formants preserved). Every line is then moved to **one fixed narrator pitch (180 Hz)**, levelled at a safe speech level, and faded in and out by 15 ms.
+
+| Every narrator line | Before (crackly) | Now (steady) |
+|---|---|---|
+| Clipped samples | up to 31 per line (6 of 11 lines) | 0 |
+| Crackle bursts | up to 20 (after processing up to 35) | mostly 0–8 (n1 11, n5 12) |
+| Pitch spread between lines | uneven, each line shifted differently | 166–189 Hz, one voice |
+| Pitch range (emotion) | 9–21 semitones | 6.5–17 semitones |
+| `voice_qa` | passed | all 13 lines pass |
+
+**Files** (in `voice/`):
+- `full-energetic.mp3`: the whole steady voice track, with the character lines, at their real times.
+- `old-vs-steady.mp3`: n1, n4, n7 and n10, each first as the old crackly take, then the steady one.
+
+**House voice:** this is now the narrator for every future video ("Storyteller E", in `videos/_voice/storyteller-e/`).
+
+---
+
+## Earlier: first high-energy version
 
 **High-energy narrator (current):** every narrator line was re-voiced with Chatterbox in a much hotter style, at your request.
 - **The reference:** a new energetic reference clip (`build/chatterbox/ref_energetic.wav`), made from our own most excited takes. It is still our own synthetic voice, not anyone real.

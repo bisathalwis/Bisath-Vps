@@ -27,10 +27,18 @@ Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon e
   - People: `drawHand` draws a palm, a thumb and four fingers. The thumb points forward on a hanging hand and up on a pointing hand. Fingers curl into a fist around a held prop, and `drawKnuckles` redraws them over it.
   - Animals: `drawPaw` draws a fat palm, four toes, small claws and an optional pad.
   - The character canvas is 640 px wide so reaching hands aren't clipped.
-- **High-energy narrator (the user's standing choice since the Wojtek video):** the narrator must sound excited and expressive, never calm.
-  - Use Chatterbox `cbx_voice3.py` with `CBX_REF=ref_energetic.wav` (our own synthetic voice, bootstrapped from hot takes), exaggeration 0.7 and cfg 0.5.
-  - Voice three seeds per line and keep the most expressive take that fits its slot (`adopt_hot.py`: pitch movement × range).
-  - Aim for a narrator pitch around 180–210 Hz and a range of 9 semitones or more.
+- **House narrator "Storyteller E": high-energy AND steady (the user's standing choice for every video since Wojtek).** The narrator must sound excited and expressive, never calm. It must also never crackle, and must never sound like it changes between lines.
+  - **Everything you need is in `videos/_voice/storyteller-e/`:**
+    - `reference.wav`, our own synthetic voice, never a clone of a real person;
+    - `cbx_voice3.py`, `adopt_steady.py` and `steady.py`;
+    - `README.md`, the exact recipe.
+  - Use Chatterbox with `HF_HUB_OFFLINE=1` and `CBX_REF=<abs path>/reference.wav`, exaggeration 0.7 and cfg 0.5.
+  - Voice five takes per line: three at temperature 0.8 and two at 0.65.
+  - Pick and process with `adopt_steady.py`. It rewards real intonation and penalises voice cracks and crackle. It also does one rubberband pass, sets one fixed pitch of 180 Hz, levels to a speech RMS of 0.1 with a −1 dBFS limiter, caps silences, trims tails, adds 15 ms fades, and maps caption timings onto the script words.
+  - **Never level the voice hot and squash it with a limiter.** That was the "crackled" voice the user heard. Never save float takes over full scale to 16-bit either.
+  - **Gate the voice before showing it:**
+    - `steady.py`: 0 clips, crackle mostly under 10, narrator lines within 165–190 Hz;
+    - `voice_qa.py`: every line OK.
 - **Turnaround views (house style since the Wojtek video):** never a single fixed three-quarter drawing.
   - `makePerson` works out the view angle (0 front, 45 three-quarter, 90 profile, 180 back) from the character's yaw and the camera, and passes it to the draw functions as `s.view`.
   - Every face and body feature is keyed at front, three-quarter and profile with `viewOf(a).k(front, 3q, profile)`. The back half mirrors that layout, and faces fade out as the head turns away.
@@ -300,7 +308,8 @@ When asked to make a video, produce these in order (write them as files under `v
 
 **Voice: natural, error-free, emotional (required, v2).** Viewers complained that the old voices were "so deep" and had errors in words, emotion and spacing. `voice.py` (v2) plus `voice_qa.py` fix this. Never skip them.
 - **Casting.**
-  - **Narrator `storyteller_c` (the default, the user's pick):** smooth, calm, confident, warm and slightly deep (~125–135 Hz), in the faceless-YouTube style. It runs at speed 1.08 because the blend reads slowly.
+  - **Narrator: Storyteller E** (the high-energy, steady house voice; see `videos/_voice/storyteller-e/`) is the default. Its lines keep the voice key `storyteller_c` in `lines.src.json`. The calm Kokoro blend described next is only a fallback, used if Chatterbox can't run.
+  - **Fallback narrator, `storyteller_c` on Kokoro:** smooth, calm, confident, warm and slightly deep (~125–135 Hz), in the faceless-YouTube style. It runs at speed 1.08 because the blend reads slowly.
   - Alternatives: `am_fenrir` (brighter, ~150 Hz) or another **blended storyteller** voice. These are original mixes of Kokoro voices, not a clone of anyone's voice.
     - The other presets in `BLENDS` in `voice.py` are `storyteller_d` (lively, a little gravel) and `storyteller_b` (steady documentary read).
     - An inline mix also works: `"am_fenrir:0.5+am_michael:0.5"`.

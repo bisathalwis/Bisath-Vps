@@ -3,7 +3,7 @@ Per line, a take must: say every word, fit its slot (rubberband tempo <= 1.18), 
 Score = expressiveness (pitch movement x range) / instability (voice cracks, crackle), times a tone match
 (spectral centroid + pitch close to the whole narration's), / tempo^4.
 Processing: ONE rubberband pass (tempo + at most +-1 semitone pitch nudge, formants preserved, laminar phase,
-quality pitch), then every line levelled to the same speech loudness with a soft look-ahead limiter at -1 dBFS.
+quality pitch), then every line levelled to the same speech loudness (RMS 0.1, never hotter: a hot level + limiter IS crackle) with a soft look-ahead limiter at -1 dBFS for rare peaks.
 Usage: python3 adopt_steady.py build_dir takes_dir tag [--dry]"""
 import sys, re, json, glob, subprocess
 from pathlib import Path
@@ -29,7 +29,8 @@ def analyse(y, sr):
         ac = np.correlate(F[i], F[i], 'full')[n-1:]; k = lo + np.argmax(ac[lo:hi]); p[i], conf[i] = sr/k, ac[k]/ac[0]
     ok = voiced & (conf > 0.5); med_p = np.median(p[ok]); st = 12*np.log2(np.where(ok, p, med_p)/med_p)
     cracks = int(np.sum(ok[1:] & ok[:-1] & (np.abs(np.diff(st)) > 4)))
-    v = p[ok]; rng = 12*np.log2(np.percentile(v, 90)/np.percentile(v, 10)); move = np.mean(np.abs(np.diff(st[ok])))
+    v = p[ok]; rng = 12*np.log2(np.percentile(v, 90)/np.percentile(v, 10))
+    d = np.abs(np.diff(st))[ok[1:] & ok[:-1]]; move = np.mean(d[d <= 2])  # real intonation only: cracks don't count as expression
     cen = np.median((np.sum(spec*fq, 1)/(spec.sum(1)+1e-9))[voiced])
     return dict(clip=clip, crackle=crackle, cracks=cracks, pitch=med_p, rng=rng, move=move, cen=cen)
 
@@ -50,6 +51,50 @@ def limiter(x, sr, ceil=0.89, look=0.003, rel=0.06):
         cur = min(cur, mins[i]); g[i] = cur
     return x*g
 
+def script_times(text, ws):
+    """timings for the SCRIPT words (what the captions show), taken from the matching heard words."""
+    import difflib
+    sw = text.split(); hs = [w.word.strip() for w in ws]
+    key = lambda t: ''.join(norm(t))
+    out = [None]*len(sw)
+    for tag, a1, a2, b1, b2 in difflib.SequenceMatcher(None, [key(t) for t in sw], [key(t) for t in hs], autojunk=False).get_opcodes():
+        if tag in ('equal', 'replace') and a2 - a1 == b2 - b1:
+            for i in range(a2 - a1): out[a1+i] = [sw[a1+i], round(ws[b1+i].start, 3), round(ws[b1+i].end, 3)]
+        elif tag == 'replace' and b2 > b1:
+            t0, t1 = ws[b1].start, ws[b2-1].end
+            for i in range(a2 - a1): out[a1+i] = [sw[a1+i], round(t0 + (t1-t0)*i/(a2-a1), 3), round(t0 + (t1-t0)*(i+1)/(a2-a1), 3)]
+    for i in range(len(out)):  # words speech-to-text missed (a quick "He"): squeeze them in before the next word
+        if out[i] is None:
+            nxt = next((o for o in out[i+1:] if o), None); prv = out[i-1] if i else None
+            a = prv[2] if prv else 0.0; b = nxt[1] if nxt else a + 0.2
+            out[i] = [sw[i], round(a, 3), round(max(a, b - 0.01), 3)]
+    return out
+
+def cap_silences(y, sr, cap=0.48, keep=0.42):
+    """no inner silence longer than `cap` s (cut to `keep`, short crossfade)."""
+    h = int(0.01*sr); fr = y[:len(y)//h*h].reshape(-1, h); q = np.sqrt((fr**2).mean(1)) < np.abs(y).max()*0.025
+    runs, i = [], 0
+    while i < len(q):
+        if q[i]:
+            j = i
+            while j < len(q) and q[j]: j += 1
+            if i > 0 and j < len(q) and (j - i)*0.01 > cap: runs.append((i*h, j*h))
+            i = j
+        else: i += 1
+    xf = int(0.01*sr)
+    for a, b in reversed(runs):
+        cut = (b - a) - int(keep*sr); m = a + (b - a - cut)//2
+        tail = y[m+cut:]; fade = np.linspace(0, 1, xf)
+        y = np.concatenate([y[:m], y[m:m+xf]*(1-fade) + tail[:xf]*fade, tail[xf:]])
+    return y
+
+def trim_tail(y, sr, text, ws):
+    """Chatterbox sometimes murmurs after the last word ('you. you'): cut 0.12 s after the last script word."""
+    n = len(text.split())
+    if len(ws) > n and norm(' '.join(w.word for w in ws[:n])) == norm(text):
+        end = int((ws[n-1].end + 0.12)*sr); y = y[:end].copy(); f = int(0.04*sr); y[-f:] *= np.linspace(1, 0, f)
+    return y
+
 narr = [k for k in order if src[k][0] == 'storyteller_c']
 cands = {}
 for k in narr:
@@ -61,17 +106,17 @@ for k in narr:
         cands.setdefault(k, []).append(a)
 allc = [c for v in cands.values() for c in v if c['ok'] and c['clip'] == 0]
 CEN, PIT = np.median([c['cen'] for c in allc]), np.median([c['pitch'] for c in allc])
-PIT = min(188, max(172, PIT))
+PIT = 180  # one fixed narrator pitch for every line: the voice never 'changes' between lines
 print(f'narration targets: centroid {CEN:.0f} Hz, pitch {PIT:.0f} Hz')
 chosen = {}
 for k in narr:
     best = None
     for c in cands.get(k, []):
-        shift = 12*np.log2(PIT/c['pitch']); nudge = float(np.clip(shift, -1, 1))
-        good = c['ok'] and c['clip'] == 0 and c['tempo'] <= 1.18 and abs(shift) <= 2.5
+        shift = 12*np.log2(PIT/c['pitch']); nudge = float(np.clip(shift, -2.5, 2.5))
+        good = c['ok'] and c['clip'] == 0 and c['tempo'] <= 1.18 and abs(shift) <= 3
         tone = np.exp(-3*abs(c['cen']-CEN)/CEN) * np.exp(-0.5*abs(shift - nudge))
-        score = c['move']*c['rng'] / (1 + 0.12*c['cracks'] + 0.08*c['crackle']) * tone / c['tempo']**4
-        print(f"  {Path(c['f']).name:28s} {'OK ' if c['ok'] else 'BAD'} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} tempo {c['tempo']:.3f} score {score:5.2f}{'' if good else '  (rejected)'}")
+        score = c['move']*min(c['rng'], 11) / (1 + 0.3*c['cracks']/c['dur'] * 4 + 0.15*c['crackle']/c['dur'] * 4) * tone / c['tempo']**4
+        print(f"  {Path(c['f']).name:28s} {'OK ' if c['ok'] else 'BAD'} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} tempo {c['tempo']:.3f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{'' if good else '  (rejected)'}")
         if good and (best is None or score > best[0]): best = (score, c, nudge)
     if not best: print(k, 'NO USABLE TAKE'); continue
     chosen[k] = best; print(k, '->', Path(best[1]['f']).name, f"tempo {best[1]['tempo']:.3f} pitch nudge {best[2]:+.2f} st")
@@ -89,10 +134,12 @@ for k, (_, c, nudge) in chosen.items():
     hop = int(0.02*sr); r = np.sqrt(np.convolve(y**2, np.ones(hop)/hop, 'same')); levels[k] = (y, sr, np.percentile(r[r > 0.2*r.max()], 60))
 ref_level = np.median([lv for (_, _, lv) in levels.values()])
 for k, (y, sr, lv) in levels.items():
-    y = limiter(y * (ref_level/lv) * (0.25/ref_level), sr)
+    y = limiter(y * 0.1/lv, sr)
+    y = cap_silences(y, sr); y = trim_tail(y, sr, src[k][1], transcribe(y, sr))
+    f = int(0.015*sr); y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)  # rubberband leaves a click at sample 0  # speech RMS 0.1: peaks sit near -1 dBFS, the limiter only catches rare ones (0.25 crushed every peak = crackle)
     sf.write(VO / f'{k}.wav', y, sr, subtype='PCM_24')
     ws = transcribe(y, sr)
     hop = sr // 60; rms = np.sqrt(np.convolve(y**2, np.ones(hop)/hop, 'same')[::hop])
-    L[k].update(text=src[k][1], duration=round(len(y)/sr, 3), words=[[w.word.strip(), round(w.start, 3), round(w.end, 3)] for w in ws],
+    L[k].update(text=src[k][1], duration=round(len(y)/sr, 3), words=script_times(src[k][1], ws),
                 env=[round(float(e), 2) for e in np.clip(rms/max(1e-9, np.percentile(rms, 95)), 0, 1)])
 (VO / 'lines.json').write_text(json.dumps(L, indent=1)); print('lines.json updated')

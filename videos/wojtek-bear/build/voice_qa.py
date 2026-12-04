@@ -27,7 +27,7 @@ ONLY = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
 HOMO = {"two": "2", "ii": "2", "ww2": "2", "hah": "ha", "huh": "ha", "whos": "whose", "1000": "thousand", "100": "hundred", "a100": "hundred", "there": "their", "theyre": "their", "ok": "okay", "one": "won", "its": "it"}
 
 
-NAMES = {"vojtek": "wojtek", "voytech": "wojtek", "voightech": "wojtek", "voytek": "wojtek", "voitek": "wojtek", "voitech": "wojtek", "wojtech": "wojtek", "boytek": "wojtek", "voitec": "wojtek", "voytec": "wojtek", "voytek": "wojtek"}
+NAMES = {"vojtek": "wojtek", "voytech": "wojtek", "voightech": "wojtek", "voytek": "wojtek", "voitek": "wojtek", "voitech": "wojtek", "wojtech": "wojtek", "boytek": "wojtek", "voitec": "wojtek", "voytec": "wojtek", "voightec": "wojtek", "fojtek": "wojtek", "voytek": "wojtek"}
 YEARS = {"1942": "nineteen forty two", "1944": "nineteen forty four", "1947": "nineteen forty seven", "1963": "nineteen sixty three"}
 
 
