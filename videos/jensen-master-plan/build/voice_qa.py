@@ -21,6 +21,7 @@ import soundfile as sf
 HERE = Path(__file__).parent
 VO = HERE / "audio" / "vo"
 LINES = json.loads((VO / "lines.json").read_text())
+SRC = json.loads((HERE / "lines.src.json").read_text()) if (HERE / "lines.src.json").exists() else {}
 ONLY = set(sys.argv[1].split(",")) if len(sys.argv) > 1 else None
 
 
@@ -120,11 +121,13 @@ for key, L in LINES.items():
     words = [w for s in segs for w in s.words]
     words = [w for w in words if norm(w.word)]  # e.g. "dollar" in "$5 million" (aliases map it to nothing)
     text = L["text"]
-    ref_tokens = toks(text)
-    ref = [norm(w) for w in ref_tokens if norm(w)]
     hyp = [norm(t) for t in toks(" ".join(w.word for w in words)) if norm(t)]
     issues = []
-    ops = align(a_num(ref), hyp)
+    best = None   # the caption ("$5 million") or the spoken respelling ("five million dollar"): whichever was heard
+    for cand in (text, SRC.get(key, [0, text, {}])[2].get("say", text)):
+        rt = toks(cand); rf = [norm(w) for w in rt if norm(w)]; o = align(a_num(rf), hyp)
+        if best is None or len(o) < len(best[2]): best = (rt, rf, o)
+    ref_tokens, ref, ops = best
     # small ASR slips on names are noise; count only real ones
     if ops:
         issues.append("WORDS " + ", ".join(ops))

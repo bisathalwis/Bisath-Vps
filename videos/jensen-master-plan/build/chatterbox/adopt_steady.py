@@ -111,7 +111,7 @@ def cap_silences(y, sr, cap=0.48, keep=0.42):
 def trim_tail(y, sr, text, ws):
     """Chatterbox sometimes murmurs after the last word ('you. you'): cut 0.12 s after the last script word."""
     n = len(text.split())
-    if len(ws) > n and norm(' '.join(w.word for w in ws[:n])) == norm(text):
+    if len(ws) > n and ''.join(norm(' '.join(w.word for w in ws[:n]))) == ''.join(norm(text)):
         end = int((ws[n-1].end + 0.12)*sr); y = y[:end].copy(); f = int(0.04*sr); y[-f:] *= np.linspace(1, 0, f)
     return y
 
@@ -124,7 +124,10 @@ for k in keys:
     for f in sorted(glob.glob(str(T / f'{k}_{TAG}*.wav'))):
         y, sr = sf.read(f); y = y if y.ndim == 1 else y.mean(1)
         ws = transcribe(y, sr); a = analyse(y, sr)
-        words_ok = ''.join(norm(' '.join(w.word for w in ws))) == ''.join(norm(src[k][1]))
+        heard = ''.join(norm(' '.join(w.word for w in ws)))
+        # right words = the caption ("$5 million", "1993") OR the spoken text ("five million dollar") exactly; no alias may
+        # map a word to nothing, or a dropped word ("five million lifeline") would pass
+        words_ok = heard in (''.join(norm(src[k][1])), ''.join(norm(src[k][2].get('say', src[k][1]))))
         first_ok = bool(ws) and ws[0].end - ws[0].start >= 0.1          # a swallowed 'So' (60 ms) reads as missing
         a.update(f=f, ok=words_ok and first_ok, dur=len(y)/sr, slot=slot)
         cands.setdefault(k, []).append(a)
@@ -132,6 +135,7 @@ nar = [c for k, v in cands.items() if is_n(k) for c in v if c['ok'] and c['clip'
 CEN = np.median([c['cen'] for c in nar])
 PIT = float(sys.argv[sys.argv.index('--pitch') + 1]) if '--pitch' in sys.argv else float(np.median([c['pitch'] for c in nar]))
 print(f'narrator centre: pitch {PIT:.0f} Hz (takes are CHOSEN near it, never shifted), centroid {CEN:.0f} Hz')
+MED = {k: float(np.median([c['dur'] for c in v])) for k, v in cands.items()}
 chosen, need_more = {}, []
 for k in keys:
     best = None
@@ -140,7 +144,7 @@ for k in keys:
         fits = c['dur'] - 0.1 <= c['slot']                      # trimmed silence buys ~0.1 s at most; never squeeze speech
         good = c['ok'] and c['clip'] == 0 and fits and dist <= 1.5
         tone = np.exp(-3*abs(c['cen']-CEN)/CEN) * np.exp(-1.2*dist) if is_n(k) else 1.0
-        score = c['move']*min(c['rng'], 11) / (1 + 1.2*c['cracks']/c['dur'] + 0.6*c['crackle']/c['dur']) * tone
+        score = c['move']*min(c['rng'], 11) / (1 + 1.2*c['cracks']/c['dur'] + 0.6*c['crackle']/c['dur']) * tone * (MED[k]/c['dur'])**2   # among natural takes, prefer the brisker read
         why = '' if good else '  (rejected: ' + ', '.join(x for x, bad in [('words', not c['ok']), ('clip', c['clip'] > 0), ('too long for slot', not fits), (f'pitch {dist:.1f} st off', dist > 1.5)] if bad) + ')'
         print(f"  {Path(c['f']).name:28s} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} dur {c['dur']:5.2f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{why}")
         if good and (best is None or score > best[0]): best = (score, c)
