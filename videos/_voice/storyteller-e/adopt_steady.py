@@ -129,6 +129,7 @@ for k in keys:
         # map a word to nothing, or a dropped word ("five million lifeline") would pass
         words_ok = heard in (''.join(norm(src[k][1])), ''.join(norm(src[k][2].get('say', src[k][1]))))
         first_ok = bool(ws) and ws[0].end - ws[0].start >= 0.1          # a swallowed 'So' (60 ms) reads as missing
+        if not (words_ok and first_ok): print(f'  heard {Path(f).name}: {heard!r} first={first_ok}', file=sys.stderr)
         a.update(f=f, ok=words_ok and first_ok, dur=len(y)/sr, slot=slot)
         cands.setdefault(k, []).append(a)
 nar = [c for k, v in cands.items() if is_n(k) for c in v if c['ok'] and c['clip'] == 0]
