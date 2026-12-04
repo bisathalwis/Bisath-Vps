@@ -45,7 +45,7 @@
  ],
  "n6": [
   "storyteller_c",
-  "Now you need cash. So in 2000, you offer to sell the whole company to Blockbuster... for fifty million dollars.",
+  "Now you need cash. So in 2000, you offer to sell the whole company to Blockbuster... for $50 million.",
   {
    "mood": "neutral",
    "say": "Now you need cash. So in two thousand, you offer to sell the whole company to Blockbuster... for fifty million dollars."
@@ -91,7 +91,7 @@
  ],
  "n12": [
   "storyteller_c",
-  "Today, over 325 million accounts pay you. The company they wouldn't buy for fifty million? Worth hundreds of billions.",
+  "Today, over 325 million accounts pay you. The company they wouldn't buy for $50 million? Worth hundreds of billions.",
   {
    "mood": "proud",
    "say": "Today, over three hundred twenty-five million accounts pay you. The company they wouldn't buy for fifty million? Worth hundreds of billions."
