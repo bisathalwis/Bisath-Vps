@@ -14,7 +14,7 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 1. **No hard cuts. Ever.** The whole video is **one continuous camera flow**. Every scene change happens *through* a camera move. There are no fixed "shots" — framing slides continuously from wide to close to aerial.
 2. **The camera never stops.** Always moving, always eased. Fast for energy/transitions, slow drifts for explanations — never a dead static hold.
 3. **Dynamic moves:** swooping cranes, fast fly-throughs, orbits, aggressive push-ins that ease out, fast reveal pull-backs, lateral tracks racing beside moving objects, POV dives. Add camera shake on impacts without breaking the flow.
-4. **Look:** flat 2D stick-figure puppet characters (white round heads, dot eyes, line brows/mouth, thin black limbs, thick 2–3px black outlines, flat fills) composited in **3D environments** (stylised cel-shaded low-poly or semi-realistic PBR with god rays, dust, fog).
+4. **Look:** (current house style: 3D look-alike characters in vibrant high-detail 3D worlds; see "Look (standing user rule since the Netflix video)" below. The older reference style was:) flat 2D stick-figure puppet characters (white round heads, dot eyes, line brows/mouth, thin black limbs, thick 2–3px black outlines, flat fills) composited in **3D environments** (stylised cel-shaded low-poly or semi-realistic PBR with god rays, dust, fog).
 5. **Captions:** 1–2 words at a time, word-by-word pop/scale-bounce synced to the voice, lower third, centred, heavy bold sans (Montserrat Black / Impact), white fill, thick black stroke, soft shadow; key words occasionally yellow.
 6. **Voice:** upbeat, conversational, *natural-pitched* male storyteller (never a deep, booming voice), ~3.0–3.8 words/sec from a tight script rather than a sped-up voice (**~170–210 words for 60s**). Real dramatic pauses on "...", clear emotion on every character line, and every word intelligible. See "Voice: natural, error-free, emotional" below.
 
@@ -162,7 +162,12 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - near-death company comebacks (Tesla and SpaceX in 2008, Apple in 1997, Nintendo before games);
 - "What if [AI or tech] ran [a town, country or planet]" thought experiments, clearly framed as hypothetical.
 
-**Look.** Keep our house style: 2.5D puppets in colourful 3D worlds, captions, and the Storyteller E narrator. The hero is the viewer ("you"), so the hero puppet looks at the camera on every "you".
+**Look (standing user rule since the Netflix video): 3D look-alike characters in vibrant, high-detail 3D worlds.** The user said: "When creating visuals create characters in 3d too and mostly same as the real person we describe and use vibrant high detailed backgrounds."
+- Characters are full 3D (`lib/human.js` in `videos/netflix-master-plan/build`): a sculpted head (brow, sockets, cheekbones, nose, muzzle, chin), real 3D eyes with blinking lids and look-at, 3D brows, a hair cap with combed grooves and strand-broken edges, beards, a painted face layer for mouth and expression lines, outfit painted on a lathe torso, and hands with five jointed fingers.
+- **Likeness:** build each real person from public reference photos (Wikimedia Commons): head shape, hairline and hair colour and volume, baldness pattern, beard, eye colour, signature clothes. Age them across the story when it spans decades (for example `reed` to `reedOld`: hair greys, goatee appears). Stylised animated-film look, never photoreal. Real people still never speak invented lines; they react.
+- **Worlds:** vibrant and dense: pastel or saturated colour, golden or blue-hour light with long shadows, lit windows, foliage made of leaf cards (not faceted blobs), props everywhere (fences, flowers, cars, poles and wires), a gradient sky with clouds and a sun glow, and a saturation and contrast grade with a soft vignette.
+- Show the user a look-test still (turnaround plus an in-world frame) before the storyboard whenever the look changes.
+- The hero is the viewer ("you"), so the hero looks at the camera on every "you". Captions and Storyteller E stay the same.
 
 ## Retention: stayed-to-watch and average view percentage
 
@@ -405,7 +410,7 @@ When asked to make a video, produce these in order (write them as files under `v
 
 ## Final self-check before delivering
 
-- [ ] Characters are flat 2D puppets that breathe, blink, emote on every line and lip-flap with the voice; the world around them is realistic PBR
+- [ ] Characters are 3D look-alikes (real people match their reference photos) that breathe, blink, emote on every line and look at the camera on "you"; the worlds are vibrant and high-detail
 - [ ] Camera is butter smooth with motion blur on every frame (4–6 sub-frames, 180° shutter); there are no jerks, overshoots or ghosting
 - [ ] An open loop every 5–8 s; no line just delivers information without raising the next question
 - [ ] Zero hard cuts; every seam hidden inside a camera move
