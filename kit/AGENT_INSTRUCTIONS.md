@@ -287,11 +287,16 @@ Give the user:
 - **Target −16 LUFS integrated.** Verify with `ffmpeg -af ebur128=peak=true` and check that no 0.4 s window rises more than ~6 dB above the median.
 - **Keep the highs soft:**
   - squeaks and chirps are pitched down and quiet
-  - hi-hats band-limited to 5–9 kHz and low in the mix
+  - no hi-hats, snares or claps in the music; a soft low kick at most
   - whooshes mostly low noise
-  - SFX bus low-passed around 7 kHz, music around 8 kHz
+  - SFX bus low-passed around 5 kHz, music around 4.5 kHz
   - a gentle high shelf on the master
-- **Hold the levels:** music about 0.2 and ducked 60 % under the voice; SFX about 0.5 and ducked a little under the voice; ambience low and faded in and out over 0.3–0.4 s.
+**Music: soft piano, never harsh (standing user rule).** After the Jensen video the user said: "I dont like this gutar background music... like a piano or something so it dont disturb ears... make it less painfull to ears. Remember to not make this mistake ever again."
+- **The music bed is a soft felt piano** (pedalled arpeggios, light staccato, music-box highs, rippling sixteenths), with an optional warm felt pad (sine + a little triangle, low-passed around 1 kHz) and a deep soft kick. Change colour per world through the piano's playing style, register and key, not through new harsh instruments.
+- **Never use as music:** guitar or plucked strings (Karplus-Strong `pluck`), banjo, square or saw-wave leads, arps or stabs, chiptune, snares, claps or hi-hats in the groove. A stinger is a soft rolled piano chord; a slide or power-up is a short piano run.
+- **Keep it low and out of the ear's sensitive band:** music low-passed at about 4.5 kHz and ducked 70 % under the voice; SFX bus low-passed at about 5 kHz; chimes, dings, beeps and sparkles an octave lower (fundamental at or below about 1 kHz) and sine-based; crowd claps band-limited to 0.5–2.5 kHz and quiet.
+- **Measure before delivering:** the mix's share of energy in 2–5 kHz must be at least 4 dB lower than a bright mix (Jensen piano mix: −15.8 dB of total vs −11.4 dB for the guitar mix). Integrated −16 LUFS, true peak at or below −2 dBFS.
+- **Hold the levels:** music about 0.2 and ducked 70 % under the voice; SFX about 0.5 and ducked a little under the voice; ambience low and faded in and out over 0.3–0.4 s.
 - **Fixing sound only? Don't re-render.** Remux the new audio onto the existing video with `-map 0:v -map 1:a -c:v copy`. Captions are burned in, so new voice takes must be fitted to the old line durations.
 - Music changes per section and drops out for the punchline sting.
 - Every action has a sound effect at its physics-derived time.

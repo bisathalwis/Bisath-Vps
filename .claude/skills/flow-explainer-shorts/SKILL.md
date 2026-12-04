@@ -219,7 +219,13 @@ Identity comes from **hat + one signature colour**, not faces. Reactions are big
 
 ## Audio
 
-- Narrator as above. Music bed matched to era (banjo/western, pizzicato comedy, ragtime, taiko/orchestral, synth arpeggio for mystery), builds to the climax and **drops out for comic/dramatic hits**.
+**Music: soft piano, never harsh (standing user rule).** After the Jensen video the user said: "I dont like this gutar background music... like a piano or something so it dont disturb ears... make it less painfull to ears. Remember to not make this mistake ever again."
+- **The music bed is a soft felt piano** (pedalled arpeggios, light staccato, music-box highs, rippling sixteenths), with an optional warm felt pad (sine + a little triangle, low-passed around 1 kHz) and a deep soft kick. Change colour per world through the piano's playing style, register and key, not through new harsh instruments.
+- **Never use as music:** guitar or plucked strings (Karplus-Strong `pluck`), banjo, square or saw-wave leads, arps or stabs, chiptune, snares, claps or hi-hats in the groove. A stinger is a soft rolled piano chord; a slide or power-up is a short piano run.
+- **Keep it low and out of the ear's sensitive band:** music low-passed at about 4.5 kHz and ducked 70 % under the voice; SFX bus low-passed at about 5 kHz; chimes, dings, beeps and sparkles an octave lower (fundamental at or below about 1 kHz) and sine-based; crowd claps band-limited to 0.5–2.5 kHz and quiet.
+- **Measure before delivering:** the mix's share of energy in 2–5 kHz must be at least 4 dB lower than a bright mix (Jensen piano mix: −15.8 dB of total vs −11.4 dB for the guitar mix). Integrated −16 LUFS, true peak at or below −2 dBFS.
+
+- Narrator as above. The soft piano bed changes mood per era (gentle ragtime piano for comedy, slow low piano for mystery, bright arpeggios for triumph), builds to the climax and **drops out for comic/dramatic hits**.
 - Foley on every camera move and action: whooshes on whips/fly-throughs, impacts, cash, clangs, fuse hiss, slide-whistle stingers on punchlines, sub-bass boom on payoff.
 
 ## Staged approval (the user's standing rule)
@@ -392,7 +398,7 @@ When asked to make a video, produce these in order (write them as files under `v
 **Mix.**
 - Never low-pass the voice; that is the "radio" sound.
 - RMS-level every line, use a gentle voice compressor and a clean limiter at −2 dBFS (no saturation), and target −16 LUFS.
-- Keep the highs soft: pitched-down quiet squeaks, band-limited hats, low whooshes, SFX bus low-passed around 7 kHz, music ducked 60 % under the voice.
+- Keep the highs soft: soft piano music only (see **Music: soft piano, never harsh** above), pitched-down quiet squeaks, low whooshes, music low-passed at about 4.5 kHz and ducked 70 % under the voice, SFX bus low-passed at about 5 kHz.
 - To change only the sound, remux onto the existing video (`-c:v copy`) and fit the new takes to the old caption timings.
 
 **Encode.** `ffmpeg -framerate 30 -i f%04d.jpg -i mix.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out.mp4`
@@ -411,7 +417,7 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] Real, accurate science/history explained at 40–55s via a dive-in visual
 - [ ] Rival destroyed, hero deadpan at the end
 - [ ] Captions 1–2 words, white + black stroke, lower third, synced
-- [ ] 9:16, 60–65s, 30fps, ~160–170 spoken words, natural voice (never stretched or pitch-shifted)
+- [ ] 9:16, 60–65s, 30fps, ~160–170 spoken words, natural voice (never stretched or pitch-shifted), soft piano music (no guitar, no square/saw synths, no hats)
 - [ ] Original story/characters — not a copy of any specific existing video
 - [ ] `publish.md` written: researched keywords, 3 titles, description, tags, hashtags, pinned comment, cover frame, TikTok/Reels captions
 - [ ] (3D builds) `check` is clean: no occluded/off-frame subjects, no lens clipping, no unreachable IK — feet planted, hands on what they hold, nothing floating
