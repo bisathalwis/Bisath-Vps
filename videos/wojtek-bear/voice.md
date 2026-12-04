@@ -11,9 +11,17 @@
 **Gates:** every line passed the speech-to-text word check and `voice_qa`, which checks words, pauses, rushing, pitch, flatness and pace.
 
 **Files** (all in `voice/`):
-- `full.mp3`: the whole voice track, in final timing, with no music yet.
-- `lines/NN-key.mp3`: one file per line. To re-voice a line, name it by its number.
-- `before-after.mp3`: three lines, each read first the old way, then the new way.
+- `full-kokoro.mp3`: **Option A**, the whole voice track on our usual engine, now in its new natural mode (v3). Final timing, no music yet.
+- `full-chatterbox.mp3`: **Option B**, the same script on Chatterbox. It's an open-source, MIT-licensed model with more human-like rhythm and breathing. It uses our own Storyteller C voice as its timbre reference, so it is no one's real voice.
+- `compare-kokoro-vs-chatterbox.mp3`: five lines, each read first as A, then as B.
+- `before-after.mp3`: three lines, each read first the old way (v2), then the new way (Kokoro v3).
+- `lines/NN-key.mp3`: Option A, one file per line. To re-voice a line, name it by its number.
+
+**Both options passed the same gates:**
+- The word check and `voice_qa` (words, pauses, rushing, pitch, flatness, pace).
+- About 60 s long, at 3.01 words per second.
+
+For Chatterbox, each line is the best of several takes. "Edinburgh" is respelled so it's pronounced correctly.
 
 **What changed to make it more natural (voice engine v3):**
 - **Whole sentences in one pass.** Before, every sentence was voiced separately and glued together, so each one sounded isolated. Now each line is read in one go, so the intonation flows like a real reader. The only inserted pause is the written "..." beat.
