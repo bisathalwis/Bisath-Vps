@@ -2,9 +2,9 @@
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script></head><body>
 <script type="module">
 import { drawPerson, drawBear, exprAt, POSE } from './lib/puppet.js';
-const big = document.createElement('canvas'); big.width = 512*6; big.height = 820*4; document.body.appendChild(big);
+const big = document.createElement('canvas'); big.width = 640*6; big.height = 820*4; document.body.appendChild(big);
 const G = big.getContext('2d'); G.fillStyle='#c8b28a'; G.fillRect(0,0,big.width,big.height);
-const tmp = document.createElement('canvas'); tmp.width=512; tmp.height=820; const g = tmp.getContext('2d');
+const tmp = document.createElement('canvas'); tmp.width=640; tmp.height=820; const g = tmp.getContext('2d');
 const B = (e,p,o={}) => ({kind:'bear', e, p, ...o});
 const rows = [
  [B('proud','bsalute',{armBehind:true,beret:true}), B('happy','carry',{prop:'crate',walk:{phase:1,amt:0.6}}), B('laugh','bdrink',{prop:'beer'}), B('happy','paws',{size:0.42,sit:true}), B('happy','bdrink',{size:0.42,sit:true,prop:'milk'}), B('laugh','wrestle',{size:0.8})],
@@ -15,7 +15,7 @@ const rows = [
 rows.forEach((list, r) => list.forEach((o, c) => {
   const st = {...o, t: 1.3 + c, e: exprAt([[0,o.e]], 5), p: {...POSE[o.p]}, blink: 0, talk: o.talk||0, breath: 0.5, walk: o.walk||{phase:0,amt:0}};
   if (o.kind==='bear') drawBear(g, st); else drawPerson(g, st);
-  G.drawImage(tmp, c*512, r*820);
+  G.drawImage(tmp, c*640, r*820);
 }));
 window.__url = big.toDataURL('image/jpeg', 0.85);
 </script></body></html>

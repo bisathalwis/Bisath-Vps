@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { lerp, clamp01, smooth, mulberry } from './core.js';
 
 export const PX = 400;            // canvas pixels per metre
-const CW = 512, CH = 820, GY = CH - 22;   // canvas size; ground line
+const CW = 640, CH = 820, GY = CH - 22;   // canvas size; ground line
 const INK = '#111';
 
 // ---------------------------------------------------------------- expressions (numeric, blendable)
@@ -141,6 +141,57 @@ function viewOf(a = 45) {
 function circle(g, x, y, r, fill, lw = 7) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } }
 function ellipse(g, x, y, rx, ry, fill, lw = 6, rot = 0) { g.beginPath(); g.ellipse(x, y, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, Math.PI * 2); if (fill) { g.fillStyle = fill; g.fill(); } if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } }
 
+// ---------------------------------------------------------------- hands with fingers
+// (x, y) = wrist, a = forearm angle (0 = pointing down, + toward the facing side). In the local frame the
+// fingers grow along +y and the thumb sits on +x, so a hanging hand shows its thumb forward and a pointing
+// hand shows its thumb up. grip: curled fingers (holding a prop); the knuckles are drawn again over the prop.
+function capsule(g, x1, y1, x2, y2, w, col) {
+  g.lineCap = 'round'; g.strokeStyle = col; g.lineWidth = w;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+}
+const FINGERS = [[5.6, 12.5, 0.1], [1.9, 14, 0.03], [-1.9, 13, -0.04], [-5.6, 10.5, -0.12]]; // x, length, splay
+function handParts(g, sc, grip, ink, col) {
+  const w = 5.2 * sc, o = ink ? 7 : 0;
+  // thumb
+  if (grip) capsule(g, 6 * sc, 4 * sc, 4 * sc, 13 * sc, w + 0.6 * sc + o, ink ? INK : col);
+  else capsule(g, 6.5 * sc, 4 * sc, 13 * sc, 11 * sc, w + 0.6 * sc + o, ink ? INK : col);
+  // fingers
+  for (const [fx, len, sp] of FINGERS) {
+    const L = (grip ? 5.5 : len) * sc;
+    capsule(g, fx * sc, 10 * sc, fx * sc + Math.sin(sp) * L, 10 * sc + Math.cos(sp) * L, w + o, ink ? INK : col);
+  }
+  // palm
+  g.beginPath(); g.ellipse(0, 6 * sc, 10.5 * sc + o / 2, 10 * sc + o / 2, 0, 0, Math.PI * 2); g.fillStyle = ink ? INK : col; g.fill();
+}
+export function drawHand(g, x, y, a, col, { grip = false, sc = 1.75 } = {}) {
+  g.save(); g.translate(x, y); g.rotate(-a);
+  handParts(g, sc, grip, true, col);
+  handParts(g, sc, grip, false, col);
+  // crease lines between the fingers so they read separately
+  if (!grip) { g.strokeStyle = INK; g.lineWidth = 1.6 * sc; g.lineCap = 'round'; for (const fx of [3.75, 0, -3.75]) { g.beginPath(); g.moveTo(fx * sc, 13 * sc); g.lineTo(fx * sc, 18 * sc); g.stroke(); } }
+  g.restore();
+}
+// curled fingers drawn over a held prop
+export function drawKnuckles(g, x, y, a, col, sc = 1.75) {
+  g.save(); g.translate(x, y); g.rotate(-a);
+  for (const pass of [0, 1]) for (const [fx] of FINGERS) capsule(g, fx * sc, 13 * sc, fx * sc - 1.5 * sc, 17 * sc, 5.4 * sc + (pass ? 0 : 6), pass ? col : INK);
+  g.restore();
+}
+// a bear paw: fat palm, four toes, small dark claws and a pad
+export function drawPaw(g, x, y, a, S, col, pad) {
+  g.save(); g.translate(x, y); g.rotate(-a);
+  const TOES = [[-15, 22], [-5.5, 27], [5.5, 27], [15, 22]];
+  // claws first (they poke out past the toes)
+  g.strokeStyle = '#2a2018'; g.lineCap = 'round'; g.lineWidth = 4.5 * S;
+  for (const [tx, ty] of TOES) { g.beginPath(); g.moveTo(tx * S * 1.02, (ty + 6) * S); g.lineTo(tx * S * 1.1, (ty + 13) * S); g.stroke(); }
+  for (const ink of [1, 0]) {
+    for (const [tx, ty] of TOES) circle(g, tx * S, ty * S, 9.5 * S + (ink ? 3.5 : 0), ink ? INK : col, 0);
+    circle(g, 0, 6 * S, 24 * S + (ink ? 3.5 : 0), ink ? INK : col, 0);
+  }
+  if (pad) { ellipse(g, 0, 10 * S, 11 * S, 8 * S, pad, 0); for (const [tx, ty] of TOES) circle(g, tx * S, (ty + 1) * S, 4.2 * S, pad, 0); }
+  g.restore();
+}
+
 // draw a whole person facing right. s = {kind, t, e (expr params), p (pose), blink, talk, breath, walk:{phase, amt}, glint, carry}
 export function drawPerson(g, s) {
   const K = KINDS[s.kind];
@@ -175,7 +226,8 @@ export function drawPerson(g, s) {
   const armL = 118, armW = 22;
   const sp = V.k(torsoW * 0.36, 0, -6);   // shoulders spread apart when seen from the front or back
   const bArm = limb(g, shX - 8 - sp, shY + 22, -p.b[0] * D * -1, armL, p.b[1] * D, armL, K.dark, armW, V.fs);
-  circle(g, bArm[0], bArm[1], 15, K.bare ? '#c9a07a' : '#e9e9e4', 6);
+  const skinH = K.bare ? '#d9b08a' : '#f6f4ee', skinB = K.bare ? '#c9a07a' : '#e6e3db';
+  drawHand(g, bArm[0], bArm[1], bArm[2], skinB, { sc: 1.65 });
   // from behind, an arm reaching forward goes behind the body
   const armFirst = V.back > 0.5 && p.f[0] > 45;
   let fArm = null;
@@ -189,8 +241,8 @@ export function drawPerson(g, s) {
       g.save(); g.translate(fArm[0], fArm[1]); g.rotate(-a); g.fillStyle = '#333'; g.fillRect(-9, -6, 18, 40); g.lineWidth = 4; g.strokeStyle = INK; g.strokeRect(-9, -6, 18, 40); g.fillStyle = '#fff6c0'; g.fillRect(-11, 30, 22, 8); g.restore();
     }
     if (K.chev) { const mx2 = (shX + 8 + sp + fArm[0]) / 2, my2 = (shY + 22 + fArm[1]) / 2; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(mx2 - 16, my2 - 20 + k * 9); g.lineTo(mx2, my2 - 10 + k * 9); g.lineTo(mx2 + 16, my2 - 20 + k * 9); g.lineWidth = 5; g.strokeStyle = '#e8dcb0'; g.stroke(); } }
-    circle(g, fArm[0], fArm[1], 16, K.bare ? '#d9b08a' : '#f4f4ef', 6);
-    if (s.prop) drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
+    drawHand(g, fArm[0], fArm[1], fArm[2], skinH, { grip: !!s.prop });
+    if (s.prop) { drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t); drawKnuckles(g, fArm[0], fArm[1], fArm[2], skinH); }
   };
   if (armFirst) frontArm();
   // torso
@@ -465,7 +517,7 @@ export function drawBear(g, s) {
   const hold = s.prop === 'crate' ? 1 - smooth((V.b - 18) / 24) : 0;
   const pf = [lerp(p.f[0], -14, hold), lerp(p.f[1], 40, hold)], pb = [lerp(p.b[0], 14, hold), lerp(p.b[1], -40, hold)];
   let bArm = null;
-  const backArm = () => { bArm = limb(g, shX - 30 * S - sp, shY + 40 * S, pb[0] * D, armL, pb[1] * D, armL * 0.95, FUR_D, armW, V.fs); circle(g, bArm[0], bArm[1], 30 * S, FUR_D, 6); };
+  const backArm = () => { bArm = limb(g, shX - 30 * S - sp, shY + 40 * S, pb[0] * D, armL, pb[1] * D, armL * 0.95, FUR_D, armW, V.fs); drawPaw(g, bArm[0], bArm[1], bArm[2], S * 1.15, FUR_D, null); };
   const reach = (a) => behind && a > 45;   // from behind, an arm reaching forward is hidden by the body
   const armsFront = V.b < 35;  // seen from the front (or straight behind) both arms hang outside the body
   if (!armsFront && !reach(pb[0])) backArm();  // from behind: a crate and forward-reaching arms are hidden by the body
@@ -561,8 +613,7 @@ export function drawBear(g, s) {
   if (!bArm) bArm = [fArmStart[0] - 40 * S, fArmStart[1] + 60 * S, 0];
   const fArm = fArmEarly || fArmLate || [fArmStart[0], fArmStart[1] + 60 * S, 0];
   if (hideFront) { return { hand: fArm, backHand: bArm, head: [hx, hy], mouth: [hx, hy] }; }
-  circle(g, fArm[0], fArm[1], (fArmEarly ? 36 : 32) * S, FUR, 6);
-  if (fArmEarly) { g.lineWidth = 4; g.strokeStyle = PAD; for (const k of [-1, 0, 1]) { g.beginPath(); g.moveTo(fArm[0] + k * 10 * S, fArm[1] - 28 * S); g.lineTo(fArm[0] + k * 10 * S, fArm[1] - 14 * S); g.stroke(); } }
+  drawPaw(g, fArm[0], fArm[1], fArm[2], S * (fArmEarly ? 1.3 : 1.2), FUR, fArmEarly ? '#4a3424' : null);
   if (false && s.stripe && armMid) { const [mx2, my2] = armMid; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.stripe && !fArmEarly) { const mx2 = (fArmStart[0] + fArm[0]) / 2, my2 = (fArmStart[1] + fArm[1]) / 2; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(mx2 - 22 * S, my2 - 20 * S + k * 12 * S); g.lineTo(mx2, my2 - 6 * S + k * 12 * S); g.lineTo(mx2 + 22 * S, my2 - 20 * S + k * 12 * S); g.lineWidth = 7 * S + 2; g.strokeStyle = '#f0e2a8'; g.stroke(); } }
   if (s.prop && s.prop !== 'crate') drawProp(g, s.prop, fArm[0], fArm[1], fArm[2], t);
