@@ -16,7 +16,7 @@ Wojtek himself has no lines, just bear grunts and happy huffs as sound effects.
 
 | ~Start (s) | Speaker | Mood | Line | On screen |
 |---|---|---|---|---|
-|  0.0 | Narrator | sly | This bear was an actual soldier in World War Two... and the reason he joined is ridiculous. | Extreme close-up: a big brown bear in a Polish army cap, saluting. Pull back to a row of soldiers. |
+|  0.0 | Narrator | sly | This bear was a real corporal in World War Two, and how he joined is ridiculous. | Frame 1: title "THIS BEAR HAD AN ARMY RANK", the bear looks straight into the lens, paws down. 0.2 s: he snaps a salute (snare hit + whoosh). Pull back to the old soldiers. |
 |  6.3 | Narrator | — | In 1942, Polish soldiers in Iran bought an orphaned bear cub from a young boy. | Dusty roadside in Iran, army trucks. A boy holds a tiny cub; a soldier hands over coins and a tin. |
 | 11.6 | Narrator | warm | They named him Wojtek and fed him milk from a vodka bottle. He grew, and grew, and grew. | The cub drinks from a bottle; three quick growth steps as the camera keeps rising. |
 | 17.9 | Narrator | amused | He wrestled with the soldiers, drank their beer, and even ate their cigarettes. | Army camp: Wojtek wrestles a laughing soldier, glugs a beer bottle, munches a cigarette. |
@@ -35,7 +35,7 @@ Wojtek himself has no lines, just bear grunts and happy huffs as sound effects.
 2. *"one big problem"* raises the next question.
 3. *Monte Cassino* is the stakes.
 4. *"made him their badge"* is the payoff.
-5. The last line, *"just to catch a boat"*, answers the hook and loops straight back into *"This bear was an actual soldier…"*
+5. The last line, *"just to catch a boat"*, answers the hook and loops straight back into *"This bear was a real corporal…"*
 
 ## Facts behind each claim
 
@@ -64,3 +64,14 @@ Wojtek himself has no lines, just bear grunts and happy huffs as sound effects.
 Say the word and I'll script one of these instead:
 - **The Ghost Army.** In WW2, America fooled the Germans with inflatable tanks, fake radio chatter and sound trucks. Two soldiers could lift a "tank". It stayed secret until the 1990s.
 - **The Great Emu War (1932).** The Australian army went to war with emus, with machine guns, and lost.
+
+## Hook upgrade (stayed-to-watch)
+
+The rat video kept 60% of viewers past the swipe. Its first second was a dark, still shot of a dead rat over the words "In World War Two…". This opening is built to beat it:
+
+1. **The strangest true fact in the first second:** "This bear was a real corporal…". Wojtek was enlisted as a private and later promoted to corporal.
+2. **Eye contact on frame 1:** a front view, looking straight into the lens.
+3. **Motion in the first half-second:** the salute snaps up at 0.2 s.
+4. **A title from frame 1 to about 2 s:** "THIS BEAR HAD AN ARMY RANK", for people scrolling on mute. It fades back in at the loop end, so the restart is seamless.
+5. **A sound hit at 0.0 s:** a snare and kick hit plus the salute whoosh, with the march music at full energy from frame 1.
+6. **A bright, colourful first frame,** and no pause before the payoff word.

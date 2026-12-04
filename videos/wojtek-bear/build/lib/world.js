@@ -710,13 +710,18 @@ export function buildWorld(renderer, EVENTS, LINES) {
       const sitting = false;
       const hasCig = end && t >= cigFly.t0 + cigFly.T && t < 56.4;
       const beretOn = !end || t >= berFly.t0 + berFly.T;
-      const saluting = !end || t >= 57.85;
+      // hook: frame 1 = eye contact, paws down; the salute SNAPS up at 0.2 s. The loop end drops the salute
+      // and turns back to the lens so the restart is seamless.
+      const SNAP = 0.2, DROP = EVENTS.scene_end - 0.28;
+      const saluting = end ? t >= 57.85 && t < DROP : t >= SNAP;
+      const eyeOn = end ? smooth(ramp(t, DROP - 0.5, DROP)) : 1 - smooth(ramp(t, 1.3, 2.3));
       BEAR.update(t, cp, {
-        pos: ZB, yaw: 0.4, tint, maxView: 95,
+        pos: ZB, yaw: 0.4, tint, maxView: lerp(95, 0, eyeOn),
+        leanAdd: !end && t >= SNAP ? -9 * Math.exp(-(t - SNAP) * 9) * Math.cos((t - SNAP) * 30) : 0,
         sit: sitting, beret: beretOn, stripe: true, armBehind: saluting,
         prop: hasCig ? 'cig' : null,
-        expr: exprAt(end ? [[0, 'neutral'], [50.9, 'happy'], [53.9, 'laugh'], [55.2, 'happy'], [56.6, 'doubt'], [57.5, 'proud']] : [[0, 'proud'], [3.2, 'sly']], t),
-        pose: poseAt(end ? (saluting ? [[0, 'bsalute']] : [[0, 'paws'], [53.5, 'bdrink'], [54.0, 'bdrink'], [55.4, 'paws']]) : [[0, 'bsalute']], t),
+        expr: exprAt(end ? [[0, 'neutral'], [50.9, 'happy'], [53.9, 'laugh'], [55.2, 'happy'], [56.6, 'doubt'], [57.5, 'proud'], [DROP - 0.45, 'camera']] : [[0, 'camera'], [2.0, 'proud'], [3.2, 'sly']], t),
+        pose: poseAt(end ? (saluting ? [[0, 'bsalute']] : t >= DROP ? [[0, 'stand']] : [[0, 'paws'], [53.5, 'bdrink'], [54.0, 'bdrink'], [55.4, 'paws']]) : saluting ? [[0, 'bsalute']] : [[0, 'stand']], t),
         huff: end ? smooth(ramp(t, 54.0, 54.2)) * (1 - smooth(ramp(t, 55.0, 55.3))) * (0.5 + 0.5 * Math.sin(t * 22)) : 0,
       });
       const vS = !end || t >= 58.1;
@@ -914,6 +919,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     scene, camRaw, update,
     exposure: (t) => { const s = segOf(t); return s === 0 ? 0.6 : s === 1 ? 0.52 : 0.62; },
     bloom: [0.92, 0.35, 0.5], vignette: 0.36,
+    // the hook title: on screen from frame 1, gone by 2.3 s, fading back in at the loop end so the restart is seamless
+    title: { lines: ['THIS BEAR HAD', 'AN ARMY RANK'], hi: ['ARMY', 'RANK'], hold: 1.9, out: 0.4 },
     grade: (t) => [{ sat: 1.16, con: 1.06, gain: [1.02, 1.0, 0.98] }, { sat: 1.18, con: 1.08, gain: [1.04, 1.0, 0.94] }, { sat: 1.2, con: 1.1, gain: [1.05, 0.98, 0.93] }][segOf(t)],
   };
 }

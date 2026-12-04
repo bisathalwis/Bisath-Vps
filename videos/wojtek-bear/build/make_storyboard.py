@@ -3,7 +3,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0, 0.0, 'HOOK: zoo close-up', 'Wojtek in a beret, saluting. "This bear was an actual soldier in World War Two..."'),
+(0, 0.0, 'HOOK: eye contact + salute snap', 'Title "THIS BEAR HAD AN ARMY RANK". He looks into the lens, snaps a salute at 0.2 s. "This bear was a real corporal..."'),
 (153, 5.1, 'Pull back', 'Over the wall: old soldiers salute him. "...and the reason he joined is ridiculous."'),
 (222, 7.4, 'WHITE FLASH: Iran, 1942', 'Down from above the road: soldiers, a boy, a tiny cub.'),
 (294, 9.8, 'The deal', 'Coins for the cub. "...bought an orphaned bear cub from a young boy."'),

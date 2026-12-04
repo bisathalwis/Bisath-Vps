@@ -33,7 +33,7 @@ For Chatterbox, each line is the best of several takes. "Edinburgh" is respelled
 
 | # | Start (s) | Length (s) | Speaker | Mood | Line |
 |---|---|---|---|---|---|
-| 01 |  0.00 | 5.33 | Narrator | sly | This bear was an actual soldier in World War Two... and the reason he joined is ridiculous. |
+| 01 |  0.00 | 5.33 | Narrator | sly | This bear was a real corporal in World War Two, and how he joined is ridiculous. |
 | 02 |  5.54 | 5.22 | Narrator | neutral | In 1942, Polish soldiers in Iran bought an orphaned bear cub from a young boy. |
 | 03 | 10.95 | 4.97 | Narrator | warm | They named him Wojtek and fed him milk from a vodka bottle. He grew, and grew, and grew. |
 | 04 | 16.12 | 4.01 | Narrator | amused | He wrestled with the soldiers, drank their beer, and even ate their cigarettes. |

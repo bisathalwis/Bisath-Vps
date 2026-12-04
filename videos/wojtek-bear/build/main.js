@@ -78,6 +78,37 @@ function drawCaption(g, t) {
   g.restore();
 }
 
+// hook title at the top (W0.title): fully visible on frame 1 (the feed preview), out by hold + out
+function drawTitle(g, t) {
+  const T = W0.title;
+  if (!T) return;
+  const a = Math.max(1 - smooth(ramp(t, T.hold, T.hold + T.out)), EVENTS.loop ? smooth(ramp(t, DUR - 0.3, DUR)) : 0);
+  if (a < 0.003) return;
+  g.save();
+  g.globalAlpha = a;
+  g.translate(W / 2, H * 0.165);
+  const pulse = 1 + 0.025 * Math.sin(t * 9) * (t < T.hold ? 1 : 0);
+  g.scale(pulse, pulse);
+  g.font = '900 112px Inter'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  T.lines.forEach((line, li) => {
+    const words = line.split(' ');
+    const ws = words.map((w) => g.measureText(w).width), sp = 30;
+    const total = ws.reduce((x, y) => x + y, 0) + sp * (words.length - 1);
+    const fit = Math.min(1, (W - 80) / total);
+    g.save(); g.translate(0, li * 132); g.scale(fit, fit);
+    let x = -total / 2;
+    words.forEach((w, i) => {
+      g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 22; g.shadowOffsetY = 10;
+      g.lineWidth = 26; g.strokeStyle = '#000'; g.strokeText(w, x, 0);
+      g.shadowColor = 'transparent';
+      g.fillStyle = T.hi.includes(w) ? '#ffd400' : '#ffffff'; g.fillText(w, x, 0);
+      x += ws[i] + sp;
+    });
+    g.restore();
+  });
+  g.restore();
+}
+
 // ---------------------------------------------------------------- setup
 export async function setup() {
   EVENTS = await (await fetch('events.json')).json();
@@ -189,6 +220,7 @@ export function renderFrame(i) {
   }
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
+  drawTitle(g, t);
   drawCaption(g, t);
   return out2d.toDataURL('image/jpeg', 0.92);
 }

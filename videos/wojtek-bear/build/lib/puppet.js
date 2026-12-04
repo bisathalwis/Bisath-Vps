@@ -21,6 +21,7 @@ export const EXPR = {
   laugh: { brow: 0.35, open: 0.12, mw: 0.9, mo: 0.85, mc: 1, teeth: 1 },
   happy: { brow: 0.3, mw: 0.6, mo: 0.15, mc: 0.85 },
   proud: { brow: 0.15, open: 0.55, mw: 0.6, mc: 0.75, lookX: 0.6 },
+  camera: { brow: 0.2, browY: 0.1, open: 0.8, mw: 0.62, mc: 0.8, lookX: 0, lookY: 0 },   // proud, eyes straight into the lens
   sly: { brow: -0.45, open: 0.6, mw: 0.6, mc: 0.6, skew: 1, lookX: 0.7 },
   doubt: { brow: -0.5, browY: -0.1, open: 0.7, mw: 0.4, mc: -0.3, skew: -0.6 },
   scorched: { open: 0.45, pupil: 0.75, mw: 0.4, mc: -0.1, soot: 1 },
