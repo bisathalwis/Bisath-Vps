@@ -18,7 +18,7 @@ def f0(x, sr):
         ac = np.correlate(fr, fr, 'full')[n-1:]; lo, hi = int(sr/400), int(sr/60); k = lo + np.argmax(ac[lo:hi])
         out.append(sr/k if ac[k] > 0.3*ac[0] else np.nan)
     return np.array(out)
-ALIAS = {'voitek': 'wojtek', 'voytek': 'wojtek', 'vojtek': 'wojtek', 'voitec': 'wojtek', 'boytek': 'wojtek', 'wojciech': 'wojtek', 'edinburra': 'edinburgh', 'two': '2', 'ii': '2'}
+ALIAS = {'voitek': 'wojtek', 'voytek': 'wojtek', 'vojtek': 'wojtek', 'voitec': 'wojtek', 'boytek': 'wojtek', 'wojciech': 'wojtek', 'voightech': 'wojtek', 'voightec': 'wojtek', 'voytec': 'wojtek', 'voitech': 'wojtek', 'voytech': 'wojtek', 'edinburra': 'edinburgh', 'two': '2', 'ii': '2'}
 def norm(t): return [ALIAS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('-', ' ')).split()]
 def transcribe(y, sr):
     a16 = np.interp(np.arange(0, len(y), sr/16000), np.arange(len(y)), y).astype(np.float32)
