@@ -2,7 +2,7 @@
 
 **Format:** "You're [famous person]... the master plan", the second in the series after Jensen. It's told in the second person, and every beat follows "Now you need X. So you do Y."
 
-**Length:** 183 words. That's about 64–68 s with Storyteller E, shorter than Jensen (215 words, 74 s). The real timing comes from the natural voice in Stage 2. If it runs long, I cut words; I never speed up the voice.
+**Length:** 189 words. That's about 65–69 s with Storyteller E, shorter than Jensen (215 words, 74 s). The real timing comes from the natural voice in Stage 2. If it runs long, I cut words; I never speed up the voice.
 
 **Voices:**
 - **Narrator:** Storyteller E, the steady high-energy house narrator.
