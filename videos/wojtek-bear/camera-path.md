@@ -59,6 +59,17 @@ One continuous camera through three worlds. There are no cuts. The two kinds of 
 
 **Characters are 2.5D:** they keep their hand-drawn outlines and flat colours, plus soft rounded shading lit by each world's sun. They are not 3D models.
 
+**Colourful worlds:** each world has its own sky, sun colour and colour grade.
+
+| World | Light | Scenery |
+|---|---|---|
+| Edinburgh Zoo | Sunny summer afternoon, blue sky, soft clouds | Leafy trees in varied greens plus a copper beech, bushes, grass tufts, flower beds along the path, a green bench |
+| Iran (1942) | Golden-hour side light | Palms, a mud-brick village with blue and green doors, a turquoise-tiled dome |
+| The harbour | Same golden light | Turquoise sea; the troop ship has a navy hull with a red waterline and a buff-and-red funnel |
+| Monte Cassino | Orange sunset glow behind the smoke | Green-olive mountain and hills, grass, red poppies (the poppy is the symbol of the battle) |
+
+The ground and rocks have normal maps (grass, ripples, mud, rock).
+
 **Badge:** the badge on the truck door is our own stylised drawing of the real idea, a bear carrying a shell. It is not a copy of the historical insignia.
 
 **Storytelling touches:**

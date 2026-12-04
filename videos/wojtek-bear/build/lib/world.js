@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { v3, lerp, smooth, ramp, mulberry, canvasTex, woodTex, noiseTex, glowTex, std, mesh, noOcclude, ballistic, G } from './core.js';
 import { makePerson, exprAt, poseAt, setPuppetLight } from './puppet.js';
+import { normalTex, bumpy, ripples, makeGrass, makeFlowers, makeTree as leafyTree, makeBush, makePalm, makeHouse, makeDome, makeClouds } from './nature.js';
 
 // ---------------------------------------------------------------- timeline (seconds; voice starts are in events.json)
 export const JOINS = [
@@ -101,6 +102,23 @@ function concreteTex(base = '#9a948a', seed = 9) {
     for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(0,0,0,${0.07 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); }
     for (let i = 0; i < 24; i++) { g.fillStyle = `rgba(20,18,16,${0.05 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * w, r() * h, 15 + r() * 60, 10 + r() * 30, r() * 3, 0, 7); g.fill(); }
     g.strokeStyle = 'rgba(30,28,25,0.35)'; g.lineWidth = 3; for (let x = 0; x <= w; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  });
+}
+function meadowTex() {
+  const r = mulberry(47);
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#5f8a3a'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '120,90,55' : '140,110,70'},${0.35 + r() * 0.3})`; g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 60, 12 + r() * 30, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 12000; i++) { g.strokeStyle = r() > 0.5 ? `rgba(160,200,90,${0.4 * r()})` : `rgba(30,60,20,${0.35 * r()})`; const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y - 3 - r() * 5); g.stroke(); }
+  });
+}
+function rockTex() {
+  const r = mulberry(53);
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#8a8274'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${['70,64,56', '160,150,132', '110,100,86'][i % 3]},${0.15 + r() * 0.2})`; g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 70, 10 + r() * 40, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() > 0.4 ? '80,120,50' : '150,150,60'},${0.25 + r() * 0.25})`; g.beginPath(); g.ellipse(r() * w, r() * h, 8 + r() * 40, 5 + r() * 20, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 8000; i++) { g.fillStyle = r() > 0.5 ? `rgba(255,255,255,${0.08 * r()})` : `rgba(0,0,0,${0.12 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); }
   });
 }
 function waterNormal() {
@@ -307,9 +325,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ---------------- sky + sun (three looks, one per world)
   const LOOKS = [
-    { sun: v3(0.35, 0.42, 0.75).normalize(), sky: [16, 3.2, 0.04, 0.8], env: 0.75, sunI: 1.15, sunC: 0xe4e8ee, hemi: [0xd0d8e2, 0x4e5a40, 1.0], fog: [0xb3babf, 0.0115] },
-    { sun: v3(-0.42, 0.5, 0.75).normalize(), sky: [5, 1.4, 0.006, 0.8], env: 0.5, sunI: 3.1, sunC: 0xffdcae, hemi: [0xcfe0f2, 0x9a7a4a, 0.55], fog: [0xd8c4a2, 0.0024] },
-    { sun: v3(0.5, 0.3, -0.62).normalize(), sky: [14, 2.2, 0.02, 0.85], env: 0.55, sunI: 1.7, sunC: 0xffc790, hemi: [0xbfb4a0, 0x4a4030, 0.65], fog: [0xa69a86, 0.0038] },
+    // zoo: a bright Scottish summer afternoon, blue sky, soft clouds
+    { sun: v3(0.55, 0.45, 0.7).normalize(), sky: [2.4, 1.25, 0.004, 0.8], env: 0.8, sunI: 3.0, sunC: 0xffe8c8, hemi: [0xa8c8f0, 0x56703a, 0.75], fog: [0xbcd2e8, 0.0052], cloud: 0xffffff },
+    // Iran: golden hour, deep blue sky, long shadows
+    { sun: v3(-0.86, 0.33, 0.2).normalize(), sky: [3.0, 1.9, 0.005, 0.82], env: 0.55, sunI: 3.6, sunC: 0xffc48a, hemi: [0x9cc0f0, 0xb47c44, 0.6], fog: [0xe8caa2, 0.0021], cloud: 0xfff0dc },
+    // Monte Cassino: sunset behind the mountain, orange sky through the smoke
+    { sun: v3(0.72, 0.2, -0.66).normalize(), sky: [5, 2.6, 0.008, 0.88], env: 0.6, sunI: 3.0, sunC: 0xffa868, hemi: [0x9ab8e0, 0x4a3a2a, 0.7], fog: [0xc89a7a, 0.0019], cloud: 0xffc296 },
   ];
   const sky = new Sky(); sky.scale.setScalar(9000);
   const su = sky.material.uniforms;
@@ -334,7 +355,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     sun.intensity = L.sunI; sun.color.setHex(L.sunC);
     hemi.color.setHex(L.hemi[0]); hemi.groundColor.setHex(L.hemi[1]); hemi.intensity = L.hemi[2];
     scene.fog.color.setHex(L.fog[0]); scene.fog.density = L.fog[1];
+    for (const m of CLOUDS.userData.mats) m.color.setHex(L.cloud);
   }
+  const CLOUDS = makeClouds(18); scene.add(CLOUDS);
 
   const woodM = std(0xffffff, { map: woodTex('#8a6a44', { planks: 5, seed: 3 }), roughness: 0.8 });
   const crateM = std(0xffffff, { map: woodTex('#9a8a5a', { planks: 4, seed: 8 }), roughness: 0.85 });
@@ -343,9 +366,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ A. Edinburgh Zoo (overcast)
   const Z = new THREE.Group(); Z.position.set(ZX, 0, 0); Z.name = 'zoo'; scene.add(Z);
-  mesh(Z, new THREE.PlaneGeometry(320, 320).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(grassTex(), 60, 60), roughness: 0.95 }), [0, 0, 0], { cast: false });
+  const grassN = normalTex(256, bumpy(11, 1500, 6), { strength: 3, repeat: [60, 60] });
+  mesh(Z, new THREE.PlaneGeometry(320, 320).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(grassTex(), 60, 60), normalMap: grassN, roughness: 0.95, color: 0xd8f0b0 }), [0, 0, 0], { cast: false });
   // enclosure floor (stone flags) and the visitors' gravel path
-  mesh(Z, new THREE.PlaneGeometry(12, 8.2).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(stoneTex('#8f8a7e', 5, 120, 80), 3, 2), roughness: 0.9 }), [0, 0.01, -2.7], { cast: false });
+  mesh(Z, new THREE.PlaneGeometry(12, 8.2).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(meadowTex(), 3, 2), normalMap: rep(normalTex(256, bumpy(12, 1200, 8), { strength: 3 }), 3, 2), roughness: 0.95 }), [0, 0.01, -2.7], { cast: false });
   mesh(Z, new THREE.PlaneGeometry(30, 4).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(concreteTex('#a49d8e', 4), 8, 1), roughness: 0.95 }), [0, 0.012, 3.2], { cast: false });
   // the low front wall with a rail on top
   const wallM = std(0xffffff, { map: rep(stoneTex('#9b968a', 7), 3, 0.35), roughness: 0.9 });
@@ -356,17 +380,29 @@ export function buildWorld(renderer, EVENTS, LINES) {
   for (let x = -6; x <= 6.01; x += 1.5) mesh(Z, new THREE.CylinderGeometry(0.025, 0.025, 0.2, 8), railM, [x, 1.05, 1.42]);
   // side walls and the rock back wall
   for (const s of [-1, 1]) mesh(Z, new THREE.BoxGeometry(0.5, 2.4, 8.4), wallM, [s * 6.2, 1.2, -2.6]);
-  const rockM = std(0xffffff, { map: rep(noiseTex(0x7a756a, 0.14, 4, 256, 26), 2, 2), roughness: 0.95 });
+  const rockM = std(0xffffff, { map: rep(rockTex(), 2, 2), normalMap: rep(normalTex(256, bumpy(13, 900, 14), { strength: 4 }), 2, 2), roughness: 0.9 });
   { const q = mulberry(77); for (let i = 0; i < 16; i++) { const r = 1.0 + q() * 1.3; const m = mesh(Z, rockGeo(r, 400 + i), rockM, [-6 + i * 0.8 + (q() - 0.5), r * 0.7 + (q() > 0.6 ? 1.2 : 0), -6.4 - q() * 1.2]); m.scale.set(1.1, 0.8 + q() * 0.6, 0.9); m.rotation.set(0, q() * 3, 0); } }
   { const q = mulberry(78); for (let i = 0; i < 4; i++) { const m = mesh(Z, rockGeo(0.45 + q() * 0.35, 500 + i), rockM, [-4.5 + i * 2.6 + q(), 0.25, -3.8 - q() * 1.2]); m.scale.set(1.2, 0.6, 1); } }
   // a small pool and a climbing log
-  mesh(Z, new THREE.CircleGeometry(1.4, 32).rotateX(-Math.PI / 2), std(0x3d4e52, { roughness: 0.1, metalness: 0.1 }), [3.6, 0.02, -3.6], { cast: false });
+  mesh(Z, new THREE.CircleGeometry(1.4, 32).rotateX(-Math.PI / 2), std(0x2f6f80, { roughness: 0.08, metalness: 0.1 }), [3.6, 0.02, -3.6], { cast: false });
   const log = mesh(Z, new THREE.CylinderGeometry(0.2, 0.25, 4.2, 12), std(0x5a4632, { roughness: 1 }), [-3.4, 0.9, -3.4]); log.rotation.z = 1.1; log.rotation.y = 0.4;
   // name plaque on the wall (visitor side)
   mesh(Z, new THREE.PlaneGeometry(0.9, 0.32), new THREE.MeshStandardMaterial({ map: labelTex(['WOJTEK', ['Syrian brown bear', 'italic 34px serif']], { bg: '#2d3a30', fg: '#e8e0c8', w: 512, h: 180, font: 'bold 64px serif' }), roughness: 0.6 }), [-2.2, 0.6, 1.66], { cast: false });
   // trees, hedges and a lamp post around the enclosure
-  { const q = mulberry(91); for (let i = 0; i < 26; i++) { const a = q() * Math.PI * 2, d = 11 + q() * 26; const x = Math.cos(a) * d, z = Math.sin(a) * d - 4; if (z > 1 && Math.abs(x) < 10) continue; const tr = makeTree(q, 0.9 + q() * 0.6, [0x3a5228, 0x2f4521, 0x4a5e2e][i % 3]); tr.position.set(x, 0, z); Z.add(tr); } }
-  for (const x of [-9, 9]) { mesh(Z, new THREE.BoxGeometry(5, 0.9, 1.0), std(0x34481f, { roughness: 1, flatShading: true }), [x, 0.45, 5.6]); }
+  { const q = mulberry(91); const cols = [0x4f8a2e, 0x3a7a2a, 0x6a9a36, 0x8a2e2e, 0x5a8a30, 0xa8a23a];
+    for (let i = 0; i < 30; i++) { const a = q() * Math.PI * 2, d = 11 + q() * 28; const x = Math.cos(a) * d, z = Math.sin(a) * d - 4; if (z > 1 && Math.abs(x) < 10) continue; const tr = leafyTree(q, 0.9 + q() * 0.6, cols[i % cols.length]); tr.position.set(x, 0, z); Z.add(tr); } }
+  { const q = mulberry(92); for (let i = 0; i < 14; i++) { const x = (i < 7 ? -1 : 1) * (7.5 + (i % 7) * 1.1), b = makeBush(q, 1 + q() * 0.4, [0x3f7a26, 0x4f8a2e, 0x2f6a24][i % 3]); b.position.set(x, 0, 5.7 + q() * 0.4); Z.add(b); } }
+  // flower beds along the visitors' path, grass tufts everywhere near the camera
+  { const bed = (q) => { const x = (q() - 0.5) * 26, z = 5.35 + q() * 1.1; return Math.abs(x) < 6.3 ? [x, z] : null; };
+    Z.add(makeFlowers(900, bed, { colors: [0xe8304a, 0xf2c230, 0xffffff, 0x9a4ad8, 0xff7a2a, 0xf06aa8], seed: 21 }));
+    Z.add(makeFlowers(500, (q) => { const x = (q() - 0.5) * 30, z = 5.3 + q() * 1.6; return Math.abs(x) >= 6.3 ? [x, z] : null; }, { colors: [0xe8304a, 0xf2c230, 0xffffff, 0x9a4ad8], seed: 22 }));
+    Z.add(makeGrass(2600, (q) => { const x = (q() - 0.5) * 40, z = -12 + q() * 26; if (z > 1.0 && z < 5.4) return null; if (Math.abs(x) < 6 && z > -6.3 && z < 1.2 && q() > 0.45) return null; return [x, z]; }, { colors: [0xffffff, 0xd8f0a8, 0xf0f0b0], seed: 23 }));
+    Z.add(makeFlowers(160, (q) => [(q() - 0.5) * 11, -5.8 + q() * 6.6], { colors: [0xffffff, 0xf2e040], size: 0.05, stem: 0.12, seed: 24 })); }
+  // a green park bench on the path
+  { const bM = std(0x2f6a3a, { roughness: 0.6 }); const B = new THREE.Group(); B.position.set(-4.6, 0, 4.7); Z.add(B);
+    for (let k = 0; k < 4; k++) mesh(B, new THREE.BoxGeometry(1.8, 0.04, 0.1), woodM, [0, 0.46, -0.18 + k * 0.12]);
+    for (let k = 0; k < 3; k++) mesh(B, new THREE.BoxGeometry(1.8, 0.1, 0.04), woodM, [0, 0.62 + k * 0.14, -0.24]);
+    for (const x of [-0.8, 0.8]) mesh(B, new THREE.BoxGeometry(0.06, 0.9, 0.5), bM, [x, 0.45, -0.05]); }
   mesh(Z, new THREE.CylinderGeometry(0.05, 0.07, 3.2, 10), railM, [4.6, 1.6, 4.3]);
   mesh(Z, new THREE.BoxGeometry(0.3, 0.36, 0.3), std(0x222222, { emissive: 0x332a18 }), [4.6, 3.3, 4.3]);
   // the beret tossed in at the end + the cigarette tossed in
@@ -375,7 +411,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const cig3 = mesh(scene, new THREE.CylinderGeometry(0.008, 0.008, 0.085, 8).rotateZ(Math.PI / 2), std(0xf4f0e4), [0, -50, 0]);
 
   // ================================================================ B. Iran: the roadside, the camp, the harbour (golden)
-  const sandM = std(0xffffff, { map: rep(sandTex(), 90, 75), roughness: 0.95 });
+  const sandM = std(0xffffff, { map: rep(sandTex(), 90, 75), normalMap: normalTex(256, ripples(31), { strength: 1.6, repeat: [140, 110] }), normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.95 });
   mesh(scene, new THREE.PlaneGeometry(400, 341).rotateX(-Math.PI / 2), sandM, [0, 0, -129.5], { cast: false });
   mesh(scene, new THREE.PlaneGeometry(400, 4.2).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(roadTex(), 60, 1), roughness: 0.95 }), [0, 0.006, 0], { cast: false });
   // dunes and far mountains
@@ -383,6 +419,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
     for (let i = 0; i < 14; i++) { const a = -Math.PI * 0.95 + q() * Math.PI * 0.9, d = 45 + q() * 70; const m = mesh(scene, new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), dM, [Math.cos(a) * d, 0, Math.sin(a) * d - 10], { cast: false, recv: false }); m.scale.set(14 + q() * 20, 3 + q() * 5, 10 + q() * 12); }
     const mM = std(0xb08e6c, { roughness: 1 });
     for (let i = 0; i < 9; i++) { const h = 40 + q() * 50; mesh(scene, lumpyCone(60 + q() * 40, h * 0.6, 200 + i, 48), mM, [-120 + i * 30 + (q() - 0.5) * 12, -2, -235 - q() * 40], { cast: false, recv: false }); } }
+  // a mud-brick village with a turquoise-tiled dome, date palms along the road
+  { const q = mulberry(131); const bases = ['#c89a66', '#d4aa74', '#b88858', '#dcb888'], doors = [0x2a6a9a, 0x1f8fa0, 0x8a3a2a, 0x3a7a4a];
+    for (let i = 0; i < 16; i++) { const h = makeHouse(q, { w: 4 + q() * 4, d: 4 + q() * 3, h: 2.6 + q() * 2, base: bases[i % 4], door: doors[i % 4] }); h.position.set(-46 + i * 6 + (q() - 0.5) * 2, 0, -38 - q() * 14 - (i % 3) * 5); h.rotation.y = (q() - 0.5) * 0.3; scene.add(h); }
+    const dome = makeDome(q); dome.position.set(-12, 0, -64); scene.add(dome);
+    for (let i = 0; i < 22; i++) { const x = -40 + q() * 80, z = -14 - q() * 30; if (Math.abs(x) < 6 && z > -12) continue; const pm = makePalm(q, 0.9 + q() * 0.35); pm.position.set(x, 0, z); pm.rotation.y = q() * 6; scene.add(pm); }
+    for (const [x, z] of [[-11, -5.5], [9, -6.5], [15, 5.2], [-20, 4.5]]) { const pm = makePalm(q, 1.05); pm.position.set(x, 0, z); scene.add(pm); }
+    scene.add(makeGrass(700, (q) => { const x = (q() - 0.5) * 40, z = -30 + q() * 24; return Math.abs(x) < 4 && z > -6 ? null : [x, z]; }, { colors: [0xc8b070, 0xa8a860, 0xd0c080], height: 0.28, seed: 33 })); }
   // two army trucks on the road
   const sandPaint = 0x9c8a5e;
   const T1 = makeTruck(sandPaint, { cover: 0x8a7d58 }); T1.position.set(-5.6, 0, 0.2); scene.add(T1);
@@ -396,12 +439,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // the harbour: quay, sea, the troop ship, the gangplank
   const quayM = std(0xffffff, { map: rep(concreteTex('#a39b8c', 21), 18, 3), roughness: 0.9 });
   mesh(scene, new THREE.BoxGeometry(120, 2.6, 13), quayM, [10, -1.29, 34.5]);
-  const sea = mesh(scene, new THREE.PlaneGeometry(900, 560).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2d5560, roughness: 0.12, metalness: 0.15, normalMap: rep(waterNormal(), 120, 80), normalScale: new THREE.Vector2(0.35, 0.35) }), [0, -1.35, 321], { cast: false });
+  const sea = mesh(scene, new THREE.PlaneGeometry(900, 560).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1a7f92, roughness: 0.06, metalness: 0.2, normalMap: rep(waterNormal(), 120, 80), normalScale: new THREE.Vector2(0.55, 0.55) }), [0, -1.35, 321], { cast: false });
   for (let x = -40; x <= 60; x += 6) mesh(scene, new THREE.CylinderGeometry(0.22, 0.26, 0.6, 10), metal, [x, 0.3, 40.4]); // bollards
   { const q = mulberry(121); for (let i = 0; i < 9; i++) { const c = makeCrate(crateM); c.position.set(-12 + q() * 8, 0, 31 + q() * 6); c.rotation.y = q(); scene.add(c); } }
   const SHIP = new THREE.Group(); SHIP.position.set(5, 0, 49.1); scene.add(SHIP);
   {
-    const hullM = std(0x6c7277, { roughness: 0.6, metalness: 0.25 }), bootM = std(0x3a2a26, { roughness: 0.7 });
+    const hullM = std(0x2c4a64, { roughness: 0.5, metalness: 0.2 }), bootM = std(0xa8322a, { roughness: 0.6 });
     const sh = new THREE.Shape(); sh.moveTo(-38, -4.2); sh.quadraticCurveTo(-41, 0, -38, 4.2); sh.lineTo(24, 5.5); sh.quadraticCurveTo(34, 4, 40, 0); sh.quadraticCurveTo(34, -4, 24, -5.5); sh.lineTo(-38, -4.2);
     const sh2 = new THREE.Shape(); sh2.moveTo(-38, -5.5); sh2.quadraticCurveTo(-41.5, 0, -38, 5.5); sh2.lineTo(24, 5.5); sh2.quadraticCurveTo(34, 4, 40, 0); sh2.quadraticCurveTo(34, -4, 24, -5.5); sh2.lineTo(-38, -5.5);
     const hg = new THREE.ExtrudeGeometry(sh2, { depth: 6.2, bevelEnabled: false }).rotateX(-Math.PI / 2); hg.translate(0, -3.6, 0);
@@ -418,7 +461,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     for (const [x, y, w] of [[-4, 4.6, 21], [-1, 7.4, 12.6], [3.5, 9.6, 5.6]]) { const wn = mesh(SHIP, new THREE.PlaneGeometry(w, 0.5), new THREE.MeshStandardMaterial({ map: rep(portholeTex(), w / 18, 1), transparent: true }), [x, y, -4.22 + (y > 9 ? 0.4 : y > 7 ? 0.6 : 0)], { cast: false }); wn.rotation.y = Math.PI; }
     mesh(SHIP, new THREE.BoxGeometry(6.1, 0.55, 7.7), winM, [3.5, 9.75, 0]);
     // funnel
-    mesh(SHIP, new THREE.CylinderGeometry(1.55, 1.7, 6.6, 24), std(0xc9b48a, { roughness: 0.6 }), [-3, 11.7, 0]);
+    mesh(SHIP, new THREE.CylinderGeometry(1.55, 1.7, 6.6, 24), std(0xd8b070, { roughness: 0.5 }), [-3, 11.7, 0]);
+    mesh(SHIP, new THREE.CylinderGeometry(1.6, 1.6, 0.8, 24), std(0xb8302a, { roughness: 0.6 }), [-3, 13.6, 0]);
     mesh(SHIP, new THREE.CylinderGeometry(1.57, 1.57, 1.2, 24), std(0x1a1a1a, { roughness: 0.8 }), [-3, 14.6, 0]);
     // masts, lifeboats, deck rail
     for (const [x, h] of [[22, 20], [-28, 18]]) { mesh(SHIP, new THREE.CylinderGeometry(0.18, 0.25, h, 10), std(0x9a8a6a), [x, 2.6 + h / 2, 0]); mesh(SHIP, new THREE.CylinderGeometry(0.1, 0.1, 7, 8).rotateX(Math.PI / 2), std(0x9a8a6a), [x, 2.6 + h * 0.7, 0]); }
@@ -444,13 +488,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ C. Monte Cassino (haze, guns, smoke)
   const CAS = new THREE.Group(); CAS.position.set(CX, 0, 0); CAS.name = 'cassino'; scene.add(CAS);
-  mesh(CAS, new THREE.PlaneGeometry(330, 620).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(mudTex(), 70, 130), roughness: 0.95 }), [0, 0, -110], { cast: false });
+  mesh(CAS, new THREE.PlaneGeometry(330, 620).rotateX(-Math.PI / 2), std(0xffffff, { map: rep(mudTex(), 70, 130), normalMap: normalTex(256, bumpy(41, 1400, 9), { strength: 3.5, repeat: [70, 130] }), roughness: 0.95 }), [0, 0, -110], { cast: false });
   const craterM = new THREE.MeshBasicMaterial({ map: craterTex(), transparent: true, depthWrite: false });
   { const q = mulberry(141); for (let i = 0; i < 26; i++) { const r = 1 + q() * 2.4; const x = (q() - 0.5) * 60, z = -6 - q() * 70; if (Math.abs(x) < 7 && z > -12) continue; const m = mesh(CAS, new THREE.CircleGeometry(r, 24).rotateX(-Math.PI / 2), craterM, [x, 0.015 + i * 0.0004, z], { cast: false }); noOcclude(m); } }
   // the mountain and the ruined monastery on top
-  const mtn = mesh(CAS, lumpyCone(170, 150, 7, 72), std(0x6e6a52, { roughness: 1 }), [0, -2, -270], { cast: false, recv: false });
+  const mtn = mesh(CAS, lumpyCone(170, 150, 7, 72), std(0xffffff, { map: rep(noiseTex(0x627048, 0.2, 5, 256, 77), 6, 6), roughness: 1 }), [0, -2, -270], { cast: false, recv: false });
   void mtn;
-  { const q = mulberry(151); const hM = std(0x7a6e58, { roughness: 1 });
+  { const q = mulberry(151); const hM = std(0xffffff, { map: rep(noiseTex(0x6e7a4a, 0.2, 5, 256, 78), 4, 4), roughness: 1 });
     for (let i = 0; i < 8; i++) { const x = -140 + i * 40 + q() * 10; mesh(CAS, lumpyCone(55 + q() * 30, 40 + q() * 35, 300 + i, 40), hM, [x, -2, -160 - q() * 40], { cast: false, recv: false }); } }
   const monM = std(0xd4ccb8, { roughness: 0.9 }), monD = std(0x6a645a, { roughness: 1 });
   const MON = new THREE.Group(); MON.position.set(0, 146, -270); CAS.add(MON);
@@ -461,6 +505,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
       for (let k = 0; k < 4; k++) mesh(MON, new THREE.BoxGeometry(2 + q() * 3, 2 + q() * 3, d + 0.4), monD, [x + (q() - 0.5) * w * 0.8, h - 1.2 - q() * 2, z - 10], { cast: false, recv: false });
     }
     for (let i = 0; i < 14; i++) { const m = mesh(MON, new THREE.DodecahedronGeometry(1.5 + q() * 2), monM, [(q() - 0.5) * 50, 1, (q() - 0.5) * 30 - 2], { cast: false, recv: false }); m.scale.y = 0.5; } }
+  // the red poppies of Monte Cassino, in the grass around the battery
+  { const free = (x, z) => {
+      if (Math.hypot(x + 3.2, z + 6) < 2.6 || Math.hypot(x - 5.4, z + 8.3) < 2.6) return false;      // guns
+      if (x > -1.6 && x < 7.8 && z > -4.9 && z < 1.6) return false;                                  // crates + the walk
+      if (x > 0.8 && x < 8.8 && z > 2.4 && z < 5.6) return false;                                     // the truck
+      const ux = x - 5.6, uz = z - 1.4, L = Math.hypot(-5.35, -4.7), d = Math.abs(ux * (-4.7) - uz * (-5.35)) / L; if (d < 0.9 && z < 1.6 && z > -3.6) return false;
+      return true; };
+    const place = (spread) => (q) => { const x = (q() - 0.5) * spread, z = 10 - q() * 52; return free(x, z) ? [x, z] : null; };
+    CAS.add(makeGrass(3200, place(56), { colors: [0xc8c070, 0xa8b060, 0xd8c880, 0x90a050], height: 0.34, seed: 43 }));
+    CAS.add(makeFlowers(2600, place(52), { colors: [0xd8141e, 0xe82020, 0xc00c18], kind: 'poppy', size: 0.075, stem: 0.36, seed: 44 })); }
   // dead trees
   { const q = mulberry(171); const tM = std(0x3a3228, { roughness: 1 });
     for (let i = 0; i < 18; i++) { const x = (q() - 0.5) * 70, z = -14 - q() * 60; const tr = new THREE.Group(); tr.position.set(x, 0, z); CAS.add(tr); const h = 3 + q() * 4; mesh(tr, new THREE.CylinderGeometry(0.06, 0.16, h, 7), tM, [0, h / 2, 0]); for (let k = 0; k < 3; k++) { const b = mesh(tr, new THREE.CylinderGeometry(0.03, 0.06, 1.4, 6), tM, [0, h * (0.5 + q() * 0.4), 0]); b.rotation.z = (q() - 0.5) * 2; b.rotation.y = q() * 6; } } }
@@ -629,7 +683,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
 
   // ---------------------------------------------------------------- update
-  const TINT = [new THREE.Color(0.93, 0.95, 1.0), new THREE.Color(1.0, 0.94, 0.84), new THREE.Color(0.94, 0.9, 0.84)];
+  const TINT = [new THREE.Color(1.0, 0.98, 0.95), new THREE.Color(1.0, 0.93, 0.83), new THREE.Color(1.0, 0.87, 0.76)];
   const P1 = (k) => poseAt([[0, k]], 0), E1 = (k) => exprAt([[0, k]], 0);
   const hide = (P) => P.update(0, v3(), { pos: v3(0, -100, 0), visible: false });
   function update(t, cam) {
@@ -842,7 +896,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
         } else { // low drifting haze over the battery
           const life = 9 + q() * 4, u = ((t + q() * life) % life) / life;
           const p = v3(CX - 20 + q() * 40 + u * 6, 0.5 + q() * 3, -8 - q() * 30);
-          S.a.position.setXYZ(i, p.x, p.y, p.z); S.a.size.setX(i, 6 + q() * 6); S.a.alpha.setX(i, Math.sin(u * Math.PI) * 0.16);
+          S.a.position.setXYZ(i, p.x, p.y, p.z); S.a.size.setX(i, 6 + q() * 6); S.a.alpha.setX(i, Math.sin(u * Math.PI) * 0.09);
           S.a.color.setXYZ(i, 0.62, 0.58, 0.52);
         }
       }
@@ -858,7 +912,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   return {
     scene, camRaw, update,
-    exposure: (t) => { const s = segOf(t); return s === 0 ? 0.78 : s === 1 ? 0.64 : 0.7; },
-    bloom: [1.0, 0.3, 0.45], vignette: 0.4,
+    exposure: (t) => { const s = segOf(t); return s === 0 ? 0.6 : s === 1 ? 0.52 : 0.62; },
+    bloom: [0.92, 0.35, 0.5], vignette: 0.36,
+    grade: (t) => [{ sat: 1.16, con: 1.06, gain: [1.02, 1.0, 0.98] }, { sat: 1.18, con: 1.08, gain: [1.04, 1.0, 0.94] }, { sat: 1.2, con: 1.1, gain: [1.05, 0.98, 0.93] }][segOf(t)],
   };
 }

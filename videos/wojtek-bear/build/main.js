@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { lerp, smooth, ramp, v3 } from './lib/core.js';
 import { buildWorld, JOINS } from './lib/world.js';
 // hidden joins: [{ t, kind: 'white' | 'dark' }] — the camera path is never smoothed across one
@@ -11,6 +12,7 @@ const segOf = (t) => { let lo = 0, hi = 1e9; for (const j of JOINS) { if (t < j.
 const W = 1080, H = 1920, FPS = 30;
 export let DUR = 60;
 
+let grade = null;
 let renderer, camera, composer, renderPass, bloom, out2d, outCtx, W0, EVENTS, LINES, WARP;
 
 // optional retention edit: output time -> scene time (speed-ramped silent gaps, see warp.py). Off unless events.json has "warp": true.
@@ -100,6 +102,15 @@ export async function setup() {
   bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.25, 0.4, 1.05);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  // colour grade in display space: saturation, contrast, warm/cool gain (per world, from W0.grade)
+  grade = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, sat: { value: 1 }, con: { value: 1 }, gain: { value: new THREE.Vector3(1, 1, 1) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con; uniform vec3 gain; varying vec2 vUv;
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(0.299, 0.587, 0.114));
+        x = mix(vec3(l), x, sat); x = (x - 0.5) * con + 0.5; x *= gain; gl_FragColor = vec4(clamp(x, 0.0, 1.0), c.a); }`,
+  });
+  composer.addPass(grade);
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;
   outCtx = out2d.getContext('2d');
@@ -143,6 +154,7 @@ function renderAt(t) {
   stage(t);
   renderer.toneMappingExposure = W0.exposure(t);
   [bloom.threshold, bloom.strength, bloom.radius] = W0.bloom;
+  if (W0.grade) { const G = W0.grade(t); grade.uniforms.sat.value = G.sat; grade.uniforms.con.value = G.con; grade.uniforms.gain.value.set(...G.gain); }
   composer.render();
 }
 
