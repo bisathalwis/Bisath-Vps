@@ -6,5 +6,5 @@ Each stage waits for your OK before the next one starts.
 |---|---|---|---|
 | 1 | Script | `script.md` | Approved ("make it our own style, don't copy the reference") |
 | 2 | Voice-over | `voice.md`, `voice/full.mp3` (Storyteller E, natural, 74 s) | Approved at 74 s ("Keep 74 s and proceed"): natural takes only, no stretching or pitch-shifting |
-| 3 | Storyboard | `storyboard.jpg` + `camera-path.md` (32 stills from the real 3D world) | **Waiting for approval** |
-| 4 | Video | `jensen-master-plan.mp4` + `publish.md` | — |
+| 3 | Storyboard | `storyboard.jpg` + `camera-path.md` (32 stills from the real 3D world) | Approved |
+| 4 | Video | `jensen-master-plan.mp4` (1080×1920, 30 fps, 74.3 s, −16 LUFS) + `publish.md` | **Delivered: waiting for approval** |
