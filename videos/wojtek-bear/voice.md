@@ -1,4 +1,31 @@
-# Stage 2: voice-over (approved: option B, Chatterbox)
+# Stage 2: voice-over (re-voiced: high-energy narrator)
+
+**High-energy narrator (current):** every narrator line was re-voiced with Chatterbox in a much hotter style, at your request.
+- **The reference:** a new energetic reference clip (`build/chatterbox/ref_energetic.wav`), made from our own most excited takes. It is still our own synthetic voice, not anyone real.
+- **The settings:** exaggeration 0.7 and cfg 0.5.
+- **The takes:** three seeds per line, keeping the most expressive take that fits its slot. Five lines are sped up 10–16% with rubberband; the pitch is kept.
+- **Pitch:** evened to 170–186 Hz so it sounds like one excited person.
+- **Character voices:** the British officer and the sergeant are unchanged.
+
+| | Calm narrator (before) | Energetic narrator (now) |
+|---|---|---|
+| Pitch | ~120–135 Hz | ~170–186 Hz, a brighter, excited register |
+| Pitch range | 6–8 semitones | 9–21 semitones |
+| Pitch movement (emphasis) | ~0.8–1.0 | ~1.2–1.7 |
+| Loudness range (punch on key words) | ~11–12 dB | ~15–17 dB |
+| Pace | ~3.0 words/s | ~3.3 words/s |
+
+Every line passes the speech-to-text word check and `voice_qa`, and every line fits the existing camera timing.
+
+**Files** (in `voice/`):
+- `full-energetic.mp3`: the whole new voice track.
+- `calm-vs-energetic.mp3`: three lines (n1, n4, n7), each read first the old way, then the new way.
+
+The calm Chatterbox takes are kept in `build/audio/vo_cbx_calm/`.
+
+---
+
+## Earlier: Stage 2 voice-over (approved: option B, Chatterbox)
 
 **Hook update:** n1 was re-recorded as "This bear was a real corporal in World War Two, and how he joined is ridiculous." The take is the best of six Chatterbox seeds (seed 5): every word correct, 8.5 semitones of pitch range, "corporal" at 1.58 s. The other lines keep their times. `hook-preview.mp4` shows the first 5.5 s with the snare hit and salute whoosh.
 
