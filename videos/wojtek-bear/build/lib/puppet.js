@@ -577,6 +577,9 @@ export function drawBat(g, x0, y0, S, st) {
 }
 
 // ---------------------------------------------------------------- puppet mesh (a person)
+// the scene's sun direction (world), set by the world each frame for the 2.5D shading
+const SUN = new THREE.Vector3(-0.4, 0.6, 0.7).normalize();
+export function setPuppetLight(v) { SUN.copy(v).normalize(); }
 export function makePerson(kind, seed = 1) {
   const canvas = document.createElement('canvas');
   canvas.width = CW; canvas.height = CH;
@@ -587,6 +590,29 @@ export function makePerson(kind, seed = 1) {
   const geo = new THREE.PlaneGeometry(CW / PX, CH / PX);
   geo.translate(0, CH / PX / 2 - (CH - GY) / PX, 0);
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide, toneMapped: false });
+  // 2.5D: a soft height map from the drawing (each part between ink lines bulges), lit by the scene's sun
+  const hc = document.createElement('canvas'); hc.width = CW / 2; hc.height = CH / 2;
+  const hg = hc.getContext('2d');
+  const htex = new THREE.CanvasTexture(hc); htex.generateMipmaps = false; htex.minFilter = THREE.LinearFilter;
+  const U = { hMap: { value: htex }, hTex: { value: new THREE.Vector2(2 / hc.width, 2 / hc.height) }, lightL: { value: new THREE.Vector3(-0.4, 0.6, 0.7).normalize() }, bump: { value: 4.0 } };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = 'uniform sampler2D hMap; uniform vec2 hTex; uniform vec3 lightL; uniform float bump;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      {
+        float hC = texture2D(hMap, vMapUv).r;
+        vec2 gr = vec2(0.0);   // Sobel-style gradient over a wider ring: smooth, no 8-bit contour steps
+        for (int i = 0; i < 8; i++) { float a = float(i) * 0.7853982; vec2 d = vec2(cos(a), sin(a));
+          for (int k = 1; k <= 2; k++) { float h = texture2D(hMap, vMapUv + d * hTex * float(k) * 1.6).r; gr += d * h / float(k); } }
+        vec3 n = normalize(vec3(-gr * bump, 1.0));
+        float lum = dot(sampledDiffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+        float ink = 1.0 - smoothstep(0.09, 0.2, lum);
+        float dif = dot(n, lightL) - lightL.z;              // 0 on flat areas: the drawn colours stay as designed
+        float ao = mix(0.62, 1.0, smoothstep(0.08, 0.75, hC)); // soft creases next to the ink lines
+        float spec = pow(max(dot(reflect(-lightL, n), vec3(0.0, 0.0, 1.0)), 0.0), 18.0) * 0.2;
+        float shade = (1.0 + 0.95 * dif) * ao;
+                diffuseColor.rgb = mix(diffuseColor.rgb * shade + spec * (1.0 - ink) * (1.0 - step(0.999, n.z)), diffuseColor.rgb, ink);
+      }`);
+  };
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.5, side: THREE.DoubleSide });
@@ -624,6 +650,16 @@ export function makePerson(kind, seed = 1) {
       anchors = kind === 'bear' ? drawBear(g, st) : drawPerson(g, st);
       root.scale.setScalar(o.scale || 1);
       tex.needsUpdate = true;
+      // height map: ink -> 0, fills -> 1, blurred into soft domes
+      hg.filter = 'none'; hg.fillStyle = '#000'; hg.fillRect(0, 0, hc.width, hc.height);
+      hg.globalCompositeOperation = 'lighter';
+      for (const [bl, al] of [[4, 0.25], [14, 0.3], [40, 0.45]]) { hg.globalAlpha = al; hg.filter = `grayscale(1) brightness(6) contrast(4) blur(${bl}px)`; hg.drawImage(canvas, 0, 0, hc.width, hc.height); }
+      hg.filter = 'none'; hg.globalAlpha = 1; hg.globalCompositeOperation = 'source-over';
+      htex.needsUpdate = true;
+      // the sun in the plane's own frame (x follows the mirror flip); kept in front so faces never go black
+      const sx = mesh.scale.x, rx = Math.cos(camYaw) * sx, rz = -Math.sin(camYaw) * sx;
+      const L = U.lightL.value.set(SUN.x * rx + SUN.z * rz, SUN.y, SUN.x * Math.sin(camYaw) + SUN.z * Math.cos(camYaw));
+      { let lx = L.x, ly = L.y; const m = Math.hypot(lx, ly); if (m < 0.2) { lx = -0.5; ly = 0.85; } else { lx /= m; ly /= m; } L.set(lx * 0.8, ly * 0.8, 0.6).normalize(); } // a raking key light so the volume reads
       mat.color.copy(o.tint || WHITE);
     },
     // canvas point -> world point (for things held in hands, the head mirror, etc.)

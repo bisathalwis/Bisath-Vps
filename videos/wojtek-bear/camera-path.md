@@ -57,6 +57,8 @@ One continuous camera through three worlds. There are no cuts. The two kinds of 
 
 ## Style notes
 
+**Characters are 2.5D:** they keep their hand-drawn outlines and flat colours, plus soft rounded shading lit by each world's sun. They are not 3D models.
+
 **Badge:** the badge on the truck door is our own stylised drawing of the real idea, a bear carrying a shell. It is not a copy of the historical insignia.
 
 **Storytelling touches:**

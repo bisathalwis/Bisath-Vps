@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { v3, lerp, smooth, ramp, mulberry, canvasTex, woodTex, noiseTex, glowTex, std, mesh, noOcclude, ballistic, G } from './core.js';
-import { makePerson, exprAt, poseAt } from './puppet.js';
+import { makePerson, exprAt, poseAt, setPuppetLight } from './puppet.js';
 
 // ---------------------------------------------------------------- timeline (seconds; voice starts are in events.json)
 export const JOINS = [
@@ -635,6 +635,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   function update(t, cam) {
     const sg = segOf(t), cp = cam.position, tint = TINT[sg];
     applyLook(sg);
+    setPuppetLight(LOOKS[sg].sun);
     const focus = cp.clone().add(cam.getWorldDirection(v3()).multiplyScalar(8));
     sun.position.copy(focus).add(LOOKS[sg].sun.clone().multiplyScalar(320)); sun.target.position.copy(focus);
     const span = cp.y > 8 ? 45 : 16;

@@ -23,7 +23,7 @@ Make **original** stories, characters and worlds. Don't recreate a specific exis
 Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon episodes). Don't do that again. **Characters stay 2D. Everything else feels real.**
 
 **Characters: flat 2D cut-outs that are alive.**
-- Draw each character as a flat 2D puppet on a canvas texture, mapped onto a plane in the 3D world. Use separate layers for the head, torso, arms and legs: thick black outlines, flat fills, no shading. The plane turns to face the camera on its vertical axis only, so the character stands on the ground and casts a real shadow (draw the shadow from an alpha-tested depth material).
+- Draw each character as a flat 2D puppet on a canvas texture, mapped onto a plane in the 3D world. Use separate layers for the head, torso, arms and legs: thick black outlines, flat fills. **2.5D shading (the user's standing choice since the Wojtek video):** each part between ink lines gets soft rounded volume. The method: a blurred height map made from the drawing at three blur sizes, a Sobel-style normal, and the scene's sun as a raking key light. Flat areas keep their designed colour and ink stays black, so characters read as rounded cut-outs, never 3D models. The code is `makePerson` in `videos/wojtek-bear/build/lib/puppet.js`, and the world calls `setPuppetLight(sunDir)` each frame. The plane turns to face the camera on its vertical axis only, so the character stands on the ground and casts a real shadow (draw the shadow from an alpha-tested depth material).
 - **Breathing, always.** No character is ever frozen:
   - the chest scales ±2 % on a 3–4 s cycle
   - the shoulders and head rise 1–2 px with each breath
