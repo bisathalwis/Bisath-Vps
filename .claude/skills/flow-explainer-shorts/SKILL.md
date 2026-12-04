@@ -123,6 +123,34 @@ Hide every scene seam inside the move: motion blur on whips, a solid/dark object
 
 **Titles:** "Why [X] …", "How [X] …", "The [noun] Who/That …". Best topics: a clever trick + real science. Pure emotional drama underperforms — keep it comedic.
 
+### Story type 2: "You're [famous person]... the master plan" (the user's pick for next videos)
+
+The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–4M views:
+- "What If Elon Musk Took the AI Race to Space?" (4.3M);
+- "ChatGPT, Claude, Gemini and Grok Ran Towns" (1.3M);
+- "How Facebook will win the AI race?" (1.2M).
+
+**The engine is a chain of needs, in the second person.**
+- **Open with the viewer in the hero's shoes and a problem.** "You're Elon Musk, the richest man alive... and you're LOSING the AI race." End with "But they don't know your secret master plan."
+- **Every beat follows "Now you need X. So you build/buy Y."** Each Y is a real company, product or move, and each one creates the next need. The camera flies from one to the next: no cuts, and each new piece joins one growing world map.
+- **Escalate in scale:** company, then country, then planet, then space (the Moon, a Dyson swarm, Mars).
+- **Mid-video re-hooks:** "Still not enough?", "And you're not even halfway.", "Then you hit a wall."
+- **End with a twist that loops** into the hook: "...because you already own the Earth."
+
+**Facts.**
+- Every real step must be true: real dates, real numbers, real company names. Don't retcon. For example, don't say he "started Tesla": Musk invested in and led Tesla, and the founders were Eberhard and Tarpenning.
+- Label speculative steps clearly in the script ("Rumoured", "If it works", "The plan"). Speculation rides on top of facts and never replaces them.
+- **Never put invented quotes in a real person's mouth.** Never make claims about their private life (affairs, crimes, health). Keep them as respectful, comic caricature puppets, with no logos or trademarked designs drawn faithfully.
+- Check current facts with WebSearch at the script stage. AI-race news changes monthly.
+
+**Topics that fit:**
+- tech founders' master plans (Musk, Huang, Zuckerberg, Bezos, Jobs);
+- "How [company] will win the AI race";
+- near-death company comebacks (Tesla and SpaceX in 2008, Apple in 1997, Nintendo before games);
+- "What if [AI or tech] ran [a town, country or planet]" thought experiments, clearly framed as hypothetical.
+
+**Look.** Keep our house style: 2.5D puppets in colourful 3D worlds, captions, and the Storyteller E narrator. The hero is the viewer ("you"), so the hero puppet looks at the camera on every "you".
+
 ## Retention: stayed-to-watch and average view percentage
 
 Viewers decide to stay or swipe within about the first second (that's stayed-to-watch). Average view percentage is lost to dead air and to an ending that signals "over". Plan for both in the script, before anything is built.
