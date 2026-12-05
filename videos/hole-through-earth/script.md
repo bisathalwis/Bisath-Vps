@@ -4,7 +4,7 @@
 
 **Length:** 130 words, about 50–54 s with Storyteller E. If the natural voice runs long, I cut words; I never speed up the voice.
 
-**Voice:** Storyteller F (voice F3), our own new deeper, punchier narrator, chosen at Stage 2.
+**Voice:** your own ElevenLabs recording (approved at Stage 2).
 
 **Music:** the soft piano house score. **Look:** vibrant, high-detail 3D.
 - The planet cut open in glowing layers: grey-brown crust, orange mantle, swirling liquid-metal outer core, white-hot inner core.
