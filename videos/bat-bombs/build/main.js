@@ -123,7 +123,8 @@ function camSmooth(t) {
 function float3(t, f, p) { return Math.sin(t * f + p) * 0.55 + Math.sin(t * f * 2.17 + p * 1.3) * 0.3 + Math.sin(t * f * 4.9 + p * 2.1) * 0.15; }
 
 function stage(t) {
-  const c = camSmooth(t);
+  let c = camSmooth(t);
+  if (window.__camMod) c = window.__camMod(t, c);  // thumbnail stills: reframe the camera (off for the video)
   const dist = c.pos.distanceTo(c.look);
   const amp = 0.0035 * dist; // <= ~0.2 deg of rotation
   const hh = new THREE.Vector3(float3(t, 0.9, 0.3), float3(t, 0.7, 1.9), float3(t, 0.8, 4.1)).multiplyScalar(amp);
@@ -155,7 +156,7 @@ function subframes(t) {
 
 export function renderFrame(i) {
   const o = i / FPS, t = sceneT(o);
-  const n = Math.abs(t - JOIN) < 0.05 ? 1 : subframes(t);
+  const n = window.__still || Math.abs(t - JOIN) < 0.05 ? 1 : subframes(t);
   const g = outCtx;
   for (let k = 0; k < n; k++) {
     const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : 0.5) / FPS) : 0));
@@ -173,7 +174,7 @@ export function renderFrame(i) {
   if (white > 0.001 && Math.abs(t - JOIN) < 0.35) { g.fillStyle = `rgba(255,252,240,${white})`; g.fillRect(0, 0, W, H); }
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
-  drawCaption(g, t);
+  if (!window.__clean) drawCaption(g, t);  // __clean: thumbnail stills without captions
   return out2d.toDataURL('image/jpeg', 0.92);
 }
 

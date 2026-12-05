@@ -35,6 +35,8 @@ async function worker(port, frames, fn) {
   await page.goto(`http://localhost:${port}/index.html`);
   await page.waitForFunction(() => window.__ready === true);
   await page.evaluate(() => window.setup());
+  if (process.env.CLEAN) await page.evaluate(() => { window.__clean = true; });
+  if (process.env.CAMMOD) await page.evaluate((src) => { window.__still = true; window.__camMod = eval(src); }, process.env.CAMMOD);
   for (const f of frames) await fn(page, f);
   await browser.close();
 }
