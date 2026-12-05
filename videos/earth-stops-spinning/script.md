@@ -20,7 +20,7 @@
 | 23.0 | n4 | Could that really happen? No. But here's the twist. | Everything snaps back to normal, and you land back on the lawn with your hair messed up. A "?" tag pops up. |
 | 26.0 | n5 | The Earth is slowing down for real. The Moon tugs on our oceans like a brake. | Out to the planet and the Moon. The ocean bulges towards the Moon, and a "BRAKE" tag shows the tidal pull slowing the spin. |
 | 31.0 | n6 | 70 million years ago, a day lasted just 23 and a half hours. We know because a fossil clam grew a new layer every day. | A dark dip into a warm prehistoric sea with a reef of tall fossil clams. The camera dives close into a shell cut open, showing its fine daily layers. A clock reads "23.5 HOURS", and a calendar flips to "372 DAYS A YEAR". |
-| 38.5 | n7 | And every year, the Moon drifts 3.8 centimetres further away. | A white flash out to space. The Moon slides slowly away, with a tiny ruler showing "+3.8 CM / YEAR". |
+| ~~38.5~~ | ~~n7~~ | **Cut at Stage 2 for pace (see voice.md).** And every year, the Moon drifts 3.8 centimetres further away. | A white flash out to space. The Moon slides slowly away, with a tiny ruler showing "+3.8 CM / YEAR". |
 | 41.5 | n8 | It'll never stop completely. But if it did... | Back down to your backyard. You plant your feet and grab the fence, and the camera settles into frame 1. The video loops into "Stop the Earth...". A comment prompt asks "WHAT SHOULD WE TRY NEXT? 👇". |
 
 **Why it should hold viewers:**
