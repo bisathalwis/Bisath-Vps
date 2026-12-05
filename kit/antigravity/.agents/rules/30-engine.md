@@ -114,6 +114,7 @@ python ../../../tools/make_video.py ..                      # full render -> aud
   - Low-passed at 4.5 kHz, ducked 70 % under the voice.
 - **SFX:** whooshes on camera whips, impacts on landings, a press click and so on. The bus is low-passed at 5 kHz, and cue times come from the same physics as the visuals.
 - **Loop seam:** the cue that ends the video continues into the cue that starts it (one cue split across the end and the start), so the loop is seamless. Check that the sample step at the seam is tiny.
+  - **The duck must wrap too** (episode 5): when the first line starts at 0 s, a plain `box_same` duck is 30 % at sample 0 but 100 % at the last sample, so the music jumps at the seam (a 0.037 step vs 0.004 typical). Compute `vo_env` circularly: pad `|vo|` with its own last and first `win_n` samples, then slice. The step fell to 0.0002.
 - **Final loudness:** −16 LUFS, true peak ≤ −2 dBFS, **measured on the MP4**. AAC adds about 0.3–0.7 dB of peak, so the WAV must sit lower. In episode 4 a −2 dB limiter gave −1.7 on the MP4, and a −2.8 dB ceiling gave −2.7. `make_video.py` loops: mix, remux, measure, adjust the gain.
 
 ## Encode
