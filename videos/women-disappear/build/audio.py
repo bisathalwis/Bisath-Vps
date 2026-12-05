@@ -1,13 +1,14 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If the Earth Stopped Spinning?" (43.37 s, loops).
+"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If Every Woman Disappeared?" (45.96 s, loops).
 
-The ending (you're back by the button, loop time c = -2.47 .. 0) and the hook (the press and your flight east,
-c = 0 .. 7.15) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (back on your street, you text Mum, loop time c = -2.41 .. 0) and the hook (coffee, POOF, pizza, WRONG,
+c = 0 .. 8.86) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme: a bright, spinning minor-key tune (Em - C - G - D) on a soft felt piano, a new colour per beat:
-the hook = driving rippling sixteenths, standing still = light staccato, space = slow music box over a pad,
-the stop and the wind = low chords and a driving staccato, the twist = the music box again, the ancient sea =
-a soft flowing arpeggio over underwater ambience.
+Our own theme: a cheeky, bouncy major-key tune (F - Dm - Bb - C) on a soft felt piano, a new colour per beat:
+the street = light staccato, the empty street = a lonely music box, the pizza = a sly little run,
+the hospital = tense low staccato, crickets, the nursery = a slow music box, the lab = a curious tiptoe,
+the clouds = a wide pad, 1975 = a stomping march with the crowd, the office = a scrambling run,
+the sausages = a sad falling "wah-wah" on the piano, the law and the president = a big warm finish.
 House sound rules (user): soft piano only, no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music low-passed at 4.5 kHz and ducked 70 % under the voice; SFX low-passed at 5 kHz; chimes an octave lower;
 clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -27,10 +28,10 @@ EVENTS = json.loads((HERE / "events.json").read_text())
 DUR = float(EVENTS["scene_end"])              # the whole video
 N = int(round(SR * DUR))
 V = EVENTS["vo"]
-rng = np.random.default_rng(43)
+rng = np.random.default_rng(44)
 t = np.arange(N) / SR
-JW, J1, JE = 7.15, 33.0, 40.9                 # joins (white, dark, white), mirror lib/world.js
-T_PRESS, T_FLY, T_STOP, T_LAND = 1.40, 1.55, 14.68, 26.95
+J1, J2, J3 = 8.86, 24.62, 43.55               # joins (all white), mirror lib/world.js
+T_POOF, T_PIZZA, T_DROP, T_LAND = 1.32, 6.95, 8.3, 8.72
 
 # ----------------------------------------------------------------- helpers
 def load_vo(name):
@@ -172,19 +173,20 @@ def S(*xs):
     return out
 
 
-# ----------------------------------------------------------------- music: our own "spin" theme on a soft piano
-BPM = 112
+# ----------------------------------------------------------------- music: our own cheeky theme on a soft piano
+BPM = 116
 B = 60 / BPM
-CH = [[64, 67, 71, 76], [60, 64, 67, 72], [62, 67, 71, 74], [62, 66, 69, 74]]   # Em, C, G, D
-ROOT = [40, 36, 43, 38]
-MOTIF = [76, None, 79, 78, None, 76, 71, None, 74, None, 76, 78, 79, None, None, None]  # 16 eighths: round and round
+CH = [[65, 69, 72, 77], [62, 65, 69, 74], [62, 65, 70, 74], [64, 67, 72, 76]]   # F, Dm, Bb, C
+ROOT = [41, 38, 46, 36]
+MOTIF = [72, None, 69, 72, None, 74, 72, None, 70, None, 69, 67, 65, None, None, None]  # 16 eighths: a cheeky skip
 _PIANO = {}
-EM = [40, 52, 59, 64, 67]
+FM = [41, 53, 60, 65, 69]
+DMm = [38, 50, 57, 62, 65]
+BB = [46, 58, 62, 65, 70]
 CM = [36, 48, 55, 60, 64]
-GM = [43, 55, 62, 67, 71]
-DM = [38, 50, 57, 62, 66]
-ELOW = [28, 40, 47, 52, 55]
-
+AM = [45, 57, 60, 64, 69]
+FLOW = [29, 41, 48, 53, 57]
+DLOW = [26, 38, 45, 50, 53]
 def piano(m, dur=1.4, vel=0.6):
     """a soft felt piano note: a few slightly inharmonic partials, two detuned strings, quick hammer,
     high partials die fast; soft velocity has almost no highs."""
@@ -304,157 +306,204 @@ def dirt(at, buf, g=0.1):
     place(buf, S(noiseband(0.35, 150, 1200, 0.01, 0.3) * 0.7, thump(80, 30, 25) * 0.4), at, g)
 
 
-# ================================================================= the story (video time JW .. JE)
-music = np.zeros(N)
-# you're standing still... right? Light staccato, a little question run
-music += groove(JW + 0.1, 8.8, "stacc", 0.7, drums=False, mel=False) * win(JW, 8.85, 0.1)
-place(music, chord(GM, 1.4, 0.5), 7.75, 0.22)                                     # standing still?
-run([71, 74, 76, 79], 8.4, 0.1, 0.4, 0.13, music)                                 # ...right?
-# n1: WRONG. A stab, then space: a slow music box over a pad while the planet turns
-place(music, chord(ELOW + [64], 1.6, 0.62), 8.9, 0.34)                           # wrong
-music += pad(9.4, 12.6, 0.9) * win(9.4, 12.65, 0.4)
-music += groove(9.6, 12.5, "music_box", 0.85, drums=False, step=1.0) * win(9.55, 12.55, 0.1)
-place(music, chord(CM + [72], 1.6, 0.55), 11.11, 0.26)                            # spinning
-music += groove(12.6, 14.6, "piano", 0.8, drums=False, mel=False) * win(12.55, 14.62, 0.08)   # back in the yard
-music += swell(13.8, 14.66, [52, 59, 64, 67], 0.04)
-# n2: STOP. A heavy low chord, then a tense, driving staccato as everything flies away
-place(music, chord([28, 40, 47, 52, 55, 59], 2.0, 0.66), T_STOP, 0.38)
-music += pad(15.0, 20.7, 0.8, transpose=-12) * win(15.0, 20.75, 0.4)
-music += groove(15.4, 20.6, "stacc", 0.85, mel=False, step=0.5, transpose=-12) * win(15.35, 20.65, 0.08)
-place(music, chord(DM, 1.2, 0.55), 18.29, 0.24)                                   # you
-place(music, chord(CM, 1.2, 0.55), 18.9, 0.24)                                    # cars
-place(music, chord([36, 48, 55, 60, 64, 67, 72], 2.0, 0.62), 19.96, 0.34)         # even the oceans
-# n3: the wind. The theme drives on, low; a chord on x3 and on the tornado
-music += groove(20.9, 25.6, "piano", 0.8, mel=True, transpose=-12) * win(20.85, 25.65, 0.1)
-place(music, chord(EM + [71], 1.5, 0.58), 21.96, 0.28)                            # three times
-place(music, chord(GM + [74], 1.5, 0.58), 23.84, 0.28)                            # the strongest tornado
-# n4: could that happen? Single notes. NO: a bump. The twist: a rising swell
-run([76, 74, 71], 25.8, 0.22, 0.4, 0.16, music)
-place(music, piano(64, 1.6, 0.5), 26.88, 0.26)                                    # no.
-place(music, chord(CM + [76], 1.4, 0.56), 27.41, 0.26)                            # but here's the twist
-music += swell(27.6, 28.4, [55, 60, 64, 67], 0.035)
-# n5: space again. The music box comes back, slower; the Moon; the brake
-music += pad(28.4, J1, 0.9) * win(28.4, J1, 0.4)
-music += groove(28.5, 32.5, "music_box", 0.9, drums=False, step=1.0, k0=8) * win(28.45, 32.55, 0.1)
-place(music, chord(EM, 1.6, 0.56), 29.36, 0.26)                                   # slowing down
-place(music, chord(CM + [76], 1.8, 0.58), 30.86, 0.3)                             # the Moon
-place(music, chord(ELOW, 1.8, 0.6), 32.62, 0.32)                                  # like a brake
-# n6: 70 million years ago, under a warm sea: a soft flowing arpeggio
-music += pad(J1 + 0.05, JE, 0.8) * win(J1, JE, 0.4)
-place(music, chord(GM + [74], 1.8, 0.6), 33.11, 0.32)                             # 70 million years ago
-music += groove(33.4, 40.5, "flow", 0.85, drums=False, step=0.5) * win(33.35, 40.55, 0.1)
-place(music, chord(DM + [74], 1.6, 0.56), 35.83, 0.28)                            # 23 and a half hours
-place(music, chord(CM + [72], 1.5, 0.55), 38.73, 0.26)                            # a fossil clam
-place(music, chord(EM + [71, 76], 1.8, 0.6), 40.44, 0.32)                         # every day
-
-sfx = np.zeros(N)
-air = fft_filter(rng.normal(0, 1, N), lo=150, hi=900)
-air /= np.abs(air).max()
-yard = fft_filter(rng.normal(0, 1, N), lo=100, hi=600)
-yard /= np.abs(yard).max()
-low = fft_filter(rng.normal(0, 1, N), lo=35, hi=200)
-low /= np.abs(low).max()
-gust = fft_filter(rng.normal(0, 1, N), lo=250, hi=2600)
-gust /= np.abs(gust).max()
-
-
+# ================================================================= sound helpers for this story
 def bird(at, buf, g=0.01):
     place(buf, tone(np.linspace(1900, 2470, 8), 0.12) * env(int(0.12 * SR), 0.01, 0.08), at, g)
 
 
-def boom(at, buf, g=0.3):
-    """a soft, low sonic boom: a deep thump and a rumble (no crack)"""
-    place(buf, S(thump(45, 40, 5), noiseband(0.8, 40, 350, 0.004, 0.7) * 0.6), at, g)
+def step(at, buf, g=0.05):
+    place(buf, S(thump(120, 40, 40) * 0.6, noiseband(0.05, 300, 1500, 0.002, 0.04) * 0.3), at, g)
 
 
-def bubbles(t0, t1, buf, n, g=0.03):
-    q = np.random.default_rng(int(t0 * 100))
-    for _ in range(n):
-        at, f = q.uniform(t0, t1), q.uniform(380, 900)
-        d = 0.06
-        place(buf, tone(np.linspace(f, f * 1.6, 6), d) * env(int(d * SR), 0.005, 0.04), at, g)
+def poof(at, buf, g=0.2):
+    """a soft magic POOF: a puff of air and a little falling sparkle"""
+    place(buf, S(noiseband(0.4, 200, 2400, 0.01, 0.35) * 0.5, thump(160, 80, 30) * 0.4), at, g)
+    place(buf, sparkle(0.5, 88), at + 0.03, g * 0.45)
 
 
-sfx += yard * 0.025 * win(JW, 9.4, 0.3)
-bird(7.6, sfx); bird(8.2, sfx)
-# n1: pull out to space (a whoosh, then a soft space hush); swoop back in
-place(sfx, whoosh(1.2, 0.6, 150, 1400), 9.2, 0.32)
-sfx += air * 0.03 * win(10.3, 12.5, 0.4)
-place(sfx, sparkle(0.6, 79), 10.75, 0.08)                                          # 1,670 km/h tag
-place(sfx, whoosh(1.0, 0.7, 200, 1600), 12.4, 0.3)
-sfx += yard * 0.025 * win(13.2, 14.7, 0.3)
-bird(13.6, sfx)
-# n2: STOP. A deep thud and shake; then the wind rises and loose things fly
-place(sfx, S(thump(55, 50, 6), rumble(0.9) * env(int(0.9 * SR), 0.005, 0.8) * 0.5), T_STOP, 0.4)
-wind = np.clip((t - 15.0) / 0.6, 0, 1) * (0.45 + 0.55 * np.clip((t - 20.3) / 0.9, 0, 1)) * np.clip((27.05 - t) / 0.15, 0, 1) * (t < 27.05)
-wind *= 0.8 + 0.2 * np.sin(2 * np.pi * 0.7 * t) * np.sin(2 * np.pi * 0.23 * t + 1)
-sfx += (gust * 0.07 + low * 0.08) * wind
-for at in [15.2, 15.3, 15.4]:
-    place(sfx, whoosh(0.6, 0.4, 300, 2200), at - 0.15, 0.18)                          # chairs, table, pots
-place(sfx, whoosh(0.8, 0.4, 250, 2000), 18.2, 0.3)                                  # you
-place(sfx, whoosh(0.9, 0.5, 150, 1300), 18.8, 0.32)                                 # the car
-clank(18.92, sfx, 0.16)
-ocean = fft_filter(rng.normal(0, 1, N), lo=60, hi=1400)
-ocean /= np.abs(ocean).max()
-sfx += ocean * 0.13 * np.clip((t - 19.4) / 1.0, 0, 1) * np.clip((21.25 - t) / 0.35, 0, 1) * (t < 21.25)   # the wave's roar
-place(sfx, whoosh(0.7, 0.5, 200, 1800), 20.75, 0.3)                                 # whip round to the wind
-# n3: the chart pops
-place(sfx, S(blip(76, 0.06), thump(220, 60, 40) * 0.3), 21.9, 0.12)
-place(sfx, S(thump(300, 200, 40) * 0.5, blip(84, 0.06)), 22.4, 0.2)                 # x3
-place(sfx, ding(79, 0.8, 0.22), 23.84, 1.0)
-# n4: ?, NO: everything drops back with a bump; the whip out to space
-place(sfx, S(blip(79, 0.06), blip(83, 0.06)), 25.85, 0.1)
-for at, g in [(26.93, 0.3), (26.97, 0.25), (27.0, 0.3), (27.04, 0.2)]:
-    place(sfx, thump(90, 60, 18), at, g)                                            # chairs, car and you land
-place(sfx, whoosh(1.1, 0.6, 150, 1500), 27.4, 0.35)
-# n5: space, the Moon, the brake
-sfx += air * 0.03 * win(28.3, J1, 0.4)
-place(sfx, sparkle(0.6, 79), 29.36, 0.08)
-place(sfx, ding(76, 1.0, 0.25), 30.86, 1.0)
-place(sfx, S(thump(70, 40, 10) * 0.6, rumble(0.6) * env(int(0.6 * SR), 0.01, 0.5) * 0.3), 32.62, 0.3)   # the brake
-place(sfx, whoosh(1.0, 0.8, 100, 800), J1 - 0.8, 0.4)                               # the dark dip
-# C. under the sea: a soft underwater hush, bubbles; the shell splits; the layers count up
-sea = fft_filter(rng.normal(0, 1, N), lo=40, hi=420)
-sea /= np.abs(sea).max()
-sfx += sea * 0.07 * win(J1, JE, 0.3) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.2 * t))
-place(sfx, whoosh(1.0, 0.3, 100, 700), J1, 0.3)                                     # out of the dark, into the water
-bubbles(J1 + 0.2, JE - 0.2, sfx, 26)
-place(sfx, ding(76, 0.9, 0.2), 33.11, 1.0)
-place(sfx, ding(79, 0.9, 0.2), 35.83, 1.0)
-place(sfx, S(noiseband(0.55, 120, 900, 0.05, 0.3) * 0.6, thump(90, 30, 12) * 0.5), 38.8, 0.22)   # the shell splits
-place(sfx, sparkle(0.6, 79), 39.84, 0.09)
+def unpoof(at, buf, g=0.16):
+    """the same POOF backwards: the sparkle rises into a puff"""
+    x = S(noiseband(0.4, 200, 2400, 0.01, 0.35) * 0.5, thump(160, 80, 30) * 0.4)[::-1]
+    place(buf, sparkle(0.5, 81), at - 0.35, g * 0.45)
+    place(buf, x, at - 0.4, g)
+
+
+def cricket(at, buf, g=0.025):
+    """three quick chirps, kept below 5 kHz"""
+    for k in range(3):
+        d = 0.035
+        x = tone(3900, d) * np.sin(np.linspace(0, np.pi, int(d * SR))) * (0.6 + 0.4 * np.sin(2 * np.pi * 90 * np.arange(int(d * SR)) / SR))
+        place(buf, x, at + k * 0.055, g)
+
+
+def beep(at, buf, m=81, g=0.04):
+    place(buf, blip(m, 0.09), at, g)
+
+
+def flap(at, buf, g=0.05):
+    """a sheet of paper flutters down"""
+    place(buf, noiseband(0.18, 600, 3500, 0.01, 0.15), at, g)
+
+
+def crowd(t0, t1, g=1.0):
+    """a big outdoor crowd: a soft murmur with swells (no voices, just a warm roar)"""
+    out = fft_filter(rng.normal(0, 1, N), lo=250, hi=1800)
+    out /= np.abs(out).max()
+    m = 0.75 + 0.25 * np.sin(2 * np.pi * 0.37 * t) * np.sin(2 * np.pi * 0.11 * t + 2)
+    return out * m * win(t0, t1, 0.5) * g
+
+
+# ================================================================= the story (video time J1 .. J3)
+music = np.zeros(N)
+sfx = np.zeros(N)
+hum = fft_filter(rng.normal(0, 1, N), lo=90, hi=500)
+hum /= np.abs(hum).max()
+air = fft_filter(rng.normal(0, 1, N), lo=150, hi=900)
+air /= np.abs(air).max()
+street = fft_filter(rng.normal(0, 1, N), lo=100, hi=600)
+street /= np.abs(street).max()
+
+# ---- H. the hospital: tense low staccato; the nurse runs; the family chat; crickets
+music += groove(J1 + 0.1, 11.85, "stacc", 0.85, mel=False, transpose=-12, k0=8) * win(J1, 11.9, 0.08)
+place(music, chord(DLOW + [62], 1.5, 0.6), 9.26, 0.3)                              # hospitals
+place(music, chord(BB, 1.2, 0.56), 10.26, 0.26)                                     # nine in ten
+place(music, chord(CM + [67], 1.2, 0.56), 11.16, 0.26)                              # nurses
+music += groove(11.9, 13.2, "music_box", 0.8, drums=False, step=1.0) * win(11.85, 13.22, 0.08)   # the family chat
+run([77, 74, 70], 12.68, 0.18, 0.4, 0.14, music)                                    # Mum left, Sis left, Gran left
+place(music, piano(50, 1.4, 0.5), 13.26, 0.26)                                      # dead.
+sfx += hum * 0.03 * win(J1, J2, 0.3)
+for i in range(6):
+    beep(9.1 + i * 0.43, sfx, 79, 0.03)                                             # call lights
 for i in range(10):
-    place(sfx, tick(2400, 0.015), 39.8 + i * 0.09, 0.05)                            # counting the layers
-place(sfx, whoosh(0.8, 0.8, 400, 3000), JE - 0.7, 0.35)                            # into the white flash
+    step(9.35 + i * 0.22, sfx, 0.05)                                                # the nurse sprints
+flap(10.4, sfx, 0.03)
+beep(11.95, sfx, 84, 0.06)                                                          # your phone
+for k, at in enumerate([12.7, 12.85, 13.0]):
+    beep(at, sfx, 76 - 3 * k, 0.05)                                                 # "... left"
+for at in [13.82, 14.05, 14.28]:
+    cricket(at, sfx)                                                                # *crickets*
+# ---- no more babies: a slow music box; the counter rolls down to zero
+for i in range(3):
+    step(14.4 + i * 0.22, sfx, 0.04)                                                # you walk to the window
+music += pad(14.6, 17.4, 0.85) * win(14.6, 17.42, 0.3)
+music += groove(14.7, 17.35, "music_box", 0.8, drums=False, step=1.0, k0=4) * win(14.65, 17.4, 0.08)
+place(music, chord(DMm, 1.5, 0.52), 14.68, 0.26)                                    # babies
+place(music, chord(BB, 1.4, 0.5), 15.4, 0.22)                                       # 360,000
+for i in range(16):
+    place(sfx, tick(2200, 0.012), 16.75 + i * 0.042, 0.05)                         # the counter rolls
+place(music, chord(DLOW, 1.8, 0.62), 17.42, 0.34)                                   # zero.
+place(sfx, S(thump(60, 30, 9) * 0.7), 17.42, 0.3)
+place(sfx, whoosh(0.8, 0.5, 200, 1800), 17.6, 0.3)                                  # whip down the corridor
+place(sfx, noiseband(0.5, 300, 1600, 0.1, 0.3), 18.05, 0.05)                        # the doors slide
+# ---- the lab: a curious tiptoe; the heart monitor; the bag
+music += groove(18.2, 23.35, "stacc", 0.75, mel=True, bass=True, drums=False, step=1.0) * win(18.15, 23.4, 0.1)
+place(music, chord(DMm + [69], 1.4, 0.55), 18.12, 0.26)                             # science's plan
+place(music, chord(BB + [74], 1.4, 0.55), 19.96, 0.26)                              # a lamb
+place(music, chord(CM + [72], 1.4, 0.55), 21.15, 0.24)                              # plastic bag
+place(sfx, ding(79, 0.9, 0.22), 22.5, 1.0)                                          # four weeks
+place(music, chord(FM + [72, 77], 1.6, 0.58), 23.44, 0.3)                           # impossible
+run([65, 69, 72, 77], 24.2, 0.08, 0.42, 0.14, music)                                # right?
+for i in range(int((23.3 - 18.8) / 0.42)):
+    place(sfx, blip(76, 0.05), 18.8 + i * 0.42, 0.025)                              # the heart monitor
+for i in range(8):
+    place(sfx, tone(np.linspace(500, 850, 6), 0.05) * env(int(0.05 * SR), 0.005, 0.03), 19.4 + i * 0.47 + 0.1 * np.sin(i), 0.012)   # bubbles
+place(sfx, whoosh(0.8, 0.8, 400, 3000), J2 - 0.7, 0.35)                            # into the white flash
 
-# ================================================================= the loop cue: back by the button + the hook
+# ---- I. through the clouds; the island; the dive
+sfx += air * 0.05 * win(J2, 29.6, 0.3) * (0.7 + 0.3 * np.clip((t - 27.6) / 2, 0, 1))
+music += pad(J2 + 0.05, 28.1, 1.0) * win(J2, 28.1, 0.4)
+place(music, chord(FM + [72], 1.8, 0.58), 25.35, 0.3)                               # the twist
+place(sfx, sparkle(0.6, 81), 25.87, 0.1)                                            # Iceland
+place(music, chord(BB + [74], 1.6, 0.56), 26.73, 0.28)                              # tried it
+place(music, chord(CM + [76], 1.4, 0.56), 27.47, 0.28)                              # for one day
+place(sfx, whoosh(1.6, 0.7, 150, 1400), 27.5, 0.32)                                 # the dive
+music += swell(27.5, 28.08, [53, 60, 65, 69], 0.035)
+# ---- 1975: a stomping march with the crowd
+music += groove(28.1, 34.45, "piano", 1.0, drums=True, mel=True, step=0.5) * win(28.05, 34.5, 0.08)
+place(music, chord(FM + [72, 77], 1.6, 0.62), 28.09, 0.34)                          # October 1975
+place(music, chord(DMm + [74], 1.4, 0.58), 29.85, 0.3)                              # 90 %
+place(music, chord(BB + [77], 1.4, 0.6), 31.15, 0.32)                               # stopped
+sfx += crowd(28.3, 34.6, 0.09)
+for a in [32.19, 33.07, 33.81]:
+    place(sfx, S(blip(81, 0.06), thump(200, 80, 40) * 0.25), a, 0.14)               # the checklist ticks
+place(sfx, whoosh(0.8, 0.6, 200, 1700), 34.1, 0.3)                                  # into the office
+# ---- the office: a scrambling run; typewriters, a lollipop, crayons
+music += groove(34.55, 37.15, "stacc", 0.95, mel=True, drums=False, step=0.25, k0=16) * win(34.5, 37.2, 0.08)
+place(music, chord(CM + [67], 1.2, 0.56), 34.57, 0.28)                              # dads
+q = np.random.default_rng(7)
+for i in range(22):
+    place(sfx, tick(2000, 0.018), 34.7 + i * 0.075 + q.uniform(0, 0.03), 0.06)      # typewriters clack
+place(sfx, ding(84, 0.5, 0.18), 34.7 + 22 * 0.075, 1.0)                             # the carriage bell
+place(sfx, blip(84, 0.06), 36.11, 0.08)                                             # sweets
+for i in range(5):
+    place(sfx, noiseband(0.12, 900, 3200, 0.01, 0.08), 36.55 + i * 0.09, 0.03)      # crayons scribble
+place(sfx, whoosh(0.6, 0.5, 250, 2000), 36.95, 0.3)                                 # whip into the shop
+# ---- the shop: a sad falling wah-wah
+for i, m in enumerate([67, 66, 65, 64]):
+    place(music, piano(m, 0.9 if i < 3 else 1.6, 0.5), 37.96 + i * 0.22, 0.24)
+place(music, piano(40, 1.6, 0.5), 37.96 + 3 * 0.22, 0.2)
+# ---- the law, the president: a rising build, the stamp, the ballots, the cheer
+music += groove(38.7, 43.4, "piano", 0.95, drums=True, mel=True, step=0.5, k0=0) * win(38.65, 43.45, 0.1)
+music += swell(39.2, 40.66, [53, 60, 65, 69], 0.035)
+place(music, chord(FM + [72, 77], 1.8, 0.64), 40.68, 0.38)                          # law
+place(sfx, S(thump(55, 45, 8), noiseband(0.15, 200, 1500, 0.003, 0.12) * 0.5), 40.68, 0.42)   # the stamp
+for i in range(6):
+    flap(41.35 + i * 0.22 + 0.45, sfx, 0.04)                                        # ballots drop in
+place(music, chord(CM + [72, 76], 1.6, 0.6), 42.32, 0.3)                            # first
+place(music, chord(FM + [72, 77, 81], 2.2, 0.66), 42.9, 0.4)                        # president
+sfx += crowd(42.6, 43.6, 0.16) * np.clip((t - 42.85) / 0.25, 0, 1)                  # the cheer
+q = np.random.default_rng(9)
+for i in range(10):
+    place(sfx, blip(int(q.choice([79, 81, 84])), 0.05), 42.95 + q.uniform(0, 0.5), 0.03)   # confetti
+place(sfx, whoosh(0.8, 0.8, 400, 3000), J3 - 0.7, 0.35)                            # into the white flash
+
+# ================================================================= the loop cue: back home today + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = JE - DUR                                  # -2.47: the ending starts at the white flash
+C0 = J3 - DUR                                  # -2.41: the ending starts at the white flash
 U = lambda c: c - C0
-LU = U(JW)
+LU = U(J1)
 lmus = np.zeros(N)
-uu = t - 0.0
-lift = 0.55 + 0.45 * np.clip((uu - U(-0.8)) / 0.8, 0, 1)
-lmus += groove(U(C0) + 0.05, U(0.0), "piano", 1.0, drums=False, k0=8) * win(U(C0), U(0.0), 0.08) * lift
-lmus += pad(U(C0) + 0.05, U(0.0), 0.7) * win(U(C0), U(0.0), 0.3)
-lmus += swell(U(-0.8), U(-0.02), [52, 59, 64, 67, 71], 0.04)                      # the fist rises...
-place(lmus, chord(EM + [71, 76], 1.6, 0.62), U(0.0), 0.34)                         # "STOP the Earth"
-place(lmus, chord([36, 48, 55, 60, 64, 67, 72], 1.2, 0.64), U(T_PRESS), 0.34)     # the press
-lmus += groove(U(T_FLY + 0.05), U(JW - 0.05), "flow", 1.0, step=0.25, k0=0) * win(U(T_FLY), U(JW - 0.02), 0.06)
-place(lmus, chord(GM + [74], 1.5, 0.6), U(3.65), 0.3)                              # 1,600 km an hour
-place(lmus, chord(DM + [74, 78], 1.7, 0.62), U(6.0), 0.34)                         # faster than sound
 lsfx = np.zeros(N)
-lsfx += yard * 0.03 * win(U(C0), U(T_PRESS + 0.2), 0.3)
-for c in [-2.0, -0.9, 0.6]:
+uu = t
+# the end: a warm, gentle version of the theme; the women sparkle back; the loop lifts into frame 1
+lmus += groove(U(C0) + 0.05, U(0.0), "piano", 0.85, drums=False, k0=8) * win(U(C0), U(0.0), 0.08)
+lmus += pad(U(C0) + 0.05, U(0.0), 0.7) * win(U(C0), U(0.0), 0.3)
+place(lmus, chord(FM + [72], 1.6, 0.56), U(43.63 - DUR), 0.28)                     # so text your mum
+place(lmus, chord(BB + [74, 77], 1.6, 0.58), U(44.52 - DUR), 0.3)                  # thank you
+lmus += swell(U(-0.8), U(-0.02), [53, 60, 65, 69, 72], 0.035)
+lsfx += street * 0.025 * win(U(C0), U(J1), 0.3)
+for c in [-2.0, -0.9, 0.5, 3.0, 5.5]:
     bird(U(c), lsfx)
-place(lsfx, S(thump(60, 60, 8), noiseband(0.12, 300, 1800, 0.003, 0.1) * 0.5), U(T_PRESS), 0.42)   # the press
-place(lsfx, rumble(0.7) * env(int(0.7 * SR), 0.005, 0.6), U(T_PRESS + 0.05), 0.2)
-place(lsfx, whoosh(0.9, 0.3, 250, 2200), U(T_FLY - 0.1), 0.4)                       # you shoot east
-fly = np.clip((uu - U(T_FLY)) / 0.3, 0, 1) * np.clip((U(JW) - uu) / 0.15, 0, 1) * (uu < U(JW))
-lsfx += (gust * 0.08 + low * 0.06) * fly
-place(lsfx, sparkle(0.6, 79), U(3.65), 0.08)                                       # the speed tag
-boom(U(6.0), lsfx, 0.4)
-place(lsfx, whoosh(0.8, 0.8, 400, 3000), U(JW - 0.7), 0.35)                        # into the white flash
+for i in range(5):
+    place(lsfx, tick(2000, 0.012), U(43.95 - DUR) + i * 0.1, 0.035)               # typing
+place(lsfx, S(whoosh(0.25, 0.4, 600, 3000) * 0.5, blip(81, 0.06)), U(44.7 - DUR), 0.12)   # sent
+for i in range(3):
+    place(lsfx, blip(76, 0.05), U(44.97 - DUR) + i * 0.14, 0.03)                   # Mum is typing...
+for tb in [44.05, 44.3, 44.55, 44.8]:
+    unpoof(U(tb - DUR + 0.3), lsfx, 0.14)                                          # the women come back
+# the hook: a bright morning staccato; POOF; the empty street; the pizza; WRONG
+lmus += groove(U(0.0), U(T_POOF - 0.02), "stacc", 1.0, drums=False, k0=0) * win(U(0.0), U(T_POOF), 0.05)
+place(lmus, chord(FM + [72, 77], 1.6, 0.6), U(0.0), 0.3)                            # every woman
+for c in [0.12, 0.4]:
+    step(U(c), lsfx, 0.04)                                                          # the jogger
+for tv in [0.62, 0.80, 0.95, 1.15]:
+    poof(U(tv), lsfx, 0.16)                                                         # POOF x4
+place(lsfx, S(thump(150, 60, 25) * 0.4, noiseband(0.1, 600, 2500, 0.002, 0.08) * 0.3), U(1.25), 0.12)   # the watering can lands
+flap(U(1.45), lsfx, 0.05)                                                           # the newspaper
+place(lmus, chord(DLOW + [62], 1.8, 0.6), U(T_POOF), 0.34)                          # vanished!
+lmus += pad(U(1.6), U(6.5), 0.85) * win(U(1.6), U(6.55), 0.4)
+lmus += groove(U(1.7), U(6.45), "music_box", 0.8, drums=False, step=1.0, k0=4) * win(U(1.65), U(6.5), 0.08)
+place(lmus, chord(BB, 1.4, 0.56), U(2.24), 0.28)                                    # four billion
+place(lmus, piano(46, 1.6, 0.5), U(3.52), 0.24)                                     # gone
+place(lmus, chord(DMm, 1.6, 0.55), U(5.13), 0.28)                                   # one lifetime
+lsfx += street * 0.02 * win(U(1.6), U(6.5), 0.3) * 0.0                              # (the street goes quiet)
+run([60, 64, 67, 72], U(6.55), 0.09, 0.45, 0.16, lmus)                              # ...more pizza
+lmus += groove(U(6.8), U(8.2), "stacc", 0.9, drums=False, mel=True, k0=0) * win(U(6.75), U(8.22), 0.06)
+place(lsfx, S(blip(84, 0.05), thump(260, 80, 40) * 0.3), U(T_PIZZA), 0.14)          # the pizza pops in
+place(lmus, chord(DLOW, 1.6, 0.64), U(8.25), 0.36)                                  # WRONG
+place(lsfx, whoosh(0.35, 0.5, 300, 2000), U(T_DROP), 0.12)                          # the pizza falls
+place(lsfx, thump(90, 50, 18), U(T_LAND), 0.22)                                     # and lands
+place(lsfx, whoosh(0.8, 0.8, 400, 3000), U(J1 - 0.7), 0.35)                        # into the white flash
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
     fo = int(0.25 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the flash
