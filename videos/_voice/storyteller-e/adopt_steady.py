@@ -27,7 +27,7 @@ import sys, re, json, glob
 from pathlib import Path
 import numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
-B, T, TAG = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]; DRY = '--dry' in sys.argv
+B, T, TAG = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]; DRY = '--dry' in sys.argv; EXT = '--external' in sys.argv   # user-supplied voice: report failed checks, keep the take
 VO = B / 'audio' / 'vo'; src = json.loads((B / 'lines.src.json').read_text())
 L = json.loads((VO / 'lines.json').read_text()) if (VO / 'lines.json').exists() else {}
 EVP = B / 'events.json'; NEW = not EVP.exists()
@@ -161,6 +161,8 @@ for k in keys:
         why = '' if good else '  (rejected: ' + ', '.join(x for x, bad in [('words', not c['ok']), ('clip', c['clip'] > 0), ('too long for slot', not fits), (f'pitch {dist:.1f} st off', dist > 1.5), (f"FLAT: punch {c['punch']:.1f} dB, range {c['rng']:.1f} st", not lively)] if bad) + ')'
         print(f"  {Path(c['f']).name:28s} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} dur {c['dur']:5.2f} punch {c['punch']:4.1f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{why}")
         if good and (best is None or score > best[0]): best = (score, c)
+    if not best and EXT and cands[k]:   # a voice the user brought (e.g. made elsewhere): one take per line, report and keep it
+        c = max(cands[k], key=lambda c: c['ok']); best = (0, c); print(k, 'EXTERNAL TAKE KEPT despite the checks above (the user decides)')
     if not best: print(k, 'NO NATURAL TAKE: voice more seeds for this line'); need_more.append(k); continue
     chosen[k] = best; print(k, '->', Path(best[1]['f']).name, f"{best[1]['dur']:.2f} s, pitch {best[1]['pitch']:.0f} Hz")
 total = sum(c['dur'] for _, c in chosen.values()) + 0.17*len(chosen)
