@@ -96,6 +96,12 @@ python ../../../tools/make_video.py ..                      # full render -> aud
 - **Sign errors in focus points** (the wave was at −x but the focus point at +x). If `check` says MISS but the frame looks right, the focus point is wrong. Fix the point, not the camera.
 - **Assembling `world.js` from pieces:** after any big edit, render ONE frame and read the console for `pageerror`. A missing helper (`pillAt`) failed silently until then.
 - **A new episode can't render before its voice is cut.** `main.js` loads `audio/vo/lines.json` for the captions; a 404 shows up as `SyntaxError: … 'json' on 'Response'`. Run `split_voice.py` (Stage 2) first. For look tests before that, use `snap.js` with `turn.html` or `host.html`.
+- **Hands:** `arms[s].hand` is an object (`{root, ...}`), not a mesh. Read a hand's world point with `hand.root.localToWorld(v3(0, -0.07, 0))`.
+- **Women read as women** with two backward-compatible human options (episode 4): `hair.tail` (`'bun'`, `'pony'` or `'long'`) and `outfit.skirt` (an A-line skirt with a waistband). Old presets render unchanged.
+- **Screen cards** (a phone chat, a list) must stay small, at about 0.45–0.6 scale and ny 0.38–0.42, with the camera's look point raised so the host's face sits near ndc y −0.1. A full-size card in the top half hides the face.
+- **Rooms seen through an open wall** (a cutaway office) need their own floor, or the outdoor ground shows through. Group the cast along the camera's line of sight: a 9:16 frame is about 3 m wide at 6 m.
+- **A host "teleport" between sets** happens while the camera whips away and the host is off-screen. Gate the host's arm poses with the same time switch.
+- **Per-set bloom:** `bloom` may be a function of `t` (main.js accepts both), so white interiors (hospitals, labs) can use a high threshold and low strength.
 - **Determinism:** no `Math.random()`, no `Date.now()`. Everything comes from `t` and `mulberry(seed)`.
 - **Performance:** about 2 s per frame per worker in software rendering. A 43 s episode (1,301 frames) took about 45 min on 4 workers. Test with stills and `check`, never with full renders.
 
@@ -108,7 +114,7 @@ python ../../../tools/make_video.py ..                      # full render -> aud
   - Low-passed at 4.5 kHz, ducked 70 % under the voice.
 - **SFX:** whooshes on camera whips, impacts on landings, a press click and so on. The bus is low-passed at 5 kHz, and cue times come from the same physics as the visuals.
 - **Loop seam:** the cue that ends the video continues into the cue that starts it (one cue split across the end and the start), so the loop is seamless. Check that the sample step at the seam is tiny.
-- **Final loudness:** −16 LUFS, true peak ≤ −2 dBFS, **measured on the MP4**. AAC adds about 0.3 dB of peak, so the WAV must sit lower. `make_video.py` loops: mix, remux, measure, adjust the gain.
+- **Final loudness:** −16 LUFS, true peak ≤ −2 dBFS, **measured on the MP4**. AAC adds about 0.3–0.7 dB of peak, so the WAV must sit lower. In episode 4 a −2 dB limiter gave −1.7 on the MP4, and a −2.8 dB ceiling gave −2.7. `make_video.py` loops: mix, remux, measure, adjust the gain.
 
 ## Encode
 

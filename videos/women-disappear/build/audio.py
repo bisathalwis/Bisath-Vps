@@ -552,7 +552,7 @@ mix = vo + music * 0.5 * duck + sfx * 0.45 * (1 - 0.35 * (1 - duck))
 mix = 0.8 * mix + 0.2 * fft_filter(mix, hi=6500)
 
 
-def limiter(x, ceiling=10 ** (-2 / 20), look=int(0.005 * SR), rel=int(0.08 * SR)):
+def limiter(x, ceiling=10 ** (-2.8 / 20), look=int(0.005 * SR), rel=int(0.08 * SR)):
     from numpy.lib.stride_tricks import sliding_window_view
     need = np.minimum(1.0, ceiling / np.maximum(np.abs(x), 1e-9))
     g = sliding_window_view(np.pad(need, (look, look), constant_values=1), 2 * look + 1).min(axis=1)
