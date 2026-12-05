@@ -35,7 +35,7 @@ Everything is code: Three.js in headless Chromium (Playwright with SwiftShader),
 | `voice_qa.py` | Checks words, pauses, rushing, pitch, flatness and pace. Exit 1 = fix something | Reuse |
 | `audio.py` | Piano score, SFX and mix. `python audio.py out.wav [gain]` | **Rewrite the cue list** per story; keep the helpers and the rules |
 | `make_storyboard.py` | Builds `storyboard.jpg` from the beat stills | Edit the beat list |
-| `make_thumbnail.py` | Builds the thumbnail from a clean still | Edit the text |
+| `make_thumbnail.py` | Builds the thumbnail from a clean still through the series template `videos/_thumbs/whatif_thumb.py` (grid-safe zones, asserted) | Edit the text, pill and tip |
 
 ## Commands (run them from the build folder unless noted)
 

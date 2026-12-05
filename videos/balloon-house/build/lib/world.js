@@ -554,7 +554,7 @@ export function buildWorld(renderer, EVENTS) {
   const xrayAt = (t) => (t < 10.8 ? 0 : t < 15.0 ? smooth(ramp(t, 10.8, 11.3)) : 1 - smooth(ramp(t, 15.0, 15.45)));
   const _wp = (o) => o.getWorldPosition(v3());
   const scr = (cam, nx, ny, d) => cam.position.clone().add(v3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d));
-  const billboard = (m, cam, p, s = 1, roll = true) => { m.visible = s > 0.002; m.position.copy(p).sub(m.parent.getWorldPosition(v3())); m.scale.setScalar(Math.max(0.0001, s)); if (roll) m.quaternion.copy(cam.quaternion); else { m.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0); } };
+  const billboard = (m, cam, p, s = 1, roll = true) => { m.visible = s > 0.002 && !window.__noTags; m.position.copy(p).sub(m.parent.getWorldPosition(v3())); m.scale.setScalar(Math.max(0.0001, s)); if (roll) m.quaternion.copy(cam.quaternion); else { m.rotation.set(0, Math.atan2(cam.position.x - p.x, cam.position.z - p.z), 0); } };
   const hideAll = () => {
     for (const k in H) H[k].root.visible = false;
     [tag10g, tagBricks, tagRoof, tagFridge, tagBath, tagCount, tag20, tag19, tape, red, puff, alti, tag300, tag2011, ...poppers].forEach((o) => { o.visible = false; });

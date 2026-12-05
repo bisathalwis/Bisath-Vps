@@ -57,7 +57,7 @@ how many balloons to lift a house, balloon house, flying house, flying house bal
 The numbers 🎈 An 11-inch party balloon holds about 14 litres of helium, and each litre lifts about 1 g. Take off the rubber and ribbon and that's ~10 g of lift. A family house weighs ~50–200+ tonnes (we used 100 as a middle estimate), so that's 100,000 kg ÷ 0.01 kg = 10 million balloons. And yes, the 2011 flight was real: a TV crew flew a small, purpose-built house with ~300 weather balloons to about 10,000 ft. What should we lift next?
 ```
 
-**Thumbnail:** upload `thumbnail.jpg` (1080×1920): the house flying under the whole rainbow cloud, "10 MILLION BALLOONS?!" and a "YOUR HOUSE" arrow. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): your house flying under the rainbow balloon cloud (you on the porch), "10 MILLION BALLOONS?!" and a "YOUR HOUSE" arrow. It uses the series template (grid-safe). In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
 
 **Cover frame (if you can only pick a frame):** use frame 1. It shows the giant rainbow balloon cloud over your house under the title "HOW MANY BALLOONS TO LIFT A HOUSE?". It matches title 1 and is also the loop frame. Backup: 14.6 s, the house on the giant scale reading "~100 TONNES".
 

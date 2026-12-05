@@ -252,6 +252,7 @@ The user said: "Lets lock in to what if." Every new video is a **"What if?" epis
 - Every publish.md: put the series title on the "What if?" playlist and make a house-style thumbnail with `videos/_thumbs/thumb.py`.
 - **Grid-safe covers (user: "See my channel looks ugly"):**
   - keep thumbnail headlines within the middle 82 % of the width, so neighbouring tiles in the channel grid never merge;
+  - build them with the series template `videos/_thumbs/whatif_thumb.py`, which asserts the safe zones (pill y 640–1560, nothing important below 1600) and writes a grid preview to look at;
   - never use a random mid-video frame as the cover;
   - channel branding is plain and flat (`videos/_brand/`: navy, white and yellow, a "?" in viewfinder corners), with no 3D world or characters.
 

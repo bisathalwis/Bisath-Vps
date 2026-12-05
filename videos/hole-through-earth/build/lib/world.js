@@ -576,7 +576,8 @@ export function buildWorld(renderer, EVENTS) {
   // =====================================================================================================================
   const _wp = (o) => o.getWorldPosition(v3());
   const scr = (cam, nx, ny, d) => cam.position.clone().add(v3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(d));
-  const billboard = (m, cam, p, s = 1) => { m.visible = s > 0.002; m.position.copy(p).sub(m.parent.getWorldPosition(v3())); m.scale.setScalar(Math.max(0.0001, s)); m.quaternion.copy(cam.quaternion); };
+  const billboard = (m, cam, p, s = 1) => { m.visible = s > 0.002 && !window.__noTags;  // __noTags: clean thumbnail stills
+   m.position.copy(p).sub(m.parent.getWorldPosition(v3())); m.scale.setScalar(Math.max(0.0001, s)); m.quaternion.copy(cam.quaternion); };
   const TAGS = [tag38, tagOther, tagClock, tagSpeed, tagGrav, tag6000, tagSun, tagDeep, tag02, tagRad, tag12, tagYear, tagDepth, tag180, tagSealed];
   const hideAll = () => { for (const k in H) H[k].root.visible = false; TAGS.forEach((o) => { o.visible = false; }); };
 

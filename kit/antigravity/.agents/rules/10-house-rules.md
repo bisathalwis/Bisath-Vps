@@ -110,7 +110,12 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Gimme high SEO publish details for every video after generation." After every video, write `videos/<slug>/publish.md` and **paste all of it into the chat**. See `/publish-pack`.
 - Every episode also gets a thumbnail in the house style: a clean 3D still, a two-line bold headline and a red pill. `build/make_thumbnail.py`.
 - "See my channel looks ugly." The channel grid shows the covers side by side with no gap.
-  - Keep the headline within the middle 82 % of the width (`make_thumbnail.py` enforces this), so neighbouring tiles never merge into one line.
+  - Build every thumbnail with the series template `videos/_thumbs/whatif_thumb.py`, called from `build/make_thumbnail.py`. It gives:
+    - two headline lines of the same size, inside the middle 82 % of the width, starting at y = 150;
+    - the pill and arrow inside x 9–91 % and y 640–1560 (it asserts this);
+    - nothing important below y = 1600, where YouTube draws "views";
+    - a `thumbnail_grid.jpg` preview to look at.
+  - Use a clean, close, dramatic still (`CLEAN=1`, `window.__noTags`) where the subject is big and the curiosity is obvious.
   - Never use a random mid-video frame as the cover.
   - Branding is plain and flat (`videos/_brand/`): navy, white and yellow, with a "?" in viewfinder corners. It never uses the 3D world or the characters.
 - "Do not rerender the balloon video." Never re-render or re-encode a delivered video to retrofit a fix. Fixes go into the next episode.

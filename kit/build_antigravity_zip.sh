@@ -13,6 +13,7 @@ cp -r "$ROOT/kit/antigravity/." "$S/"
 cp -r "$ROOT/reference/analysis" "$S/docs/reference-analysis"
 cp "$ROOT/videos/WHAT-IF.md" "$S/videos/"
 cp -r "$ROOT/videos/host-character" "$S/videos/"
+mkdir -p "$S/videos/_thumbs" && cp "$ROOT/videos/_thumbs/whatif_thumb.py" "$ROOT/videos/_thumbs/whatif_grid_preview.jpg" "$S/videos/_thumbs/"
 (cd "$ROOT/videos" && tar cf - --exclude=node_modules --exclude=_work --exclude=__pycache__ --exclude='*.mp4' earth-stops-spinning) | (cd "$S/videos" && tar xf -)
 find "$S" -name '__pycache__' -prune -exec rm -r {} +
 chmod -R u+rwX,go+rX "$S"
