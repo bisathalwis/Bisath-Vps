@@ -1,0 +1,19 @@
+# Storyteller F (audition): a deeper, punchier house narrator
+
+**What it is:** our own synthetic voice, designed for a fast, punchy, confident delivery. It is NOT a clone of any real person or creator. The user asked to clone a real creator's voice; that was declined, and this was designed instead.
+
+**How it's built:**
+- Each candidate's timbre is a **blend of two of Kokoro's built-in synthetic voices** (Apache licence). The blend makes a new voice that is not any single preset and not a person.
+- `mkref.py` writes a 9 s reference clip per candidate (`candidates/ref_f*.wav`).
+- Chatterbox (MIT) is conditioned on that clip, exactly like Storyteller E. The punchy pace comes from the model's own delivery (cfg 0.4, exaggeration 0.8). The voice is never time-stretched or pitch-shifted.
+
+| Candidate | Blend | Pitch | Pace (audition) |
+|---|---|---|---|
+| F1 | 60 % am_onyx + 40 % am_fenrir | ~118 Hz, deep | 3.2–4.1 words/s |
+| F2 | 50 % am_michael + 50 % am_onyx | ~120 Hz, deep | 3.4–3.6 words/s |
+| F3 | 60 % am_fenrir + 40 % am_eric | ~140 Hz, mid | 2.9–3.8 words/s |
+| F4 | 50 % am_adam + 50 % am_onyx | ~114 Hz, deep | 3.2–4.4 words/s |
+
+For comparison, Storyteller E reads at about 2.6 words/s at ~202 Hz.
+
+**Audition:** `videos/hole-through-earth/voice/audition-storyteller-f.mp3`. One ding is played before F1, two before F2, and so on.
