@@ -1,2 +1,3 @@
 __pycache__/
 videos/*/build/_work/
+videos/*/build/node_modules
