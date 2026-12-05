@@ -1,5 +1,7 @@
 # Flow Shorts Kit
 
+> **For Google Antigravity, use `whatif-studio-antigravity.zip`** (built by `build_antigravity_zip.sh` from `kit/antigravity/`). It is the current setup: the "What if?" lane, the creator as the 3D host, the creator's own voice-overs, and the full rulebook and mistakes log. The older kit below predates all of that.
+
 This kit turns a topic into a finished 60-second vertical animated explainer, built as code. There are no AI video services involved. It works with any coding agent that can run shell commands and view images: Gemini, Claude, or others.
 
 ## What's inside

@@ -1,0 +1,114 @@
+# House rules: the creator's standing orders (non-negotiable)
+
+Each rule has the creator's own words in quotes. They were said after something went wrong, so breaking one repeats a mistake the creator already complained about. Newest rules win when two conflict.
+
+## 1. Channel lane: "What if?" only
+- "Lets lock in to wht if." Every new video is a "What if?" episode unless the creator explicitly asks for something else.
+- "Without harming the animation style." The look below stays the same from episode to episode. Fixes go to the hook, the voice and engagement, never the look.
+- The series bible and the backlog are in `videos/WHAT-IF.md`. Update its episode table at every stage.
+
+## 2. The main character is the creator
+- "For future videos. Make a 3d character of me and make me the main character in current style."
+- From episode 4 on, the hero who plays "you" is `PRESETS.host` in `lib/human.js`. In `world.js`, set `PRESETS.you = PRESETS.host` or call `makeHuman('host', …)`.
+- The look:
+  - warm brown skin and dark brown eyes;
+  - black hair swept up with volume;
+  - a short trimmed beard joined by sideburns, and a thin moustache;
+  - large clear crystal glasses;
+  - a black short-sleeved polo, jeans and white trainers.
+- The look tests are in `videos/host-character/`. Never change the host's look without showing the creator a new look test first.
+- Episodes 1–3 keep the old made-up homeowner in the blue tee. Never re-render them.
+- The creator's reference photo never goes into the repo and never goes to any outside service.
+
+## 3. Staged approval
+- "Can we stage up the creation process so i can check and accept step by step. Like first the scripts, then the voice overs then story board, then the video?"
+- The stages:
+  1. **Script**, then STOP.
+  2. **Voice**: the creator records it. Cut and clean it, then STOP.
+  3. **Storyboard**: rendered stills plus `camera-path.md`, then STOP.
+  4. **Video**: the MP4, the thumbnail and `publish.md`, then STOP.
+- Track the stages in `videos/<slug>/STAGES.md`.
+- Changes are re-delivered at the same stage. A change to an approved stage reopens only what depends on it.
+
+## 4. Voice (the most-violated area; read all of it)
+- "Dont synthesis the voiceover again i will provide it." **Never use TTS:** no Kokoro, Piper, Chatterbox, ElevenLabs API calls or any other engine.
+- At Stage 1/2, give the creator a **copy-paste voice script** in two versions:
+  - plain, with numbers written as words, "!" for punch, "?!" on the hook and "..." for beats;
+  - with **Eleven v3 audio tags**, such as `[excited]`, `[gasps]`, `[whispers]`, `[laughs]` or `[dramatic pause]`.
+  Then wait for their audio file.
+- "Its sounds like robotic. Fix tht and do not tht mistake again ever." **Never time-stretch, speed up, slow down or pitch-shift the voice.**
+  - Banned: `atempo`, rubberband, resampling to change speed, and pitch correction.
+  - Allowed: cutting silence (never speech), trimming, one gain per line, a −1 dBFS safety limiter, and 6–10 ms fades at splices.
+- "Edit as u want. Like cuts. We need to get more engagement." You may tighten the pauses and drop a whole weak line (as `n7` was dropped in episode 3). Say what you cut and why.
+- "Voice over is lack of reactions, emotions, and not energetic. Fix tht start is not energetic. Do not make this mistake ever again."
+  - Measure every line with `tools/energy.py`. The opening line must be the punchiest.
+  - If a line is flat, tell the creator which one, with the numbers, and suggest how to re-record it (which tag to add, which word to hit). Don't silently ship it.
+- "Character voices are soooo deep." No deep, booming delivery. If a take sounds deep or flat, flag it.
+- Never clone a real person's voice or a commercial voice, even when asked ("Copy zackdfilms voice", "replicate Adam" were both declined).
+
+## 5. Look and camera
+- "Make it 3d animations with more detail." "Create characters in 3d too and mostly same as the real person we describe and use vibrant high detailed backgrounds."
+  - Characters are stylised 3D people (`lib/human.js`) that look like who they play.
+  - Worlds are vibrant and dense: golden or blue-hour light, saturated pastels, props everywhere, leafy trees, a gradient sky with clouds, and a colour grade with a soft vignette.
+- "There should not be any hard cuts... Whole video has the smooth flow and use camera movements as the transitions. And dynamic camera movements."
+  - The video is one continuous camera.
+  - A scene change happens inside a white flash or a dark dip (0.2–0.3 s) while the camera keeps moving, or inside a frame-filling object.
+- "Butter smooth camera movements with motion blur."
+  - Motion blur is on every frame.
+  - Keys are eased; the camera never stops dead and never jerks.
+  - Shake lands on impacts.
+- "We need more dynamic energetic camera movement and camera needs to capture everything important perfectly."
+  - Every important object has a focus check (`fc(...)` in `world.js`) for its time window.
+  - The checker must report 0 problem frames.
+- "Characters interactions are glitchy... its just floating... physics works fine."
+  - Feet are planted.
+  - Hands touch what they hold.
+  - Falls and throws follow real arcs.
+  - Use the arm on the correct side of the body.
+- "They dont have fingers... Give them fingers." Hands always have fingers.
+- "Why we can only see the sides of the character. Why there isnt a front view, back views?" Characters turn properly in 3D and face the camera on "you" lines.
+
+## 6. Hooks and retention
+- "Find strong hooks... they must be in full of curiosity like wht gonna happen next."
+- "We need more stay to watch rate and average view percentage."
+- Frame 1:
+  - the shocking answer said to "you";
+  - the title card ("WHAT IF …?") visible at the top;
+  - the camera already moving;
+  - the voice starting at 0.0 s.
+- After that:
+  - a new "wait, what?" number every 4–5 s, each with an on-screen tag;
+  - a curiosity question around 5–8 s ("But you're standing still... right?");
+  - a true twist at about 70 %.
+- No dead air: no gap over 0.6 s, and voice covering at least 75 % of the runtime.
+- The ending loops. The last line runs into the first, the last frame equals frame 1, and there's no fade, outro or "subscribe" card.
+- A comment prompt pill ("WHAT SHOULD WE TRY NEXT? 👇") is drawn in the render during the last line and gone before the loop point.
+
+## 7. Music and sound
+- "The sounds are too noisy. And hurting ears." "I dont like this guitar background music... like a piano... so it dont disturb ears... Remember to not make this mistake ever again."
+- Music is a **soft felt piano only**. A warm pad and a deep soft kick are allowed.
+  - Never: guitar, plucked strings, banjo, square or saw leads, chiptune, snares, hats or claps.
+  - Chimes and dings sit an octave lower.
+- Mix levels:
+  - music low-passed at about 4.5 kHz and ducked 70 % under the voice;
+  - SFX bus low-passed at about 5 kHz;
+  - never low-pass the voice, because that's the "radio" sound the creator complained about.
+- Loudness:
+  - −16 LUFS integrated, and true peak ≤ −2 dBFS, measured on the **final MP4** (AAC adds peak);
+  - `tools/make_video.py` checks and corrects this.
+- A sound-only fix is a remux (`-map 0:v -map 1:a -c:v copy`), never a re-render. "Do not render the whole video again. Just the sound."
+
+## 8. Facts, originality and safety
+- Every number and claim must be true. Check them at the script stage and list the sources in `script.md`.
+  - Label speculation ("if", "imagine", "rumoured").
+  - The "what if" premise itself is labelled as hypothetical in the description.
+- Never invent quotes for real people. Never make claims about their private lives.
+- No logos, brand colours, flags or trademarked designs. Never name or recreate a specific film or show's characters or look (for example the balloon house is never "Up").
+- "Make it on our own style. Dont copy the reference." Take the idea of a reference video, never its lines, title wording, look or music.
+
+## 9. Delivery
+- "Gimme high SEO publish details for every video after generation." After every video, write `videos/<slug>/publish.md` and **paste all of it into the chat**. See `/publish-pack`.
+- Every episode also gets a thumbnail in the house style: a clean 3D still, a two-line bold headline and a red pill. `build/make_thumbnail.py`.
+- "Do not rerender the balloon video." Never re-render or re-encode a delivered video to retrofit a fix. Fixes go into the next episode.
+- Keep each MP4 under about 60 MB (so it stays well under GitHub's 100 MB limit).
+- No paid generation services without the creator's OK and a quoted price. ("Dont use higgsfield. Create by ur self." "Build it yourself.")

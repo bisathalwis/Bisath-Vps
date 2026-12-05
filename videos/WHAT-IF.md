@@ -12,7 +12,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | ~70 % | **A true twist:** what really happened in real life |
 | end | **A loop line** back into the hook. A comment prompt (drawn in the render) asks what to try next |
 
-**Recurring pieces:** the same made-up homeowner "you" (blue tee), the mint-and-coral house and the same street, reused in every episode.
+**Recurring pieces:** the mint-and-coral house and the same street, reused in every episode. **"You" is the creator's own 3D character from episode 4 on** (`PRESETS.host`, see `videos/host-character/`). Episodes 1–3 used a made-up homeowner in a blue tee.
 **Voice:** an energetic narrator. Flat takes are rejected automatically, and the opening line must be the punchiest.
 **Packaging:**
 - a house-style thumbnail;

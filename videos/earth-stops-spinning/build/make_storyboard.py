@@ -34,9 +34,14 @@ beats = [
 (41.8, '"It\'ll never stop..."', 'Your backyard again. The comment prompt "WHAT SHOULD WE TRY NEXT?" appears.'),
 (43.3, 'LOOP: "But if it did..."', 'Your fist rises over the button: the last frame IS frame 1, and it starts again on "Stop the Earth".'),
 ]
-BLK = 'fonts/Inter-Black.otf'
+from pathlib import Path
+HERE = Path(__file__).parent
+BLK = str(HERE / 'fonts' / 'Inter-Black.otf')
 fb, ft, fh = ImageFont.truetype(BLK, 30), ImageFont.truetype(BLK, 22), ImageFont.truetype(BLK, 30)
-fr = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
+try:
+    fr = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
+except OSError:                      # Windows / macOS: no DejaVu, use the house font
+    fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 150, 8
 fr_of = lambda t: min(round(t * 30), 1300)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
@@ -57,4 +62,4 @@ for i, (t, title, desc) in enumerate(beats):
     d.rectangle([x, y, x + 96, y + 36], fill='#000'); d.text((x + 8, y + 3), f'{t:04.1f}s', font=fb, fill='#fff')
     d.text((x + 6, y + ch + 8), f'{i + 1}. ' + title, font=ft, fill='#f2c94c')
     for k, l in enumerate(wrap(desc, fr, cw - 10)[:4]): d.text((x + 6, y + ch + 40 + k * 26), l, font=fr, fill='#e8e8e8')
-W.save('../storyboard.jpg', quality=86)
+W.save(HERE.parent / 'storyboard.jpg', quality=86)
