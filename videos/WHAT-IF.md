@@ -26,18 +26,18 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 |---|---|---|---|---|
 | 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — |
 | 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Approved, ready to upload | — | — |
+| 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Script ready, waiting for your approval | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
-1. **What if the Earth stopped spinning for one second?** Everything not tied down keeps moving east.
-2. **How many ants would it take to carry you?**
-3. **What if you sneezed in space?**
-4. **What if everyone on Earth jumped at the same time?**
-5. **How many lightning bolts would it take to charge your phone for life?**
-6. **What if you fell into the Mariana Trench?** The pressure, the depth and the real dive to the bottom.
-7. **How long could you survive on the Moon without a suit?**
-8. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
+1. **How many ants would it take to carry you?**
+2. **What if you sneezed in space?**
+3. **What if everyone on Earth jumped at the same time?**
+4. **How many lightning bolts would it take to charge your phone for life?**
+5. **What if you fell into the Mariana Trench?** The pressure, the depth and the real dive to the bottom.
+6. **How long could you survive on the Moon without a suit?**
+7. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
 
 Viewer ideas from the pinned comments go to the top of this list.
