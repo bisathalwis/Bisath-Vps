@@ -19,7 +19,7 @@
   "storyteller_c",
   "Then gravity pulls you back, you slow down, and stop right at the surface on the other side.",
   {
-   "mood": "amused",
+   "mood": "excited",
    "say": "Then gravity pulls you back, you slow down... and stop right at the surface on the other side!"
   }
  ],
@@ -27,7 +27,7 @@
   "storyteller_c",
   "The catch? The core is about 6,000 degrees. As hot as the Sun's surface.",
   {
-   "mood": "excited",
+   "mood": "sly",
    "say": "The catch? The core is about six thousand degrees! As hot as the Sun's surface!"
   }
  ],
