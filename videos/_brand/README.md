@@ -8,7 +8,7 @@ Flat and plain: navy, white and yellow, with a red "WHAT IF...?" pill. There's n
 | `logo.png` | Customisation, then Branding, then Picture | 800×800. A yellow "?" in viewfinder corners; it reads even at the smallest avatar size |
 | `preview_*.jpg` | Not for upload | How they look on a phone, on a desktop and as a tiny circle |
 
-The banner says "New episodes • Mon • Wed • Fri". If you post on other days, change the line in `make_brand.py` and re-run it.
+The banner is the wordmark only: "CURIOUS FRAME" in viewfinder corners. There's no subtitle and no schedule (the creator's choice).
 
 ## Channel description (Customisation, then Basic info, then Description)
 

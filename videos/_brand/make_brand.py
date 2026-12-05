@@ -2,7 +2,7 @@
 
     python3 videos/_brand/make_brand.py
 
-banner.jpg  2560x1440  everything important inside YouTube's safe area (1546x423, centred), shown on every device
+banner.jpg  2560x1440  wordmark only (no subtitle, no schedule: the creator's choice), inside YouTube's safe area (1546x423, centred), shown on every device
 logo.png    800x800    reads as a circle; a big "?" inside viewfinder corners = curious + frame
 preview_*.jpg          how they look on a phone / desktop / at tiny avatar size
 """
@@ -48,39 +48,19 @@ def banner():
     im = plain_bg(W, H)
     d = ImageDraw.Draw(im)
     boxes = []
-    # wordmark: CURIOUS (white) FRAME (yellow), inside viewfinder corners
-    f = font(118)
+    # wordmark only: CURIOUS (white) FRAME (yellow), inside viewfinder corners, centred in the safe area
+    f = font(150)
     a, b = "CURIOUS ", "FRAME"
     wa, wb = text_w(d, a, f), text_w(d, b, f)
     x = (W - wa - wb) / 2
     bb = d.textbbox((0, 0), a + b, font=f)
-    y = sy0 + 34 + 30 - bb[1]                       # top of the letters 30 px under the corners' top
+    y = H / 2 - (bb[1] + bb[3]) / 2
     d.text((x, y), a, font=f, fill=WHITE)
     d.text((x + wa, y), b, font=f, fill=YEL)
     top, bot = y + bb[1], y + bb[3]
-    cb = (x - 50, top - 30, x + wa + wb + 50, bot + 30)
-    corners(d, *cb, 60, 12, WHITE)
+    cb = (x - 60, top - 40, x + wa + wb + 60, bot + 40)
+    corners(d, *cb, 74, 14, WHITE)
     boxes.append(cb)
-    # tagline: red pill + white text
-    ft = font(42)
-    pill, rest = "WHAT IF...?", "   Wild science questions, answered in 45 seconds"
-    wp, wr = text_w(d, pill, ft), text_w(d, rest, ft)
-    tb = d.textbbox((0, 0), pill, font=ft)
-    px = (W - (wp + 48 + wr)) / 2
-    py = cb[3] + 40                                  # top of the pill
-    ph = (tb[3] - tb[1]) + 36
-    d.rounded_rectangle([px, py, px + wp + 48, py + ph], radius=ph // 2, fill=RED, outline=WHITE, width=4)
-    ty = py + 18 - tb[1]
-    d.text((px + 24, ty), pill, font=ft, fill=WHITE)
-    d.text((px + wp + 48, ty), rest, font=ft, fill=WHITE)
-    boxes.append((px, py, px + wp + 48 + wr, py + ph))
-    # schedule
-    fs = font(30)
-    s = "NEW EPISODES  \u2022  MON  \u2022  WED  \u2022  FRI"
-    sb = d.textbbox((0, 0), s, font=fs)
-    sy = py + ph + 28 - sb[1]
-    d.text(((W - text_w(d, s, fs)) / 2, sy), s, font=fs, fill=GREY)
-    boxes.append(((W - text_w(d, s, fs)) / 2, sy + sb[1], (W + text_w(d, s, fs)) / 2, sy + sb[3]))
     for x0, y0, x1, y1 in boxes:                     # everything must sit inside the safe area, with a 20 px margin
         assert x0 >= sx0 + 20 and x1 <= sx0 + SW - 20 and y0 >= sy0 + 20 and y1 <= sy0 + SH - 20, (x0, y0, x1, y1)
     im.save(HERE / "banner.jpg", quality=95)
