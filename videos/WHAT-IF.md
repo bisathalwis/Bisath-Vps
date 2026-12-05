@@ -27,7 +27,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — |
 | 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Approved, ready to upload | — | — |
 | 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — |
-| 4 | What If Every Woman Disappeared? (`women-disappear`) | Script written, waiting for your approval | — | — |
+| 4 | What If Every Woman Disappeared? (`women-disappear`) | Voice cut, waiting for your approval | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
