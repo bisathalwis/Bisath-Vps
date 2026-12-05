@@ -27,7 +27,7 @@ starts = ev['vo']; order = sorted(starts, key=starts.get)
 asr = WhisperModel("base.en", device="cpu", compute_type="int8")
 ALIAS = {'voitek': 'wojtek', 'voytek': 'wojtek', 'vojtek': 'wojtek', 'voitec': 'wojtek', 'boytek': 'wojtek', 'voightech': 'wojtek', 'voightec': 'wojtek', 'voytec': 'wojtek', 'voitech': 'wojtek', 'voytech': 'wojtek', 'wojciech': 'wojtek', 'edinburra': 'edinburgh', 'two': '2', 'ii': '2'}
 if (B / 'aliases.json').exists(): ALIAS.update(json.loads((B / 'aliases.json').read_text()))  # per-video name variants heard by speech-to-text
-def norm(t): return [ALIAS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('-', ' ')).split()]
+def norm(t): return [ALIAS.get(w, w) for w in re.sub(r"[^a-z0-9 ]", " ", t.lower().replace('-', ' ').replace('%', ' percent')).split()]  # "0.2%" = "0.2 percent"
 
 def analyse(y, sr):
     clip = int(np.sum(np.abs(y) > 0.995)); y = y/np.abs(y).max()*0.5
