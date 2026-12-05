@@ -109,6 +109,26 @@ function drawTitle(g, t) {
   g.restore();
 }
 
+
+// comment prompt during the last line (W0.cta): the thumbnail pill style, drawn in the render, gone before the loop point
+function drawCta(g, t) {
+  const C = W0.cta;
+  if (!C) return;
+  const a = smooth(ramp(t, C.t0, C.t0 + 0.25)) * (1 - smooth(ramp(t, C.t1 - 0.3, C.t1)));
+  if (a < 0.003) return;
+  const age = t - C.t0, sc = age < 0.12 ? lerp(0.7, 1.08, age / 0.12) : age < 0.24 ? lerp(1.08, 1.0, (age - 0.12) / 0.12) : 1 + 0.015 * Math.sin(t * 7);
+  g.save(); g.globalAlpha = a; g.translate(W / 2, C.y || 1495); g.scale(sc, sc);
+  g.font = '900 54px Inter, "Noto Color Emoji"'; g.textBaseline = 'middle'; g.textAlign = 'center';
+  const lh = 62, w = Math.max(...C.lines.map((l) => g.measureText(l).width)) + 90, h = lh * C.lines.length + 30;
+  const pill = (x, y, ww, hh, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + ww, y, x + ww, y + hh, r); g.arcTo(x + ww, y + hh, x, y + hh, r); g.arcTo(x, y + hh, x, y, r); g.arcTo(x, y, x + ww, y, r); g.closePath(); };
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 24; g.shadowOffsetY = 10;
+  pill(-w / 2, -h / 2, w, h, 42); g.fillStyle = '#FF3B4E'; g.fill();
+  g.shadowColor = 'transparent'; g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.stroke();
+  g.fillStyle = '#ffffff';
+  C.lines.forEach((l, i) => g.fillText(l, 0, -h / 2 + 15 + lh * (i + 0.5) + 3));
+  g.restore();
+}
+
 // ---------------------------------------------------------------- setup
 export async function setup() {
   EVENTS = await (await fetch('events.json')).json();
@@ -222,7 +242,7 @@ export function renderFrame(i) {
   }
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
-  if (!window.__clean) { drawTitle(g, t); drawCaption(g, t); }  // __clean: thumbnail stills without title or captions
+  if (!window.__clean) { drawTitle(g, t); drawCaption(g, t); drawCta(g, t); }  // __clean: thumbnail stills without title or captions
   return out2d.toDataURL('image/jpeg', 0.92);
 }
 
