@@ -52,6 +52,8 @@ exploding rats, explosive rat, rat bomb, rat bomb ww2, soe explosive rat, specia
 100% real: Britain's SOE really made explosive rats in WW2, and the Germans really put them on display at their military schools. 🐀💣 Which one next: bat bombs, pigeon-guided missiles, or something even weirder?
 ```
 
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): the dead rat with its stitched-up belly, "THIS RAT WAS A BOMB" and an "EXPLOSIVES INSIDE" arrow. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use the cover frame below.
+
 **Cover frame:** use the sweating German officer holding the rat by its tail at about 30.5 s ("full of explosives!"), or the winking rat at 53.5 s. Both read well at thumbnail size.
 
 **Settings:**

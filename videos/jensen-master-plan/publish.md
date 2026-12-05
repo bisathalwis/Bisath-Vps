@@ -52,6 +52,8 @@ jensen huang, nvidia, nvidia story, how nvidia started, nvidia history, nvidia 5
 All true: founded at a Denny's (1993), rescued by a $5M Sega investment, RIVA 128 sold ~1M in 4 months, CUDA (2006), AlexNet trained on 2 gaming GPUs (2012), Jensen hand-delivered the first DGX-1 to OpenAI (2016), first company worth $5T (Oct 2025). 🎮➡️🤖 Whose master plan next?
 ```
 
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): Jensen holding the glowing game card, "GAME CHIPS = $5 TRILLION" and a "THIS CHIP" arrow. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use the cover frame below.
+
 **Cover frame:** use frame 1 (Jensen holding the glowing card under the title "HOW GAME CHIPS WON THE AI RACE"). It matches the title and is also the loop frame. The 68.4 s value-board frame ($ TRILLION) is the backup.
 
 **Settings:**

@@ -49,6 +49,8 @@ bat bomb, bat bombs, project x-ray, ww2 bat bomb, bats with bombs, lytle adams, 
 100% real: Project X-Ray (1942–44). The bats really did set the Carlsbad test base on fire in May 1943. 🦇🔥 Which crazy animal weapon should I do next: anti-tank dogs or the cat-guided bomb?
 ```
 
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): the sleeping bat with its tiny bomb strapped on, "BOMBS ON BATS?!" and a "REAL BOMB" arrow. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use the cover frame below.
+
 **Cover frame:** use the general's "NO, NO, NO!" panic face at 39.2 s, with the fuel tank behind him, or the smug bat with its tiny bomb at 29.5 s. Both are strong emotion and readable at thumbnail size.
 
 **Settings:**

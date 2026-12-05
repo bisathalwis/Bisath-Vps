@@ -61,6 +61,8 @@ netflix, blockbuster, netflix vs blockbuster, blockbuster netflix 50 million, ho
 All true: the first test was a CD mailed across Santa Cruz (1997), the website opened in 1998, the $50M offer to Blockbuster was in Dallas in 2000, streaming started Jan 2007, Blockbuster went bankrupt Sept 2010, the first big Netflix original came out in 2013, and there are 325M+ paid memberships today. The last Blockbuster is in Bend, Oregon. 📼➡️📱 Whose master plan next?
 ```
 
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): the Blockbuster boss behind the "$50M" card, "NETFLIX: $50M? THEY SAID NO." and a "BLOCKBUSTER" arrow. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use the cover frame below.
+
 **Cover frame:** use frame 1. It shows the 2000 boardroom: the Blockbuster boss, the "$50M" card on the folder and the mint CD envelope, under the title "THEY COULD'VE BOUGHT NETFLIX FOR $50M". It matches title 1 and is also the loop frame. Backup: the 72.8 s board reading "$ HUNDREDS OF BILLIONS" over the night city.
 
 **Settings:**
