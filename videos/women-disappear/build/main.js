@@ -206,7 +206,7 @@ function stage(t) {
 function renderAt(t) {
   stage(t);
   renderer.toneMappingExposure = W0.exposure(t);
-  [bloom.threshold, bloom.strength, bloom.radius] = W0.bloom;
+  [bloom.threshold, bloom.strength, bloom.radius] = typeof W0.bloom === 'function' ? W0.bloom(t) : W0.bloom;
   if (W0.grade) { const G = W0.grade(t); grade.uniforms.sat.value = G.sat; grade.uniforms.con.value = G.con; grade.uniforms.gain.value.set(...G.gain); }
   composer.render();
 }

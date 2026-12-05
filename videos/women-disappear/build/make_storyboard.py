@@ -3,36 +3,38 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1 (already moving)', 'The title over your backyard on the tiny planet: your fist is raised over a big red STOP button.'),
-(1.43, '"Stop the Earth..."', 'You slam the button: a red flash, a shake and a "STOP!" tag.'),
-(2.5, '"...for one second"', 'The ground halts. You shoot east out of the yard, and the camera chases you.'),
-(3.9, '"over 1,600 km an hour"', 'Alongside you in the sky: "1,670 KM/H AT THE EQUATOR", with speed streaks.'),
-(6.2, '"Faster than sound!"', 'A vapour cone and a shock ring burst round you. WHITE FLASH.'),
-(7.9, '"Standing still... right?"', 'Back on the lawn, you shrug: "STANDING STILL?". The camera rides along with the yard.'),
-(9.1, '"Wrong."', '"WRONG!" pops up and the camera starts to pull out.'),
-(10.9, '"...already spinning"', 'The planet turning in space: your house rides on its rim, clouds stream past, a spin arrow, "1,670 KM/H".'),
-(13.6, '"...you\'re spinning too"', 'Swoop back down into the yard as it turns. You wave.'),
-(14.9, '"Stop the planet"', '"STOP!" and a shake. You grab the button post.'),
-(16.0, '"...not bolted down"', 'Chairs, table, ball and plant pots fly east. Wind starts.'),
-(18.45, '"you"', 'You lose your grip and fly off east.'),
-(19.2, '"cars"', 'Your car launches off the drive and flies past the camera.'),
-(20.45, '"even the oceans"', 'Turn west: a wall of ocean water rolls in over the horizon.'),
-(21.6, '"The air keeps going too"', 'Whip round: trees bend, wind streaks and leaves fly.'),
-(22.7, '"three times faster"', 'A chart: STOPPED EARTH WINDS 1,670 KM/H, then a "x3" sticker.'),
-(24.7, '"...strongest tornado"', 'The tornado bar fills to ~500 KM/H.'),
-(26.1, '"Could that really happen?"', 'A "?" over the empty lawn.'),
-(27.1, '"No."', '"NO." Everything drops back into place; you land with a bump.'),
-(28.2, '"...here\'s the twist"', 'Whip out to space.'),
-(29.8, '"...slowing down for real"', 'The planet spins again: "SLOWING DOWN / DAYS GET LONGER".'),
-(31.6, '"The Moon tugs..."', 'The Moon above the planet: the ocean bulges towards it along a dotted pull line.'),
-(32.85, '"...like a brake"', '"BRAKE". DARK DIP.'),
-(33.7, '"70 million years ago"', 'A warm, shallow sea: a reef of tall fossil-type clams, fish and light shafts. "70 MILLION YEARS AGO".'),
-(36.3, '"23 and a half hours"', '"23.5 HOURS / ONE DAY" as the camera pushes in on one clam.'),
-(38.3, '"...a fossil clam"', 'Close on the clam\'s ribbed, layered shell.'),
-(39.7, '"...grew a new layer"', 'The shell splits: the cut face shows fine growth layers. "1 LAYER = 1 DAY".'),
-(40.8, '"every day"', 'A glow counts up the layers: "372 DAYS IN A YEAR". WHITE FLASH.'),
-(41.8, '"It\'ll never stop..."', 'Your backyard again. The comment prompt "WHAT SHOULD WE TRY NEXT?" appears.'),
-(43.3, 'LOOP: "But if it did..."', 'Your fist rises over the button: the last frame IS frame 1, and it starts again on "Stop the Earth".'),
+(0.0, 'FRAME 1 (already moving)', 'The title over your street: you sip your coffee by the mint-and-coral house; Gran waves, a jogger runs past.'),
+(1.45, '"...just vanished!"', 'POOF: every woman bursts into sparkles. Your mug freezes at your lips; the neighbour drops his paper.'),
+(2.8, '"Four billion people..."', 'Swing wide over the empty street: "~4 BILLION / GONE. POOF." A watering can drops.'),
+(5.6, '"...one lifetime left"', 'Push in on your worried face: "1 LIFETIME LEFT".'),
+(7.4, '"More pizza for you"', 'You grin, a pizza box pops onto your palm: "MORE PIZZA!"'),
+(8.5, '"Wrong."', '"WRONG!" The pizza drops. WHITE FLASH.'),
+(9.6, '"Hospitals"', 'A hospital corridor: the nurses\' station is empty, call lights blinking.'),
+(10.8, '"nine in ten nurses"', 'One lone nurse sprints past with clipboards: "~9 IN 10 ARE WOMEN".'),
+(12.8, '"Your family chat?"', 'You check your phone: FAMILY, "Mum left / Sis left / Gran left".'),
+(13.9, '"Dead. Silent."', '"0 online", "0 typing..." and a "*crickets*" tag.'),
+(15.6, '"No more babies"', 'You walk to the nursery window: rows of empty cots under "BABIES BORN PER DAY 360,000".'),
+(17.5, '"...zero."', 'The counter rolls down to a red 0. Whip down the corridor.'),
+(19.2, '"Science\'s backup plan?"', 'Glass doors slide open into a lab: "PLAN B?" on a whiteboard.'),
+(20.9, '"a lamb..."', 'A lamb asleep in a clear fluid bag on a bench: "REAL! 2017 EXPERIMENT".'),
+(22.6, '"Record: four weeks"', 'You lean in, amazed: "4 WEEKS / THE RECORD".'),
+(24.0, '"Impossible, right?"', 'You turn to camera and shrug: "IMPOSSIBLE?" The camera lifts. WHITE FLASH.'),
+(25.3, '"But here\'s the twist"', 'Falling through clouds over a snowy island (our own made-up island): a giant "ICELAND" label.'),
+(27.0, '"...tried it"', '"TRUE STORY". The town comes up below.'),
+(28.4, '"For one day"', '"FOR ONE DAY", dive toward the square.'),
+(29.0, '"October 1975"', '"24 OCT 1975": the square is packed.'),
+(30.2, '"90% of women"', 'Over the crowd: "~90% OF ALL WOMEN".'),
+(31.6, '"...just stopped"', 'Orbit to the front row with their placards: "25,000 IN ONE SQUARE".'),
+(33.0, '"No jobs, no cooking..."', 'A checklist ticks off: NO JOBS, NO COOKING, NO CHILDCARE.'),
+(35.0, '"Dads dragged kids to work"', 'Into the office: you at the typewriter, a kid drawing on your papers.'),
+(36.2, '"sweets"', 'A kid on the filing cabinet with a lollipop; the other dad panics: "SWEETS + CRAYONS".'),
+(36.8, '"and crayons"', 'Crayon drawings all over the wall.'),
+(38.0, '"...ran out of sausages"', 'The shop: the middle tray in the chilled case is empty: "SAUSAGES / SOLD OUT!"'),
+(40.9, '"...an equal rights law"', 'Up the steps: the stamp slams down: "EQUAL RIGHTS / THE LAW, 1976".'),
+(42.6, '"...first woman president"', 'Ballots drop into the box: "1980 / FIRST ELECTED WOMAN PRESIDENT". Confetti, cheering. WHITE FLASH.'),
+(44.3, '"So text your mum..."', 'Back on your street: you type "thank you" to Mum.'),
+(45.1, '"Because tomorrow..."', '"Mum is typing...". The women sparkle back in; the comment prompt "WHAT SHOULD WE TRY NEXT?" appears.'),
+(45.9, 'LOOP', 'The camera settles into frame 1: you with your coffee, Gran waving. It starts again.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -43,12 +45,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 150, 8
-fr_of = lambda t: min(round(t * 30), 1300)
+fr_of = lambda t: min(round(t * 30), 1377)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF THE EARTH STOPPED SPINNING?  Stage 3 storyboard: one continuous camera, stills from the real 3D world", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF EVERY WOMAN DISAPPEARED?  Stage 3 storyboard: one continuous camera, stills from the real 3D world", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():

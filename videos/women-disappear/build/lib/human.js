@@ -474,6 +474,11 @@ export function makeHuman(preset, seed = 1) {
   M(spine, torsoG, torsoMat, [0, -0.0, 0]);
   // belt / pants top
   M(hips, new THREE.CylinderGeometry(0.157 * B, 0.162 * B, 0.12, 32).scale(1, 1, 0.68), pantsMat, [0, -0.04, 0]);
+  if (O.skirt) {   // optional A-line skirt (backward compatible: only when outfit.skirt is set), waist to just below the knee
+    const sk = M(hips, new THREE.CylinderGeometry(0.165 * B, 0.29 * B, 0.5, 36, 3, true).scale(1, 1, 0.78), new THREE.MeshStandardMaterial({ color: O.skirt, roughness: 0.8, side: THREE.DoubleSide }), [0, -0.27, 0.005]);
+    sk.name = 'skirt';
+    M(hips, new THREE.TorusGeometry(0.165 * B, 0.012, 8, 36).rotateX(Math.PI / 2).scale(1, 1, 0.78), new THREE.MeshStandardMaterial({ color: new THREE.Color(O.skirt).multiplyScalar(0.7), roughness: 0.7 }), [0, -0.02, 0.005]);
+  }
   // shirt collar band + two collar points
   if (O.shirt) {
     M(neck, new THREE.CylinderGeometry(0.058, 0.066, 0.05, 24, 1, true), shirtMat, [0, -0.005, 0.004]);
@@ -624,6 +629,23 @@ export function makeHuman(preset, seed = 1) {
       return (th + comb * groove) * edge + 0.0006;
     };
     M(head, buildHeadGeo(f, 180, 130, (nx, ny, nz) => margin(nx, ny, nz) > -0.03, 0.0, fuzz, (nx, ny, nz) => smooth((margin(nx, ny, nz) + 0.03) / 0.07)), hairMat);
+    // optional extra hair (backward compatible: only when P.hair.tail is set): 'pony' | 'bun' | 'long'
+    const tail = P.hair.tail;
+    if (tail) {
+      const solid = (g) => { g.setAttribute('aEdge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); return g; };
+      const back = headPoint(f, 0, 0.28, -0.96, sculptFn(f));
+      if (tail === 'bun' || tail === 'pony') M(head, solid(new THREE.SphereGeometry(R * 0.38, 20, 14)), hairMat, [back.x, back.y + 0.006, back.z - R * 0.2]);
+      if (tail === 'pony') {
+        const pt = new THREE.Group(); pt.position.set(back.x, back.y - 0.004, back.z - R * 0.42); pt.rotation.x = 0.32; head.add(pt);
+        M(pt, solid(new THREE.CapsuleGeometry(R * 0.2, R * 1.5, 6, 14).translate(0, -R * 0.85, 0)), hairMat);
+      }
+      if (tail === 'long') {   // a curtain of hair behind the head, down past the shoulders
+        const g = solid(new THREE.CylinderGeometry(R * 0.95, R * 1.18, R * 2.6, 30, 6, true, Math.PI * 0.62, Math.PI * 0.76));
+        const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) * (1 + 0.04 * Math.sin(y * 60))); }
+        g.computeVertexNormals();
+        M(head, g, hairMat, [0, -R * 1.0, -R * 0.12]).material.side = THREE.DoubleSide;
+      }
+    }
   }
   // beard
   if (P.beard) {
