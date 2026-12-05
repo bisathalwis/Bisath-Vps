@@ -56,7 +56,7 @@ what if you fell through the earth, hole through the earth, falling through the 
 
 **Pinned comment:**
 ```
-The numbers 🌍 With the Earth's real density (a 2015 study by physicist Alexander Klotz), a perfect, airless tunnel takes about 38 minutes to fall through, not the textbook 42, and you pass the centre at over 8 km a second. The inner core is about 6,000 °C, like the Sun's surface. The real record: the Kola Superdeep Borehole reached 12,262 m in 1989, just 0.19 % of the way to the centre (6,371 km). Bonus fact: they expected the rock down there to be about 100 °C, and it was 180 °C. What if should we try next? 👇
+The numbers 🌍 With the Earth's real density (a 2015 study by physicist Alexander Klotz), a perfect, airless tunnel takes about 38 minutes to fall through, not the textbook 42, and you pass the centre at over 8 km a second. The inner core is about 6,000 °C, like the Sun's surface. The real record: the Kola Superdeep Borehole reached 12,262 m in 1989, just 0.19 % of the way to the centre (6,371 km). Bonus fact: they expected the rock down there to be about 100 °C, and it was 180 °C. Which "what if" should we try next? 👇
 ```
 
 **Thumbnail:** upload `thumbnail.jpg` (1080×1920): the whole planet cut open in glowing layers, with the tunnel straight through from your house to the far side, "JUMP THROUGH THE EARTH?!" and a "38 MINUTES" arrow at the far end. In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
