@@ -25,7 +25,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | # | Episode | Status | Stayed to watch | Likes |
 |---|---|---|---|---|
 | 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — |
-| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Storyboard ready, waiting for your approval | — | — |
+| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Video done, waiting for your approval | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 

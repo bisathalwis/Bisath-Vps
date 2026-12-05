@@ -1,7 +1,8 @@
 # python3 build/make_thumbnail.py -> thumbnail.jpg (1080x1920) from build/thumb_base.jpg
 # thumb_base.jpg: a clean still (no title, captions or comment prompt) of the whole planet cut open, with the tunnel
 #   straight through it and your house on top. Rendered with
-#   CLEAN=1 node render.js render <dir> 114 1
+#   CLEAN=1 CAMMOD="(t, c) => ({ pos: c.pos.clone().set(205, 58, 210), look: c.look.clone().set(0, 0, 0), fov: 50, roll: 0 })"
+#   node render.js render <dir> 152 1   (frame 152 = after the "OTHER SIDE" tag has gone, with the 3.8 s camera)
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from pathlib import Path
 H = Path(__file__).parent
