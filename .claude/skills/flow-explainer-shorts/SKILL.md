@@ -1,6 +1,6 @@
 ---
 name: flow-explainer-shorts
-description: Plan and produce 60–65s vertical (9:16) animated explainer shorts in the "clever trick + the science behind it" style — 2D stick-figure characters in 3D worlds, one continuous dynamic camera flow with NO hard cuts (every transition is a camera move), fast narrator, word-by-word captions. Use whenever the user asks to make, script, storyboard, prompt or assemble a short/reel/TikTok "like the reference videos", a "Ricks Clips style" video, a flowing-camera explainer, or any video in this format.
+description: Plan and produce the channel's "What if?" series (the locked lane) and other 40–65s vertical (9:16) animated explainer shorts in the "clever trick + the science behind it" style — 2D stick-figure characters in 3D worlds, one continuous dynamic camera flow with NO hard cuts (every transition is a camera move), fast narrator, word-by-word captions. Use whenever the user asks to make, script, storyboard, prompt or assemble a short/reel/TikTok "like the reference videos", a "Ricks Clips style" video, a flowing-camera explainer, or any video in this format.
 ---
 
 # Flow Explainer Shorts
@@ -213,6 +213,29 @@ Every line must say OK before you render.
 For reference, the Ships Cat video scored first word 0.30 s, 2.35 words/s, 66 % coverage, a 2.8 s gap and a 2.0 s tail. That is the failure mode to avoid.
 
 `warp.py` is an optional rescue for a timeline that is already built: it speed-ramps the silent gaps up to 2.4× with eased ramps, never a cut. It needs a re-render, so fix the script instead whenever you can.
+
+## Channel lane: the "What if?" series (LOCKED, the user's standing choice)
+
+The user said: "Lets lock in to what if." Every new video is a **"What if?" episode** unless the user explicitly asks for something else. No more war animals, master plans or company stories by default: a single lane lets YouTube find one audience.
+- **Series file:** `videos/WHAT-IF.md` holds the format, the episode list (with stayed-to-watch once known) and the topic backlog. Update it with every episode.
+- **The animation style does NOT change** (user: "without harming the animation style"): 3D look-alike characters, vibrant high-detail worlds, one butter-smooth camera with no hard cuts, word-by-word captions, title card on frame 1, soft piano. The fixes below are about the hook, the voice and engagement, never the look.
+- **Never re-render or re-encode a finished, delivered video** to retrofit a fix (user: "Do not rerender the balloon video"). Fixes go into the next episode.
+
+**Episode format (40–50 s):**
+1. **Answer-first cold open at 0.0 s:** the shocking number plus "you", with the title "WHAT IF ...?" or "HOW MANY ...?" on frame 1. The camera is already moving. The voice is at its MOST energetic here (`adopt_steady.py` enforces at least 6.5 dB of punch on the opening line).
+2. **Then a question that opens the curiosity loop:** "So why hasn't anyone done it?" or "But here's the catch."
+3. **Work it out with real numbers.** A new "wait, what?" number every 4–5 s, each with an on-screen tag.
+4. **A true twist at about 70 %:** the real-world thing that actually happened.
+5. **A loop line** that lands straight back on the hook, with the last frame equal to frame 1.
+
+**Recurring pieces (they build the series and speed up production):** the same made-up homeowner "you" (blue tee) and the same mint-and-coral house, street and backyard from the balloon-house build. Reuse them by copying `videos/balloon-house/build/lib` into each new episode, then add only the new set pieces.
+
+**Engagement:**
+- **Comment prompt, drawn IN THE ENGINE during the last line** (part of the normal render, never added afterwards). Use the thumbnail pill style (red #FF3B4E, white outline, Inter Black, two lines) at about y = 1430, under the captions and clear of the Shorts UI (the bottom ~360 px and the right edge). It fades out before the loop point. For example: "WHAT SHOULD WE / LIFT NEXT? 👇".
+- The pinned comment asks for the next "What if?". Use the best answer as a future episode and credit the commenter.
+- Every publish.md: put the series title on the "What if?" playlist and make a house-style thumbnail with `videos/_thumbs/thumb.py`.
+
+**Cadence:** aim for 3 episodes a week. Reuse the world kit, keep scripts at about 120–140 words, and voice with at most 3 parallel jobs.
 
 ## Cast template
 
