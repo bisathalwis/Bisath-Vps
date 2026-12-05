@@ -27,6 +27,14 @@ Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon e
   - People: `drawHand` draws a palm, a thumb and four fingers. The thumb points forward on a hanging hand and up on a pointing hand. Fingers curl into a fist around a held prop, and `drawKnuckles` redraws them over it.
   - Animals: `drawPaw` draws a fat palm, four toes, small claws and an optional pad.
   - The character canvas is 640 px wide so reaching hands aren't clipped.
+- **VOICE-OVERS NOW COME FROM THE USER (standing rule, overrides the narrator recipe below):** "Dont synthesis the voiceover again i will provide it." Never generate narration (no Chatterbox, Kokoro or any other TTS) unless the user asks for it again.
+  - At Stage 2, give the user a copy-paste voice script: numbers written as words, "!" for punch, "?!" on the hook and "..." for beats, plus an optional version with Eleven v3 emotion tags. Then wait for their audio.
+  - With their file, only:
+    - split it into lines;
+    - trim silences (gaps between lines 0.17 s, inner silences at most 0.35 s);
+    - apply one gain per line and a safety limiter.
+    - Never stretch, pitch-shift or re-voice it. Use `adopt_steady.py <build> <dir of split lines> <tag> --external`, which reports the word and energy checks but keeps the user's take.
+  - Report any line that fails a check (a wrong word, a flat hook) and let the user decide whether to regenerate it on their side.
 - **House narrator "Storyteller E": high-energy AND steady (the user's standing choice for every video since Wojtek).** The narrator must sound excited and expressive, never calm. It must also never crackle, and must never sound like it changes between lines.
   - **Everything you need is in `videos/_voice/storyteller-e/`:**
     - `reference.wav`, our own synthetic voice, never a clone of a real person;
