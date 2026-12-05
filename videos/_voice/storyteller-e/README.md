@@ -24,7 +24,7 @@ Run these from the video's `build/` folder. In `lines.src.json`, the narrator li
 
 ### 1. Five takes per line
 
-The model loads in about 50 s, then each take needs about 1 minute on CPU. `HF_HUB_OFFLINE=1` is required, because the online load hangs.
+The model loads in about 50 s, then each take needs about 1 minute on CPU. Run at most 3 jobs in parallel: each holds about 4 GB, and a 4th job is silently killed for lack of memory (its log just stops). `HF_HUB_OFFLINE=1` is required, because the online load hangs.
 
 ```
 export HF_HUB_OFFLINE=1 CBX_REF=/abs/path/videos/_voice/storyteller-e/reference.wav
