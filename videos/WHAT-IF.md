@@ -22,14 +22,19 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 
 ## Episodes
 
-| # | Episode | Status | Stayed to watch | Likes |
-|---|---|---|---|---|
-| 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — |
-| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Approved, ready to upload | — | — |
-| 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — |
-| 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — |
+| # | Episode | Status | Views | Stayed to watch | Likes |
+|---|---|---|---|---|---|
+| 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — | — |
+| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Uploaded | 1.2K | **72 %** | 12 (1.0 % of views) |
+| 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
+| 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
+
+**What the numbers say so far (5 Dec 2026):**
+- *Fell Through the Earth* held 72 % of viewers past the swipe ("Viewed vs swiped away"). That's a strong hook: the shocking answer on frame 1 works, so keep it.
+- Likes are low at about 1 % of views, against roughly 2–4 % for healthy Shorts. The ending asks for a comment but never for a like. Next step: make the payoff land harder in the last 5 s, and test a spoken "Which one would you try? 👇" over the loop line. Don't add a "like and subscribe" card; it hurts the loop.
+- 1.2K views is one data point. Compare after episodes 3 and 4 are up.
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
