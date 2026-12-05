@@ -660,7 +660,7 @@ export function buildWorld(renderer, EVENTS) {
     if (loop) {
       const reach = smooth(ramp(c, -1.0, -0.45));
       Hy = pose('you', c, { pos: v3(0, -0.9, 0), yaw: YAW0, expr: EX([[-9, 'proud'], [-1.6, 'smile'], [-0.95, 'sly']], c), look: cam.position,
-        arms: reach > 0.02 ? { R: { target: yard.localToWorld(v3(0.0, 0.95, 0.45)).lerp(rHover, reach), grip: 0.9 * reach }, L: { fk: [0.25, 0.15, 0.5], grip: 0.3 } } : { R: { fk: [0.25, 0.15, 0.5], grip: 0.3 }, L: { fk: [0.25, 0.15, 0.5], grip: 0.3 } } });
+        arms: reach > 0.02 ? { L: { target: yard.localToWorld(v3(-0.05, 0.95, 0.45)).lerp(rHover, reach), grip: 0.9 * reach }, R: { fk: [0.25, 0.15, 0.5], grip: 0.3 } } : { R: { fk: [0.25, 0.15, 0.5], grip: 0.3 }, L: { fk: [0.25, 0.15, 0.5], grip: 0.3 } } });
       if (reach < 1 && reach > 0.02) { /* the IK target slides in from a relaxed arm */ }
       fc('you', headOf('you'), H.you.root, -2.5, 0.01);
       fc('button', yard.localToWorld(BT.clone().add(v3(0, 1, 0))), button.g, -0.5, 0.01);
@@ -679,7 +679,7 @@ export function buildWorld(renderer, EVENTS) {
       const wave1 = t > 12.2 && t < T_STOP;
       const shrug = t > 7.5 && t < 8.9;
       let arms;
-      if (hookReach) { const k = smooth(ramp(t, T_PRESS - 0.25, T_PRESS)); arms = { R: { target: rHover.clone().lerp(rTop, k), grip: 0.9 }, L: { fk: [0.25, 0.15, 0.5], grip: 0.3 } }; }
+      if (hookReach) { const k = smooth(ramp(t, T_PRESS - 0.25, T_PRESS)); arms = { L: { target: rHover.clone().lerp(rTop, k), grip: 0.9 }, R: { fk: [0.25, 0.15, 0.5], grip: 0.3 } }; }
       else if (wave1) arms = { R: { fk: [0.25, 0.15, 0.5], grip: 0.3 }, L: { fk: [2.6, 0.3 + 0.35 * Math.sin(t * 9), 0.3], grip: 0.1 } };
       else if (shrug) { const k = Math.sin(Math.PI * ramp(t, 7.6, 8.8)); arms = { L: { fk: [0.9 * k + 0.2, 0.9 * k, 0.8], grip: 0.1 }, R: { fk: [0.9 * k + 0.2, 0.9 * k, 0.8], grip: 0.1 } }; }
       else arms = { R: { fk: [0.25, 0.15, 0.5], grip: 0.3 }, L: { fk: [0.25, 0.15, 0.5], grip: 0.3 } };
@@ -692,7 +692,7 @@ export function buildWorld(renderer, EVENTS) {
     boom.visible = !loop && t > 5.95 && t < JW;
     if (boom.visible) { const k = pop(t, 6.0, 0.25), u = ramp(t, 6.0, 6.6); boom.position.copy(y.p).add(v3(0.3, 0, 0)); boom.scale.setScalar(Math.max(0.001, k)); boom.userData.cm.opacity = 0.45 * k; boom.userData.ring.scale.setScalar(1 + 3 * u); boom.userData.ringM.opacity = 0.8 * (1 - u); }
     // tags
-    if (!loop) {
+    if (!loop && !window.__noTags) {   // (__noTags: a clean thumbnail base)
       billboard(tagStop, cam, scr(cam, 0, 0.36, 3.2), pop(t, T_PRESS, 0.22) * (1 - smooth(ramp(t, 2.3, 2.6))) + pop(t, 14.68, 0.22) * (1 - smooth(ramp(t, 15.6, 15.9))) * (t > 14 ? 1 : 0));
       billboard(tagKmh, cam, scr(cam, 0, 0.42, 3.2), pop(t, 3.65, 0.3) * (1 - smooth(ramp(t, 5.85, 6.0))));
       billboard(tagSound, cam, scr(cam, 0, 0.42, 3.2), pop(t, 6.0, 0.3) * (t < JW ? 1 : 0));
