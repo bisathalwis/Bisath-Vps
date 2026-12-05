@@ -236,7 +236,15 @@ The user said: "Lets lock in to what if." Every new video is a **"What if?" epis
 4. **A true twist at about 70 %:** the real-world thing that actually happened.
 5. **A loop line** that lands straight back on the hook, with the last frame equal to frame 1.
 
-**Recurring pieces (they build the series and speed up production):** the same made-up homeowner "you" (blue tee) and the same mint-and-coral house, street and backyard from the balloon-house build. Reuse them by copying `videos/balloon-house/build/lib` into each new episode, then add only the new set pieces.
+**Recurring pieces (they build the series and speed up production):** the same mint-and-coral house, street and backyard from the balloon-house build. Reuse them by copying the latest episode's `build/lib` (since episode 3: `videos/earth-stops-spinning/build/lib`) into each new episode, then add only the new set pieces.
+
+**Main character (user rule since episode 3: "For future videos. Make a 3d character of me and make me the main character in current style."):**
+- From episode 4 on, the hero who plays "you" is the channel's creator: `PRESETS.host` in `lib/human.js`.
+- Set it in `world.js` with `PRESETS.you = PRESETS.host` (or `makeHuman('host', 1)`).
+- The look: warm brown skin, dark brown eyes, black hair swept up with volume, a short trimmed beard joined by sideburns, large clear crystal glasses (`glasses`), and a black short-sleeved polo (`outfit.kind: 'polo'`, `sleeves: 'short'`) with jeans and white trainers.
+- Look tests: `build/turn.html?who=host&close=1&expr=smile` (turnaround) and `build/host.html` (backyard hero and portrait), both through `node snap.js`.
+- Episodes 1–3 keep the old made-up homeowner in the blue tee; never re-render them to swap the character.
+- Keep the creator's reference photo out of the repo. Only the stylised preset and look-test renders are stored.
 
 **Engagement:**
 - **Comment prompt, drawn IN THE ENGINE during the last line** (part of the normal render, never added afterwards). Use the thumbnail pill style (red #FF3B4E, white outline, Inter Black, two lines) at about y = 1430, under the captions and clear of the Shorts UI (the bottom ~360 px and the right edge). It fades out before the loop point. For example: "WHAT SHOULD WE / LIFT NEXT? 👇".
@@ -450,7 +458,7 @@ When asked to make a video, produce these in order (write them as files under `v
 
 ## Final self-check before delivering
 
-- [ ] Characters are 3D look-alikes (real people match their reference photos) that breathe, blink, emote on every line and look at the camera on "you"; the worlds are vibrant and high-detail
+- [ ] The hero "you" is the host character (`PRESETS.host`, from episode 4). Characters are 3D look-alikes (real people match their reference photos) that breathe, blink, emote on every line and look at the camera on "you"; the worlds are vibrant and high-detail
 - [ ] Camera is butter smooth with motion blur on every frame (4–6 sub-frames, 180° shutter); there are no jerks, overshoots or ghosting
 - [ ] An open loop every 5–8 s; no line just delivers information without raising the next question
 - [ ] Zero hard cuts; every seam hidden inside a camera move
