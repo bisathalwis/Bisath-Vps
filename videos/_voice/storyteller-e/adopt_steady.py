@@ -11,7 +11,16 @@ Stretching every line to 1.15x and shifting it up to 2.5 semitones is what made 
     cut a murmur after the last word, one gain per line (speech RMS 0.1, never hotter), a -1 dBFS look-ahead limiter
     for rare peaks, 10 ms fades at the two ends.
 Per line a take must: say every word (first word >= 0.1 s, not swallowed), never clip, fit its slot as recorded.
-Score = real intonation (movement x range, cracks excluded) / (voice cracks + crackle rate) x pitch closeness x tone match.
+Score = real intonation (movement x range, cracks excluded) / (voice cracks + crackle rate) x pitch closeness x tone match x punch.
+
+HOUSE RULE 2 (the user, hole-through-the-Earth: "lack of reactions, emotions, and not energetic... the start is not
+energetic. Do not make this mistake ever again"): a FLAT TAKE IS A WRONG TAKE, exactly like a wrong word.
+  * "punch" = loudness contrast inside the line (dB between the 90th and 30th percentile of voiced 10 ms frames).
+    Every approved energetic Storyteller E line has 5.9 dB or more; the flat F3 read that was rejected had 3.3-4.8.
+  * A narrator take needs punch >= 5.5 dB and pitch range >= 6 st. The OPENING line (the hook) needs >= 6.5 dB and
+    >= 8 st: the first second must be the most energetic of the video. No take passing -> voice more seeds or
+    raise exaggeration; never ship a flat line.
+  * The reference clip sets the delivery: a calm reference makes a calm narrator. Check it with energy.py first.
 Usage: python3 adopt_steady.py build_dir takes_dir tag [--dry] [--pitch Hz (default: the takes' natural median)]
 A new video (no events.json yet) gets events.json written from the natural line lengths, 0.17 s apart."""
 import sys, re, json, glob
@@ -45,7 +54,8 @@ def analyse(y, sr):
     v = p[ok]; rng = 12*np.log2(np.percentile(v, 90)/np.percentile(v, 10))
     d = np.abs(np.diff(st))[ok[1:] & ok[:-1]]; move = np.mean(d[d <= 2])  # real intonation only: cracks don't count as expression
     cen = np.median((np.sum(spec*fq, 1)/(spec.sum(1)+1e-9))[voiced])
-    return dict(clip=clip, crackle=crackle, cracks=cracks, pitch=med_p, rng=rng, move=move, cen=cen)
+    db = 20*np.log10(rms[voiced] + 1e-9); punch = np.percentile(db, 90) - np.percentile(db, 30)   # loudness contrast = energy
+    return dict(clip=clip, crackle=crackle, cracks=cracks, pitch=med_p, rng=rng, move=move, cen=cen, punch=punch)
 
 def transcribe(y, sr):
     a16 = np.interp(np.arange(0, len(y), sr/16000), np.arange(len(y)), y).astype(np.float32)
@@ -143,11 +153,13 @@ for k in keys:
     for c in cands[k]:
         dist = abs(12*np.log2(c['pitch']/PIT)) if is_n(k) else 0.0
         fits = c['dur'] - 0.1 <= c['slot']                      # trimmed silence buys ~0.1 s at most; never squeeze speech
-        good = c['ok'] and c['clip'] == 0 and fits and dist <= 1.5
+        hook = k == order[0]                                    # the opening line must hit hardest
+        lively = not is_n(k) or (c['punch'] >= (6.5 if hook else 5.5) and c['rng'] >= (8 if hook else 6))
+        good = c['ok'] and c['clip'] == 0 and fits and dist <= 1.5 and lively
         tone = np.exp(-3*abs(c['cen']-CEN)/CEN) * np.exp(-1.2*dist) if is_n(k) else 1.0
-        score = c['move']*min(c['rng'], 11) / (1 + 1.2*c['cracks']/c['dur'] + 0.6*c['crackle']/c['dur']) * tone * (MED[k]/c['dur'])**2   # among natural takes, prefer the brisker read
-        why = '' if good else '  (rejected: ' + ', '.join(x for x, bad in [('words', not c['ok']), ('clip', c['clip'] > 0), ('too long for slot', not fits), (f'pitch {dist:.1f} st off', dist > 1.5)] if bad) + ')'
-        print(f"  {Path(c['f']).name:28s} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} dur {c['dur']:5.2f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{why}")
+        score = c['move']*min(c['rng'], 11) / (1 + 1.2*c['cracks']/c['dur'] + 0.6*c['crackle']/c['dur']) * tone * (MED[k]/c['dur'])**2 * (min(c['punch'], 9)/6)**2   # prefer the brisker, punchier read
+        why = '' if good else '  (rejected: ' + ', '.join(x for x, bad in [('words', not c['ok']), ('clip', c['clip'] > 0), ('too long for slot', not fits), (f'pitch {dist:.1f} st off', dist > 1.5), (f"FLAT: punch {c['punch']:.1f} dB, range {c['rng']:.1f} st", not lively)] if bad) + ')'
+        print(f"  {Path(c['f']).name:28s} clip {c['clip']:3d} crackle {c['crackle']:3d} cracks {c['cracks']:3d} pitch {c['pitch']:4.0f} cen {c['cen']:5.0f} dur {c['dur']:5.2f} punch {c['punch']:4.1f} rng {c['rng']:4.1f} move {c['move']:.2f} score {score:5.2f}{why}")
         if good and (best is None or score > best[0]): best = (score, c)
     if not best: print(k, 'NO NATURAL TAKE: voice more seeds for this line'); need_more.append(k); continue
     chosen[k] = best; print(k, '->', Path(best[1]['f']).name, f"{best[1]['dur']:.2f} s, pitch {best[1]['pitch']:.0f} Hz")

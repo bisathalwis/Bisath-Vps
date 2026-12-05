@@ -37,6 +37,15 @@ Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon e
   - **NEVER time-stretch or pitch-shift the voice: no rubberband, no atempo, no resampling.** This is the user's standing rule since the Jensen video ("It sounds robotic... do not make that mistake again ever"). Stretching every line to 1.15× and shifting it up to 2.5 semitones made the narrator robotic.
     - **Pace comes from the script.** Budget about 2.6 words per second of natural Storyteller E speech: 60–65 s is about 160–170 words, including character lines. When the take is too long, cut words or voice more seeds. Never squeeze the audio.
     - **Steady pitch comes from choosing takes near the narration's natural centre (within 1.5 semitones), never from shifting them.** Voice extra seeds for lines with no take close enough. Narrator moods stay small; deadpan is −0.1, because −0.3 dropped the register.
+  - **NEVER ship a flat, emotionless or low-energy voice-over, and the START must be the most energetic part.** This is the user's standing rule since the hole-through-the-Earth video ("lack of reactions, emotions, and not energetic... the start is not energetic. Do not make this mistake ever again").
+    - **The reference clip sets the delivery.** Chatterbox copies its energy as well as its timbre. Before any take, measure the reference with `videos/_voice/storyteller-f/energy.py`. It needs at least 6 dB of punch, like Storyteller E's `reference.wav` (6.7 dB). A calm reference (F3's original Kokoro clip, 3.3 dB) gave a flat narrator.
+    - **For a new voice, make an energetic reference first** with `storyteller-f/mkref_hype.py`: a reaction-filled read at high exaggeration, conditioned on the timbre clip. Keep the punchiest take that still sounds like the voice.
+    - **Write for reactions.** The spoken `say` text uses exclamation marks, "?!" on hooks and "..." for dramatic beats, while the caption words stay the same. Give narrator lines only lively moods (excited, amused, proud, sly). No neutral, deadpan or warm lines.
+    - **`adopt_steady.py` rejects a flat take** like a wrong word:
+      - any narrator take needs at least 5.5 dB of punch and 6 st of pitch range;
+      - the opening line needs at least 6.5 dB and 8 st.
+      - Every approved energetic Storyteller E line measured at least 5.9 dB.
+    - **Before delivering,** run `energy.py` on `audio/vo` and report the numbers next to Storyteller E's (median punch about 7–8 dB).
   - **Pick with `adopt_steady.py`.** It rewards real intonation and penalises voice cracks and crackle. The only edits it makes:
     - trims silence at the ends;
     - shortens inner silences (never speech) to 0.35 s;

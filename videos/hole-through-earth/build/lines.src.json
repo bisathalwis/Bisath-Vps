@@ -4,7 +4,7 @@
   "Jump in here, and 38 minutes later, you pop out on the other side of the Earth. So why hasn't anyone done it?",
   {
    "mood": "excited",
-   "say": "Jump in here, and thirty-eight minutes later, you pop out on the other side of the Earth. So why hasn't anyone done it?"
+   "say": "Jump in here! And thirty-eight minutes later, you pop out on the other side of the Earth! So why hasn't anyone done it?!"
   }
  ],
  "n1": [
@@ -12,45 +12,47 @@
   "You fall faster and faster: 8 kilometres a second by the centre.",
   {
    "mood": "excited",
-   "say": "You fall faster and faster: eight kilometres a second by the centre."
+   "say": "You fall faster and faster! Eight kilometres a second by the centre!"
   }
  ],
  "n2": [
   "storyteller_c",
   "Then gravity pulls you back, you slow down, and stop right at the surface on the other side.",
   {
-   "mood": "amused"
+   "mood": "amused",
+   "say": "Then gravity pulls you back, you slow down... and stop right at the surface on the other side!"
   }
  ],
  "n3": [
   "storyteller_c",
   "The catch? The core is about 6,000 degrees. As hot as the Sun's surface.",
   {
-   "mood": "sly",
-   "say": "The catch? The core is about six thousand degrees. As hot as the Sun's surface."
+   "mood": "excited",
+   "say": "The catch? The core is about six thousand degrees! As hot as the Sun's surface!"
   }
  ],
  "n4": [
   "storyteller_c",
   "So how deep have we actually dug?",
   {
-   "mood": "sly"
+   "mood": "amused",
+   "say": "So how deep have we actually dug?"
   }
  ],
  "n5": [
   "storyteller_c",
   "In 1970, Soviet scientists started drilling. 19 years later: 12 kilometres down.",
   {
-   "mood": "neutral",
-   "say": "In nineteen seventy, Soviet scientists started drilling. Nineteen years later: twelve kilometres down."
+   "mood": "proud",
+   "say": "In nineteen seventy, Soviet scientists started drilling. Nineteen years later... twelve kilometres down!"
   }
  ],
  "n6": [
   "storyteller_c",
   "Then the rock hit 180 degrees, and they stopped.",
   {
-   "mood": "deadpan",
-   "say": "Then the rock hit a hundred and eighty degrees, and they stopped."
+   "mood": "amused",
+   "say": "Then the rock hit a hundred and eighty degrees... and they stopped!"
   }
  ],
  "n7": [
@@ -58,14 +60,15 @@
   "That's just 0.2 percent of the way to the centre.",
   {
    "mood": "amused",
-   "say": "That's just zero point two percent of the way to the centre."
+   "say": "That's just zero point two percent of the way to the centre!"
   }
  ],
  "n8": [
   "storyteller_c",
   "Today it's sealed under a rusty metal cap. So if you want to make this jump... you'll have to dig it yourself.",
   {
-   "mood": "warm"
+   "mood": "excited",
+   "say": "Today it's sealed under a rusty metal cap! So if you want to make this jump... you'll have to dig it yourself!"
   }
  ]
 }
