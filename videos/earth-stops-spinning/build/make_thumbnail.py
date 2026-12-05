@@ -23,7 +23,7 @@ d = ImageDraw.Draw(im)
 
 def text_c(y, txt, size, fill, stroke=16, shadow=10):
     f = ImageFont.truetype(BLK, size)
-    while d.textlength(txt, font=f) > W - 70:
+    while d.textlength(txt, font=f) > W * 0.82:      # grid-safe: 9 % margin each side so neighbouring tiles never merge
         size -= 6; f = ImageFont.truetype(BLK, size)
     x = (W - d.textlength(txt, font=f)) / 2
     sh = Image.new('RGBA', (W, Hh), (0, 0, 0, 0))

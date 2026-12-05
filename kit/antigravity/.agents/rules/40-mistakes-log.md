@@ -129,6 +129,10 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
       - consistent thumbnails.
     - Keep it that way. Ask the creator for stayed-to-watch numbers and record them in `videos/WHAT-IF.md`.
 
+34. **"See my channel looks ugly."** The grid mixed 4 art styles, used mid-video frames with stray caption words as covers, and had headlines running edge to edge so the tiles merged. The banner and logo didn't match the videos.
+    - Fix: the old 2D videos were made private (the creator's choice); there's a plain-style banner and logo (`videos/_brand/`); headlines stay within 82 % of the width.
+    - Catch: look at a mock-up of the channel grid at phone size before delivering a thumbnail.
+
 ## Template for new entries
 
 ```

@@ -43,7 +43,7 @@ def make(name):
 
     def fit(txt, size=200):
         d = ImageDraw.Draw(im)
-        while d.textlength(txt, font=ImageFont.truetype(BLK, size)) > W - 70:
+        while d.textlength(txt, font=ImageFont.truetype(BLK, size)) > W * 0.82:  # grid-safe margins
             size -= 6
         return size
     SZ = min(fit(c['l1'][0]), fit(c['l2'][0]))   # both lines the same size

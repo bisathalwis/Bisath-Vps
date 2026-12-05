@@ -109,6 +109,10 @@ Each rule has the creator's own words in quotes. They were said after something 
 ## 9. Delivery
 - "Gimme high SEO publish details for every video after generation." After every video, write `videos/<slug>/publish.md` and **paste all of it into the chat**. See `/publish-pack`.
 - Every episode also gets a thumbnail in the house style: a clean 3D still, a two-line bold headline and a red pill. `build/make_thumbnail.py`.
+- "See my channel looks ugly." The channel grid shows the covers side by side with no gap.
+  - Keep the headline within the middle 82 % of the width (`make_thumbnail.py` enforces this), so neighbouring tiles never merge into one line.
+  - Never use a random mid-video frame as the cover.
+  - Branding is plain and flat (`videos/_brand/`): navy, white and yellow, with a "?" in viewfinder corners. It never uses the 3D world or the characters.
 - "Do not rerender the balloon video." Never re-render or re-encode a delivered video to retrofit a fix. Fixes go into the next episode.
 - Keep each MP4 under about 60 MB (so it stays well under GitHub's 100 MB limit).
 - No paid generation services without the creator's OK and a quoted price. ("Dont use higgsfield. Create by ur self." "Build it yourself.")

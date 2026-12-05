@@ -250,6 +250,10 @@ The user said: "Lets lock in to what if." Every new video is a **"What if?" epis
 - **Comment prompt, drawn IN THE ENGINE during the last line** (part of the normal render, never added afterwards). Use the thumbnail pill style (red #FF3B4E, white outline, Inter Black, two lines) at about y = 1430, under the captions and clear of the Shorts UI (the bottom ~360 px and the right edge). It fades out before the loop point. For example: "WHAT SHOULD WE / LIFT NEXT? 👇".
 - The pinned comment asks for the next "What if?". Use the best answer as a future episode and credit the commenter.
 - Every publish.md: put the series title on the "What if?" playlist and make a house-style thumbnail with `videos/_thumbs/thumb.py`.
+- **Grid-safe covers (user: "See my channel looks ugly"):**
+  - keep thumbnail headlines within the middle 82 % of the width, so neighbouring tiles in the channel grid never merge;
+  - never use a random mid-video frame as the cover;
+  - channel branding is plain and flat (`videos/_brand/`: navy, white and yellow, a "?" in viewfinder corners), with no 3D world or characters.
 
 **Cadence:** aim for 3 episodes a week. Reuse the world kit, keep scripts at about 120–140 words, and voice with at most 3 parallel jobs.
 
