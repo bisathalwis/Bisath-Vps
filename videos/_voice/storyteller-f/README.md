@@ -17,3 +17,5 @@
 For comparison, Storyteller E reads at about 2.6 words/s at ~202 Hz.
 
 **Audition:** `videos/hole-through-earth/voice/audition-storyteller-f.mp3`. One ding is played before F1, two before F2, and so on.
+
+**Chosen: F3** (60 % am_fenrir + 40 % am_eric). The user picked it from the audition, and it was the only candidate that said every word right. Its reference clip is now `reference.wav`. Take settings: exaggeration 0.8 (plus the mood offsets in `cbx_voice3.py`), cfg 0.4, temperature 0.8, 5 seeds per line, picked with `adopt_steady.py`. First used on "What If You Fell Through the Earth?".
