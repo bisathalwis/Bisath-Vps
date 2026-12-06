@@ -29,6 +29,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
 | 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
 | 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Video ready (`men-disappear.mp4`, 47.2 s), waiting for your approval | — | — | — |
+| 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Script written, waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -44,7 +45,6 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 3. **What if everyone on Earth jumped at the same time?**
 4. **How many lightning bolts would it take to charge your phone for life?**
 5. **What if you fell into the Mariana Trench?** The pressure, the depth and the real dive to the bottom.
-6. **How long could you survive on the Moon without a suit?**
 7. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
 
 Viewer ideas from the pinned comments go to the top of this list.
