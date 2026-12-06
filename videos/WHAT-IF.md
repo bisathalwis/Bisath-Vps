@@ -30,7 +30,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
 | 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Video ready (`men-disappear.mp4`, 47.2 s), waiting for your approval | — | — | — |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
-| 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Script written, waiting for your approval | — | — | — |
+| 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Voice edited (47.4 s), waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 

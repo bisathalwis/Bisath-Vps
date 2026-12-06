@@ -4,7 +4,7 @@ Each stage waits for your OK before the next one starts.
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` (138 words, about 46–50 s, a depth counter, a new "wait, what?" every 3–5 s, the true twist: a plastic bag at 10,898 m) | Waiting for your approval |
-| 2 | Voice-over | your ElevenLabs recording, trimmed (silence cuts only) | Not started |
+| 1 | Script | `script.md` (138 words, about 46–50 s, a depth counter, a new "wait, what?" every 3–5 s, the true twist: a plastic bag at 10,898 m) | Approved (you recorded it) |
+| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your ElevenLabs recording: dead air cut, 66.4 s → 47.4 s, nothing dropped) | Waiting for your approval |
 | 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | Not started |
 | 4 | Video | `mariana-trench.mp4` + `publish.md` + `thumbnail.jpg` | Not started |
