@@ -45,6 +45,6 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 3. **What if everyone on Earth jumped at the same time?**
 4. **How many lightning bolts would it take to charge your phone for life?**
 5. **What if you fell into the Mariana Trench?** The pressure, the depth and the real dive to the bottom.
-7. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
+6. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
 
 Viewer ideas from the pinned comments go to the top of this list.
