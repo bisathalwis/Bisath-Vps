@@ -87,26 +87,38 @@ PRESETS.reedMid = { ...PRESETS.reed, hair: { ...PRESETS.reed.hair, grey: 0.35 } 
 // ---------------------------------------------------------------- expressions
 // mouth: smile -1..1, open 0..1, wide 0..1, smirk -1..1 (one corner); brows: raise -1..1, angle -1..1 (+ = worried/inner up);
 // lids: upper openness 0..1.3 (1 = normal), squint 0..1
+// new channels (default 0): round = "O" mouth 0..1, teeth = clenched-teeth grimace 0..1, skew = one brow up (-1 L .. 1 R),
+// cheek = cheeks push up into the lower lids 0..1, jaw = extra jaw drop for big reactions 0..1
+export const EXPR_DEF = { smile: 0, open: 0, wide: 0.5, smirk: 0, raise: 0, angle: 0, lid: 1, squint: 0, round: 0, teeth: 0, skew: 0, cheek: 0, jaw: 0 };
+const X_ = (o) => ({ ...EXPR_DEF, ...o });
 export const EXPR = {
-  neutral: { smile: 0.1, open: 0, wide: 0.5, smirk: 0, raise: 0, angle: 0, lid: 1, squint: 0 },
-  smile: { smile: 0.75, open: 0.05, wide: 0.7, smirk: 0, raise: 0.15, angle: 0, lid: 0.95, squint: 0.3 },
-  grin: { smile: 1, open: 0.45, wide: 0.9, smirk: 0, raise: 0.3, angle: 0, lid: 0.9, squint: 0.5 },
-  sly: { smile: 0.45, open: 0, wide: 0.6, smirk: 0.8, raise: -0.1, angle: -0.3, lid: 0.8, squint: 0.4 },
-  worried: { smile: -0.4, open: 0.1, wide: 0.5, smirk: 0, raise: 0.4, angle: 0.8, lid: 1.05, squint: 0 },
-  shock: { smile: -0.1, open: 0.9, wide: 0.45, smirk: 0, raise: 0.9, angle: 0.2, lid: 1.3, squint: 0 },
-  sad: { smile: -0.6, open: 0, wide: 0.5, smirk: 0, raise: 0.1, angle: 0.9, lid: 0.75, squint: 0 },
-  proud: { smile: 0.6, open: 0.0, wide: 0.75, smirk: 0.2, raise: 0.2, angle: -0.1, lid: 0.85, squint: 0.35 },
-  laughHold: { smile: 0.55, open: 0, wide: 0.55, smirk: 0.3, raise: 0.25, angle: 0.3, lid: 0.7, squint: 0.7 }, // trying not to laugh
-  annoyed: { smile: -0.5, open: 0.35, wide: 0.6, smirk: -0.3, raise: -0.5, angle: -0.8, lid: 0.85, squint: 0.3 },
+  neutral: X_({ smile: 0.1 }),
+  smile: X_({ smile: 0.75, open: 0.05, wide: 0.7, raise: 0.15, lid: 0.95, squint: 0.3, cheek: 0.4 }),
+  grin: X_({ smile: 1, open: 0.45, wide: 0.9, raise: 0.3, lid: 0.9, squint: 0.5, cheek: 0.7 }),
+  sly: X_({ smile: 0.45, wide: 0.6, smirk: 0.8, raise: -0.1, angle: -0.3, lid: 0.8, squint: 0.4 }),
+  worried: X_({ smile: -0.4, open: 0.1, raise: 0.4, angle: 0.8, lid: 1.05 }),
+  shock: X_({ smile: -0.1, open: 0.9, wide: 0.45, raise: 0.9, angle: 0.2, lid: 1.3, round: 0.5, jaw: 0.6 }),
+  sad: X_({ smile: -0.6, raise: 0.1, angle: 0.9, lid: 0.75 }),
+  proud: X_({ smile: 0.6, wide: 0.75, smirk: 0.2, raise: 0.2, angle: -0.1, lid: 0.85, squint: 0.35, cheek: 0.4 }),
+  laughHold: X_({ smile: 0.55, wide: 0.55, smirk: 0.3, raise: 0.25, angle: 0.3, lid: 0.7, squint: 0.7, cheek: 0.5 }), // trying not to laugh
+  annoyed: X_({ smile: -0.5, open: 0.35, wide: 0.6, smirk: -0.3, raise: -0.5, angle: -0.8, lid: 0.85, squint: 0.3 }),
+  // the Big-Brain host's reactions (readable from across the frame)
+  smug: X_({ smile: 0.35, wide: 0.62, smirk: 1, raise: 0.15, angle: -0.35, lid: 0.82, squint: 0.55, skew: 1, cheek: 0.35 }),
+  deadpan: X_({ smile: 0, wide: 0.55, lid: 0.8, squint: 0.15, raise: -0.15 }),
+  excited: X_({ smile: 1, open: 0.7, wide: 1, raise: 0.85, angle: 0.1, lid: 1.2, squint: 0.2, cheek: 0.8, jaw: 0.3 }),
+  ohno: X_({ smile: -0.3, open: 1, wide: 0.35, raise: 1, angle: 0.55, lid: 1.4, round: 1, jaw: 1 }),       // the one big reaction
+  nervous: X_({ smile: -0.15, open: 0.3, wide: 1, raise: 0.6, angle: 0.95, lid: 1.15, teeth: 1, squint: 0.15 }),
+  sheepish: X_({ smile: 0.3, wide: 0.8, smirk: -0.4, raise: 0.45, angle: 0.7, lid: 0.85, teeth: 0.6, open: 0.18, cheek: 0.3 }),
+  proudChin: X_({ smile: 0.7, wide: 0.8, smirk: 0.25, raise: 0.4, angle: -0.2, lid: 0.84, squint: 0.55, cheek: 0.6 }),
 };
 export function exprAt(list, t, fade = 0.25) {
   // list: [[t0, name], ...] sorted; blends into each new expression over `fade` s
-  let a = EXPR[list[0][1]], out = { ...a };
+  let a = EXPR[list[0][1]], out = { ...EXPR_DEF, ...a };
   for (let i = 1; i < list.length; i++) {
     if (t < list[i][0]) break;
-    const k = smooth((t - list[i][0]) / fade), b = EXPR[list[i][1]];
+    const k = smooth((t - list[i][0]) / fade), b = { ...EXPR_DEF, ...EXPR[list[i][1]] };
     a = out; out = {};
-    for (const key in b) out[key] = lerp(a[key], b[key], k);
+    for (const key in b) out[key] = lerp(a[key] ?? EXPR_DEF[key], b[key], k);
   }
   return out;
 }
@@ -262,12 +274,12 @@ function drawFace(g, w, h, e, P, talk) {
   g.clearRect(0, 0, w, h);
   const X = (x) => w / 2 + (x / FACE_W) * w, Y = (y) => h / 2 - (y / FACE_H) * h; // metres -> px
   const s = R * P.face.long;
-  const my = -0.345 * s, mw = (0.022 + 0.011 * e.wide) * (1 + 0.15 * (P.face.lips - 1));
-  const open = clamp(e.open + talk * 0.75, 0, 1);
+  const my = -0.345 * s, mw = (0.022 + 0.011 * e.wide) * (1 + 0.15 * (P.face.lips - 1)) * (1 - 0.38 * (e.round || 0)) * (1 + 0.18 * (e.teeth || 0));
+  const open = clamp(e.open + talk * 0.75, 0, 1), round = e.round || 0, teeth = e.teeth || 0, jaw = e.jaw || 0;
   const sm = e.smile, sk = e.smirk;
   const cy = (side) => my + (0.012 * sm + 0.008 * sk * side) * 1.0; // corner heights
   const Lx = X(-mw), Rx = X(mw), Ly = Y(cy(-1)), Ry = Y(cy(1));
-  const midTop = Y(my + 0.002 - 0.004 * sm * 0.2), midBot = Y(my - 0.002 - open * 0.03 + 0.006 * sm * 0.3);
+  const midTop = Y(my + 0.002 - 0.004 * sm * 0.2 + 0.004 * round), midBot = Y(my - 0.002 - open * (P.beard && P.beard.style === 'trim' ? 0.012 + 0.007 * jaw : 0.03 + 0.022 * jaw) + 0.006 * sm * 0.3);  // a trimmed beard frames the mouth: keep the opening inside it
   const rad = (x, y, r, c0, c1 = null) => { const gr = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), (r / FACE_W) * w); gr.addColorStop(0, c0); gr.addColorStop(1, c1 || c0.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, 0, w, h); };
   const ex = 0.3 * 0.9 * P.face.width * R, ey = 0.14 * s;
   // eye sockets: soft warm shadow; cheeks; nose tip; chin
@@ -287,9 +299,23 @@ function drawFace(g, w, h, e, P, talk) {
   if (P.age > 0.4) { g.strokeStyle = `rgba(120,55,45,${0.12 + 0.12 * Math.max(0, e.raise)})`; g.lineWidth = w * 0.003; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(X(-0.03), Y(0.42 * s + k * 0.007)); g.quadraticCurveTo(X(0), Y(0.43 * s + k * 0.007 + 0.002), X(0.03), Y(0.42 * s + k * 0.007)); g.stroke(); } }
   // beard stubble / goatee shadow
   if (P.beard && P.beard.style === 'goatee') { /* 3D goatee mesh handles it */ }
+  // cheeks push up (smiles, smug)
+  if (e.cheek) for (const sd of [-1, 1]) rad(sd * 0.05, -0.2 * s, 0.03, `rgba(255,190,160,${0.16 * e.cheek})`);
+  // clenched-teeth grimace: a wide flat mouth, both rows of teeth showing
+  if (teeth > 0.05 && open < 0.6) {
+    const tTop = Y(my + 0.006 * teeth), tBot = Y(my - 0.008 * teeth - open * 0.01);
+    g.fillStyle = '#2a0e0e'; g.beginPath(); g.moveTo(Lx, Ly); g.quadraticCurveTo(X(0), tTop - h * 0.004, Rx, Ry); g.quadraticCurveTo(X(0), tBot + h * 0.004, Lx, Ly); g.fill();
+    g.save(); g.clip();
+    g.fillStyle = '#f4efe6'; g.fillRect(Lx, tTop - 4, Rx - Lx, (tBot - tTop) + 8);
+    g.strokeStyle = 'rgba(120,100,90,0.55)'; g.lineWidth = w * 0.0025;
+    g.beginPath(); g.moveTo(Lx, (tTop + tBot) / 2); g.lineTo(Rx, (tTop + tBot) / 2); g.stroke();
+    for (let k = -4; k <= 4; k++) { const xx = X(k * mw * 0.2); g.beginPath(); g.moveTo(xx, tTop); g.lineTo(xx, tBot); g.stroke(); }
+    g.restore();
+  }
   // mouth opening
-  if (open > 0.04) {
+  if (open > 0.04 && !(teeth > 0.05 && open < 0.6)) {
     g.fillStyle = '#3a1414';
+    if (round > 0.3) { g.beginPath(); g.ellipse(X(0), (midTop + midBot) / 2, (Rx - Lx) / 2, (midBot - midTop) / 2 + h * 0.004, 0, 0, 7); g.fill(); }
     g.beginPath(); g.moveTo(Lx, Ly);
     g.quadraticCurveTo(X(0), midTop - (Ly - midTop) * 0.1, Rx, Ry);
     g.quadraticCurveTo(X(0), midBot + (midBot - Ry) * 0.9, Lx, Ly); g.fill();
@@ -654,7 +680,7 @@ export function makeHuman(preset, seed = 1) {
     const st = P.beard.style;
     const area = (nx, ny, nz) => {
       const ax = Math.abs(nx);
-      const mouthHole = (nx / 0.27) ** 2 + ((ny + 0.37) / 0.075) ** 2 < 1;
+      const mouthHole = (nx / 0.28) ** 2 + ((ny + 0.395) / 0.105) ** 2 < 1;
       if (st === 'goatee') return ((nx / 0.21) ** 2 + ((ny + 0.52) / 0.33) ** 2 < 1) && ((nx / 0.105) ** 2 + ((ny + 0.355) / 0.042) ** 2 > 1) && !(ny > -0.27 && ax < 0.05) && nz > 0.3;
       if (mouthHole || (nz < 0.05 && st !== 'trim') || nz < 0.0) return false;
       if (st === 'trim') {
@@ -697,6 +723,12 @@ export function makeHuman(preset, seed = 1) {
     M(kn, new THREE.SphereGeometry(0.062, 14, 10), pantsMat);
     M(kn, taper(0.066, 0.058, Lf + 0.02), pantsMat);
     const an = J(kn, [0, -Lf, 0]);
+    if (O.boots) {  // wellington boots (costume for one episode): glossy rubber shaft up the shin
+      const bootMat = new THREE.MeshPhysicalMaterial({ color: O.boots, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+      M(kn, new THREE.CylinderGeometry(0.074, 0.068, 0.3, 24, 1).translate(0, -Lf + 0.13, 0.004), bootMat);
+      M(kn, new THREE.TorusGeometry(0.073, 0.007, 8, 24).rotateX(Math.PI / 2).translate(0, -Lf + 0.28, 0.004), bootMat);
+      M(an, new THREE.SphereGeometry(1, 24, 14).scale(0.062, 0.055, 0.14).translate(0, -0.028, 0.045), bootMat);
+    } else
     M(an, new THREE.SphereGeometry(1, 24, 14).scale(0.052, 0.045, 0.13).translate(0, -0.03, 0.045), shoeMat);
     M(an, new THREE.BoxGeometry(0.1, 0.014, 0.255).translate(0, -0.062, 0.045), new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.9 }));
     return { hp, kn, an };
@@ -731,14 +763,14 @@ export function makeHuman(preset, seed = 1) {
         } else E.ball.rotation.set(0, 0, 0);
         const open = clamp(e.lid, 0, 1.4) * (1 - blink);
         E.up.rotation.x = lerp(1.35, -0.42 - 0.25 * (open - 1), clamp(open, 0, 1.4) / 1.0 > 1 ? 1 : clamp(open, 0, 1)) - (open > 1 ? (open - 1) * 0.6 : 0) + E.ball.rotation.x * 0.4;
-        E.lo.rotation.x = lerp(0.05, 0.42 - 0.3 * e.squint, clamp(1 - blink * 0.7, 0, 1)) + E.ball.rotation.x * 0.2;
+        E.lo.rotation.x = lerp(0.05, 0.42 - 0.3 * e.squint - 0.12 * (e.cheek || 0), clamp(1 - blink * 0.7, 0, 1)) + E.ball.rotation.x * 0.2;
       }
       for (const Bw of brows) {
         const s = Bw.side;
-        Bw.inner.position.set(0, 0.006 * e.raise, 0);
-        Bw.inner.rotation.z = -s * 0.28 * e.angle;
+        Bw.inner.position.set(0, 0.012 * (e.raise + 0.7 * (e.skew || 0) * s), 0);
+        Bw.inner.rotation.z = -s * 0.4 * e.angle;
       }
-      const key = [e.smile, e.open, e.wide, e.smirk].map((v) => v.toFixed(2)).join() + (talk).toFixed(2);
+      const key = [e.smile, e.open, e.wide, e.smirk, e.round || 0, e.teeth || 0, e.jaw || 0, e.cheek || 0].map((v) => v.toFixed(2)).join() + (talk).toFixed(2);
       if (key !== faceKey) { faceKey = key; drawFace(faceCanvas.getContext('2d'), 512, 512, e, P, talk); faceTexture.needsUpdate = true; }
       // arms: FK [forward, out, elbowBend, twist]
       for (const side of ['L', 'R']) {

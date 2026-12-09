@@ -56,6 +56,13 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Make it 3d animations with more detail." "Create characters in 3d too and mostly same as the real person we describe and use vibrant high detailed backgrounds."
   - Characters are stylised 3D people (`lib/human.js`) that look like who they play.
   - Worlds are vibrant and dense: golden or blue-hour light, saturated pastels, props everywhere, leafy trees, a gradient sky with clouds, and a colour grade with a soft vignette.
+- **From episode 9 (9 Dec 2026), the world is REALISTIC** (the creator: "Update visual quality of the world to realistic"):
+  - use `lib/real.js`: physically lit sky with image-based lighting, terrain with normal and roughness maps, instanced grass, rain and fog, PBR metal, rubber and glass;
+  - finish with AgX tone mapping, ambient occlusion (GTAO), depth of field, bloom only on truly hot things, film grain and a slight chromatic fringe;
+  - no saturated pastels or toy colours; muted, natural palettes lit by the scene's real light;
+  - the host keeps their look (a look test comes first for any change).
+- **Faces must react** (the creator: "fix characters facial reactions"): every line gets a clear expression from the Big-Brain set in `EXPR` (`smug`, `deadpan`, `excited`, `ohno`, `nervous`, `sheepish`, `proudChin`), with one-brow raises, an "O" mouth, a teeth grimace and cheek raises. Hold each 0.4 s or more and ease over 3–5 frames.
+- **No prop in hand by default** (the creator: "Dont hold the cup always"): the host holds the mug, or anything else, only when the script's line needs it, and puts it down after.
 - "There should not be any hard cuts... Whole video has the smooth flow and use camera movements as the transitions. And dynamic camera movements."
   - The video is one continuous camera.
   - A scene change happens inside a white flash or a dark dip (0.2–0.3 s) while the camera keeps moving, or inside a frame-filling object.

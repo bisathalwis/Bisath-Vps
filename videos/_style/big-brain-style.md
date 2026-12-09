@@ -13,7 +13,7 @@ The creator asked for this on 9 Dec 2026: *"analysis semi genius on youtube and 
 **What stays the same:**
 - the "What if?" lane;
 - the 3D look-alike host (**look unchanged**);
-- vibrant, high-detail 3D worlds;
+- high-detail 3D worlds, **realistic from episode 9** (the creator's request; see `lib/real.js`);
 - word-by-word captions;
 - the loop;
 - true facts;
@@ -48,7 +48,7 @@ The sources: vidIQ was out of credits, and YouTube/TikTok pages don't open in th
 Take the *ideas* (structure, rhythm, a character with a point of view); never the *expression*.
 - **Nothing from Semigenius:** no character design, no bulb-head, no catchphrase, no scripts.
 - **Nothing from Zack D. Films:** no scripts, no "This is what happens..." house phrasing used as a signature, no hyper-real look, no thumbnail style.
-- **Our look stays ours:** the stylised 3D host, vibrant pastel worlds, yellow and white captions, and navy, white and yellow branding.
+- **Our look stays ours:** the stylised 3D host, realistic worlds (from episode 9), yellow and white captions, and navy, white and yellow branding.
 
 ## 2. The beat sheet (40–50 s)
 
