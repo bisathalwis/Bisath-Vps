@@ -23,7 +23,7 @@ Netflix master plan v2 and the Jensen master plan are both done and waiting for 
 - **Voice:** the creator records it in ElevenLabs.
   - Give the copy-paste script in two versions, plain and Eleven v3-tagged.
   - Ask for the start to be the most energetic part.
-  - In episode 3 the opening line measured 5.5 dB of punch, under the 6.5 dB target, while n3 measured 6.9 dB. Push harder for an energetic opening this time: suggest `[excited]` / `[shouting]` tags and hitting the number word.
+  - In episode 3 the opening line measured 5.5 dB of punch, under the 6.5 dB target, while n3 measured 6.9 dB. Push harder for an energetic opening this time: suggest `<excited>` / `<shouting>` tags and hitting the number word.
 - **Stats:** ask the creator for stayed-to-watch and likes on the uploaded episodes, and record them in `videos/WHAT-IF.md`. Use them to choose which hooks to repeat.
 
 ## Known open points

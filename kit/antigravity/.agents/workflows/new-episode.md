@@ -29,7 +29,7 @@ description: Start a new "What if?" episode — topic ideas, then Stage 1 (scrip
      - The last line runs straight into `n0` (the loop).
    - "Voice-over: copy-paste for ElevenLabs" in two versions:
      - **plain:** numbers as words, "!" for punch, "?!" on the hook, "..." for beats;
-     - **Eleven v3 audio tags:** `[excited]`, `[gasps]`, `[whispers]`, `[laughs]`, `[dramatic pause]`, and so on, with the opening tagged the most excited.
+     - **Eleven v3 audio tags:** `<excited>`, `<gasps>`, `<whispers>`, `<laughs>`, `<dramatic pause>`, and so on, with the opening tagged the most excited.
    - "The numbers, worked out", with the arithmetic.
    - "Facts behind each claim", with the sources.
    - **Two alternative stories**, one line each.

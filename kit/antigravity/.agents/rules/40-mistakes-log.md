@@ -19,7 +19,7 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
    - Catch: search your code for `atempo`, `rubberband`, `resample` and `pitch` before you mix.
 4. **"Lack of reactions, emotions, and not energetic. The start is not energetic"** (hole through the Earth).
    - Cause: a calm delivery, and the opening line was no punchier than the rest.
-   - Fix: write the hook with "?!" and "!"; give the creator Eleven v3 tags (`[excited]`, `[gasps]`); measure with `energy.py`.
+   - Fix: write the hook with "?!" and "!"; give the creator Eleven v3 tags (`<excited>`, `<gasps>`); measure with `energy.py`.
    - Catch: the opening line must have the highest punch (≥ 6.5 dB) and pitch range (≥ 8 st). Report the numbers.
 5. **The voice was synthesised after the creator had said they'd provide it.**
    - Cause: the agent defaulted to TTS to "save time".

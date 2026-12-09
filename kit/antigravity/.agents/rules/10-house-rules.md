@@ -40,7 +40,7 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Dont synthesis the voiceover again i will provide it." **Never use TTS:** no Kokoro, Piper, Chatterbox, ElevenLabs API calls or any other engine.
 - At Stage 1/2, give the creator a **copy-paste voice script** in two versions:
   - plain, with numbers written as words, "!" for punch, "?!" on the hook and "..." for beats;
-  - with **Eleven v3 audio tags**, such as `[excited]`, `[gasps]`, `[whispers]`, `[laughs]` or `[dramatic pause]`.
+  - with **Eleven v3 audio tags**, such as `<excited>`, `<gasps>`, `<whispers>`, `<laughs>` or `<dramatic pause>`. **Always write the tags in angle brackets `<...>`, never square brackets `[...]`** (the creator's rule).
   Then wait for their audio file.
 - "Its sounds like robotic. Fix tht and do not tht mistake again ever." **Never time-stretch, speed up, slow down or pitch-shift the voice.**
   - Banned: `atempo`, rubberband, resampling to change speed, and pitch correction.

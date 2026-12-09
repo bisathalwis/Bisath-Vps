@@ -132,45 +132,45 @@ So I'm charging indoors. With a plug. Revolutionary.
 Still genius. So tomorrow...
 ```
 
-**Eleven v3 version (with audio tags):**
+**Eleven v3 version (with expression tags in `<>`):**
 ```
-[excited] [confident] I'm charging my phone with LIGHTNING. [smug] Genius.
+<excited> <confident> I'm charging my phone with LIGHTNING. <smug> Genius.
 
-[matter-of-fact] One bolt carries about a BILLION joules.
+<matter-of-fact> One bolt carries about a BILLION joules.
 
-[confident] My phone holds about fifty thousand.
+<confident> My phone holds about fifty thousand.
 
-[excited] That's eighteen thousand charges. FIFTY years of battery!
+<excited> That's eighteen thousand charges. FIFTY years of battery!
 
-[proudly] Safety first: rubber boots.
+<proudly> Safety first: rubber boots.
 
-[excited] Here it comes!
+<excited> Here it comes!
 
-[deadpan] Problem one: it's over in microseconds.
+<deadpan> Problem one: it's over in microseconds.
 
-[calm] My charger sips twenty watts.
+<calm> My charger sips twenty watts.
 
-[deadpan] Lightning shoves in up to a TRILLION.
+<deadpan> Lightning shoves in up to a TRILLION.
 
-[matter-of-fact] Problem two: most turns into heat, light and thunder.
+<matter-of-fact> Problem two: most turns into heat, light and thunder.
 
-[impressed] The air hits fifty THOUSAND degrees Fahrenheit.
+<impressed> The air hits fifty THOUSAND degrees Fahrenheit.
 
-[amazed] Five times hotter than the Sun's surface.
+<amazed> Five times hotter than the Sun's surface.
 
-[pause] [shocked] Battery: zero percent. [flatly] Phone: crispy.
+<pause> <shocked> Battery: zero percent. <flatly> Phone: crispy.
 
-[deadpan] Problem three: lightning doesn't take appointments.
+<deadpan> Problem three: lightning doesn't take appointments.
 
-[nervous] And rubber boots? Zero protection. [sheepish] Oops.
+<nervous> And rubber boots? Zero protection. <sheepish> Oops.
 
-[cheerful] Good news: lightning flashes FORTY times every second.
+<cheerful> Good news: lightning flashes FORTY times every second.
 
-[amazed] Over a BILLION flashes a year.
+<amazed> Over a BILLION flashes a year.
 
-[smug] So I'm charging indoors. With a plug. [proudly] Revolutionary.
+<smug> So I'm charging indoors. With a plug. <proudly> Revolutionary.
 
-[confident] Still genius. [mischievously] So tomorrow...
+<confident> Still genius. <mischievously> So tomorrow...
 ```
 
 **Tips:**

@@ -112,39 +112,39 @@ So my ants already exist.
 Still genius. So tomorrow...
 ```
 
-**Eleven v3 version (with audio tags):**
+**Eleven v3 version (with expression tags in `<>`):**
 ```
-[excited] [confident] I'm getting ANTS to carry me to WORK. [smug] Genius.
+<excited> <confident> I'm getting ANTS to carry me to WORK. <smug> Genius.
 
-[matter-of-fact] Some ants lift FIFTY times their weight.
+<matter-of-fact> Some ants lift FIFTY times their weight.
 
-[confident] One ant: three milligrams. Me: about seventy kilos.
+<confident> One ant: three milligrams. Me: about seventy kilos.
 
-[smug] Simple maths: half a MILLION ants. Easy.
+<smug> Simple maths: half a MILLION ants. Easy.
 
-[pause] [deadpan] Okay, two million. Not every ant's a weightlifter.
+<pause> <deadpan> Okay, two million. Not every ant's a weightlifter.
 
-[excited] Lift-off!
+<excited> Lift-off!
 
-[deadpan] Problem one: most ants pull different ways.
+<deadpan> Problem one: most ants pull different ways.
 
-[flatly] I'm not going to work. I'm spinning.
+<flatly> I'm not going to work. I'm spinning.
 
-[confident] Problem two: they don't read maps. They follow smells.
+<confident> Problem two: they don't read maps. They follow smells.
 
-[curious] And this smell trail goes... [slowly] to their nest.
+<curious> And this smell trail goes... <slowly> to their nest.
 
-[pause] [nervous] Wait. Ants carry food to the nest.
+<pause> <nervous> Wait. Ants carry food to the nest.
 
-[alarmed] I'm not the passenger. I'm the LUNCH.
+<alarmed> I'm not the passenger. I'm the LUNCH.
 
-[cheerful] Good news: TWENTY quadrillion ants live on Earth.
+<cheerful> Good news: TWENTY quadrillion ants live on Earth.
 
-[amazed] That's two and a half MILLION for every human.
+<amazed> That's two and a half MILLION for every human.
 
-[smug] So my ants already exist.
+<smug> So my ants already exist.
 
-[confident] Still genius. [mischievously] So tomorrow...
+<confident> Still genius. <mischievously> So tomorrow...
 ```
 
 **Tips:**

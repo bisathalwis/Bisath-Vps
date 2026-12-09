@@ -28,7 +28,7 @@ Earlier builds used 3D toy rigs for the people and animals (the cat and pigeon e
   - Animals: `drawPaw` draws a fat palm, four toes, small claws and an optional pad.
   - The character canvas is 640 px wide so reaching hands aren't clipped.
 - **VOICE-OVERS NOW COME FROM THE USER (standing rule, overrides the narrator recipe below):** "Dont synthesis the voiceover again i will provide it." Never generate narration (no Chatterbox, Kokoro or any other TTS) unless the user asks for it again.
-  - At Stage 2, give the user a copy-paste voice script: numbers written as words, "!" for punch, "?!" on the hook and "..." for beats, plus an optional version with Eleven v3 emotion tags. Then wait for their audio.
+  - At Stage 2, give the user a copy-paste voice script: numbers written as words, "!" for punch, "?!" on the hook and "..." for beats, plus an optional version with Eleven v3 emotion tags. **Write the tags in angle brackets, such as `<excited>` or `<deadpan>`, never square brackets** (the creator's rule). Then wait for their audio.
   - With their file, only:
     - split it into lines;
     - trim silences (gaps between lines 0.17 s, inner silences at most 0.35 s);
