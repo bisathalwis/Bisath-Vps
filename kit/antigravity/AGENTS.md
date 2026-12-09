@@ -19,7 +19,7 @@ They are always loaded. Treat them as your memory and keep them up to date.
 3. `.agents/rules/30-engine.md`: the files, the commands and the engine's gotchas.
 4. `.agents/rules/40-mistakes-log.md`: every mistake made so far, and how not to repeat it.
 5. `docs/STATUS.md`: where things stand right now.
-6. `videos/WHAT-IF.md`: the series format and the topic backlog.
+6. `videos/WHAT-IF.md`: the series format and the topic backlog. From episode 8, also read `videos/_style/big-brain-style.md`, the current story and motion style.
 7. `videos/earth-stops-spinning/`: `script.md`, `voice.md`, `camera-path.md`, `publish.md` and `build/`. These are the gold standard to copy.
 8. `docs/STYLE-GUIDE.md`, only for deep detail. It is older and mixes in past styles (2D puppets, synthetic voices). **Where it disagrees with the rule files, the rule files win.**
 

@@ -2,18 +2,21 @@
 
 Every new video is a "What if?" episode. The animation style stays the same as the balloon house: 3D characters, vibrant high-detail worlds, one smooth camera with no hard cuts, word-by-word captions and soft piano. The full rules are in `.claude/skills/flow-explainer-shorts/SKILL.md` under "Channel lane".
 
-## The formula (40–50 s)
+## The formula from episode 8: "Big-Brain What If?" (40–50 s)
+The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a confident, half-right "big brain" with a genius plan, speaking in the first person. Science proves you half right and very wrong. It's fast, but there are still no hard cuts.
 
 | Beat | What happens |
 |---|---|
-| 0.0 s | **The shocking answer, told to "you"**, said at full energy, with the title on frame 1 and the camera already moving |
-| ~5 s | **A curiosity question:** "So why hasn't anyone done it?" or "But here's the catch." |
-| 5–30 s | **Worked out with real numbers:** a new "wait, what?" number every 4–5 s, each with an on-screen tag |
-| ~70 % | **A true twist:** what really happened in real life |
-| end | **A loop line** back into the hook. A comment prompt (drawn in the render) asks what to try next |
+| 0–2 s | **Cold open, mid-action:** you state your plan with total confidence ("...Genius."), with the title on frame 1 and the camera already moving |
+| 2–6 s | **Your genius logic**, half true, in 2–3 quick visuals |
+| 6–36 s | **The consequence chain:** one cause and its visible effect per line, something new every 1–1.5 s, the science shown (x-ray, cross-section, slow-mo), 2–3 half-right beats |
+| 36–44 s | **A true twist** nobody expects, sourced |
+| 44–50 s | **Your catchphrase**, then the loop back into the plan. A comment prompt (drawn in the render) asks what to try next |
+
+*Episodes 1–7 used the older formula: the shocking answer told to "you" by a narrator, a curiosity question, real numbers every 4–5 s, a twist, and a loop line.*
 
 **Recurring pieces:** the mint-and-coral house and the same street, reused in every episode. **"You" is the creator's own 3D character from episode 4 on** (`PRESETS.host`, see `videos/host-character/`). Episodes 1–3 used a made-up homeowner in a blue tee.
-**Voice:** an energetic narrator. Flat takes are rejected automatically, and the opening line must be the punchiest.
+**Voice:** from episode 8, the creator's own voice, in the first person, as the confident host. Episodes 1–7 used an energetic narrator. Flat takes are rejected, and the opening line must be the punchiest.
 **Packaging:**
 - a house-style thumbnail;
 - a title starting "What If You…?" or "How Many…?";
@@ -31,6 +34,7 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 | 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Video ready (`men-disappear.mp4`, 47.2 s), waiting for your approval | — | — | — |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
+| 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Script written, waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -41,10 +45,9 @@ Every new video is a "What if?" episode. The animation style stays the same as t
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
-1. **How many ants would it take to carry you?**
-2. **What if you sneezed in space?**
-3. **What if everyone on Earth jumped at the same time?**
-4. **How many lightning bolts would it take to charge your phone for life?**
-5. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
+1. **What if you sneezed in space?**
+2. **What if everyone on Earth jumped at the same time?**
+3. **How many lightning bolts would it take to charge your phone for life?**
+4. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
 
 Viewer ideas from the pinned comments go to the top of this list.

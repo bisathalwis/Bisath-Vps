@@ -136,7 +136,28 @@ Use a different one at every scene change; pick the one the action motivates:
 
 Hide every scene seam inside the move: motion blur on whips, a solid/dark object filling frame on push-throughs, sky/ground filling frame on cranes. Match **velocity and direction** at every hand-off so motion never jerks.
 
-## Story formula (60–65s)
+## Big-Brain What If? (the format from episode 8; use this for every new episode)
+
+**Full guide:** `videos/_style/big-brain-style.md`. It covers the research, the beat sheet, the writing rules, the motion rules and the don't-copy list. It blends Semigenius' storytelling (a confident character, a ritual catchphrase) with Zack D. Films' storytelling and motion (the first-second "contract", one new visual per second, cause → effect, the science shown). It does **not** copy either channel's look.
+
+**The premise:** you (the host) have a "genius" plan. The world shows what physically happens. Science proves you half right and very wrong. A true twist, then the catchphrase loops back into the plan. It runs **40–50 s**, and your voice speaks **in the first person** as the character.
+
+| Time | Beat |
+|---|---|
+| 0–2 s | Cold open mid-action: you state the plan with total confidence, ending "...Genius." The title is on frame 1. |
+| 2–6 s | Your half-true "genius" logic, in 2–3 quick visuals. |
+| 6–36 s | The consequence chain: one cause and its visible effect per line; something new every 1–1.5 s; cross-sections, x-ray and slow-mo; 2–3 half-right beats. |
+| 36–44 s | The true twist (sourced). |
+| 44–50 s | The catchphrase, then the loop into frame 1. |
+
+**Motion: fast, but still no hard cuts.**
+- **Whip-pans:** join kind `whip`, a 6–8-frame blur smear.
+- **Snap zooms** with overshoot.
+- **Slow-mo:** the world clock separate from the voice clock (`SLOWMO` in `world.js`).
+- **Weighted motion:** anticipation and follow-through, squash-and-stretch, impact frames.
+- **Pace check:** the `BEATS` list plus `kit/antigravity/tools/pace_check.py` (no gap over 1.5 s).
+
+## Story formula (60–65s), the older format (episodes 1–7 and the "master plan" videos)
 
 | Time | Beat | Notes |
 |---|---|---|
@@ -187,6 +208,8 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - The hero is the viewer ("you"), so the hero looks at the camera on every "you". Captions and Storyteller E stay the same.
 
 ## Humour: "semi-genius" funny (the user's standing ask, from episode 7)
+
+**From episode 8, the host *is* the joke's engine:** a confident, half-right "big brain" who speaks in the first person (see Big-Brain What If? above). The science stays smart and the plan is the funny part. The host is never fully stupid, never mean, and never swears.
 
 Every episode must be funny in a clever way: the joke lands *because* the fact is true. Never silly for its own sake, and never mean.
 - **Script (Stage 1):**

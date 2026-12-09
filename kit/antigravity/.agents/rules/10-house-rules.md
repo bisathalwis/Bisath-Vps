@@ -19,6 +19,12 @@ Each rule has the creator's own words in quotes. They were said after something 
 - The look tests are in `videos/host-character/`. Never change the host's look without showing the creator a new look test first.
 - Episodes 1–3 keep the old made-up homeowner in the blue tee. Never re-render them.
 - The creator's reference photo never goes into the repo and never goes to any outside service.
+- **The persona, from episode 8:**
+  - **The creator's request:** "analysis semi genius... and zack d films... combined them to new style" and, when asked, chose the "Confident, half-right" host.
+  - **The character:** the host is a confident, half-right "big brain" with a genius plan in every episode.
+  - **Look and voice:** only the *personality* changed; the look is unchanged. The creator's voice speaks in the first person as the character.
+  - **Never:** fully stupid, mean, or swearing.
+  - **The full guide:** `videos/_style/big-brain-style.md`.
 
 ## 3. Staged approval
 - "Can we stage up the creation process so i can check and accept step by step. Like first the scripts, then the voice overs then story board, then the video?"
@@ -57,6 +63,15 @@ Each rule has the creator's own words in quotes. They were said after something 
   - Motion blur is on every frame.
   - Keys are eased; the camera never stops dead and never jerks.
   - Shake lands on impacts.
+- **From episode 8: "copy zack d films animation style without changing our visual style", but "Fast but no cuts".**
+  - Something changes on screen every 1–1.5 s (`BEATS` in `world.js`; `tools/pace_check.py` flags gaps over 1.5 s).
+  - **Speed without cuts:**
+    - whip-pans (join kind `whip`, a 6–8-frame blur smear, still not a hard cut);
+    - snap zooms with overshoot;
+    - slow-mo on the key moment (`SLOWMO`; the world clock is separate from the voice clock).
+  - **The science, shown:** x-ray and cross-section inside views.
+  - **Weighted motion:** anticipation and follow-through, squash-and-stretch, impact frames.
+  - **The look stays ours.** Never copy Zack D. Films' hyper-real look, or anything from Semigenius' design.
 - "We need more dynamic energetic camera movement and camera needs to capture everything important perfectly."
   - Every important object has a focus check (`fc(...)` in `world.js`) for its time window.
   - The checker must report 0 problem frames.
@@ -69,6 +84,13 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Why we can only see the sides of the character. Why there isnt a front view, back views?" Characters turn properly in 3D and face the camera on "you" lines.
 
 ## 6. Hooks and retention
+- **The beat sheet from episode 8 (40–50 s), "Big-Brain What If?":**
+  1. Cold open mid-action, with your confident plan ("...Genius.").
+  2. Your half-true logic.
+  3. The consequence chain: cause and visible effect, 2–3 half-right beats.
+  4. The true twist.
+  5. The catchphrase, then the loop.
+  - Lines are first person, present tense, 9 words or fewer. The full guide is in `videos/_style/big-brain-style.md`.
 - "Find strong hooks... they must be in full of curiosity like wht gonna happen next."
 - "We need more stay to watch rate and average view percentage."
 - Frame 1:
