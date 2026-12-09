@@ -47,7 +47,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 **Update (9 Dec 2026):**
 - *Every Man Disappeared* reached 6.9K views (about 6× episode 2), and 73.8 % stayed to watch, the best so far. Two episodes now hold over 70 %, so the frame-1 hook works.
 - Likes are still about 1 % of views (68), the same as episode 2. That's the weak spot. Fix it in the script, not with a card: a stronger last-5-second payoff, and a direct question in the ending.
-- The sequel did better than its parent topic deserved on views alone. Paired "what if" topics (part 1 and part 2) are worth repeating.
+- Add episode 4's numbers when it's up, to see whether paired topics (part 1 and part 2) pull each other up.
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
