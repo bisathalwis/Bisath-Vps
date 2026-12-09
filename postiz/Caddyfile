@@ -1,0 +1,8 @@
+# Caddy fetches and renews a Let's Encrypt certificate for this domain automatically.
+{$POSTIZ_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 1GB
+	}
+	reverse_proxy postiz:5000
+}
