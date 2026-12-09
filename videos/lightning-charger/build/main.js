@@ -6,7 +6,8 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { lerp, smooth, ramp, v3 } from './lib/core.js';
 import { buildWorld, JOINS } from './lib/world.js';
-// hidden joins: [{ t, kind: 'white' | 'dark' }] — the camera path is never smoothed across one
+import { makeFilmComposer } from './lib/real.js';
+// hidden joins: [{ t, kind: 'white' | 'dark' | 'whip' }] (whip: a directional blur smear, no flash) — the camera path is never smoothed across one
 const segOf = (t) => { let lo = 0, hi = 1e9; for (const j of JOINS) { if (t < j.t) { hi = Math.min(hi, j.t - 0.001); } else lo = Math.max(lo, j.t + 0.011); } return [lo, hi]; };
 
 const W = 1080, H = 1920, FPS = 30;
@@ -141,27 +142,13 @@ export async function setup() {
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 6000);
+  camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
   W0 = buildWorld(renderer, EVENTS, LINES);
-  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
-  composer = new EffectComposer(renderer, rt);
-  renderPass = new RenderPass(W0.scene, camera);
-  composer.addPass(renderPass);
-  bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.25, 0.4, 1.05);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-  // colour grade in display space: saturation, contrast, warm/cool gain (per world, from W0.grade)
-  grade = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, sat: { value: 1 }, con: { value: 1 }, gain: { value: new THREE.Vector3(1, 1, 1) } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float sat, con; uniform vec3 gain; varying vec2 vUv;
-      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb; float l = dot(x, vec3(0.299, 0.587, 0.114));
-        x = mix(vec3(l), x, sat); x = (x - 0.5) * con + 0.5; x *= gain; gl_FragColor = vec4(clamp(x, 0.0, 1.0), c.a); }`,
-  });
-  composer.addPass(grade);
+  // the realistic film finish (episode 9 on): AgX, GTAO, depth of field, bloom, grain / heat vision / glare
+  const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: !window.__fast, dof: true });
+  composer = F.comp; bloom = F.bloom; grade = F;
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;
   outCtx = out2d.getContext('2d');
@@ -204,10 +191,14 @@ function stage(t) {
 }
 
 function renderAt(t) {
-  stage(t);
+  const { info } = stage(t);
   renderer.toneMappingExposure = W0.exposure(t);
   [bloom.threshold, bloom.strength, bloom.radius] = typeof W0.bloom === 'function' ? W0.bloom(t) : W0.bloom;
-  if (W0.grade) { const G = W0.grade(t); grade.uniforms.sat.value = G.sat; grade.uniforms.con.value = G.con; grade.uniforms.gain.value.set(...G.gain); }
+  const P = W0.post ? W0.post(t) : {};
+  const U = grade.finish.uniforms;
+  U.uSeed.value = (t * 37.13) % 10; U.uTime.value = t;
+  U.uThermal.value = P.thermal || 0; U.uWarp.value = P.warp || 0; U.uGlare.value = P.glare || 0; U.uSat.value = P.sat ?? 1.0;
+  if (grade.bokeh) { grade.bokeh.uniforms.focus.value = info.focusDist || 4; grade.bokeh.uniforms.aperture.value = P.aperture ?? 0.0012; }
   composer.render();
 }
 
@@ -237,14 +228,29 @@ export function renderFrame(i) {
   g.fillStyle = vg; g.fillRect(0, 0, W, H);
   // hidden joins: a white flash or a dip through darkness, the camera keeps moving through it
   for (const j of JOINS) {
+    if (j.kind === 'whip') continue;
     const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.22), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.3)));
     if (a > 0.001 && Math.abs(t - j.t) < 0.5) { g.fillStyle = j.kind === 'dark' ? `rgba(6,5,4,${a})` : `rgba(255,252,240,${a})`; g.fillRect(0, 0, W, H); }
   }
+  // whip joins: a directional smear (the camera is already whipping on both sides; the jump hides in the blur)
+  for (const j of JOINS) {
+    if (j.kind !== 'whip') continue;
+    const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.12), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.14)));
+    if (a < 0.01 || Math.abs(t - j.t) > 0.5) continue;
+    const tmp = smearCanvas(); const tg = tmp.getContext('2d'); tg.globalAlpha = 1; tg.drawImage(out2d, 0, 0);
+    const n = 12, L = a * W * 0.34, dx = Math.cos(j.dir ?? 0), dy = Math.sin(j.dir ?? 0);
+    for (let k = 0; k < n; k++) { const o = (k / (n - 1) - 0.5) * L; g.globalAlpha = 1 / (k + 1); g.drawImage(tmp, o * dx, o * dy); }
+    g.globalAlpha = 1;
+    g.fillStyle = `rgba(255,255,255,${0.12 * a})`; g.fillRect(0, 0, W, H);
+  }
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
-  if (!window.__clean) { drawTitle(g, t); drawCaption(g, t); drawCta(g, t); }  // __clean: thumbnail stills without title or captions
+  if (!window.__clean) { if (W0.overlay) W0.overlay(g, t, W, H); drawTitle(g, t); drawCaption(g, t); drawCta(g, t); }  // __clean: thumbnail stills without title or captions
   return out2d.toDataURL('image/jpeg', 0.92);
 }
+
+let _smear = null;
+function smearCanvas() { if (!_smear) { _smear = document.createElement('canvas'); _smear.width = W; _smear.height = H; } return _smear; }
 
 // ---------------------------------------------------------------- verification
 const ray = new THREE.Raycaster();

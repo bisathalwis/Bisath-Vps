@@ -28,7 +28,7 @@ function parseFrames(spec) {
 }
 
 async function worker(port, frames, fn) {
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ timeout: 900000, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('[page]', m.text()); });
   page.on('pageerror', (e) => console.log('[pageerror]', e.message));
@@ -36,6 +36,7 @@ async function worker(port, frames, fn) {
   await page.waitForFunction(() => window.__ready === true);
   await page.evaluate(() => window.setup());
   if (process.env.CLEAN) await page.evaluate(() => { window.__clean = true; });
+  if (process.env.STILL) await page.evaluate(() => { window.__still = true; });  // storyboard stills: one sample per frame, no motion blur
   if (process.env.CAMMOD) await page.evaluate((src) => { window.__still = true; window.__camMod = eval(src); }, process.env.CAMMOD);
   for (const f of frames) await fn(page, f);
   await browser.close();

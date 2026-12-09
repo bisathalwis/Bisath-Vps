@@ -328,17 +328,27 @@ export function makeFilmComposer(renderer, scene, camera, W, H, { ao = true, dof
   let gtao = null, bokeh = null;
   if (ao) { gtao = new GTAOPass(scene, camera, W, H); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.9; gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1 }); comp.addPass(gtao); }
   if (dof) { bokeh = new BokehPass(scene, camera, { focus: 4, aperture: 0.0016, maxblur: 0.006 }); comp.addPass(bokeh); }
+  // soft sprites (smoke, sparks, glows) would print as solid squares in the depth-only renders of AO and DOF: hide them there
+  const skipFlagged = (pass) => { if (!pass) return; const r = pass.render.bind(pass); pass.render = (...a) => { const hid = []; scene.traverse((o) => { if (o.userData.noDepth && o.visible) { o.visible = false; hid.push(o); } }); r(...a); hid.forEach((o) => { o.visible = true; }); }; };
+  skipFlagged(gtao); skipFlagged(bokeh);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.45, 0.45, 1.6); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   const finish = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, uSeed: { value: 0 }, uGrain: { value: 0.045 }, uVig: { value: 0.32 }, uCA: { value: 0.0016 }, uSat: { value: 1.0 }, uTint: { value: new THREE.Vector3(0.98, 1.0, 1.04) } },
+    uniforms: { tDiffuse: { value: null }, uSeed: { value: 0 }, uGrain: { value: 0.045 }, uVig: { value: 0.32 }, uCA: { value: 0.0016 }, uSat: { value: 1.0 }, uTint: { value: new THREE.Vector3(0.98, 1.0, 1.04) }, uThermal: { value: 0 }, uWarp: { value: 0 }, uGlare: { value: 0 }, uTime: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float uSeed, uGrain, uVig, uCA, uSat; uniform vec3 uTint; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float uSeed, uGrain, uVig, uCA, uSat, uThermal, uWarp, uGlare, uTime; uniform vec3 uTint; varying vec2 vUv;
       float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + uSeed) * 43758.5453); }
+      vec3 thermal(float x){ x = clamp(x, 0.0, 1.0);   // black, violet, red, orange, yellow, white
+        vec3 a = mix(vec3(0.02,0.0,0.08), vec3(0.35,0.0,0.55), smoothstep(0.0,0.2,x)); a = mix(a, vec3(0.85,0.05,0.25), smoothstep(0.2,0.45,x));
+        a = mix(a, vec3(1.0,0.55,0.0), smoothstep(0.45,0.7,x)); a = mix(a, vec3(1.0,0.95,0.3), smoothstep(0.7,0.88,x)); return mix(a, vec3(1.0), smoothstep(0.88,1.0,x)); }
       void main(){
-        vec2 c = vUv - 0.5; float d = length(c * vec2(0.5625, 1.0));
-        vec3 col; col.r = texture2D(tDiffuse, vUv - c * uCA * 2.0).r; col.g = texture2D(tDiffuse, vUv).g; col.b = texture2D(tDiffuse, vUv + c * uCA * 2.0).b;
-        float l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, uSat);
+        vec2 uv = vUv + uWarp * vec2(sin(vUv.y * 90.0 + uTime * 23.0), cos(vUv.x * 70.0 + uTime * 19.0)) * 0.004;
+        vec2 c = uv - 0.5; float d = length(c * vec2(0.5625, 1.0));
+        vec3 col; col.r = texture2D(tDiffuse, uv - c * uCA * 2.0).r; col.g = texture2D(tDiffuse, uv).g; col.b = texture2D(tDiffuse, uv + c * uCA * 2.0).b;
+        float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+        col = mix(col, thermal(pow(l, 0.8) * 1.15), uThermal);
+        col += uGlare * vec3(0.85, 0.9, 1.0) * (0.6 + 0.4 * l);
+        l = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = mix(vec3(l), col, uSat);
         col *= uTint;
         col *= 1.0 - uVig * smoothstep(0.25, 0.75, d);
         float gr = rnd(vUv * 1000.0) - 0.5; col += gr * uGrain * (1.0 - l * 0.6);
