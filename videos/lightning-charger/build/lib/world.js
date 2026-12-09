@@ -326,8 +326,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
   for (let i = 0; i < 6; i++) host.update(0, { pos: v3(), yaw: 0 });
   host.root.updateMatrixWorld(true);
   const SOLE = -Math.min(lowestY(host.legs.L.kn), lowestY(host.legs.R.kn));   // how far the soles reach below the origin (m)
+  const HEADOFF = host.head.getWorldPosition(v3());   // head centre above the feet, measured at rest
   A.y += SOLE; B.y += SOLE;
-  const AIR = (t) => (t >= 11.45 && t < 11.85) || (t >= 14.1 && t < 14.35);   // the two hops: off the ground on purpose
+  const AIR = (t) => (t >= 11.45 && t < 11.85) || (t >= 14.1 && t < 14.35) || (t >= 33.34 && t < 33.62);   // the two hops: off the ground on purpose
   let poseT = null;
   const pose = (t, o) => { const n = poseT === null || Math.abs(t - poseT) > 0.2 ? 8 : 1; poseT = t; for (let i = 0; i < n; i++) { host.update(t, o); host.root.updateMatrixWorld(true); } host.root.visible = true; };
   const headW = () => host.head.getWorldPosition(v3());
@@ -351,7 +352,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   };
   const blendFK = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) { const x = a[s], y = b[s]; o[s] = { fk: x.fk.map((v, i) => lerp(v, y.fk[i], k)), grip: lerp(x.grip ?? 0.2, y.grip ?? 0.2, k), spread: lerp(x.spread || 0, y.spread || 0, k), point: lerp(x.point || 0, y.point || 0, k) }; } return o; };
   const fkAt = (list, t, f = 0.22) => { let o = FKP[list[0][1]]; for (let i = 1; i < list.length; i++) { if (t < list[i][0]) break; const k = smooth((t - list[i][0]) / f); o = blendFK(o, FKP[list[i][1]], k); } return o; };
-  const HILL_ARMS = [[3.75, 'rest'], [11.45, 'cheer'], [12.5, 'rest'], [14.7, 'pointUp'], [17.25, 'rest'], [33.34, 'ohno'], [34.3, 'rest'], [37.27, 'rest'], [39.83, 'shrug']];
+  const HILL_ARMS = [[3.75, 'rest'], [11.45, 'cheer'], [12.5, 'rest'], [14.7, 'pointUp'], [17.25, 'rest'], [37.27, 'rest'], [39.83, 'shrug']];
   const ROOM_ARMS = [[0, 'lap'], [46.0, 'present'], [47.55, 'lap']];
 
   function hostHill(t, ht) {
@@ -379,20 +380,30 @@ export function buildWorld(renderer, EVENTS, LINES) {
     let yaw = 0.22, nod = 0, turn = 0, tilt = 0, look = v3(3.2, 1.6, 5.8), hop = 0;
     hop += 0.09 * Math.max(0, Math.sin(clamp((ht - 11.45) / 0.36, 0, 1) * Math.PI));
     hop += 0.035 * Math.max(0, Math.sin(clamp((ht - 14.12) / 0.2, 0, 1) * Math.PI));
+    hop += 0.05 * Math.max(0, Math.sin(clamp((ht - 33.36) / 0.24, 0, 1) * Math.PI));   // startle jump on "crispy"
     if (ht >= 14.7 && ht < 17.25) { look = rodTip.clone(); nod = -0.32; turn = -0.25; }
     if (ht >= 13.0 && ht < 14.6) { nod = -0.14; tilt = 0.05; }
-    if (ht >= 33.34 && ht < 34.4) { look = PH.clone(); nod = 0.05; turn = -0.2; }
+    let lean = 0;
+    if (ht >= 33.34 && ht < 34.4) { const toCam = smooth(ramp(ht, 33.62, 33.8)); look = PH.clone().lerp(Bp(0.34, 1.6, 1.3), toCam); nod = lerp(0.05, -0.04, toCam); turn = lerp(-0.2, 0, toCam); lean = -0.12 * smooth(ramp(ht, 33.34, 33.5)) * (1 - smooth(ramp(ht, 34.1, 34.4))); }
     if (ht >= 37.27 && ht < 38.6) { look = B.clone(); nod = 0.35; }
     let arms = fkAt(HILL_ARMS, ht);
     const pos = B.clone().add(v3(0, hop, 0));
     host.root.position.copy(pos); host.root.rotation.y = yaw; host.root.updateMatrixWorld(true);
     if (ht >= 34.41 && ht < 37.27) {   // arms crossed, waiting
       arms = { L: { target: loc(pos, yaw, 0.12, 1.2, 0.2), pole: loc(pos, yaw, -0.55, 1.0, 0.1), grip: 0.6 }, R: { target: loc(pos, yaw, -0.12, 1.24, 0.22), pole: loc(pos, yaw, 0.55, 1.0, 0.1), grip: 0.6 } };
+    } else if (ht >= 33.34 && ht < 34.4) {   // the big reaction: hands fly up beside the cheeks, then drop
+      const up = smooth(ramp(ht, 33.34, 33.5)) * (1 - smooth(ramp(ht, 34.12, 34.4)));
+      const hp = loc(pos, yaw, 0, HEADOFF.y - 0.02, HEADOFF.z - 0.04);
+      const rest = fkAt(HILL_ARMS, ht);
+      if (up > 0.01) arms = {
+        L: { target: loc(pos, yaw, 0.26, 0.86, 0.06).lerp(loc(hp, yaw, 0.15, -0.06, 0.11), up), pole: loc(pos, yaw, 0.7, 0.9, -0.2), spread: 1, grip: 0.08 },
+        R: { target: loc(pos, yaw, -0.26, 0.86, 0.06).lerp(loc(hp, yaw, -0.15, -0.06, 0.11), up), pole: loc(pos, yaw, -0.7, 0.9, -0.2), spread: 1, grip: 0.08 } };
+      else arms = rest;
     } else if (ht >= 38.7 && ht < 39.83) {   // nervous fidget, hands together
       const w = Math.sin(ht * 14) * 0.012;
       arms = { L: { target: loc(pos, yaw, 0.035 + w, 1.02, 0.27), pole: loc(pos, yaw, -0.6, 0.9, 0), grip: 0.5 }, R: { target: loc(pos, yaw, -0.035 + w, 1.04, 0.28), pole: loc(pos, yaw, 0.6, 0.9, 0), grip: 0.5 } };
     }
-    pose(tt, { pos, yaw, expr: exprAt(EXL, ht), look, talk, nod, turn, tilt, arms });
+    pose(tt, { pos, yaw, expr: exprAt(EXL, ht), look, talk, nod, turn, tilt, lean, arms });
   }
   function hostRoom(t) {
     const pos = O.RM.clone().add(v3(0.35, 0, SOFA_Z + BACKF + 0.13));
@@ -465,8 +476,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [32.18, phCam(0.85, 0.08), PH.clone().add(v3(0, -0.11, 0)), 37, 0],
     [32.34, phCam(0.56, 0.04), PH.clone().add(v3(0, -0.07, 0)), 32, 0],
     [33.2, phCam(0.52, 0.04), PH.clone().add(v3(0, -0.07, 0)), 32, 0],
-    [33.4, Bp(0.36, 1.55, 1.45), Bp(0.0, 1.5, 0), 40, 0],
-    [34.3, Bp(0.33, 1.55, 1.35), Bp(0.0, 1.5, 0), 39, 0],
+    [33.4, Bp(0.46, 1.5, 1.85), Bp(0.0, 1.45, 0), 44, 0],
+    [33.58, Bp(0.33, 1.57, 1.22), Bp(0.0, 1.53, 0), 37, 0],
+    [34.3, Bp(0.31, 1.57, 1.12), Bp(0.0, 1.53, 0), 36, 0],
     [34.5, TLC.clone(), TLL.clone(), 52, 0],
     [37.15, TLC.clone().add(v3(-0.5, -0.1, -0.7)), TLL.clone(), 50, 0],
     [37.36, Bp(0.62, 0.32, 1.02), Bp(0.02, 0.19, 0.05), 36, 0],
@@ -745,7 +757,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [24.15, 26.4, 'MOST ENERGY NEVER REACHES THE GROUND', 'bad'],
     [27.04, 28.95, 'AIR ≈ 50,000 °F (≈ 28,000 °C)', 'fact'],
     [30.37, 31.22, "5× HOTTER THAN THE SUN'S SURFACE", 'bad'],
-    [32.24, 33.3, 'BATTERY: 0%', 'bad'],
+    [32.24, 33.12, 'BATTERY: 0%', 'bad'],
     [35.5, 37.2, 'WHERE & WHEN: UNPREDICTABLE', 'bad'],
     [38.7, 40.15, 'RUBBER SOLES: ZERO PROTECTION', 'bad', { sub: 'US NATIONAL WEATHER SERVICE' }],
     [41.92, 43.85, '≈ 40 FLASHES EVERY SECOND', 'ok', { check: true }],
