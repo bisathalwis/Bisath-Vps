@@ -45,9 +45,21 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
-1. **What if you sneezed in space?**
-2. **What if everyone on Earth jumped at the same time?**
-3. **How many lightning bolts would it take to charge your phone for life?**
-4. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
+Each idea below is pitched in the Big-Brain style: your genius plan, then the true twist. The facts were checked on 9 Dec 2026; each is re-checked at its script stage.
+1. **How many lightning bolts would it take to charge your phone for life?** "I'm charging my phone with lightning. Genius."
+   - Half right: one bolt holds roughly 1–5 billion joules, enough for tens of thousands of phone charges (our maths, using a phone battery of about 15 Wh).
+   - Very wrong: it's over in a split second, and most of it becomes heat, light and thunder.
+   - Twist: a bolt is about 5 times hotter than the surface of the Sun (NOAA).
+2. **What if you cooled your house by leaving the fridge open?** "Free air-con. Genius."
+   - Half right: the air in front of the door goes cold.
+   - Very wrong: the fridge dumps that heat out of its back, plus its motor's, so the kitchen gets warmer.
+   - Twist: an air-conditioner is basically a fridge with its hot side outside the window.
+3. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2. "I'm spooning my way to the other side of the planet. Genius."
+   - The deepest hole ever dug (12.26 km) took about 20 years; Earth is about 12,742 km across.
+   - Twist: from most land, the other side of the planet is ocean (only about 15 % of land has land opposite it).
+4. **What if you sneezed in space?** "I'm sneezing my way to the space station. Genius."
+   - Half right: every action has a reaction, but a sneeze gives you only a tiny push.
+   - Twist: spacewalkers can't wipe their nose, so they aim their sneezes. A foam block in the helmet doubles as a nose-scratcher.
+5. **What if everyone on Earth jumped at the same time?** Avoid copying any well-known "what if" book's take; only do it with our own angle.
 
 Viewer ideas from the pinned comments go to the top of this list.
