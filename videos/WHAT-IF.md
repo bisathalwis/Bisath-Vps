@@ -31,7 +31,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Uploaded | 1.2K | **72 %** | 12 (1.0 % of views) |
 | 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
 | 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
-| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Video ready (`men-disappear.mp4`, 47.2 s), waiting for your approval | — | — | — |
+| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Uploaded | 6.9K | **73.8 %** | 68 (1.0 % of views) |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
 | 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Video ready (`ant-taxi.mp4`, 40.9 s), waiting for your approval | — | — | — |
@@ -43,6 +43,11 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - *Fell Through the Earth* held 72 % of viewers past the swipe ("Viewed vs swiped away"). That's a strong hook: the shocking answer on frame 1 works, so keep it.
 - Likes are low at about 1 % of views, against roughly 2–4 % for healthy Shorts. The ending asks for a comment but never for a like. Next step: make the payoff land harder in the last 5 s, and test a spoken "Which one would you try? 👇" over the loop line. Don't add a "like and subscribe" card; it hurts the loop.
 - 1.2K views is one data point. Compare after episodes 3 and 4 are up.
+
+**Update (9 Dec 2026):**
+- *Every Man Disappeared* reached 6.9K views (about 6× episode 2), and 73.8 % stayed to watch, the best so far. Two episodes now hold over 70 %, so the frame-1 hook works.
+- Likes are still about 1 % of views (68), the same as episode 2. That's the weak spot. Fix it in the script, not with a card: a stronger last-5-second payoff, and a direct question in the ending.
+- The sequel did better than its parent topic deserved on views alone. Paired "what if" topics (part 1 and part 2) are worth repeating.
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
