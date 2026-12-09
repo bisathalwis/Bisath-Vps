@@ -1,21 +1,23 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Charged Your Phone With Lightning?" (49.99 s, loops).
+"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "How Many Ants Would It Take to Carry You?" (40.93 s, loops).
 
-The ending (the whip back to the hill and the push into frame 1; loop time c = -1.39 .. 0) and the hook (the plug clicks,
-"Genius."; c = 0 .. 3.66) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (you lie back down, the whip into frame 1; loop time c = -0.48 .. 0) and the hook ("I'm getting ants to carry me to
+work. Genius."; c = 0 .. 3.7) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme (new for this episode): a confident, cheeky F - Am - Bb - C at 104 BPM on a soft felt piano, with rain and
-thunder under every hill scene. A colour per world:
-- the hill: pedalled arpeggio and rain;
-- the slow-mo: a rising swell;
-- frozen time: near silence and a faint ring;
-- the charger lab: tiptoe staccato, then a roaring hose;
-- the replay: a low pad;
-- the Sun: a rising run;
-- crispy: falling notes;
-- the time-lapse: a fast clock;
+Our own theme (new for this episode): a cheeky tiptoe march, G - Em - C - D at 112 BPM on a soft felt piano.
+A colour per world:
+- the street: the pedalled theme, birds far away, the ant carpet rustling;
+- ant size: high tiptoe staccato and tiny footsteps;
+- the scales: the theme, a counter that rolls;
+- the weightlifter: low staccato and a strain;
+- lift-off (slow-mo): a rising swell and a big hopeful chord;
+- the tug of war: a dizzy staccato and a whoosh for every spin;
+- smell vision: a low pad and a faint shimmer;
+- the nest: a dark, earthy pad;
+- the march: the theme as a march, with soft kicks;
 - the planet: a soft music box;
-- the living room: the theme, warm, with rain on the window.
+- the flooded street: the theme with a big swarm rustle;
+- outside the anthill: the theme, warm and smug.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz, and chimes sit an octave lower.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -37,8 +39,8 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(66)
 t = np.arange(N) / SR
-ST, H2, SU, H3, PL, RM, LP = 18.08, 23.12, 29.05, 31.3, 40.65, 43.9, 48.6   # joins, mirror lib/world.js J
-J1 = 3.66   # the first whip: the end of the loop cue
+M1, W1, M2, L1, WT, X1, X2, PL, CR, SI, LP = 3.7, 7.4, 12.75, 15.4, 27.5, 28.0, 29.7, 32.15, 34.55, 37.05, 40.45   # joins, mirror lib/world.js J
+J1 = M1   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
 # ----------------------------------------------------------------- helpers
@@ -182,20 +184,20 @@ def S(*xs):
 
 
 # ----------------------------------------------------------------- music: our own cheeky theme on a soft piano
-BPM = 104
+BPM = 112
 B = 60 / BPM
-CH = [[53, 57, 60, 65], [52, 57, 60, 64], [53, 58, 62, 65], [52, 55, 60, 64]]   # F, Am, Bb, C
-ROOT = [41, 45, 46, 48]
-MOTIF = [77, None, None, 76, 72, None, 74, None, 72, None, 69, None, 72, None, None, None]  # 16 eighths: a cocky little turn
+CH = [[55, 59, 62, 67], [52, 55, 59, 64], [52, 55, 60, 64], [54, 57, 62, 66]]   # G, Em, C, D
+ROOT = [43, 40, 48, 50]
+MOTIF = [74, None, 71, None, 74, 76, 74, None, 71, None, 67, None, 69, None, None, None]  # 16 eighths: a tiptoe march
 _PIANO = {}
-FM = [41, 53, 60, 65, 69]
+GM = [43, 55, 59, 62, 67]
+EMm = [40, 52, 55, 59, 64]
+CMj = [48, 55, 60, 64, 67]
+DM = [50, 57, 62, 66, 69]
 AMm = [45, 57, 60, 64, 69]
-BBM = [46, 58, 62, 65, 70]
-CM = [48, 55, 60, 64, 67]
-DMm = [38, 50, 57, 62, 65]
-GMm = [43, 55, 58, 62, 67]
-FLOW = [29, 41, 48, 53, 57]
-DLOWm = [26, 38, 45, 50, 53]
+BMm = [47, 54, 59, 62, 66]
+GLOW = [31, 43, 50, 55, 59]
+ELOWm = [28, 40, 47, 52, 55]
 def piano(m, dur=1.4, vel=0.6):
     """a soft felt piano note: a few slightly inharmonic partials, two detuned strings, quick hammer,
     high partials die fast; soft velocity has almost no highs."""
@@ -451,24 +453,25 @@ def puff(at, buf, d=0.6, g=0.08):
     place(buf, noiseband(d, 250, 1800, 0.05, d * 0.7), at, g)
 
 
-# ================================================================= sound helpers for the storm
-def thunder(at, buf, d=2.5, g=0.2, near=False):
-    """a rolling rumble (far), or a crack and a boom (near); all below 5 kHz"""
+
+# ================================================================= sound helpers for the ants
+def rustle(d, g=1.0, density=1.0, seed=3):
+    """a swarm of tiny feet: grainy high noise in little bursts (kept between 1.4 and 4.4 kHz)"""
+    q = np.random.default_rng(seed)
     n = int(d * SR)
-    x = fft_filter(rng.normal(0, 1, n), lo=28, hi=900 if near else 260)
-    am = fft_filter(rng.normal(0, 1, n), hi=7)
-    am = 0.45 + 0.55 * np.abs(am) / max(1e-9, np.abs(am).max())
-    e = env(n, 0.015 if near else 0.25, d * 0.6) * np.exp(-np.linspace(0, 2.4, n))
-    y = x * am * e
-    y /= max(1e-9, np.abs(y).max())
-    if near:
-        y = S(y, noiseband(0.2, 600, 4200, 0.001, 0.17) * 0.7, thump(48, 60, 7) * 0.9)
-    place(buf, y, at, g)
+    x = fft_filter(q.normal(0, 1, n), lo=1400, hi=4400)
+    am = np.abs(fft_filter(q.normal(0, 1, n), hi=38 * density))
+    am = (am / max(1e-9, am.max())) ** 1.6
+    return x * am * g / max(1e-9, np.abs(x * am).max())
 
 
-def click(at, buf, g=0.08):
-    """the plug seats: a small, dry click"""
-    place(buf, S(tick(2400, 0.015) * 0.8, thump(220, 90, 60) * 0.5), at, g)
+def patter(t0, t1, buf, g=0.02, rate=14, seed=5):
+    """single ant footsteps: tiny soft ticks at an uneven rate"""
+    q = np.random.default_rng(seed)
+    at = t0
+    while at < t1:
+        place(buf, tick(2400 if q.uniform() < 0.5 else 1900, 0.012), at, g * q.uniform(0.5, 1.0))
+        at += q.exponential(1 / rate)
 
 
 def tagpop(at, buf, m=79, g=0.05):
@@ -476,185 +479,178 @@ def tagpop(at, buf, m=79, g=0.05):
     place(buf, S(blip(m, 0.06), thump(240, 80, 40) * 0.25), at, g)
 
 
+def boing(at, buf, g=0.05, up=True):
+    """a soft rising (or falling) slide on a sine: the scale needle, a wobble"""
+    d = 0.35
+    f = np.geomspace(220, 520, int(d * SR)) if up else np.geomspace(520, 200, int(d * SR))
+    place(buf, tone(f, d, "sine") * env(int(d * SR), 0.01, 0.2), at, g)
+
+
+def whip(at, buf, g=0.24):
+    place(buf, whoosh(0.5, 0.55, 300, 2600), at - 0.3, g)
+
+
 # ================================================================= the story (video time J1 .. LP)
 music = np.zeros(N)
 sfx = np.zeros(N)
-hum = fft_filter(rng.normal(0, 1, N), lo=90, hi=500)
-hum /= np.abs(hum).max()
-rainN = fft_filter(rng.normal(0, 1, N), lo=500, hi=4200)   # an FFT filter is circular, so the rain is seamless at the loop
-rainN /= np.abs(rainN).max()
-hoseN = fft_filter(rng.normal(0, 1, N), lo=70, hi=1600)
-hoseN /= np.abs(hoseN).max()
+swarm = rustle(DUR, 1.0, 1.0, 11)          # one long swarm bed (an FFT filter is circular: seamless at the loop)
 
-# ---- H. the hill: the bolt and the joules, the phone's x-ray, the sum, the boots
-music += groove(J1 + 0.05, 14.6, "piano", 0.85, drums=True, mel=True, step=0.5, k0=16) * win(J1, 14.65, 0.1)
-place(sfx, whoosh(0.5, 0.5, 300, 2600), J1 - 0.3, 0.24)                             # whip up to the cloud
-place(music, chord(FM + [77], 1.4, 0.58), 3.66, 0.28)                                # one bolt
-for c in [3.95, 4.5, 5.06, 5.7]:
-    zap(c, sfx, 0.035)                                                               # the far bolt restrikes
-thunder(4.2, sfx, 3.2, 0.13)
-tagpop(5.06, sfx, 79)                                                                # 1 BOLT = 1,000,000,000 J
-place(sfx, whoosh(0.35, 0.45, 400, 3000), 6.3, 0.18)                                 # snap down into the phone
-place(music, chord(AMm + [76], 1.4, 0.56), 6.46, 0.28)                               # my phone holds...
-place(sfx, hum[: int(1.6 * SR)] * env(int(1.6 * SR), 0.1, 0.5), 6.5, 0.03)            # the x-ray hum
-tagpop(7.62, sfx, 76)                                                                # PHONE = 50,000 J
-place(music, chord(BBM + [74], 1.4, 0.56), 8.83, 0.28)                               # that's...
-place(sfx, tick(2000, 0.02), 9.6, 0.05)                                              # the divide line
-for i in range(18):
-    place(sfx, tick(2400 if i % 2 else 1700, 0.015), 10.41 + i * 0.055, 0.025)       # the counter rolls
-place(music, chord(CM + [72, 76], 1.6, 0.62), 11.45, 0.34)                           # FIFTY YEARS!
-run([72, 76, 79, 84], 11.45, 0.07, 0.5, 0.14, music)
-place(sfx, ding(81, 0.8, 1.0), 11.47, 0.07)
-place(sfx, thump(110, 40, 26), 11.82, 0.08)                                          # you land from the hop
-place(sfx, whoosh(0.45, 0.5, 250, 2000), 12.85, 0.2)                                 # whip down to the boots
-place(music, chord(FM + [72], 1.4, 0.56), 13.04, 0.26)                               # safety first
-tagpop(13.6, sfx, 79)                                                                # MY SAFETY GEAR
-place(sfx, S(thump(130, 50, 30), noiseband(0.05, 300, 1200, 0.002, 0.04) * 0.3), 14.15, 0.1)   # rubber heel tap
-place(sfx, thump(120, 40, 30), 14.33, 0.05)
+# ---- M1. ant size: one ant lifts a leaf; the jeweller's scale
+whip(M1, sfx)
+music += groove(M1 + 0.05, W1 - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=0, transpose=12) * win(M1, W1, 0.08)
+patter(3.8, 7.3, sfx, 0.022, 9, 7)                                                   # tiny footsteps on the concrete
+place(sfx, noiseband(0.4, 300, 1500, 0.1, 0.25), 4.41, 0.05)                         # the leaf lifts (a papery swish)
+place(music, chord(GM + [74, 79], 1.6, 0.6), 4.72, 0.3)                              # 50 times!
+tagpop(4.72, sfx, 79)                                                                # UP TO 50x
+place(sfx, whoosh(0.35, 0.45, 400, 3000), 6.1, 0.15)                                 # over to the jeweller's scale
+for i in range(3):
+    place(sfx, tick(2000, 0.015), 6.45 + i * 0.09, 0.03)                             # the display flickers
+place(sfx, blip(84, 0.07), 6.73, 0.05)                                               # 0.003 g
+tagpop(6.75, sfx, 76)                                                                # 1 ANT = 3 mg
+place(music, chord(EMm + [71], 1.2, 0.5), 6.73, 0.24)
 
-# ---- slow-mo: the leader steps down; contact; frozen time
-music += swell(14.7, 15.36, [41, 53, 60, 65, 69], 0.05)
-place(sfx, rumble(0.7, 30, 160) * env(int(0.7 * SR), 0.5, 0.1), 14.68, 0.08)
-for c in [14.82, 15.0, 15.14, 15.26]:
-    place(sfx, noiseband(0.09, 500, 2600, 0.003, 0.08), c, 0.04)                     # the leader crackles, slowed
-thunder(15.36, sfx, 1.2, 0.34, near=True)                                            # CONTACT
-place(music, chord(FLOW + [60, 65, 69], 2.2, 0.7), 15.36, 0.42)
-place(sfx, (np.sin(2 * np.pi * 1050 * np.arange(int(1.8 * SR)) / SR) * env(int(1.8 * SR), 0.3, 0.6)), 15.45, 0.006)   # frozen: a faint ring
-for i in range(6):
-    place(sfx, tick(2400, 0.015), 16.6 + i * 0.1, 0.03)                              # the stopwatch
-tagpop(17.02, sfx, 76)                                                               # tens of microseconds
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 17.12, 0.16)                                # snap back to full speed
-thunder(17.3, sfx, 2.2, 0.2)                                                         # the thunder finally arrives
-place(music, chord(DMm + [69], 1.6, 0.56), 17.3, 0.28)                               # microseconds (deadpan)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), ST - 0.3, 0.26)                             # whip into the charger lab
-
-# ---- ST. the charger lab: a trickle vs a fire hose
-music += groove(ST + 0.05, 20.2, "stacc", 0.8, drums=False, mel=False, step=1.0, k0=0) * win(ST, 20.25, 0.08)
-place(music, chord(FM + [72], 1.3, 0.54), 18.17, 0.26)                               # my charger sips
-q = np.random.default_rng(21)
+# ---- W1. the bathroom scale and the sum
+whip(W1, sfx)
+music += groove(W1 + 0.05, M2 - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(W1, M2, 0.1)
+place(sfx, S(thump(90, 40, 20), noiseband(0.05, 200, 900, 0.002, 0.04) * 0.3), 7.6, 0.1)   # you step on
+boing(7.75, sfx, 0.04)                                                               # the needle swings
+place(sfx, blip(79, 0.07), 8.14, 0.04)                                               # 70.0 kg
+tagpop(8.3, sfx, 76)                                                                 # ME = 70 kg
+place(music, chord(CMj + [72], 1.4, 0.56), 8.14, 0.28)
+place(sfx, tick(2000, 0.02), 9.6, 0.05)                                              # the sum card
+place(sfx, tick(1800, 0.02), 9.9, 0.04)
 for i in range(16):
-    bubble(18.81 + i * 0.085 + q.uniform(0, 0.03), sfx, 0.012)                      # the trickle of dots
-tagpop(19.19, sfx, 76)                                                               # 20 W
-place(sfx, blip(84, 0.06), 19.73, 0.04)                                              # +1 %
-place(sfx, whoosh(0.45, 0.5, 250, 2200), 20.0, 0.24)                                 # whip right to the hose
-place(music, chord(FLOW + [60, 65], 1.8, 0.66), 20.31, 0.38)                         # lightning shoves in
-sfx += hoseN * 0.1 * win(20.75, 22.95, 0.15) * np.clip((t - 20.6) / 0.5, 0, 1)        # the torrent roars
-clank(21.49, sfx, 0.08)                                                              # the phone shakes
-for i in range(4):
-    zap(22.0 + i * 0.09, sfx, 0.04)                                                  # sparks
-tagpop(22.43, sfx, 81)                                                               # up to a trillion W
-place(music, chord(CM + [76], 1.4, 0.58), 22.43, 0.3)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), H2 - 0.3, 0.26)                             # whip to the frozen replay
+    place(sfx, tick(2400 if i % 2 else 1700, 0.015), 10.2 + i * 0.055, 0.025)        # the counter rolls
+place(music, chord(DM + [74, 78], 1.4, 0.6), 10.77, 0.3)                             # half a million
+place(music, chord(GM + [71, 74, 79], 1.8, 0.62), 11.72, 0.34)                       # Easy.
+place(sfx, ding(79, 0.8, 1.0), 11.74, 0.06)
 
-# ---- H2. the frozen replay: heat, light, thunder; heat vision
-music += pad(H2 + 0.05, SU - 0.05, 0.9, transpose=-12) * win(H2, SU, 0.3)
-place(music, chord(DMm + [65], 1.6, 0.54), 23.16, 0.26)                              # problem two
-tagpop(24.15, sfx, 76)                                                               # most energy never reaches the ground
-music += swell(24.6, 25.1, [53, 60, 65, 69], 0.03)                                   # heat shimmer
-place(sfx, sparkle(0.5, 84), 25.56, 0.06)                                            # light: the glare
-thunder(26.03, sfx, 2.0, 0.3, near=True)                                             # thunder: the shock rings
-place(music, chord(FLOW + [60], 1.6, 0.6), 26.03, 0.3)
-place(sfx, tone(np.linspace(70, 150, 30), 2.4) * env(int(2.4 * SR), 0.3, 0.6), 26.5, 0.04)   # heat vision hum
-place(music, chord(AMm + [76], 1.4, 0.58), 27.04, 0.3)                               # 50,000 F
-tagpop(27.04, sfx, 79)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), SU - 0.3, 0.26)                             # whip up to the Sun
+# ---- M2. the weightlifter
+place(music, piano(64, 0.6, 0.45), 12.21, 0.16)                                      # okay...
+whip(M2, sfx)
+music += groove(M2 + 0.05, L1 - 0.05, "stacc", 0.7, drums=False, mel=False, step=1.0, k0=8, transpose=-12) * win(M2, L1, 0.08)
+place(music, chord(EMm + [67], 1.4, 0.56), 13.0, 0.28)                               # two million
+tagpop(13.24, sfx, 72)                                                               # AT 10x
+music += swell(13.6, 14.8, [40, 47, 52, 55], 0.035)                                  # the strain
+place(sfx, tone(np.geomspace(140, 90, int(1.1 * SR)), 1.1) * env(int(1.1 * SR), 0.2, 0.3), 13.7, 0.02)   # a groaning bar
+place(sfx, S(thump(60, 30, 12), noiseband(0.08, 400, 2000, 0.002, 0.07) * 0.4), 14.95, 0.12)     # the wobble
+boing(14.85, sfx, 0.04, up=False)
 
-# ---- SU. the Sun: the bar shoots 5x
-run([65, 69, 72, 77, 81], 29.1, 0.08, 0.5, 0.15, music)
-place(sfx, tone(np.linspace(300, 1300, 30), 0.9) * env(int(0.9 * SR), 0.05, 0.3), 29.39, 0.03)   # the bar shoots up
-place(music, chord(BBM + [74, 77], 1.6, 0.6), 29.39, 0.32)
-tagpop(30.37, sfx, 81)                                                               # 5x hotter
-place(music, chord(CM + [76, 79], 1.4, 0.6), 30.37, 0.3)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), H3 - 0.3, 0.26)                             # whip down to the crispy phone
+# ---- L1. lift-off (slow-mo), the tug of war, the spinning, the phone
+whip(L1, sfx)
+music += swell(15.42, 15.58, [43, 55, 62, 67], 0.05)
+place(music, chord(GLOW + [62, 67, 71, 74], 2.6, 0.7), 15.58, 0.42)                  # LIFT-OFF!
+place(sfx, rustle(0.9, 1.0, 0.5, 21) * env(int(0.9 * SR), 0.05, 0.5), 15.55, 0.05)  # every ant heaves (slowed)
+place(sfx, thump(55, 30, 9), 15.6, 0.12)
+tagpop(15.9, sfx, 81)                                                                # +1 cm
+place(sfx, thump(110, 40, 30), 16.55, 0.06)                                          # ...and down again
+place(music, piano(67, 0.5, 0.45), 16.45, 0.16)                                      # a deflated note
+place(music, piano(62, 0.9, 0.4), 16.62, 0.16)
+music += groove(16.9, 20.5, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=16) * win(16.9, 20.5, 0.08)
+place(music, chord(AMm + [72], 1.4, 0.54), 16.95, 0.26)                              # problem one
+tagpop(17.25, sfx, 72)                                                               # TUG OF WAR
+for i, c in enumerate([18.0, 18.5, 19.0, 19.5, 20.0]):
+    place(sfx, whoosh(0.45, 0.5, 250 + 40 * i, 1500 + 150 * i), c, 0.11)             # a whoosh for every spin
+    place(sfx, blip(76 + i, 0.05), c + 0.2, 0.025)                                   # SPINS: n
+run([79, 76, 72, 69, 67, 64], 20.01, 0.06, 0.45, 0.13, music)                        # spinning (dizzy)
+place(sfx, whoosh(0.3, 0.45, 400, 3000), 20.4, 0.14)                                 # snap to the phone
+place(music, chord(DM + [69], 1.2, 0.5), 20.57, 0.24)                                # problem two
+place(sfx, blip(84, 0.05), 20.95, 0.03)                                              # the phone lights
+place(sfx, blip(79, 0.05), 21.5, 0.025)                                              # the map pin drops
 
-# ---- H3. crispy; oh no
-hiss(31.35, sfx, 2.0, 0.03, 700, 3000)                                               # the phone smoulders
-place(music, chord(DMm, 1.6, 0.5), 31.34, 0.24)                                      # battery...
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 32.1, 0.15)                                 # snap to the 0 %
-for i, m in enumerate([72, 69, 65, 60]):
-    place(music, piano(m, 0.9, 0.5), 32.24 + i * 0.13, 0.2)                          # zero percent (deflating)
-puff(32.9, sfx, 0.7, 0.09)                                                           # smoke puff
-place(music, chord(DLOWm + [57, 62], 1.8, 0.64), 33.34, 0.36)                        # crispy!
-place(sfx, thump(90, 50, 18), 33.34, 0.1)
-place(sfx, thump(120, 40, 28), 33.6, 0.07)                                           # you land from the startle hop
-for c in [33.96, 34.08, 34.22]:
-    crack(c, sfx, 0.05)                                                              # embers pop
+# ---- smell vision: the trail to the nest
+music += pad(22.5, 26.4, 0.9, transpose=-12) * win(22.5, 26.5, 0.3)
+place(sfx, tone(np.linspace(60, 120, 40), 1.0) * env(int(1.0 * SR), 0.2, 0.5), 22.54, 0.035)   # smell vision switches on
+place(sfx, sparkle(0.6, 84), 22.91, 0.05)                                            # smells
+tagpop(22.95, sfx, 79)                                                               # ANTS FOLLOW SCENT TRAILS
+music += groove(23.4, 26.0, "music_box", 0.75, drums=False, mel=True, step=1.0, k0=0) * win(23.4, 26.05, 0.15)
+place(sfx, whoosh(1.4, 0.5, 300, 1400), 24.0, 0.09)                                  # gliding along the trail
+place(music, chord(CMj + [72, 76], 1.8, 0.6), 26.14, 0.32)                           # ...to their nest
+tagpop(26.16, sfx, 76)                                                               # THEIR NEST
 
-# ---- the time-lapse: a fast clock, bolts everywhere but your rod
-place(sfx, whoosh(0.4, 0.5, 300, 2400), 34.3, 0.18)
-clock(34.45, 37.2, sfx, 0.02, 0.09)
-music += groove(34.45, 37.2, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(34.45, 37.25, 0.08)
-for c in [34.9, 35.5, 36.1, 36.7]:
-    zap(c, sfx, 0.03)
-    thunder(c + 0.12, sfx, 1.1, 0.1)
-tagpop(35.5, sfx, 76)                                                                # unpredictable
+# ---- WT. wait; the nest cross-section
+place(sfx, whoosh(0.3, 0.45, 400, 3000), WT - 0.2, 0.18)
+place(music, chord(BMm, 1.0, 0.5), 27.57, 0.26)                                      # Wait.
+place(sfx, thump(80, 30, 20), 27.57, 0.08)
+whip(X1, sfx)
+music += pad(X1 + 0.05, X2 - 0.05, 0.9, transpose=-24) * win(X1, X2, 0.1)
+place(sfx, rumble(1.6, 30, 140) * env(int(1.6 * SR), 0.2, 0.5), X1, 0.05)           # underground
+place(music, chord(ELOWm + [59, 64], 1.6, 0.6), 28.51, 0.3)                          # food
+tagpop(28.53, sfx, 76)                                                               # ANTS CARRY FOOD HOME
+patter(28.2, 29.6, sfx, 0.018, 10, 9)
 
-# ---- the boots: zero protection; oops
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 37.15, 0.16)                                # snap to the boots
-place(music, chord(GMm + [70], 1.4, 0.54), 37.29, 0.26)                              # and rubber boots?
-place(sfx, hum[: int(1.2 * SR)] * env(int(1.2 * SR), 0.1, 0.4), 38.0, 0.03)           # x-ray boots
-place(sfx, S(thump(70, 40, 14) * 0.6), 38.7, 0.14)                                   # ZERO PROTECTION
-tagpop(38.7, sfx, 72)
-place(music, chord(DLOWm + [57], 1.6, 0.58), 38.7, 0.3)
-place(music, piano(76, 0.7, 0.5), 39.83, 0.2)                                        # oops (two sheepish notes)
-place(music, piano(72, 1.0, 0.45), 40.0, 0.2)
-music += swell(40.22, 40.65, [53, 60, 65, 69, 72], 0.04)                             # up and away
+# ---- X2. the march; the lunch
+whip(X2, sfx)
+music += groove(X2 + 0.05, 30.95, "stacc", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(X2, 30.95, 0.06)
+place(music, chord(GM + [74], 1.2, 0.54), 30.36, 0.26)                               # passenger
+place(sfx, whoosh(0.3, 0.45, 400, 3000), 30.8, 0.16)                                 # snap to your face
+for i, m in enumerate([74, 71, 67, 62]):
+    place(music, piano(m, 0.8, 0.5), 30.97 + i * 0.07, 0.2)                          # oh no (falling)
+place(sfx, thump(85, 45, 16), 30.97, 0.1)
+place(music, chord(ELOWm + [52, 58], 2.0, 0.66), 31.27, 0.38)                        # LUNCH (a sour flat fifth)
+tagpop(31.29, sfx, 70)                                                               # YOU = FOOD?
 place(sfx, whoosh(0.7, 0.8, 400, 3000), PL - 0.6, 0.3)                               # into the white flash
 
-# ---- PL. the planet: storms everywhere
-music += groove(PL + 0.05, RM - 0.1, "music_box", 0.8, drums=False, mel=True, step=1.0, k0=8) * win(PL, RM, 0.1)
-place(music, chord(FLOW + [60, 65, 69, 72], 2.4, 0.6), 40.7, 0.32)                  # good news
-thunder(41.32, sfx, 2.5, 0.08)
-tagpop(41.92, sfx, 79)                                                               # 40 a second
-for i in range(14):
-    place(sfx, tick(2400 if i % 2 else 1900, 0.012), 42.6 + i * 0.085, 0.018)       # the counter ticks
-tagpop(43.3, sfx, 81)                                                                # 1.3 billion a year
-place(music, chord(BBM + [74], 1.4, 0.56), 43.3, 0.26)
-place(sfx, whoosh(0.7, 0.8, 400, 3000), RM - 0.6, 0.3)                               # into the white flash
+# ---- PL. the planet
+music += groove(PL + 0.05, CR - 0.1, "music_box", 0.85, drums=False, mel=True, step=1.0, k0=8) * win(PL, CR, 0.1)
+place(music, chord(GLOW + [62, 67, 71], 2.4, 0.6), 32.2, 0.32)                       # good news
+place(music, chord(CMj + [72, 76, 79], 1.8, 0.6), 33.01, 0.3)                        # 20 quadrillion
+tagpop(33.03, sfx, 79)
+place(sfx, sparkle(0.9, 86), 33.62, 0.05)                                            # the glitter wave
+place(sfx, whoosh(0.7, 0.8, 400, 3000), CR - 0.6, 0.3)                               # into the white flash
 
-# ---- RM. the living room: the theme, warm; rain on the window
-music += groove(RM + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(RM, LP, 0.08)
-place(music, chord(FM + [72, 77], 1.6, 0.6), 43.95, 0.32)                            # so I'm charging indoors
-tagpop(44.96, sfx, 76)                                                               # when thunder roars
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 45.8, 0.15)                                 # snap to the plug
-click(46.05, sfx, 0.09)                                                              # with a plug
-place(music, chord(CM + [76, 79], 1.6, 0.6), 46.91, 0.32)                            # Revolutionary.
-place(music, chord(FM + [77, 81], 1.6, 0.6), 47.63, 0.32)                            # Still genius.
-thunder(48.2, sfx, 2.0, 0.07)                                                        # the flash outside
+# ---- CR. the flooded street
+music += groove(CR + 0.05, SI - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(CR, SI, 0.08)
+patter(34.6, 35.2, sfx, 0.03, 22, 13)                                                # ants over your shoes
+place(sfx, whoosh(1.0, 0.5, 250, 1500), 35.0, 0.1)                                   # the crane up
+place(music, chord(DM + [74, 78], 1.6, 0.6), 35.59, 0.3)                             # half a million... per person
+tagpop(35.61, sfx, 79)
+place(music, chord(GM + [74, 79], 1.6, 0.6), 36.58, 0.3)                             # human
+place(sfx, whoosh(0.5, 0.55, 300, 2600), SI - 0.3, 0.24)
 
-# ================================================================= the loop cue: back to the hill + the hook
+# ---- SI. outside the anthill: smug
+music += groove(SI + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=8) * win(SI, LP, 0.08)
+for i in range(6):
+    place(sfx, noiseband(0.07, 600, 2600, 0.005, 0.06), 37.2 + i * 0.2, 0.03)       # dusting the briefcase
+place(music, chord(CMj + [72, 76], 1.4, 0.58), 38.31, 0.3)                           # exist
+tagpop(38.42, sfx, 70)                                                               # (THEY'RE NOT YOURS)
+place(music, chord(GM + [71, 74, 79], 1.6, 0.62), 39.26, 0.34)                       # Still genius.
+place(sfx, ding(79, 0.8, 1.0), 39.28, 0.05)
+place(music, piano(74, 0.5, 0.45), 40.13, 0.18)                                      # so tomorrow... (sly)
+place(music, piano(76, 0.6, 0.45), 40.27, 0.18)
+place(sfx, S(thump(70, 30, 12) * 0.5, noiseband(0.2, 200, 900, 0.02, 0.15) * 0.3), 40.4, 0.07)   # you lie back down
+
+# ================================================================= the loop cue: the whip + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -1.39: the ending starts at the whip back to the hill
+C0 = LP - DUR                                  # -0.48: the ending starts at the whip into frame 1
 U = lambda c: c - C0
-E = lambda tv: U(tv - DUR)                     # video time at the end -> cue time
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
-place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to the hill
-lmus += groove(E(LP) + 0.05, U(J1 - 0.05), "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(E(LP), U(J1), 0.08)
-lmus += swell(E(49.2), U(0.0), [53, 60, 65, 69], 0.03)                              # the push into frame 1
-# the hook: the bolt behind you, the plug clicks, "Genius."
-place(lmus, chord(FM + [72, 77], 2.0, 0.64), U(0.0), 0.34)                          # I'm charging my phone with lightning.
-place(lsfx, noiseband(0.1, 600, 3000, 0.002, 0.08), U(0.02), 0.04)                  # the bolt behind you crackles
-thunder(U(0.25), lsfx, 3.0, 0.14)                                                   # ...and rumbles
-click(U(0.45), lsfx, 0.09)                                                          # the plug clicks in
-place(lsfx, blip(79, 0.06), U(0.6), 0.03)                                           # charging
-zap(U(1.8), lsfx, 0.04)                                                             # the cloud flashes
-place(lmus, chord(BBM + [74], 1.4, 0.56), U(1.8), 0.28)                             # lightning
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(2.75), 0.15)                            # snap zoom
-place(lmus, chord(CM + [76, 79], 1.6, 0.62), U(2.9), 0.34)                          # Genius.
-place(lsfx, ding(81, 0.8, 1.0), U(2.92), 0.06)
+place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # the whip into frame 1
+lmus += swell(U(C0), U(0.0), [43, 55, 62, 67], 0.03)
+# the hook: lying on the ant carpet, "Genius."
+lmus += np.roll(groove(0.0, J1 - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, J1, 0.08), int(round(U(0.0) * SR)))
+place(lmus, chord(GM + [74, 79], 2.0, 0.64), U(0.0), 0.34)                          # I'm getting ants...
+place(lsfx, rustle(0.8, 1.0, 0.8, 31) * env(int(0.8 * SR), 0.02, 0.5), U(0.5), 0.05)   # ants (the carpet stirs)
+place(lmus, chord(DM + [74], 1.4, 0.56), U(2.25), 0.26)                             # ...to work (the point)
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(2.85), 0.15)                            # snap zoom
+place(lmus, chord(CMj + [76, 79], 1.6, 0.62), U(3.02), 0.34)                        # Genius.
+place(lsfx, ding(79, 0.8, 1.0), U(3.04), 0.06)
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
-    fo = int(0.25 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
+    fo = int(0.15 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
     buf[N - iU:] += loop[: iU]                                                          # c < 0: the end of the video
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
 
-# ---- the rain bed (after the loop merge: it runs straight through the seam)
-hill = np.clip(win(-1, ST, 0.1) + win(H2, SU, 0.1) + win(H3, PL, 0.2) + win(LP, DUR + 1, 0.1), 0, 1)
-frozen = np.clip(win(15.36, 17.25, 0.05) + win(H2, SU, 0.08), 0, 1)
-rainmask = hill * (1 - frozen) * (1 - 0.6 * win(14.7, 15.36, 0.1)) * (1 + 0.5 * win(34.41, 37.27, 0.2)) + 0.3 * win(RM, LP, 0.3)
-sfx += rainN * 0.02 * rainmask
+# ---- the street bed (after the loop merge: it runs straight through the seam): the ant carpet, birds far away
+street = np.clip(win(-1, M1, 0.1) + win(W1, M2, 0.1) + win(L1, WT, 0.1) + win(X2, PL, 0.1) + win(CR, DUR + 1, 0.1), 0, 1)
+carpet = np.clip(win(-1, M1, 0.1) + win(L1, 22.54, 0.1) + win(X2, PL, 0.1) + 1.8 * win(CR, SI, 0.15) + 0.5 * win(SI, LP, 0.2) + win(LP, DUR + 1, 0.05), 0, 2)
+sfx += swarm * 0.014 * carpet * (1 - 0.6 * win(15.45, 16.3, 0.1))
+for c in [1.2, 5.0, 9.0, 19.0, 25.0, 35.9, 38.6]:
+    if street[min(N - 1, int(c * SR))] > 0.5:
+        place(sfx, S(note(93, 0.08, "sine", hi=4000) * 0.6, np.pad(note(96, 0.07, "sine", hi=4000), (int(0.1 * SR), 0)) * 0.5), c, 0.006)   # a bird, far off
+
 
 def box_same(x, n):
     """np.convolve(x, np.ones(n) / n, "same"), computed with a running sum (same numbers, much faster)"""
