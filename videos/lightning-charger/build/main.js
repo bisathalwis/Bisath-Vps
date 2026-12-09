@@ -268,6 +268,60 @@ function occluders(scene) {
 const isUnder = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
 const label = (o) => { const n = []; for (let p = o; p && n.length < 4; p = p.parent) n.push(p.name || p.type); const w = o.getWorldPosition(new THREE.Vector3()); return `${n.join('<')}@${w.x.toFixed(1)},${w.y.toFixed(1)},${w.z.toFixed(1)}`; };
 let prevAng = null;
+const _samp = new WeakMap(), UPV = new THREE.Vector3(0, 1, 0), DNV = new THREE.Vector3(0, -1, 0);
+function bodyPoints(root) {
+  const pts = [];
+  root.traverse((m) => {
+    if (!m.isMesh || !m.geometry?.attributes?.position) return;
+    for (let p = m; p; p = p.parent) if (!p.visible) return;
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+    if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return;   // contact shadow, lenses
+    const pos = m.geometry.attributes.position;
+    let idx = _samp.get(m.geometry);
+    if (!idx) { idx = []; const n = Math.min(24, pos.count), st = pos.count / n; for (let k = 0; k < n; k++) idx.push(Math.floor(k * st)); _samp.set(m.geometry, idx); }
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld);
+    for (const i of idx) { const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const d = c.clone().sub(v); const L = d.length(); if (L > 0.015) v.addScaledVector(d, 0.015 / L); pts.push(v); }
+  });
+  return pts;
+}
+function solidsBelow(pts, solids) {   // the smallest gap from the body down to any solid under it (a seat, a step)
+  let best = Infinity;
+  for (const p of [...pts].sort((a, b) => a.y - b.y).slice(0, 40)) { ray.near = 0; ray.far = 2; ray.set(p, DNV); const h = ray.intersectObjects(solids, false)[0]; if (h) best = Math.min(best, h.distance); }
+  return best;
+}
+function contact(name, root, list, opt) {
+  const res = [];
+  root.updateMatrixWorld(true);
+  const pts = bodyPoints(root);
+  if (!pts.length) return res;
+  const abox = new THREE.Box3().setFromPoints(pts).expandByScalar(0.02);
+  const solids = list.filter((m) => !m.userData.ground && !m.isInstancedMesh && !isUnder(m, root) && (() => { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); return m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).intersectsBox(abox); })());
+  const count = new Map();
+  for (const p of pts) for (const m of solids) {
+    ray.near = 0; ray.far = Infinity;
+    ray.set(p, UPV); const up = ray.intersectObject(m, false).length; if (!(up & 1)) continue;
+    ray.set(p, DNV); const dn = ray.intersectObject(m, false).length; if (!(dn & 1)) continue;
+    count.set(m, (count.get(m) || 0) + 1);
+  }
+  for (const [m, n] of count) res.push(`${name} SINKS into ${label(m)} (${n} pts)`);
+  // ground: the 16 lowest points against the rendered ground straight below them
+  const grounds = [];
+  W0.scene.traverse((o) => { if (o.isMesh && o.userData.ground) { for (let p = o; p; p = p.parent) if (!p.visible) return; grounds.push(o); } });
+  if (grounds.length) {
+    let worst = 0, lowest = Infinity, gAt = 0;
+    for (const p of [...pts].sort((a, b) => a.y - b.y).slice(0, 16)) {
+      ray.near = 0; ray.far = Infinity; ray.set(p.clone().add(new THREE.Vector3(0, 3, 0)), DNV);
+      const h = ray.intersectObjects(grounds, false)[0];
+      if (h && p.y < h.point.y - 0.002) worst = Math.max(worst, h.point.y - p.y);
+      if (h && p.y - h.point.y < lowest) { lowest = p.y - h.point.y; gAt = h.point.y; }
+    }
+    if (worst > 0) res.push(`${name} SINKS ${(worst * 100).toFixed(1)} cm below the ground`);
+    // and the opposite: unless the shot says they are jumping, the lowest point rests on something (ground or a seat) within 4 cm
+    if (!opt.air && lowest > 0.04 + 0.015) { const seat = solidsBelow(pts, solids); if (seat > 0.04 + 0.015) res.push(`${name} FLOATS ${((Math.min(lowest, seat) - 0.015) * 100).toFixed(1)} cm above what it stands or sits on`); }
+  }
+  return res;
+}
 export function check(i) {
   const t = sceneT(i / FPS);
   const { info } = stage(t);
@@ -303,6 +357,11 @@ export function check(i) {
     const hit = ray.intersectObjects(list, false)[0];
     if (hit) { out.clip.push(`${x},${y} ${label(hit.object)} ${hit.distance.toFixed(3)}`); break; }
   }
+  // CONTACT TEST (standing rule from episode 9): a character never sinks into an object or the ground.
+  // Points over every body mesh (pulled 1.5 cm inward, so touching is fine) must not be inside any nearby solid mesh
+  // (ray parity up AND down), and the lowest points must not be below the rendered ground (meshes flagged userData.ground).
+  out.sink = [];
+  for (const [name, root, opt] of info.actors || []) out.sink.push(...contact(name, root, list, opt || {}));
   // camera smoothness: angular speed (deg/s) of the view direction
   const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
   out.angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);

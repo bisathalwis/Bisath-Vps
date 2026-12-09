@@ -63,6 +63,11 @@ Each rule has the creator's own words in quotes. They were said after something 
   - the host keeps their look (a look test comes first for any change).
 - **Faces must react** (the creator: "fix characters facial reactions"): every line gets a clear expression from the Big-Brain set in `EXPR` (`smug`, `deadpan`, `excited`, `ohno`, `nervous`, `sheepish`, `proudChin`), with one-brow raises, an "O" mouth, a teeth grimace and cheek raises. Hold each 0.4 s or more and ease over 3–5 frames.
 - **No prop in hand by default** (the creator: "Dont hold the cup always"): the host holds the mug, or anything else, only when the script's line needs it, and puts it down after.
+- **Characters never sink into objects** (the creator: "The man sinked in to the sofa... dont do that mistake ever again. Characters dont ever sink to objects"):
+  - no body part inside a seat, prop, wall or the ground, and no floating unless the character is jumping;
+  - furniture is sized to the character's measured body;
+  - feet stand on the rendered ground mesh;
+  - the contact test in `render.js check` must show 0 problem frames on all frames before any storyboard or render is shown.
 - "There should not be any hard cuts... Whole video has the smooth flow and use camera movements as the transitions. And dynamic camera movements."
   - The video is one continuous camera.
   - A scene change happens inside a white flash or a dark dip (0.2–0.3 s) while the camera keeps moving, or inside a frame-filling object.

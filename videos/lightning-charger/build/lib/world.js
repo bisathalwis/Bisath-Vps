@@ -119,22 +119,27 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const HG = mk('H');
   const sky = makeStormSky({ town: v3(0, 0, -1) }); HG.add(sky);
   scene.environment = skyEnvironment(renderer, sky); scene.environmentIntensity = 1.0;
-  const A = v3(0, gy(0, 0), 0), B = v3(1.6, gy(1.6, 2.2), 2.2);
+  const terrain = makeTerrain(); terrain.userData.ground = true; HG.add(terrain);
   const ROD = v3(-0.95, 0, -1.3), S = v3(0.5, 0, 0.15);
-  HG.add(makeTerrain());
+  // stand on the rendered ground (the mesh), never on the formula: take the highest point under the boots so nothing sinks
+  terrain.updateMatrixWorld(true);
+  const _rc = new THREE.Raycaster();
+  const meshY = (x, z) => { _rc.set(v3(x, 200, z), v3(0, -1, 0)); const h = _rc.intersectObject(terrain, false)[0]; return h ? h.point.y : gy(x, z); };
+  const standY = (x, z) => Math.max(...[[0, 0], [0.12, 0.16], [-0.12, 0.16], [0.12, -0.12], [-0.12, -0.12]].map(([dx, dz]) => meshY(x + dx, z + dz))) + 0.004;
+  const A = v3(0, standY(0, 0), 0), B = v3(1.6, standY(1.6, 2.2), 2.2);
   const grass = makeGrass({ count: 70000, radius: 15, avoid: [[ROD.x, ROD.z, 0.35], [S.x, S.z, 0.3], [A.x, A.z, 0.42], [B.x, B.z, 0.55]] }); HG.add(grass);
   const rain = makeRain(); HG.add(rain);
   HG.add(makeTown());
-  const rod = makeRod(); rod.position.copy(ROD); rod.position.y = gy(ROD.x, ROD.z) - 0.05; HG.add(rod);
-  const stand = makePhoneOnStand(); stand.position.copy(S); stand.position.y = gy(S.x, S.z); stand.rotation.y = 0.2; HG.add(stand);
+  const rod = makeRod(); rod.position.copy(ROD); rod.position.y = standY(ROD.x, ROD.z) - 0.05; HG.add(rod);
+  const stand = makePhoneOnStand(); stand.position.copy(S); stand.position.y = standY(S.x, S.z); stand.rotation.y = 0.2; HG.add(stand);
   HG.updateMatrixWorld(true);
   const plugW = rod.localToWorld(rod.userData.plug.clone()), portW = stand.localToWorld(stand.userData.port.clone());
   const rodTip = rod.localToWorld(rod.userData.tip.clone());
   const head = stand.userData.head, scr = stand.userData.screen, body = head.children[0];
   const PH = head.getWorldPosition(v3());
   const PN = v3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));   // the phone's screen normal
-  const gp = (x, z, dy = 0.02) => v3(x, gy(x, z) + dy, z);
-  const cable = makeCable([plugW, v3(plugW.x + 0.15, gy(plugW.x, plugW.z) + 0.05, plugW.z + 0.15), gp(-0.6, -0.55), gp(-0.1, -0.2), gp(0.32, 0.02, 0.03), v3(S.x - 0.03, gy(S.x, S.z) + 0.5, S.z - 0.04), portW]);
+  const gp = (x, z, dy = 0.02) => v3(x, meshY(x, z) + dy, z);   // cables rest on the rendered ground
+  const cable = makeCable([plugW, v3(plugW.x + 0.15, meshY(plugW.x + 0.15, plugW.z + 0.15) + 0.05, plugW.z + 0.15), gp(-0.55, -0.75), gp(0.0, -0.62), gp(0.42, -0.32), gp(0.5, -0.05, 0.03), v3(S.x - 0.03, stand.position.y + 0.5, S.z - 0.04), portW]);
   HG.add(cable);
   // screens + x-ray + crispy state
   const SCR = { low: phoneScreen('low', 3), charging: phoneScreen('charging', 3), white: phoneScreen('white'), crispy: phoneScreen('crispy', 0) };
@@ -175,7 +180,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ ST: the charger lab (a dark studio cyclorama)
   const SG = mk('ST');
-  mesh(SG, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std('#17181c', { roughness: 0.42, metalness: 0.1 }), [0, 0, 0], { cast: false });
+  mesh(SG, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std('#17181c', { roughness: 0.42, metalness: 0.1 }), [0, 0, 0], { cast: false }).userData.ground = true;
   mesh(SG, new THREE.CylinderGeometry(7, 7, 10, 64, 1, true, Math.PI / 2, Math.PI), std('#202228', { roughness: 0.9, side: THREE.DoubleSide }), [0, 5, 1.5], { cast: false });
   const pedM = std('#55585f', { roughness: 0.6 });
   const PA = v3(-1.1, 0, 0), PB = v3(1.1, 0, 0);
@@ -263,7 +268,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // ================================================================ RM: your living room (dry, warm, a normal plug)
   const RG = mk('RM');
   const floorTex = woodTex('#8a5a36', { planks: 10, seed: 4 }); floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(2, 2);
-  mesh(RG, new THREE.PlaneGeometry(6.2, 6.2).rotateX(-Math.PI / 2), std(0xffffff, { map: floorTex, roughness: 0.55 }), [0, 0, 0.6], { cast: false });
+  mesh(RG, new THREE.PlaneGeometry(6.2, 6.2).rotateX(-Math.PI / 2), std(0xffffff, { map: floorTex, roughness: 0.55 }), [0, 0, 0.6], { cast: false }).userData.ground = true;
   const wallM = std(0xffffff, { map: plasterTex('#d9c8b0', 12), roughness: 0.95 });
   const ZW = -2.15, WX = 0.8, WY0 = 1.2, WY1 = 2.2, HT = 2.8;
   mesh(RG, new THREE.BoxGeometry(6.2, WY0, 0.1), wallM, [0, WY0 / 2, ZW - 0.05]);
@@ -284,8 +289,20 @@ export function buildWorld(renderer, EVENTS, LINES) {
   });
   const outMat = new THREE.MeshBasicMaterial({ map: outTex, color: new THREE.Color(1, 1, 1) });
   mesh(RG, new THREE.PlaneGeometry(2 * WX + 0.6, WY1 - WY0 + 0.5), outMat, [0, (WY0 + WY1) / 2, ZW - 0.6], { cast: false });
-  const sofa = P.makeSofa('#55657e'); sofa.position.set(0, 0, -1.6); RG.add(sofa);
-  const rug = P.makeRug(2.8, 1.9, '#c9a46a', '#7a3b2e'); rug.position.set(0, 0.006, -0.55); rug.receiveShadow = true; RG.add(rug);
+  // your sofa, sized to your seated body (measured: seat contact = sit - 0.077, soles = sit - 0.437, back 0.124 behind the hips, knees 0.384 ahead):
+  // cushion top 0.36 m, backrest face 0.13 m behind your hips, cushion front 0.31 m ahead of them, so the shins clear it
+  const SOFA_Z = -1.6, SEAT = 0.36, BACKF = -0.18, FRONT = 0.26;
+  const sofa = new THREE.Group(); sofa.position.set(0, 0, SOFA_Z); RG.add(sofa);
+  { const fab = std('#55657e', { roughness: 0.95 }), cush = std('#5f7090', { roughness: 0.95 }), wood = std('#3a2a1e', { roughness: 0.6 });
+    const D = FRONT + 0.4, zc = (FRONT - 0.4) / 2;
+    mesh(sofa, new RoundedBoxGeometry(2.2, 0.2, D, 3, 0.05), fab, [0, 0.14, zc]);
+    mesh(sofa, new RoundedBoxGeometry(2.2, 0.62, BACKF + 0.4, 3, 0.08), fab, [0, 0.24 + 0.31, (-0.4 + BACKF) / 2]);
+    for (const sx of [-1, 1]) mesh(sofa, new RoundedBoxGeometry(0.22, 0.5, D, 3, 0.08), fab, [sx * 0.99, 0.29, zc]);
+    for (const x of [-0.44, 0.44]) mesh(sofa, new RoundedBoxGeometry(0.86, SEAT - 0.24, FRONT - BACKF, 3, 0.045), cush, [x, (SEAT + 0.24) / 2, (FRONT + BACKF) / 2]);
+    for (const [x, z] of [[-1.0, -0.33], [1.0, -0.33], [-1.0, FRONT - 0.07], [1.0, FRONT - 0.07]]) mesh(sofa, new THREE.CylinderGeometry(0.025, 0.02, 0.04, 10), wood, [x, 0.02, z]);
+    const pil = mesh(sofa, new RoundedBoxGeometry(0.4, 0.36, 0.13, 3, 0.07), std('#ffd23f', { roughness: 0.95 }), [-0.62, SEAT + 0.19, BACKF + 0.08]); pil.rotation.z = -0.12; }
+  const SIT = SEAT + 0.077 + 0.004;   // hips setting: 4 mm of air between you and the cushion, soles then land 0.36 m lower (on the rug)
+  const rug = P.makeRug(2.8, 1.9, '#c9a46a', '#7a3b2e'); rug.position.set(0, 0.006, -0.55); rug.receiveShadow = true; rug.userData.ground = true; RG.add(rug);
   const lamp = P.makeLamp(); lamp.position.set(-1.6, 0, -1.75); RG.add(lamp);
   const tblM = std('#6e4a30', { roughness: 0.5 });
   mesh(RG, new THREE.BoxGeometry(0.5, 0.04, 0.45), tblM, [1.55, 0.55, -1.62]);
@@ -304,6 +321,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const HP = { ...PRESETS.host, outfit: { ...PRESETS.host.outfit, boots: '#f2c21a' } };
   const host = makeHuman(HP, 7); scene.add(host.root);
   host.root.traverse((o) => { if (o.material && o.material.sheen !== undefined && o.material.emissive) o.material.emissive.multiplyScalar(0.25); });
+  // soles: in a standing pose the boots reach below the body origin; measure it once and plant on it
+  const lowestY = (o) => { let m = 1e9; const v = v3(); o.traverse((c) => { if (!c.isMesh || c.material.depthWrite === false) return; const p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(c.matrixWorld); m = Math.min(m, v.y); } }); return m; };
+  for (let i = 0; i < 6; i++) host.update(0, { pos: v3(), yaw: 0 });
+  host.root.updateMatrixWorld(true);
+  const SOLE = -Math.min(lowestY(host.legs.L.kn), lowestY(host.legs.R.kn));   // how far the soles reach below the origin (m)
+  A.y += SOLE; B.y += SOLE;
+  const AIR = (t) => (t >= 11.45 && t < 11.85) || (t >= 14.1 && t < 14.35);   // the two hops: off the ground on purpose
   let poseT = null;
   const pose = (t, o) => { const n = poseT === null || Math.abs(t - poseT) > 0.2 ? 8 : 1; poseT = t; for (let i = 0; i < n; i++) { host.update(t, o); host.root.updateMatrixWorld(true); } host.root.visible = true; };
   const headW = () => host.head.getWorldPosition(v3());
@@ -340,10 +364,11 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host.root.position.copy(A); host.root.rotation.y = yaw; host.root.updateMatrixWorld(true);
       const hp = loc(A, yaw, 0, 1.68, 0.02);
       const press = smooth(ramp(ht, 0.15, 0.45));
-      const plugT = portW.clone().add(v3(-0.05, -0.035, 0.02).multiplyScalar(1 - press)).add(v3(-0.012, -0.012, 0));
+      const plugT = portW.clone().add(v3(-0.085, -0.075, 0.03)).add(v3(-0.05, -0.02, 0.02).multiplyScalar(1 - press));
       const eu = loc(hp, yaw, 0.27, -0.02, 0.2).sub(hp).add(hp);
-      const k = smooth(ramp(ht, 2.3, 2.8));
-      const target = plugT.clone().lerp(eu, k);
+      const k = smooth(ramp(ht, 2.3, 2.8)), k1 = smooth(ramp(ht, 2.3, 2.5)), k2 = smooth(ramp(ht, 2.45, 2.8));
+      const away = plugT.clone().add(loc(v3(), yaw, -0.12, 0.05, 0.18));
+      const target = plugT.clone().lerp(away, k1).lerp(eu, k2);
       const pole = loc(A, yaw, 0.7, 0.9, -0.3).lerp(loc(hp, yaw, 0.5, -0.6, -0.1), k);
       const look = ht < 2.4 ? PH.clone() : v3(0.6, 1.55, 3.0);
       pose(tt, { pos: A, yaw, expr: exprAt(ht < 0 ? LOOPEX : EXL, ht), look, talk, turn: ht < 2.4 ? 0.25 : 0, nod: ht < 2.4 ? 0.22 : 0.03, tilt: ht > 2.7 ? -0.08 : 0,
@@ -370,10 +395,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
     pose(tt, { pos, yaw, expr: exprAt(EXL, ht), look, talk, nod, turn, tilt, arms });
   }
   function hostRoom(t) {
-    const pos = O.RM.clone().add(v3(0.35, 0, -1.55));
+    const pos = O.RM.clone().add(v3(0.35, 0, SOFA_Z + BACKF + 0.13));
     const glance = smooth(ramp(t, 47.55, 47.85));
-    pose(t, { pos, yaw: 0, sit: 0.5, expr: exprAt(EXL, t), talk: talkAt(t), look: glance > 0.5 ? RWIN.clone() : t >= 45.94 && t < 46.85 ? RPLUG.clone() : v3(-4000 + 0.95, 1.3, 1.1),
-      turn: lerp(t >= 45.94 && t < 46.85 ? 0.35 : 0, -0.75, glance), nod: t >= 46.91 && t < 47.6 ? -0.16 : 0.02, tilt: glance * 0.06, arms: fkAt(ROOM_ARMS, t), lean: -0.05 });
+    pose(t, { pos, yaw: 0, sit: SIT, expr: exprAt(EXL, t), talk: talkAt(t), look: glance > 0.5 ? RWIN.clone() : t >= 45.94 && t < 46.85 ? RPLUG.clone() : v3(-4000 + 0.95, 1.3, 1.1),
+      turn: lerp(t >= 45.94 && t < 46.85 ? 0.35 : 0, -0.75, glance), nod: t >= 46.91 && t < 47.6 ? -0.16 : 0.02, tilt: glance * 0.06, arms: fkAt(ROOM_ARMS, t) });
   }
 
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)]
@@ -461,9 +486,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [46.75, RMp(2.35, 0.5, -1.68), RMp(1.55, 0.21, -2.12), 34, 0],
     [47.0, RMp(0.85, 1.2, 0.25), RMp(0.35, 1.1, -1.55), 36, 0],
     [47.6, RMp(0.85, 1.22, 0.2), RMp(0.35, 1.1, -1.55), 35, 0],
-    [47.92, RMp(1.3, 1.4, 0.5), RMp(0.1, 1.45, -1.9), 40, 0],
-    [48.45, RMp(1.25, 1.4, 0.45), RMp(-0.1, 1.55, -2.0), 40, 0],
-    [48.59, RMp(1.25, 1.4, 0.45), RMp(1.4, 1.5, -2.0), 40, 0],
+    [47.92, RMp(1.3, 1.4, 0.5), RMp(0.15, 1.15, -1.9), 40, 0],
+    [48.45, RMp(1.25, 1.4, 0.45), RMp(-0.05, 1.22, -2.0), 40, 0],
+    [48.59, RMp(1.25, 1.4, 0.45), RMp(1.4, 1.2, -2.0), 40, 0],
   ];
   // the loop: back on the hill in the next lap's time, landing exactly on frame 1
   const LK = [[J.LP + 0.01 - DUR, s3(1.9, 1.62, 4.6), s3(-0.7, 1.42, 0.0), 48, 0], KM, K0, K1];
@@ -683,7 +708,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     camera.updateMatrixWorld(true);
     const r = set === 'H' ? updHill(t, camera) : set === 'ST' ? updStudio(t, camera) : set === 'SU' ? updSun(t, camera) : set === 'PL' ? updPlanet(t, camera) : updRoom(t, camera);
     HUD = { cam: camera, t };
-    return { subjects: [], focus: r.focus, focusDist: r.fd };
+    return { subjects: [], focus: r.focus, focusDist: r.fd, actors: host.root.visible ? [['you', host.root, { air: AIR(t) }]] : [] };
   }
 
   // ================================================================ the 2D overlay (tags, the sum, the stopwatch, the thermometers, counters)

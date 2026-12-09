@@ -33,6 +33,7 @@ description: Stage 3 — build the 3D world and one continuous camera, verify wi
    ```
    - Both must end with `0 problem frames`.
    - Fix MISS, off-frame, CLIP and IK entries at the cause. See `30-engine.md`.
+   - **Contact:** also run `node render.js check _work/c3.json all 4` (every frame). There must be no `SINK` or `FLOATS` lines: a body inside a sofa, a prop or the ground, or hovering above it, is a hard fail. The world must report `actors` from `update()`. Once per episode, deliberately sink a pose to prove the check catches it.
 6. **Render the beat stills** (25–30 beats, the frames listed in `make_storyboard.py`), then run:
    ```
    python make_storyboard.py _work/sb

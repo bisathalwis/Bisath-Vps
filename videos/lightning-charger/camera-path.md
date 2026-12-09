@@ -116,4 +116,11 @@ The lip-sync follows your voice's loudness, frame by frame. In frozen time you f
   - The faces, the phone, the boots, the rod, the bolt channel, the Sun, the planet and the plug all stay in frame, clear of the captions and the title.
   - The fast turns it prints are the whip smears themselves.
 - **Pace check** (`kit/antigravity/tools/pace_check.py`): 74 changes in 49.99 s (1.48 a second). Longest gap: 1.21 s.
+- **Contact check** (new after your 45.3 s note; it runs inside `node render.js check` on all 1,500 frames): 0 frames where you sink into anything or float.
+  - The sofa is now built to your seated body: cushion top 0.36 m, with you sitting on it, not in it.
+  - The test also caught and fixed three hidden problems:
+    - the boots 2 cm inside the hill;
+    - the cable running through your feet;
+    - your hand passing through the phone.
+  - Proof that it works: sinking the seat 10 cm, or lifting you 20 cm, makes the check fail.
 - **To fix in the full render (Stage 4):** the "Phone: crispy" shot should push harder on the reaction, so your raised hands show and the O-mouth reads clearly.

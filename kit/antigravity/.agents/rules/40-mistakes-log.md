@@ -133,6 +133,11 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
     - Fix: the old 2D videos were made private (the creator's choice); there's a plain-style banner and logo (`videos/_brand/`); headlines stay within 82 % of the width.
     - Catch: look at a mock-up of the channel grid at phone size before delivering a thumbnail.
 
+35. **"The man sinked in to the sofa... Characters dont ever sink to objects"** (episode 9, 45.3 s).
+   - Cause: the sofa prop (cushion top 0.58 m) was never sized to the host's seated body (seat contact = `sit − 0.077`). The hips sat about 16 cm inside the cushion. The new contact test then also found boots 2 cm into the hill (placed on the terrain formula, not the rendered mesh, and ignoring that the soles reach below the origin), a cable through the feet, and a hand through the phone.
+   - Fix: a sofa built to the measured body; feet planted on the raycast terrain plus the measured sole depth; cables on the rendered ground; hands beside props; a two-step hand path.
+   - Catch: the **contact test** in `render.js check` (SINK, below ground, FLOATS) on all frames, with 0 allowed. A deliberately sunk pose must make it fail.
+
 ## Template for new entries
 
 ```

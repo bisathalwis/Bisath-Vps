@@ -49,6 +49,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 - **Nothing from Semigenius:** no character design, no bulb-head, no catchphrase, no scripts.
 - **Nothing from Zack D. Films:** no scripts, no "This is what happens..." house phrasing used as a signature, no hyper-real look, no thumbnail style.
 - **Our look stays ours:** the stylised 3D host, realistic worlds (from episode 9), yellow and white captions, and navy, white and yellow branding.
+- **Characters never sink into anything** (from episode 9): seats are sized to the host, feet stand on the rendered ground, and the contact test in `render.js check` stays at 0 on every frame.
 
 ## 2. The beat sheet (40–50 s)
 

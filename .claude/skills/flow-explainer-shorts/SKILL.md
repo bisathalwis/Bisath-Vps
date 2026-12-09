@@ -205,6 +205,11 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - The host keeps their 3D look-alike look; any change gets a look test first.
 - **Faces:** use the Big-Brain reaction set in `EXPR` (`smug`, `deadpan`, `excited`, `ohno`, `nervous`, `sheepish`, `proudChin`), with a one-brow raise (`skew`), an "O" mouth (`round`), a teeth grimace (`teeth`), cheek raises (`cheek`) and a jaw drop (`jaw`). Every line gets a readable face.
 - **Props:** nothing in the host's hand unless the line needs it (no mug by default).
+- **Contact (standing user rule from episode 9: "Characters dont ever sink to objects", after the host sat inside the sofa):** no character's body may be inside a seat, a prop, a wall or the ground, and no character may float (except for a deliberate jump).
+  - Size seats and furniture to the character's measured seated body, never the reverse. In `human.js`, with `sit = s`: seat contact = `s − 0.077`, soles = `s − 0.437`, back 0.124 m behind the hips, knees 0.384 m ahead. So the cushion top is `s − 0.077`, the backrest face is 0.13 m behind the hips, and the cushion front is at most 0.31 m ahead of them.
+  - Stand characters on the **rendered** ground (raycast the terrain mesh under the whole boot footprint), plus how far the soles reach below the origin, measured after `root.updateMatrixWorld(true)`. Cables and props also rest on the rendered ground.
+  - Hands that touch a prop hold beside it, not through it. When moving between poses, move the hand away first and then up.
+  - `world.update()` returns `actors: [[name, root, {air}]]`, and `render.js check` runs the **contact test** on every frame (`SINK ... SINKS into ...`, `... below the ground`, `... FLOATS ...`). It must report 0 frames on **all** frames, not a sample. Prove it works once per episode by deliberately sinking the pose: the check must fail. A world that doesn't report `actors` has not been checked.
 
 **Look (standing user rule since the Netflix video, worlds superseded by the rule above): 3D look-alike characters in vibrant, high-detail 3D worlds.** The user said: "When creating visuals create characters in 3d too and mostly same as the real person we describe and use vibrant high detailed backgrounds."
 - Characters are full 3D (`lib/human.js` in `videos/netflix-master-plan/build`): a sculpted head (brow, sockets, cheekbones, nose, muzzle, chin), real 3D eyes with blinking lids and look-at, 3D brows, a hair cap with combed grooves and strand-broken edges, beards, a painted face layer for mouth and expression lines, outfit painted on a lathe torso, and hands with five jointed fingers.
@@ -458,6 +463,8 @@ When asked to make a video, produce these in order (write them as files under `v
    - every IK solve that could not reach
 
    Iterate until the only entries left are intentional, such as the fly-through into the hatch or porthole under a flash.
+   - **contact (from episode 9):** body points inside any solid (SINK), below the rendered ground, or floating (FLOAT). Zero allowed, on all frames.
+
 2. Contact sheets of the whole timeline at 2 fps (`sheet.py`), checked by eye: framing, readable action on every caption, no blank or washed-out frames, crowds that read as crowds, characters actually touching what they hold. Re-sample at a different frame offset (`1-1799:3`) to catch what the first pass skipped.
 3. Only then render all frames, encode, and spot-check the final MP4.
 

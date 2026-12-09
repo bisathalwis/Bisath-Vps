@@ -105,6 +105,11 @@ python ../../../tools/make_video.py ..                      # full render -> aud
 - **Determinism:** no `Math.random()`, no `Date.now()`. Everything comes from `t` and `mulberry(seed)`.
 - **Performance:** about 2 s per frame per worker in software rendering. A 43 s episode (1,301 frames) took about 45 min on 4 workers. Test with stills and `check`, never with full renders.
 
+- **Characters sinking into seats, props or the ground** (episode 9, the sofa):
+  - measure the body, don't guess: build furniture to the measured seated pose;
+  - plant feet by raycasting the rendered terrain and adding the measured sole depth;
+  - return `actors` from `update()`, so the contact test in `check` covers every frame.
+
 ## Audio facts
 
 - **The voice is placed exactly as cut.** It is never stretched.
