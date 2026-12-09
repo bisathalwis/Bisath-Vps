@@ -1,58 +1,75 @@
-// "What If You Charged Your Phone With Lightning?" Episode 9, the second Big-Brain What If?, and the first in the realistic look (lib/real.js).
-// The host (the creator's own 3D character, look unchanged, plus this episode's yellow rubber boots) is the confident half-right "big brain".
-// Five places, joined only by whip smears and white flashes (no hard cuts): the storm hill (H), a dark charger lab (ST), the Sun (SU),
-// the whole planet (PL) and the host's living room (RM). The world has its own clock (slow-mo, frozen time, a time-lapse) while the
-// voice and captions run in real time. No logos, flags or brand colours; the phones are generic. Everything is a pure function of t.
+// "How Many Ants Would It Take to Carry You?" Episode 8, the first Big-Brain What If? story, in the realistic look (lib/real.js).
+// The host (the creator's own 3D character, look unchanged) is the confident half-right "big brain", lying on a carpet of ants.
+// Four places, joined only by whip smears and white flashes (no hard cuts):
+//   S  your street at golden hour (pavement, the ant carpet, the scent trail, the anthill, a bathroom scale, the flooded street)
+//   M  ant level, 25x (a leaf-lifting ant, a jeweller's scale, a weightlifting ant)
+//   X  the anthill cut open, 20x (tunnels, a pantry)
+//   PL the whole planet, glittering with ants
+// The world has its own clock (slow-mo on "Lift-off!") while the voice and captions run in real time. Our own ants and props:
+// no logos, flags or brand colours; the phone map is generic. Everything is a pure function of t.
+//
+// time map (events.json: your approved voice, 40.93 s, loops)
+//   0.00 S  frame 1: you on the ant carpet, briefcase on your chest; "Genius." snap zoom ......... whip down 3.70
+//   3.70 M  an ant hoists a leaf (UP TO 50x); a jeweller's scale: one ant, 3 mg .................. whip 7.40
+//   7.40 S  you on a bathroom scale (70 kg); the sum card (about half a million) ................. whip 12.75
+//  12.75 M  "two million": the weightlifter ant topples ......................................... whip up 15.40
+//  15.40 S  slow-mo lift-off (+1 cm); top-down tug of war; you spin; the phone map; smell vision;
+//           the fly-along down the scent trail to the nest; "Wait." ............................ whip down 28.00
+//  28.00 X  inside the nest: ants carry food home ................................................ whip up 29.70
+//  29.70 S  the ants march you, feet first, to the hole: "I'm the lunch." .......................... white 32.15
+//  32.15 PL 20 quadrillion ants ................................................................. white 34.55
+//  34.55 S  your share: the whole street, carpeted in ants (2.5 million per person) ................ whip 37.05
+//  37.05 S  sitting outside the anthill, dusting your briefcase; "Still genius. So tomorrow..." lie back down; whip 40.45 = frame 1
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { v3, lerp, smooth, ramp, mulberry, std, mesh, noOcclude, clamp, canvasTex, woodTex } from './core.js';
-import { makeHuman, exprAt, EXPR, PRESETS } from './human.js';
-import { plasterTex } from './nature.js';
-import { makeLeafyTree } from './town.js';
-import * as P from './props.js';
-import { makeStormSky, skyEnvironment, makeTerrain, makeGrass, makeRain, makeBolt, makeRod, makeCable, makePhoneOnStand, makeTown, hillHeight } from './real.js';
+import { v3, lerp, smooth, smoother, ramp, mulberry, std, mesh, noOcclude, clamp, canvasTex } from './core.js';
+import { makeHuman, exprAt, PRESETS } from './human.js';
+import { makeLeafyTree, makeBungalow, skyDome } from './town.js';
+import { fbm } from './real.js';
+import { makeSwarm, makeHeroAnt, gait, makeCarpet, carpetMaskTex, makeAnthill, antMat } from './ants.js';
 
-// ---------------------------------------------------------------- timeline (events.json: your approved voice, 49.99 s)
-const J = { ST: 18.08, H2: 23.12, SU: 29.05, H3: 31.3, PL: 40.65, RM: 43.9, LP: 48.6 };
+// ---------------------------------------------------------------- timeline
+const J = { M1: 3.7, W1: 7.4, M2: 12.75, L1: 15.4, WT: 27.5, X1: 28.0, X2: 29.7, PL: 32.15, CR: 34.55, SI: 37.05, LP: 40.45 };
 const SJ = [
-  { t: 18.08, kind: 'whip', dir: 0 },              // hill -> charger lab
-  { t: 23.12, kind: 'whip', dir: 0 },              // lab -> hill (frozen replay of the strike)
-  { t: 29.05, kind: 'whip', dir: Math.PI / 2 },    // hill -> the Sun (an upward whip)
-  { t: 31.3, kind: 'whip', dir: 0 },               // Sun -> hill (the crispy phone)
-  { t: 40.65, kind: 'white', pre: 0.2, post: 0.3 },// up and up -> the planet
-  { t: 43.9, kind: 'white', pre: 0.2, post: 0.3 }, // planet -> the living room
-  { t: 48.6, kind: 'whip', dir: 0 },               // living room -> hill, frame 1 (the loop)
+  { t: J.M1, kind: 'whip', dir: Math.PI / 2 },   // your face -> ant level (a downward whip)
+  { t: J.W1, kind: 'whip', dir: 0 },             // the jeweller's scale -> you on the bathroom scale
+  { t: J.M2, kind: 'whip', dir: 0 },             // you -> the weightlifter ant
+  { t: J.L1, kind: 'whip', dir: Math.PI / 2 },   // the toppled ant -> lift-off
+  { t: J.WT, kind: 'whip', dir: 0 },             // the nest -> your face ("Wait.")
+  { t: J.X1, kind: 'whip', dir: Math.PI / 2 },   // your face -> inside the nest
+  { t: J.X2, kind: 'whip', dir: Math.PI / 2 },   // the pantry -> the march
+  { t: J.PL, kind: 'white', pre: 0.2, post: 0.3 }, // up and up -> the planet
+  { t: J.CR, kind: 'white', pre: 0.2, post: 0.3 }, // the planet -> your share of the ants
+  { t: J.SI, kind: 'whip', dir: 0 },             // the flooded street -> the anthill
+  { t: J.LP, kind: 'whip', dir: 0 },             // lying back down -> frame 1 (the loop)
 ];
 export const JOINS = [];
 // every visible change, for the pace gate (kit/antigravity/tools/pace_check.py): nothing may stand still for more than 1.5 s
 export const BEATS = [
-  [0.0, 'frame 1: a bolt behind you, your hand on the plug'], [0.45, 'click: the plug goes in, the phone shows charging'], [1.2, 'push in'], [1.8, 'the cloud flashes on "lightning"'],
-  [2.9, 'snap zoom: smug face, eureka finger'], [3.66, 'whip up to the cloud'], [4.5, 'the bolt restrikes'], [5.06, 'tag: 1 BOLT = 1,000,000,000 J'], [5.7, 'restrike'],
-  [6.46, 'snap down into the phone: x-ray battery'], [7.62, 'tag: PHONE = 50,000 J'], [8.83, 'pull back: the sum card'], [9.6, 'the divide line'],
-  [10.41, 'counter rolls to 18,500 charges'], [11.45, '50 YEARS + your hop'], [12.3, 'push in'], [13.04, 'whip down to the boots'], [13.6, 'tag: MY SAFETY GEAR'],
-  [14.15, 'heel tap'], [14.7, 'slow-mo: the leader steps down'], [15.36, 'contact: white flash and shake'], [16.0, 'frozen time: bullet-time orbit'], [16.6, 'stopwatch'],
-  [17.02, 'tag: tens of microseconds'], [17.25, 'snap back: the bolt is gone'],
-  [18.81, 'the trickle starts'], [19.19, 'tag: 20 W'], [19.73, 'battery +1 %'], [20.25, 'whip right to the fire hose'], [20.75, 'the torrent'], [21.49, 'the phone shakes'],
-  [22.0, 'sparks'], [22.43, 'tag: up to a trillion W'],
-  [24.15, 'tag: most energy never reaches the ground'], [25.05, 'heat shimmer'], [25.56, 'glare'], [26.03, 'thunder ring and shake'], [26.48, 'heat vision'],
-  [27.04, 'tag: 50,000 F'], [28.0, 'push into the channel'],
-  [29.39, 'the lightning bar shoots 5x'], [30.37, 'tag: 5x hotter'],
-  [32.24, 'snap: 0 %'], [32.9, 'smoke puff'], [33.34, 'your face: oh no'], [33.96, 'crispy: ember pop'],
-  [34.41, 'time-lapse: clouds race, arms crossed'], [34.9, 'a bolt hits far away'], [35.5, 'tag: unpredictable + strike'], [36.1, 'strike'], [36.7, 'strike: the lone tree'],
-  [37.29, 'snap to the boots'], [38.0, 'x-ray boots'], [38.7, 'tag: zero protection'], [39.3, 'tilt up to your nervous face'], [39.83, 'sheepish shrug'], [40.22, 'crane up and away'],
-  [41.32, 'the planet flickers with storms'], [41.92, 'tag: 40 flashes a second'], [42.6, 'counter ticks'], [43.3, 'tag: 1.3 billion a year'],
-  [44.96, 'tag: when thunder roars, go indoors'], [45.94, 'snap to the plug'], [46.91, 'proud chin'], [47.63, 'sly glance at the window'], [48.2, 'flash outside'],
-  [49.3, 'push in to frame 1'],
+  [0.0, 'frame 1: you on the ant carpet, briefcase on your chest, title'], [0.58, 'the carpet seethes, push in'], [1.45, 'ants surge at the edge'], [2.25, 'you point to work'],
+  [3.02, 'snap zoom: smug face'], [3.7, 'whip down to ant level'], [4.41, 'the ant hoists the leaf'], [4.72, 'tag: UP TO 50x ITS WEIGHT'], [5.3, 'proud ant walk'],
+  [6.03, 'whip right to the jeweller\'s scale'], [6.73, 'display 0.003 g + tag 3 mg'], [7.4, 'whip to you on the bathroom scale'], [8.14, 'snap down: 70.0 kg + tag'],
+  [9.0, 'tilt up to you'], [9.65, 'the sum card'], [10.2, 'the divide line'], [10.77, 'counter rolls to 466,667'], [11.3, 'BEST CASE stamp'], [11.72, '"Easy." snap in'],
+  [12.21, 'finger up: okay'], [12.75, 'whip to the weightlifter ant'], [13.24, 'tag: AT 10x: 2.3 MILLION'], [13.95, 'the ant rears and lifts'], [14.4, 'wobble'],
+  [14.81, 'topples: barbell drops'], [15.4, 'whip: lift-off, low and slow-mo'], [15.58, 'impact shake, arms up'], [15.9, 'tag: +1 cm'],
+  [16.4, 'crane up to top-down'], [17.0, 'the ants split into groups'], [17.25, 'tag: TUG OF WAR + arrows'], [17.9, 'wobble left, right'], [18.6, 'the spin starts'],
+  [19.3, 'spin counter 1'], [20.01, 'spinning: counter 2'], [20.6, 'phone up: the map'], [21.5, 'push in on the map'], [22.2, 'ants walk over the map'], [22.54, 'smell vision: the glowing trail'],
+  [22.91, 'tag: ANTS FOLLOW SCENT TRAILS'], [23.6, 'drop to ant level'], [24.3, 'fly along the trail'], [25.0, 'over the pavement edge'], [25.61, 'reveal: the anthill'],
+  [26.14, 'tag: THEIR NEST'], [26.8, 'push into the entrance'], [27.5, 'whip to your face: doubt'], [28.0, 'whip down into the nest'], [28.51, 'tag: ANTS CARRY FOOD HOME'],
+  [29.1, 'the pantry'], [29.7, 'whip up: the ants march you'], [30.36, 'passenger, tracking'], [30.97, 'THE reaction'], [31.27, 'tag: YOU = FOOD?'], [31.7, 'crane up'],
+  [32.15, 'white flash: the planet'], [33.01, 'tag: 20 QUADRILLION'], [33.62, 'glitter wave'], [34.26, 'push in'], [34.55, 'white flash: you in the street'],
+  [34.75, 'ants swarm your shoes'], [35.05, 'crane up: the street is carpeted'], [35.59, 'tag: 2.5 MILLION PER PERSON'], [36.32, 'you point at yourself'], [36.6, 'higher'], [37.05, 'whip: outside the anthill'],
+  [37.6, 'dusting the briefcase'], [38.31, 'proud chin + tag'], [39.0, 'comment prompt'], [39.26, 'smug'], [39.93, 'lie back down'], [40.45, 'whip to frame 1'],
 ];
-const O = { H: v3(0, 0, 0), ST: v3(4000, 0, 0), SU: v3(0, 0, 6000), PL: v3(0, 0, -6000), RM: v3(-4000, 0, 0) };
-const setOf = (t) => (t < J.ST ? 'H' : t < J.H2 ? 'ST' : t < J.SU ? 'H' : t < J.H3 ? 'SU' : t < J.PL ? 'H' : t < J.RM ? 'PL' : t < J.LP ? 'RM' : 'H');
+const O = { S: v3(0, 0, 0), M: v3(3000, 0, 0), X: v3(-3000, 0, 0), PL: v3(0, 0, -6000) };
+const setOf = (t) => (t < J.M1 ? 'S' : t < J.W1 ? 'M' : t < J.M2 ? 'S' : t < J.L1 ? 'M' : t < J.X1 ? 'S' : t < J.X2 ? 'X' : t < J.PL ? 'S' : t < J.CR ? 'PL' : 'S');
 const D2R = Math.PI / 180;
 const pop = (t, t0, d = 0.25) => { const u = clamp((t - t0) / d, 0, 1); return u <= 0 ? 0 : u >= 1 ? 1 : 1 + Math.sin(u * Math.PI) * 0.35 * (1 - u) + (smooth(u) - 1); };
 const pulse = (t, at, d) => (t >= at ? Math.exp(-(t - at) / d) : 0);
-// the world clock: slow-mo on "Here it comes!", frozen time through the strike and its replay, a time-lapse while you wait
-const RATES = [[-99, 1], [14.7, 0.25], [15.36, 0.03], [17.25, 1], [23.12, 0.04], [29.05, 1], [34.41, 7], [37.27, 1]];
+// the world clock: slow-mo through "Lift-off!"
+const RATES = [[-99, 1], [15.45, 0.3], [16.3, 1]];
 function wt(t, DUR) {
-  if (t >= J.LP) return t - DUR;   // the loop runs on the next lap's clock, so frame 1 continues it exactly
+  if (t >= J.LP) return t - DUR;
   let w = 0;
   for (let i = 0; i < RATES.length; i++) {
     const a = Math.max(0, RATES[i][0]), b = i + 1 < RATES.length ? RATES[i + 1][0] : 1e9;
@@ -62,196 +79,308 @@ function wt(t, DUR) {
   return t < 0 ? t : w;
 }
 
-// ---------------------------------------------------------------- phone screens (generic, no logos)
-function boltPath(g, x, y, s) {
-  g.beginPath(); const p = [[0.1, -1], [-0.55, 0.12], [-0.02, 0.12], [-0.18, 1], [0.55, -0.2], [0.04, -0.2], [0.3, -1]];
-  p.forEach(([a, b], i) => (i ? g.lineTo(x + a * s, y + b * s) : g.moveTo(x + a * s, y + b * s))); g.closePath();
+// ---------------------------------------------------------------- street places
+const A = v3(0, 0, 2.1);                         // your hips on the ant carpet (frame 1)
+const N = v3(2.6, 0, -0.9);                      // the anthill, in the front garden
+const YAW0 = Math.PI / 2;                        // frame 1: feet pointing down the street (to work)
+const FN = v3(N.x - A.x, 0, N.z - A.z).normalize();
+const YAWN = Math.atan2(FN.x, FN.z);             // feet to the anthill
+const YSPIN = YAWN + Math.PI * 2;                // one full extra turn
+const SLIDE = 2.55;
+const E = A.clone().addScaledVector(FN, SLIDE);  // where the march stops (hips)
+const WP = v3(-6, 0, 2.25);                      // the bathroom scale
+const C = v3(-4, -0.12, 7.6);                    // standing in the road (your share)
+const feetDir = (y) => v3(Math.sin(y), 0, Math.cos(y));
+const sideDir = (y) => v3(Math.cos(y), 0, -Math.sin(y));
+function spinYaw(t) {
+  if (t < 16.3) return YAW0;
+  if (t >= 20.45) return YSPIN;
+  const u = ramp(t, 16.3, 18.55);
+  const wob = 0.32 * Math.sin((t - 16.3) * 2 * Math.PI * 0.95) * Math.sin(u * Math.PI);
+  const d1 = 1.0 * smooth(u);
+  const d2 = (YSPIN - YAW0 - 1.0) * smoother(ramp(t, 18.55, 20.45));
+  return YAW0 + wob + d1 + d2;
 }
-function phoneScreen(kind, pct = 3) {
-  return canvasTex(256, 512, (g, w, h) => {
-    const crispy = kind === 'crispy', white = kind === 'white';
-    const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, crispy ? '#1a0e08' : white ? '#ffffff' : '#0e1c30'); gr.addColorStop(1, crispy ? '#060302' : white ? '#d6e4ff' : '#04070d');
-    g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    if (white) { boltPath(g, w / 2, h / 2, 120); g.fillStyle = '#7a8cff'; g.fill(); return; }
-    g.strokeStyle = crispy ? '#7a6a60' : '#e8eef6'; g.lineWidth = 10; g.strokeRect(58, 150, 140, 230); g.fillStyle = g.strokeStyle; g.fillRect(103, 128, 50, 18);
-    const fh = 214 * pct / 100; g.fillStyle = pct < 15 ? '#ff4a3a' : '#3ddc84'; g.fillRect(66, 158 + 214 - fh, 124, fh);
-    if (kind === 'charging') { boltPath(g, w / 2, 265, 70); g.fillStyle = '#ffd23a'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#0e1c30'; g.stroke(); }
-    g.fillStyle = crispy ? '#ff4a3a' : '#ffffff'; g.font = '900 56px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(`${pct}%`, w / 2, 460);
-    if (crispy) {   // cracks and scorch
-      const r = mulberry(4); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2;
-      for (let k = 0; k < 7; k++) { let x = 70 + r() * 120, y = 60 + r() * 400; g.beginPath(); g.moveTo(x, y); for (let s = 0; s < 6; s++) { x += (r() - 0.5) * 90; y += (r() - 0.5) * 90; g.lineTo(x, y); } g.stroke(); }
-      const sc = g.createRadialGradient(150, 380, 10, 150, 380, 200); sc.addColorStop(0, 'rgba(0,0,0,0.75)'); sc.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sc; g.fillRect(0, 0, w, h);
-    }
+const slideK = (t) => smoother(ramp(t, 29.85, 31.95));
+const hipsXZ = (t) => (t >= J.X2 && t < J.PL ? A.clone().addScaledVector(FN, SLIDE * slideK(t)) : A.clone());
+// the scent trail: from the carpet's edge, across the pavement and the garden, up the mound into the nest
+const MR = 0.36, MH = 0.13;
+const moundY = (x, z) => { const d = Math.hypot(x - N.x, z - N.z) / MR; return d >= 1 ? 0 : MH * Math.pow(Math.cos(d * Math.PI / 2), 1.6) - (d < 0.12 ? 0.035 * (1 - d / 0.12) ** 2 : 0); };
+const TRAIL = new THREE.CatmullRomCurve3([[0.62, 1.3], [0.98, 0.98], [1.25, 0.62], [1.5, 0.28], [1.9, -0.18], [2.28, -0.55], [2.46, -0.74], [2.56, -0.86], [2.6, -0.9]].map(([x, z]) => v3(x, 0, z)), false, 'centripetal');
+const trailAt = (u) => { const p = TRAIL.getPointAt(clamp(u, 0, 1)); p.y = moundY(p.x, p.z) + 0.002; return p; };
+
+// ---------------------------------------------------------------- textures
+const softTex = (inner = 'rgba(255,255,255,1)', mid = 'rgba(255,255,255,0.35)') => canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, inner); gr.addColorStop(0.35, mid); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+function concreteTex(seed, { joints = true, S = 1024, grain = 1 } = {}) {
+  const r = mulberry(seed);
+  return canvasTex(S, S, (g, w, h) => {
+    g.fillStyle = '#b9b2a6'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '90,86,80' : '220,214,204'},${0.05 + r() * 0.06})`; g.beginPath(); g.ellipse(r() * w, r() * h, 40 + r() * 140, 30 + r() * 100, r() * 3, 0, 7); g.fill(); }
+    for (let i = 0; i < 60000 * grain; i++) { const v = 110 + r() * 120; g.fillStyle = `rgba(${v},${v - 4},${v - 10},${0.25 + r() * 0.35})`; const s = 1 + r() * 2.2 * grain; g.fillRect(r() * w, r() * h, s, s); }
+    for (let i = 0; i < 1800 * grain; i++) { const v = 60 + r() * 150; g.fillStyle = `rgb(${v},${v - 6},${v - 14})`; g.beginPath(); g.ellipse(r() * w, r() * h, 1.5 + r() * 4 * grain, 1 + r() * 3 * grain, r() * 3, 0, 7); g.fill(); }
+    if (joints) { g.strokeStyle = 'rgba(70,64,58,0.75)'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 2); g.lineTo(w, 2); g.moveTo(2, 0); g.lineTo(2, h); g.stroke(); }
+    g.strokeStyle = 'rgba(60,54,48,0.35)'; g.lineWidth = 1.5; for (let i = 0; i < 4; i++) { g.beginPath(); let x = r() * w, y = r() * h; g.moveTo(x, y); for (let k = 0; k < 7; k++) { x += (r() - 0.5) * 60; y += (r() - 0.5) * 60; g.lineTo(x, y); } g.stroke(); }
   });
 }
-const softTex = (inner = 'rgba(255,255,255,1)', mid = 'rgba(255,255,255,0.35)') => canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, inner); gr.addColorStop(0.35, mid); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
-const GLSL_N = `
-float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
-float fbm(vec2 p){ float f=0.0, a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<6;i++){ f+=a*vn(p); p=m*p; a*=0.5; } return f; }
-`;
+function bumpNormal(seed, S = 512, k = 3.0, cell = 6) {
+  const r = mulberry(seed), hgt = new Float32Array(S * S);
+  for (let i = 0; i < S * S; i++) hgt[i] = r() * 0.4;
+  for (let n = 0; n < S * 2.5; n++) { const cx = r() * S, cy = r() * S, rad = 1 + r() * cell; for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { const d = (x * x + y * y) / (rad * rad); if (d < 1) { const ix = ((Math.floor(cx + x) % S) + S) % S, iy = ((Math.floor(cy + y) % S) + S) % S; hgt[iy * S + ix] += Math.sqrt(1 - d) * 0.8; } } }
+  return canvasTex(S, S, (g) => {
+    const img = g.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const hl = hgt[y * S + ((x + S - 1) % S)], hr = hgt[y * S + ((x + 1) % S)], hd = hgt[((y + S - 1) % S) * S + x], hu = hgt[((y + 1) % S) * S + x];
+      const nx = (hl - hr) * k, ny = (hd - hu) * k, l = Math.hypot(nx, ny, 1), i = (y * S + x) * 4;
+      img.data[i] = (nx / l * 0.5 + 0.5) * 255; img.data[i + 1] = (ny / l * 0.5 + 0.5) * 255; img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  }, { srgb: false });
+}
+const soilTex = (seed, base = '#5a3b22') => { const r = mulberry(seed); return canvasTex(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 30000; i++) { const v = r(); g.fillStyle = v > 0.6 ? `rgba(150,110,70,${0.5 * r()})` : v > 0.3 ? `rgba(35,20,10,${0.6 * r()})` : `rgba(190,160,120,${0.3 * r()})`; const s = 1 + r() * 3; g.fillRect(r() * w, r() * h, s, s); } }); };
+function lcdTex(text, { w = 512, h = 160, bg = '#9aa88e', fg = '#1a2016', px = 110 } = {}) {
+  return canvasTex(w, h, (g) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,0.06)'; g.font = `700 ${px}px Inter`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('8.888 g'.slice(-text.length), w - 30, h / 2 + 6); g.fillStyle = fg; g.fillText(text, w - 30, h / 2 + 6); });
+}
+function ledTex(text) { return canvasTex(512, 200, (g, w, h) => { g.fillStyle = '#0b0d10'; g.fillRect(0, 0, w, h); g.font = '700 120px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#bfe6ff'; g.shadowBlur = 18; g.fillStyle = '#e8f6ff'; g.fillText(text, w / 2, h / 2 + 8); }); }
+function mapTex() {
+  return canvasTex(256, 512, (g, w, h) => {
+    g.fillStyle = '#eef0ea'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#cfe6c4'; g.fillRect(150, 60, 90, 120); g.fillRect(10, 330, 110, 90);
+    g.fillStyle = '#bcd9f2'; g.beginPath(); g.ellipse(60, 120, 50, 30, 0.4, 0, 7); g.fill();
+    g.strokeStyle = '#ffffff'; g.lineWidth = 16; for (const [a, b, c, d] of [[0, 250, 256, 230], [120, 0, 140, 512], [0, 420, 256, 470], [210, 0, 190, 512]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
+    g.strokeStyle = '#2f7cf6'; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(128, 450); g.lineTo(132, 245); g.lineTo(198, 238); g.lineTo(200, 95); g.stroke();
+    g.fillStyle = '#2f7cf6'; g.beginPath(); g.arc(128, 450, 13, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#ff3b4e'; g.beginPath(); g.arc(200, 80, 20, Math.PI, 0); g.lineTo(200, 118); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(200, 80, 7, 0, 7); g.fill();
+    g.fillStyle = '#14213d'; g.font = '900 30px Inter'; g.textAlign = 'center'; g.fillText('WORK', 200, 40);
+  });
+}
 
 // =====================================================================================================================
 export function buildWorld(renderer, EVENTS, LINES) {
   const DUR = EVENTS.scene_end;
   JOINS.length = 0; JOINS.push(...SJ);
-  renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2('#1d232c', 0.0042);
+  scene.fog = new THREE.FogExp2('#e2c29c', 0.012);
   const SETS = {};
   const mk = (k) => { const g = new THREE.Group(); g.position.copy(O[k]); scene.add(g); SETS[k] = g; return g; };
-  const gy = (x, z) => hillHeight(x, z);
 
-  // ---------------------------------------------------------------- lights: always on (only intensities change, so no shader rebuilds)
-  const hemi = new THREE.HemisphereLight('#6f7f9c', '#1e2118', 0.8); scene.add(hemi);
-  const key = new THREE.DirectionalLight('#a9bcdc', 1.7); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 8, bottom: -3, near: 0.5, far: 40 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.radius = 3;
+  // ---------------------------------------------------------------- sky + lights (always present; only intensities change)
+  const SUN = v3(-0.78, 0.26, -0.42).normalize();
+  const sky = skyDome('#4f7fb8', '#e3a978', '#ffd49a', SUN); sky.material.fog = false; noOcclude(sky); scene.add(sky);
+  sky.frustumCulled = false;
+  { const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); es.add(new THREE.Mesh(sky.geometry, sky.material)); const gnd = new THREE.Mesh(new THREE.CircleGeometry(800, 32), new THREE.MeshBasicMaterial({ color: '#6d6458' })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -5; es.add(gnd); scene.environment = pm.fromScene(es, 0.02, 0.1, 3000).texture; pm.dispose(); }
+  scene.environmentIntensity = 0.85;
+  const hemi = new THREE.HemisphereLight('#a8c0e0', '#6a5038', 0.6); scene.add(hemi);
+  const key = new THREE.DirectionalLight('#ffc48a', 3.2); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.015; key.shadow.radius = 2;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight('#cfd9ff', 1.5); scene.add(rim, rim.target);
-  const warm = new THREE.DirectionalLight('#ffb070', 0.25); scene.add(warm, warm.target);
-  const flash = new THREE.PointLight('#c8d4ff', 0, 0, 1.6); scene.add(flash);
-  const spotA = new THREE.SpotLight('#fff4e6', 0, 0, 0.5, 0.6, 1.2), spotB = new THREE.SpotLight('#dfe8ff', 0, 0, 0.5, 0.6, 1.2); scene.add(spotA, spotA.target, spotB, spotB.target);
-  const lampL = new THREE.PointLight('#ffb978', 0, 0, 1.6); scene.add(lampL);
+  const fill = new THREE.DirectionalLight('#9fb8e8', 0.55); scene.add(fill, fill.target);
+  const pt = new THREE.PointLight('#ffb070', 0, 0, 1.8); scene.add(pt);
+  const glowL = new THREE.PointLight('#5dffb0', 0, 0, 1.6); scene.add(glowL);
   const placeDir = (L, pos, tgt) => { L.position.copy(pos); L.target.position.copy(tgt); L.target.updateMatrixWorld(); };
-
-  // ================================================================ H: the storm hill
-  const HG = mk('H');
-  const sky = makeStormSky({ town: v3(0, 0, -1) }); HG.add(sky);
-  scene.environment = skyEnvironment(renderer, sky); scene.environmentIntensity = 1.0;
-  const terrain = makeTerrain(); terrain.userData.ground = true; HG.add(terrain);
-  const ROD = v3(-0.95, 0, -1.3), S = v3(0.5, 0, 0.15);
-  // stand on the rendered ground (the mesh), never on the formula: take the highest point under the boots so nothing sinks
-  terrain.updateMatrixWorld(true);
-  const _rc = new THREE.Raycaster();
-  const meshY = (x, z) => { _rc.set(v3(x, 200, z), v3(0, -1, 0)); const h = _rc.intersectObject(terrain, false)[0]; return h ? h.point.y : gy(x, z); };
-  const standY = (x, z) => Math.max(...[[0, 0], [0.12, 0.16], [-0.12, 0.16], [0.12, -0.12], [-0.12, -0.12]].map(([dx, dz]) => meshY(x + dx, z + dz))) + 0.004;
-  const A = v3(0, standY(0, 0), 0), B = v3(1.6, standY(1.6, 2.2), 2.2);
-  const grass = makeGrass({ count: 70000, radius: 15, avoid: [[ROD.x, ROD.z, 0.35], [S.x, S.z, 0.3], [A.x, A.z, 0.42], [B.x, B.z, 0.55]] }); HG.add(grass);
-  const rain = makeRain(); HG.add(rain);
-  HG.add(makeTown());
-  const rod = makeRod(); rod.position.copy(ROD); rod.position.y = standY(ROD.x, ROD.z) - 0.05; HG.add(rod);
-  const stand = makePhoneOnStand(); stand.position.copy(S); stand.position.y = standY(S.x, S.z); stand.rotation.y = 0.2; HG.add(stand);
-  HG.updateMatrixWorld(true);
-  const plugW = rod.localToWorld(rod.userData.plug.clone()), portW = stand.localToWorld(stand.userData.port.clone());
-  const rodTip = rod.localToWorld(rod.userData.tip.clone());
-  const head = stand.userData.head, scr = stand.userData.screen, body = head.children[0];
-  const PH = head.getWorldPosition(v3());
-  const PN = v3(0, 0, 1).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion()));   // the phone's screen normal
-  const gp = (x, z, dy = 0.02) => v3(x, meshY(x, z) + dy, z);   // cables rest on the rendered ground
-  const cable = makeCable([plugW, v3(plugW.x + 0.15, meshY(plugW.x + 0.15, plugW.z + 0.15) + 0.05, plugW.z + 0.15), gp(-0.55, -0.75), gp(0.0, -0.62), gp(0.42, -0.32), gp(0.5, -0.05, 0.03), v3(S.x - 0.03, stand.position.y + 0.5, S.z - 0.04), portW]);
-  HG.add(cable);
-  // screens + x-ray + crispy state
-  const SCR = { low: phoneScreen('low', 3), charging: phoneScreen('charging', 3), white: phoneScreen('white'), crispy: phoneScreen('crispy', 0) };
-  const setScreen = (k) => { if (scr.material.emissiveMap !== SCR[k]) { scr.material.emissiveMap = SCR[k]; } };
-  const xray = new THREE.Group(); head.add(xray); xray.visible = false;
-  const xbox = new THREE.BoxGeometry(0.078, 0.16, 0.009);
-  xray.add(new THREE.Mesh(xbox, new THREE.MeshBasicMaterial({ color: '#5fc8ff', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })));
-  xray.add(new THREE.LineSegments(new THREE.EdgesGeometry(xbox), new THREE.LineBasicMaterial({ color: new THREE.Color(0.7, 1.6, 2.2), toneMapped: false })));
-  const cellTex = canvasTex(256, 430, (g, w, h) => { g.fillStyle = '#062033'; g.fillRect(0, 0, w, h); g.strokeStyle = '#7fe0ff'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16);
-    for (let k = 1; k < 8; k++) { g.globalAlpha = 0.45; g.fillStyle = '#2aa8e0'; g.fillRect(20, k * h / 8 - 3, w - 40, 6); } g.globalAlpha = 1;
-    g.fillStyle = '#bff2ff'; g.font = '900 34px Inter'; g.textAlign = 'center'; g.fillText('BATTERY', w / 2, h / 2 - 8); g.font = '900 26px Inter'; g.fillText('Li-ion', w / 2, h / 2 + 30); });
-  const cell = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.104, 0.005), new THREE.MeshBasicMaterial({ map: cellTex, color: new THREE.Color(1.3, 1.3, 1.3), toneMapped: false, transparent: true, opacity: 0.9 }));
-  cell.position.y = -0.012; xray.add(cell);
-    noOcclude(xray);
-  const bodyCol = body.material.color.clone();
-  // smoke + embers from the toasted phone
-  const smokeTex = softTex('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.3)');
-  const smoke = []; for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, color: '#6b6865', transparent: true, depthWrite: false, opacity: 0 })); noOcclude(s); s.userData.noDepth = true; HG.add(s); smoke.push(s); }
-  const sparkTex = softTex();
-  const sparks = []; for (let i = 0; i < 24; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, color: new THREE.Color(2.2, 1.6, 0.8), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); s.visible = false; noOcclude(s); s.userData.noDepth = true; scene.add(s); sparks.push(s); }
-  // bolts: the far cloud bolt (frame 1 + the "billion joules" flicker), the strike on your rod, and the time-lapse strikes elsewhere
-  const farBolt = makeBolt(v3(-20, 300, -560), v3(-38, gy(-38, -470) - 1, -470), { seed: 11, width: 0.8, branches: 12 }); HG.add(farBolt);
-  const rodBolt = makeBolt(rodTip.clone().add(v3(-6, 160, -25)), rodTip, { seed: 5, width: 0.06, branches: 10, halo: 2.2, depth: 9, rough: 0.16 }); HG.add(rodBolt);
-  const clipP = new THREE.Plane(v3(0, 1, 0), 1e5);
-  rodBolt.traverse((o) => { if (o.material) o.material.clippingPlanes = [clipP]; });
-  const boltAt = (y) => rodBolt.userData.main.reduce((b, p) => (Math.abs(p.y - y) < Math.abs(b.y - y) ? p : b), rodBolt.userData.main[0]).clone();
-  // time-lapse: seen from the wide camera, bolts land over there, far away, and on a lone tree, never on your rod
-  const TLC = v3(4.4, 1.7, 7.4), TLL = v3(0.9, 2.6, -2), tdir = TLL.clone().sub(TLC).setY(0).normalize();
-  const tAt = (d, off) => { const q = tdir.clone().applyAxisAngle(v3(0, 1, 0), off).multiplyScalar(d).add(TLC); q.y = gy(q.x, q.z); return q; };
-  const TREE = tAt(70, -0.1);
-  const tree = makeLeafyTree(mulberry(21), 1.5, 0x2f4a22); tree.position.copy(TREE).add(v3(0, -0.2, 0)); HG.add(tree);
-  const TL = [[34.9, tAt(260, 0.11), 31], [35.5, tAt(150, 0.13), 32], [36.1, tAt(420, -0.04), 33], [36.7, TREE.clone().add(v3(0, 7.2, 0)), 34]].map(([at, g0, seed]) => {
-    const b = makeBolt(g0.clone().add(v3(-10 + (seed % 3) * 9, 200, -30)), g0, { seed, width: 0.35, branches: 8, halo: 3.2, depth: 8, rough: 0.3 }); HG.add(b); return { at, g: g0, b };
-  });
-  // the thunder: shock rings out of the channel
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.5, 1.8), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
-  const rings = [10, 14, 18].map((y) => { const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.035, 8, 64).rotateX(Math.PI / 2), ringMat); r.position.copy(boltAt(y)); noOcclude(r); HG.add(r); return r; });
-
-  // ================================================================ ST: the charger lab (a dark studio cyclorama)
-  const SG = mk('ST');
-  mesh(SG, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std('#17181c', { roughness: 0.42, metalness: 0.1 }), [0, 0, 0], { cast: false }).userData.ground = true;
-  mesh(SG, new THREE.CylinderGeometry(7, 7, 10, 64, 1, true, Math.PI / 2, Math.PI), std('#202228', { roughness: 0.9, side: THREE.DoubleSide }), [0, 5, 1.5], { cast: false });
-  const pedM = std('#55585f', { roughness: 0.6 });
-  const PA = v3(-1.1, 0, 0), PB = v3(1.1, 0, 0);
-  for (const p of [PA, PB]) mesh(SG, new RoundedBoxGeometry(0.5, 1.0, 0.5, 3, 0.03), pedM, [p.x, 0.5, p.z]);
-  const labPhone = (x) => {
-    const pct = x < 0 ? 41 : 41; const sA = phoneScreen('charging', pct);
-    const ph = P.makePhone(sA); ph.g.position.set(x, 1.0 + 0.084, 0.02); ph.g.rotation.x = -0.16; SG.add(ph.g);
-    mesh(SG, new THREE.BoxGeometry(0.11, 0.035, 0.07), std('#2a2b30', { roughness: 0.4, metalness: 0.5 }), [x, 1.017, 0.03]);
-    return ph;
+  const sunAt = (tgt, ext = 4, kI = 3.2) => {
+    placeDir(key, tgt.clone().addScaledVector(SUN, 40), tgt); key.intensity = kI;
+    Object.assign(key.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 90 }); key.shadow.camera.updateProjectionMatrix();
+    placeDir(fill, tgt.clone().add(v3(8, 6, 10)), tgt);
   };
-  const ph1 = labPhone(PA.x), ph2 = labPhone(PB.x);
-  const LAB = { a41: ph1.scr.material.map, a42: phoneScreen('charging', 42), white: phoneScreen('white') };
-  // the normal charger: a little wall box, a thin white cable, a trickle of glowing dots
-  mesh(SG, new THREE.BoxGeometry(0.2, 0.55, 0.2), std('#3a3c42', { roughness: 0.6 }), [-1.85, 0.275, -0.25]);
-  mesh(SG, new RoundedBoxGeometry(0.06, 0.07, 0.04, 2, 0.008), std('#f2f2f2', { roughness: 0.4 }), [-1.85, 0.42, -0.13]);
-  const c1 = new THREE.CatmullRomCurve3([v3(-1.85, 0.39, -0.11), v3(-1.83, 0.2, -0.02), v3(-1.55, 0.03, 0.2), v3(-1.3, 0.06, 0.3), v3(-1.2, 0.6, 0.28), v3(-1.12, 1.0, 0.1), v3(-1.1, 1.008, 0.035)]);
-  mesh(SG, new THREE.TubeGeometry(c1, 80, 0.0045, 8), std('#f4f4f4', { roughness: 0.45 }));
-  const dotGeo = new THREE.SphereGeometry(1, 10, 8);
-  const trickle = new THREE.InstancedMesh(dotGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 2.2, 0.6), toneMapped: false }), 16); noOcclude(trickle); SG.add(trickle);
-  // the lightning hose: a fat black hose from the dark above, a torrent blasting the tiny phone
-  const c2 = new THREE.CatmullRomCurve3([v3(3.2, 6, -2), v3(2.6, 3.0, -0.6), v3(1.9, 1.6, 0.25), v3(1.45, 1.28, 0.32)]);
-  mesh(SG, new THREE.TubeGeometry(c2, 80, 0.075, 16), new THREE.MeshPhysicalMaterial({ color: 0x141518, roughness: 0.4, clearcoat: 0.5 }));
-  const noz = mesh(SG, new THREE.CylinderGeometry(0.06, 0.085, 0.16, 20), std('#8a8d94', { metalness: 1, roughness: 0.3 }), [1.41, 1.26, 0.33]);
-  noz.lookAt(O.ST.clone().add(v3(1.1, 1.08, 0.05))); noz.rotateX(Math.PI / 2);
-  const torrent = new THREE.InstancedMesh(dotGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.8, 3.2), toneMapped: false }), 600); noOcclude(torrent); SG.add(torrent);
-  const NOZ = v3(1.36, 1.23, 0.3), PHB = v3(1.1, 1.09, 0.04);
 
-  // ================================================================ SU: the Sun
-  const UG = mk('SU');
-  const sunU = { uTime: { value: 0 } };
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(60, 96, 64), new THREE.ShaderMaterial({
-    uniforms: sunU,
-    vertexShader: 'varying vec3 vP; varying vec3 vNv; void main(){ vP = normalize(position); vNv = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: GLSL_N + `uniform float uTime; varying vec3 vP; varying vec3 vNv;
-      void main(){ vec2 q = vec2(atan(vP.z, vP.x) * 9.0, asin(vP.y) * 18.0);
-        float c = fbm(q * 2.2 + vec2(uTime * 0.15, 0.0)); float g = fbm(q * 7.0 - uTime * 0.2);
-        float cells = smoothstep(0.35, 0.75, c * 0.6 + g * 0.6);
-        float mu = clamp(dot(vNv, vec3(0.0, 0.0, 1.0)), 0.0, 1.0);
-        vec3 col = mix(vec3(1.0, 0.32, 0.04), vec3(1.0, 0.82, 0.42), cells) * (0.3 + 0.7 * pow(mu, 0.45)) * 0.95;
-        gl_FragColor = vec4(col, 1.0); }`,
+  // ================================================================ S: your street
+  const SG = mk('S');
+  const paveTex = concreteTex(3); paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping; paveTex.repeat.set(80 / 0.9, 3 / 0.9); paveTex.anisotropy = 8;
+  const paveN = bumpNormal(7); paveN.wrapS = paveN.wrapT = THREE.RepeatWrapping; paveN.repeat.set(80 / 0.45, 3 / 0.45);
+  const paveM = new THREE.MeshStandardMaterial({ map: paveTex, normalMap: paveN, normalScale: new THREE.Vector2(0.6, 0.6), roughness: 0.92 });
+  const pave = mesh(SG, new THREE.PlaneGeometry(80, 3).rotateX(-Math.PI / 2), paveM, [0, 0, 2.1], { cast: false }); pave.userData.ground = true; pave.name = 'pavement';
+  const pave2 = mesh(SG, new THREE.PlaneGeometry(80, 3).rotateX(-Math.PI / 2), paveM, [0, 0, 13.4], { cast: false }); pave2.userData.ground = true;
+  const kerbM = std('#a39d93', { roughness: 0.85 });
+  for (const z of [3.69, 11.81]) mesh(SG, new THREE.BoxGeometry(80, 0.15, 0.18), kerbM, [0, -0.065, z]);
+  const roadTex = canvasTex(1024, 1024, (g, w, h) => { const r = mulberry(8); g.fillStyle = '#3d3d40'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90000; i++) { const v = 40 + r() * 80; g.fillStyle = `rgba(${v},${v},${v + 4},0.5)`; g.fillRect(r() * w, r() * h, 2, 2); } for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(15,15,18,0.18)'; g.beginPath(); g.ellipse(r() * w, r() * h, 60 + r() * 160, 20 + r() * 60, 0, 0, 7); g.fill(); } });
+  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(16, 1.6);
+  const road = mesh(SG, new THREE.PlaneGeometry(80, 7.94).rotateX(-Math.PI / 2), std(0xffffff, { map: roadTex, roughness: 0.9 }), [0, -0.12, 7.75], { cast: false }); road.userData.ground = true;
+  mesh(SG, new THREE.PlaneGeometry(80, 0.12).rotateX(-Math.PI / 2), std('#e9e2cf', { roughness: 0.8 }), [0, -0.118, 7.75], { cast: false });   // a plain centre line
+  // lawns + the worn patch by the anthill
+  const lawnTex = canvasTex(512, 512, (g, w, h) => { const r = mulberry(12); g.fillStyle = '#4f6a2a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40000; i++) { g.fillStyle = `rgba(${60 + r() * 60},${90 + r() * 60},${30 + r() * 30},0.5)`; g.fillRect(r() * w, r() * h, 1, 3); } });
+  lawnTex.wrapS = lawnTex.wrapT = THREE.RepeatWrapping; lawnTex.repeat.set(40, 8);
+  const lawn = mesh(SG, new THREE.PlaneGeometry(80, 16).rotateX(-Math.PI / 2), std(0xffffff, { map: lawnTex, roughness: 0.95 }), [0, 0, -7.4], { cast: false }); lawn.userData.ground = true;
+  const lawn2 = mesh(SG, new THREE.PlaneGeometry(80, 16).rotateX(-Math.PI / 2), std(0xffffff, { map: lawnTex, roughness: 0.95 }), [0, 0, 22.9], { cast: false }); lawn2.userData.ground = true;
+  const PATCH = v3(1.95, 0, -0.3), PR = 1.05;
+  const pst = soilTex(14, '#6a4a2e'); pst.wrapS = pst.wrapT = THREE.RepeatWrapping; pst.repeat.set(3, 3);
+  const patch = mesh(SG, new THREE.CircleGeometry(PR, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: pst, alphaMap: carpetMaskTex(9), alphaTest: 0.5, roughness: 1 }), [PATCH.x, 0.0015, PATCH.z], { cast: false }); patch.userData.ground = true;
+  // lawn grass: short mown blades, kept off the worn patch and the pavement
+  {
+    const blade = new THREE.PlaneGeometry(0.008, 0.07, 1, 3); blade.translate(0, 0.035, 0);
+    const bp = blade.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i) / 0.07; bp.setX(i, bp.getX(i) * (1 - y * 0.9)); bp.setZ(i, 0.012 * y * y); }
+    blade.computeVertexNormals();
+    const n = 90000, im = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, side: THREE.DoubleSide }), n);
+    const r = mulberry(31), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(); let k = 0;
+    for (let i = 0; i < n * 3 && k < n; i++) {
+      const near = r() < 0.7; const x = near ? -2.5 + r() * 9 : -16 + r() * 32, z = near ? -4 + r() * 4.58 : -12 + r() * 12.58;
+      if (Math.hypot(x - PATCH.x, z - PATCH.z) < PR * 0.92) continue;
+      const pa = fbm(x * 0.8, z * 0.8, 3, 4);
+      e.set((r() - 0.5) * 0.4, r() * 6.283, (r() - 0.5) * 0.4); q.setFromEuler(e);
+      m4.compose(v3(x, 0, z), q, v3(1 + r() * 0.8, 0.7 + r() * 0.8 + pa * 0.4, 1)); im.setMatrixAt(k, m4);
+      c.setHSL(0.2 + r() * 0.06, 0.42 + r() * 0.15, 0.17 + r() * 0.1 + pa * 0.05); im.setColorAt(k, c); k++;
+    }
+    im.count = k; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true; im.receiveShadow = true; im.frustumCulled = false; im.userData.noOcclude = true; SG.add(im);
+  }
+  // houses: our own muted mint, coral, cream and sage bungalows, trees, low hedges
+  const HC = ['#a6d2bf', '#e49a86', '#efe1c2', '#b8cfa2', '#e8b48a', '#a9c6d8'];
+  [-27, -16, -5, 6, 17, 28].forEach((x, i) => { const h = makeBungalow(mulberry(40 + i), { w: 8, d: 7, h: 3, color: HC[i % 6], roof: ['#5e4a42', '#4c4a52', '#6a5246'][i % 3], door: ['#3b6a8a', '#8a3b3b', '#3b7a5a'][i % 3], lit: 0.25 }); h.position.set(x, 0, -14); SG.add(h); });
+  [-22, -11, 0, 11, 22].forEach((x, i) => { const h = makeBungalow(mulberry(60 + i), { w: 8, d: 7, h: 3, color: HC[(i + 3) % 6], lit: 0.25 }); h.position.set(x, 0, 30); h.rotation.y = Math.PI; SG.add(h); });
+  [[-10.5, -8.5], [12, -9], [-1.5, -10.5], [24, -8], [-20, -9], [6, 20], [-14, 21]].forEach(([x, z], i) => { const tr = makeLeafyTree(mulberry(80 + i), 1.15, ['#3f6a2a', '#4a7430', '#56783a'][i % 3]); tr.position.set(x, 0, z); SG.add(tr); });
+  // the bathroom scale (generic: glass top, a small blue-white display)
+  const bscale = new THREE.Group(); bscale.position.copy(WP); SG.add(bscale);
+  mesh(bscale, new RoundedBoxGeometry(0.33, 0.018, 0.33, 3, 0.006), std('#d9dde2', { roughness: 0.4, metalness: 0.2 }), [0, 0.009, 0]);
+  const glassTop = mesh(bscale, new RoundedBoxGeometry(0.34, 0.012, 0.34, 3, 0.005), new THREE.MeshPhysicalMaterial({ color: '#1b2026', roughness: 0.08, metalness: 0.1, clearcoat: 1 }), [0, 0.024, 0]);
+  glassTop.name = 'scale';
+  const SCALE_TOP = 0.03;
+  const LED = { blank: ledTex('0.0'), w70: ledTex('70.0 kg') };
+  const bdisp = mesh(bscale, new THREE.PlaneGeometry(0.09, 0.035).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: LED.blank, toneMapped: false, color: new THREE.Color(1.4, 1.4, 1.4) }), [0, 0.0306, 0.13], { cast: false });
+  noOcclude(bdisp);
+  // the anthill
+  const hill = makeAnthill(MR, MH); hill.position.copy(N); SG.add(hill);
+  // the carpet (follows your hips), its 3D edge ants, the trail, the nest ants
+  const cmask = carpetMaskTex(5);
+  const carpet = makeCarpet(2.5, 2.5, { mask: cmask, seed: 3 }); SG.add(carpet);
+  const EDGE = makeSwarm(2600, { seed: 2, scale: 0.011 }); SG.add(EDGE);
+  const TRL = makeSwarm(900, { seed: 4, scale: 0.012, light: 0.07 }); SG.add(TRL);
+  const NEST = makeSwarm(350, { seed: 6, scale: 0.012, light: 0.07 }); SG.add(NEST);
+  // the street flood (your share): two huge ant sheets on the pavements, the road and the lawns + a 3D ring at your feet
+  const flood = new THREE.Group(); SG.add(flood);
+  { const fm = canvasTex(64, 64, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); }, { srgb: false });
+    for (const [w, d, x, y, z] of [[80, 3, 0, 0, 2.1], [80, 7.9, 0, -0.12, 7.75], [80, 3, 0, 0, 13.4], [80, 6, 0, 0, -2.4]]) { const c2 = makeCarpet(w, d, { mask: fm, seed: 21, layers: 3, tint: '#ffb08a', mass: true, glow: '#4a1d0d' }); c2.position.set(x, y, z); flood.add(c2); } }
+  const CRW = makeSwarm(2600, { seed: 8, scale: 0.014, light: 0.2 }); SG.add(CRW);
+  // the scent trail in smell vision: a glowing ribbon with pulses running to the nest
+  const trailU = { uT: { value: 0 }, uA: { value: 0 } };
+  const ribbon = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 60 }, (_, i) => trailAt(i / 59).add(v3(0, 0.006, 0)))), 240, 0.011, 8, false), new THREE.ShaderMaterial({
+    uniforms: trailU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform float uT, uA; varying vec2 vUv; void main(){ float p = 0.55 + 0.45 * pow(0.5 + 0.5 * sin(vUv.x * 90.0 - uT * 9.0), 3.0); gl_FragColor = vec4(vec3(0.25, 1.1, 0.6) * p * uA, 1.0); }',
   }));
-  UG.add(sun); noOcclude(sun);
-  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTex('rgba(255,200,120,1)', 'rgba(255,140,50,0.35)'), color: new THREE.Color(0.9, 0.45, 0.15), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-  corona.scale.setScalar(230); corona.position.z = -5; corona.userData.noDepth = true; UG.add(corona); noOcclude(corona);
-  const sunBolt = makeBolt(O.SU.clone().add(v3(-44, 70, 90)), O.SU.clone().add(v3(-38, -75, 90)), { seed: 17, width: 0.45, branches: 7, halo: 3.0, depth: 8, rough: 0.22 });
-  scene.add(sunBolt);
-  const starsOf = (n, R, seed) => { const r = mulberry(seed), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u); p.set([Math.cos(a) * s * R, u * R, Math.sin(a) * s * R], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, color: '#dfe6ff', transparent: true, opacity: 0.8, fog: false })); noOcclude(m); return m; };
-  UG.add(starsOf(2500, 1500, 3));
+  ribbon.scale.y = 1; noOcclude(ribbon); ribbon.userData.noDepth = true; SG.add(ribbon);
+  const puffTex = softTex('rgba(255,255,255,1)', 'rgba(255,255,255,0.25)');
+  const puffs = Array.from({ length: 40 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: new THREE.Color(0.3, 1.4, 0.8), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); noOcclude(s); s.userData.noDepth = true; s.userData.u = i / 40; SG.add(s); return s; });
+  // the briefcase (a solid of its own: it rests on your chest, it never sinks into you)
+  const bcase = new THREE.Group(); SG.add(bcase);
+  { const lea = new THREE.MeshPhysicalMaterial({ color: '#4a2c1a', roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 }), brass = std('#caa45a', { metalness: 0.9, roughness: 0.3 });
+    mesh(bcase, new RoundedBoxGeometry(0.44, 0.32, 0.095, 4, 0.02), lea, [0, 0, 0]).name = 'briefcase';
+    const hd = mesh(bcase, new THREE.TorusGeometry(0.045, 0.011, 8, 20, Math.PI), lea, [0, 0.16, 0]); void hd;
+    for (const x of [-0.13, 0.13]) mesh(bcase, new THREE.BoxGeometry(0.035, 0.022, 0.012), brass, [x, 0.13, 0.05]);
+    mesh(bcase, new THREE.BoxGeometry(0.44, 0.004, 0.097), std('#2e1a10', { roughness: 0.6 }), [0, 0.06, 0]); }
+  // the phone (generic map)
+  const phone = new THREE.Group(); SG.add(phone);
+  mesh(phone, new RoundedBoxGeometry(0.075, 0.155, 0.009, 3, 0.008), std('#1a1a20', { roughness: 0.25, metalness: 0.5 }), [0, 0, 0]).name = 'phone';
+  const pscr = mesh(phone, new THREE.PlaneGeometry(0.068, 0.145), new THREE.MeshBasicMaterial({ map: mapTex(), toneMapped: false, color: new THREE.Color(1.1, 1.1, 1.1) }), [0, 0, 0.0047], { cast: false }); noOcclude(pscr);
 
-  // ================================================================ PL: the whole planet, flickering with storms
+  // ================================================================ M: ant level, 25x (1 cm becomes 25 cm)
+  const MG = mk('M');
+  const mTex = concreteTex(11, { joints: false, grain: 2.2 }); mTex.wrapS = mTex.wrapT = THREE.RepeatWrapping; mTex.repeat.set(30, 30); mTex.anisotropy = 8;
+  const mN = bumpNormal(13, 512, 4, 9); mN.wrapS = mN.wrapT = THREE.RepeatWrapping; mN.repeat.set(60, 60);
+  const mGround = mesh(MG, new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: mTex, normalMap: mN, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.9 }), [0, 0, 0], { cast: false }); mGround.userData.ground = true;
+  { // sand grains as pebbles, and a wall of giant lawn blades behind
+    const r = mulberry(17), n = 900, im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), n);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { const x = (r() - 0.5) * 9, z = -4 + r() * 6.5; if (Math.hypot(x, z) < 0.35 || Math.hypot(x - 1.8, z) < 0.75 || Math.hypot(x + 1.8, z - 0.2) < 0.45) { m4.compose(v3(0, -9, 0), q, v3(0.001, 0.001, 0.001)); im.setMatrixAt(i, m4); continue; } const s = 0.006 + r() ** 3 * 0.05; m4.compose(v3(x, s * 0.25, z), q.setFromEuler(new THREE.Euler(r() * 3, r() * 3, r() * 3)), v3(s, s * (0.5 + r() * 0.4), s * (0.7 + r() * 0.5))); im.setMatrixAt(i, m4); const v = 0.45 + r() * 0.4; im.setColorAt(i, c.setRGB(v, v * 0.95, v * 0.88)); }
+    im.castShadow = true; im.receiveShadow = true; im.userData.noOcclude = true; MG.add(im);
+    const bl = new THREE.PlaneGeometry(0.12, 2.2, 1, 5); bl.translate(0, 1.1, 0); const p = bl.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 2.2; p.setX(i, p.getX(i) * (1 - y * 0.85)); p.setZ(i, 0.35 * y * y); } bl.computeVertexNormals();
+    const g2 = new THREE.InstancedMesh(bl, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide }), 700);
+    for (let i = 0; i < 700; i++) { const x = (r() - 0.5) * 30, z = -5.5 - r() * 3; m4.compose(v3(x, 0, z), q.setFromEuler(new THREE.Euler(0, r() * 6.28, (r() - 0.5) * 0.3)), v3(1, 0.6 + r() * 0.9, 1)); g2.setMatrixAt(i, m4); g2.setColorAt(i, c.setHSL(0.22 + r() * 0.05, 0.5, 0.2 + r() * 0.12)); }
+    g2.receiveShadow = true; g2.userData.noOcclude = true; MG.add(g2);
+  }
+  // H1: the leaf lifter
+  const HY1 = 1.35; const H1 = makeHeroAnt(0.24); H1.root.position.set(0, 0, 0); H1.root.rotation.y = HY1; MG.add(H1.root);
+  const leafTex = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#6fae3a'); gr.addColorStop(1, '#3f7a22'); g.fillStyle = gr; g.beginPath(); g.moveTo(30, 40); g.lineTo(200, 18); g.lineTo(238, 120); g.lineTo(210, 236); g.lineTo(60, 222); g.lineTo(18, 140); g.closePath(); g.fill(); g.strokeStyle = 'rgba(220,255,180,0.5)'; g.lineWidth = 4; g.beginPath(); g.moveTo(40, 200); g.lineTo(200, 40); g.stroke(); g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(70 + k * 22, 170 - k * 22); g.lineTo(40 + k * 30, 100 - k * 14); g.stroke(); } });
+  const leaf = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.55 })); leaf.castShadow = true; MG.add(leaf);
+  // the jeweller's scale with an ant on the pan (generic, no brand)
+  const JS = v3(1.8, 0, 0);
+  const jsc = new THREE.Group(); jsc.position.copy(JS); MG.add(jsc);
+  mesh(jsc, new RoundedBoxGeometry(1.3, 0.12, 1.1, 4, 0.04), std('#2b2e33', { roughness: 0.45, metalness: 0.2 }), [0, 0.06, 0]);
+  mesh(jsc, new THREE.CylinderGeometry(0.42, 0.42, 0.025, 64), std('#c9ccd0', { metalness: 1, roughness: 0.22 }), [0, 0.1325, -0.08]);
+  const PAN_Y = 0.145;
+  const LCD = { z: lcdTex('0.000 g'), a: lcdTex('0.003 g') };
+  const lcd = mesh(jsc, new THREE.PlaneGeometry(0.3, 0.093), new THREE.MeshStandardMaterial({ map: LCD.z, roughness: 0.3, emissive: '#ffffff', emissiveMap: LCD.z, emissiveIntensity: 0.35 }), [0, 0.121, 0.44], { cast: false }); lcd.rotation.x = -Math.PI / 2;
+  noOcclude(lcd);
+  for (const x of [-0.3, 0.3]) mesh(jsc, new THREE.CylinderGeometry(0.035, 0.035, 0.012, 20), std('#55595f', { roughness: 0.5 }), [x, 0.124, 0.44]);
+  const H2 = makeHeroAnt(0.24); H2.root.position.set(JS.x, PAN_Y, -0.08); H2.root.rotation.y = 0.35; MG.add(H2.root);
+  // the weightlifter
+  const WL = v3(-1.8, 0, 0.2);
+  const H3 = makeHeroAnt(0.24); MG.add(H3.root);
+  const bar = new THREE.Group(); MG.add(bar);
+  { const iron = std('#2c2d31', { metalness: 0.7, roughness: 0.4 }); mesh(bar, new THREE.CylinderGeometry(0.008, 0.008, 0.5, 12).rotateZ(Math.PI / 2), std('#9a9da3', { metalness: 1, roughness: 0.25 }), [0, 0, 0]); for (const x of [-0.2, 0.2]) mesh(bar, new THREE.CylinderGeometry(0.06, 0.06, 0.026, 28).rotateZ(Math.PI / 2), iron, [x, 0, 0]); }
+  // a few ordinary ants crossing the background with crumbs
+  const MW = makeSwarm(24, { seed: 12, scale: 0.24, shadow: true }); MG.add(MW);
+
+  // ================================================================ X: the nest cut open, 20x
+  const XG = mk('X');
+  const surf = (x) => 0.35 * Math.max(0, 1 - (x / 5) ** 2) ** 1.4 + 0.02 * Math.sin(x * 7);
+  const TUN = [
+    [[0, 0.33], [0.15, -0.55], [-0.2, -1.2], [-0.6, -1.55]],
+    [[0.15, -0.55], [0.9, -1.0], [1.35, -1.5]],
+    [[-0.6, -1.55], [-0.3, -2.3], [0.35, -2.85]],
+  ].map((pts) => new THREE.CatmullRomCurve3(pts.map(([x, y]) => v3(x, y, 0))));
+  const CH = [[-1.3, -1.72, 0.8, 0.34, 'pantry'], [1.65, -1.75, 0.6, 0.3, 'q'], [0.95, -3.0, 0.9, 0.32, 'r']];
+  const TR = 0.16;
+  const tunS = TUN.map((c) => c.getSpacedPoints(80));
+  const depthAt = (x, y) => {
+    let d = 0;
+    for (const pts of tunS) for (let i = 0; i < pts.length; i++) { const q = Math.hypot(x - pts[i].x, y - pts[i].y); if (q < TR) d = Math.max(d, 0.32 * Math.sqrt(1 - (q / TR) ** 2)); }
+    for (const [cx, cy, rx, ry] of CH) { const q = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (q < 1) d = Math.max(d, 0.42 * Math.sqrt(1 - q) ** 0.6); }
+    return d;
+  };
+  {
+    const nx = 260, ny = 220, x0 = -4, x1 = 4, yb = -4.2;
+    const g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, x = lerp(x0, x1, u), y = lerp(yb, surf(x), v);
+      const d = y > surf(x) - 0.02 ? 0 : depthAt(x, y);
+      p.setXYZ(i, x, y, -d + (fbm(x * 3, y * 3, 3, 2) - 0.5) * 0.04);
+      const k = 1 - 0.82 * clamp(d / 0.3, 0, 1) ** 0.7; col.set([k, k * 0.92, k * 0.86], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    const st = soilTex(21, '#7a5634'); st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(5, 3);
+    const face = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: st, vertexColors: true, roughness: 1 })); face.receiveShadow = true; face.castShadow = true; face.name = 'soil'; XG.add(face);
+    // the mound top, running back from the cut
+    const tg = new THREE.PlaneGeometry(10, 8, 120, 40).rotateX(-Math.PI / 2); const tp = tg.attributes.position;
+    for (let i = 0; i < tp.count; i++) { const x = tp.getX(i), z = tp.getZ(i) - 4; tp.setZ(i, z); tp.setY(i, surf(x) * Math.max(0, 1 + z / 6) - 0.01 + (fbm(x * 2, z * 2, 3, 5) - 0.5) * 0.05); }
+    tg.computeVertexNormals(); const top = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ map: st, roughness: 1 })); top.receiveShadow = true; XG.add(top);
+    // giant grass on the mound, seeds and crumbs in the pantry
+    const r = mulberry(5), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+    const bl = new THREE.PlaneGeometry(0.1, 1.8, 1, 5); bl.translate(0, 0.9, 0); const bp = bl.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i) / 1.8; bp.setX(i, bp.getX(i) * (1 - y * 0.85)); bp.setZ(i, 0.3 * y * y); } bl.computeVertexNormals();
+    const gr = new THREE.InstancedMesh(bl, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide }), 500);
+    for (let i = 0; i < 500; i++) { const x = (r() - 0.5) * 10, z = -0.3 - r() * 6; if (Math.abs(x) < 0.5 && z > -1.2) { m4.compose(v3(0, -9, 0), q, v3(0.001, 0.001, 0.001)); gr.setMatrixAt(i, m4); continue; } m4.compose(v3(x, surf(x) * Math.max(0, 1 + z / 6) - 0.02, z), q.setFromEuler(new THREE.Euler(0, r() * 6.28, (r() - 0.5) * 0.3)), v3(1, 0.5 + r() * 0.9, 1)); gr.setMatrixAt(i, m4); gr.setColorAt(i, c.setHSL(0.22 + r() * 0.05, 0.5, 0.2 + r() * 0.12)); }
+    gr.userData.noOcclude = true; XG.add(gr);
+    const seeds = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55 }), 110);
+    const [px, py, prx, pry] = CH[0];
+    for (let i = 0; i < 110; i++) { const a = r(), x = px + (r() - 0.5) * prx * 1.5, yy = py - pry * 0.55 + r() * 0.18 * (1 - Math.abs(x - px) / prx); const s = 0.03 + r() * 0.03; m4.compose(v3(x, yy, -depthAt(x, yy) + s + 0.02), q.setFromEuler(new THREE.Euler(r() * 3, r() * 3, r() * 3)), v3(s * 1.5, s, s)); seeds.setMatrixAt(i, m4); seeds.setColorAt(i, a > 0.5 ? c.set('#d9b26a') : a > 0.2 ? c.set('#b5793e') : c.set('#efe2c4')); }
+    seeds.castShadow = true; seeds.userData.noOcclude = true; XG.add(seeds);
+  }
+  const XA = makeSwarm(70, { seed: 33, scale: 0.19, shadow: true }); XG.add(XA);
+  const crumbs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: '#e2c28a', roughness: 0.6 }), 70); crumbs.userData.noOcclude = true; crumbs.frustumCulled = false; XG.add(crumbs);
+
+  // ================================================================ PL: the whole planet, glittering with ants
   const PG = mk('PL');
-  const NF = 48, flashes = Array.from({ length: NF }, () => new THREE.Vector4());
-  const r0 = mulberry(77);
-  const FL = Array.from({ length: NF }, () => { const a = (r0() - 0.5) * 2.2, b = (r0() - 0.5) * 1.6; return { d: v3(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)).normalize(), ph: r0(), per: 0.7 + r0() * 0.7 }; });
-  const plU = { uTime: { value: 0 }, uSun: { value: v3(-1, 0.35, 0.25).normalize() }, uF: { value: flashes } };
+  const GLSL_N = `
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
+float fbm(vec2 p){ float f=0.0, a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6); for(int i=0;i<6;i++){ f+=a*vn(p); p=m*p; a*=0.5; } return f; }
+`;
+  const plU = { uTime: { value: 0 }, uSun: { value: v3(-1, 0.45, 0.6).normalize() }, uG: { value: 0 } };
   const earth = new THREE.Mesh(new THREE.SphereGeometry(100, 128, 96), new THREE.ShaderMaterial({
     uniforms: plU,
     vertexShader: 'varying vec3 vD; varying vec3 vNv; void main(){ vD = normalize(position); vNv = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: GLSL_N + `uniform float uTime; uniform vec3 uSun; uniform vec4 uF[${NF}]; varying vec3 vD; varying vec3 vNv;
-      void main(){ vec3 d = normalize(vD); float lon = atan(d.z, d.x) + uTime * 0.02, lat = asin(d.y);
+    fragmentShader: GLSL_N + `uniform float uTime, uG; uniform vec3 uSun; varying vec3 vD; varying vec3 vNv;
+      void main(){ vec3 d = normalize(vD); float lon = atan(d.z, d.x) + uTime * 0.03, lat = asin(d.y);
         float land = smoothstep(0.53, 0.57, fbm(vec2(lon * 1.4, lat * 2.4) + 3.1));
-        vec3 ocean = vec3(0.015, 0.05, 0.12), gnd = mix(vec3(0.12, 0.17, 0.07), vec3(0.32, 0.27, 0.16), fbm(vec2(lon * 6.0, lat * 9.0)));
-        float ice = smoothstep(1.1, 1.3, abs(lat));
-        vec3 base = mix(mix(ocean, gnd, land), vec3(0.9), ice);
-        float cl = smoothstep(0.48, 0.78, fbm(vec2(lon * 2.6 + uTime * 0.03, lat * 5.0) + 7.0));
-        base = mix(base, vec3(0.82, 0.84, 0.88), cl * 0.9);
-        float day = smoothstep(-0.12, 0.35, dot(d, uSun));
-        vec3 col = base * (0.03 + 1.25 * day);
-        col += vec3(1.0, 0.62, 0.3) * land * (1.0 - cl) * step(0.7, fbm(vec2(lon * 90.0, lat * 140.0))) * (1.0 - day) * 0.12;   // night-side towns
-        for (int i = 0; i < ${NF}; i++) { float f = uF[i].w; if (f > 0.001) { float a = dot(d, uF[i].xyz);
-          col += vec3(0.75, 0.82, 1.25) * f * (smoothstep(0.9993, 1.0, a) * 6.0 + smoothstep(0.990, 1.0, a) * 1.1 * (0.4 + cl)); } }
+        vec3 ocean = vec3(0.02, 0.07, 0.17), gnd = mix(vec3(0.16, 0.24, 0.08), vec3(0.42, 0.34, 0.2), fbm(vec2(lon * 6.0, lat * 9.0)));
+        float ice = smoothstep(1.15, 1.32, abs(lat));
+        vec3 base = mix(mix(ocean, gnd, land), vec3(0.92), ice);
+        float cl = smoothstep(0.5, 0.8, fbm(vec2(lon * 2.6 + uTime * 0.03, lat * 5.0) + 7.0));
+        base = mix(base, vec3(0.85, 0.87, 0.9), cl * 0.75);
+        float day = smoothstep(-0.15, 0.35, dot(d, uSun));
+        vec3 col = base * (0.05 + 1.25 * day);
+        // ants: a fine glitter over the land, twinkling (every speck stands for billions)
+        vec2 cell = floor(vec2(lon * 110.0, lat * 150.0)); float h = h21(cell);
+        float tw = 0.5 + 0.5 * sin(uTime * (3.0 + h * 6.0) + h * 40.0);
+        float spark = smoothstep(0.8, 0.9, h) * land * (1.0 - ice) * (1.0 - cl * 0.8) * tw;
+        col += vec3(1.0, 0.72, 0.35) * spark * uG * 1.6 * (0.5 + 0.8 * day);
         float mu = clamp(dot(vNv, vec3(0.0, 0.0, 1.0)), 0.0, 1.0);
         col += vec3(0.25, 0.45, 1.0) * pow(1.0 - mu, 3.0) * (0.25 + 0.75 * day) * 0.8;
         gl_FragColor = vec4(col, 1.0); }`,
@@ -263,247 +392,245 @@ export function buildWorld(renderer, EVENTS, LINES) {
     fragmentShader: 'uniform vec3 uSun; varying vec3 vNv; varying vec3 vD; void main(){ float mu = abs(dot(vNv, vec3(0.0,0.0,1.0))); float k = pow(1.0 - mu, 2.0) * smoothstep(0.0, 0.25, mu); float day = smoothstep(-0.3, 0.4, dot(normalize(vD), uSun)); gl_FragColor = vec4(vec3(0.3, 0.55, 1.0) * k * (0.2 + 1.2 * day), 1.0); }',
   }));
   PG.add(atmo); noOcclude(atmo);
-  PG.add(starsOf(3000, 1500, 8));
-
-  // ================================================================ RM: your living room (dry, warm, a normal plug)
-  const RG = mk('RM');
-  const floorTex = woodTex('#8a5a36', { planks: 10, seed: 4 }); floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(2, 2);
-  mesh(RG, new THREE.PlaneGeometry(6.2, 6.2).rotateX(-Math.PI / 2), std(0xffffff, { map: floorTex, roughness: 0.55 }), [0, 0, 0.6], { cast: false }).userData.ground = true;
-  const wallM = std(0xffffff, { map: plasterTex('#d9c8b0', 12), roughness: 0.95 });
-  const ZW = -2.15, WX = 0.8, WY0 = 1.2, WY1 = 2.2, HT = 2.8;
-  mesh(RG, new THREE.BoxGeometry(6.2, WY0, 0.1), wallM, [0, WY0 / 2, ZW - 0.05]);
-  mesh(RG, new THREE.BoxGeometry(6.2, HT - WY1, 0.1), wallM, [0, (HT + WY1) / 2, ZW - 0.05]);
-  mesh(RG, new THREE.BoxGeometry(3.1 - WX, WY1 - WY0, 0.1), wallM, [-(3.1 + WX) / 2, (WY0 + WY1) / 2, ZW - 0.05]);
-  mesh(RG, new THREE.BoxGeometry(3.1 - WX, WY1 - WY0, 0.1), wallM, [(3.1 + WX) / 2, (WY0 + WY1) / 2, ZW - 0.05]);
-  for (const s of [-1, 1]) mesh(RG, new THREE.BoxGeometry(0.1, HT, 5.6), wallM, [s * 3.1, HT / 2, 0.65]);
-  mesh(RG, new THREE.BoxGeometry(6.2, 0.1, 5.6), std('#efe6da', { roughness: 0.95 }), [0, HT + 0.05, 0.65], { cast: false });
-  const frameM = std('#f4f1ea', { roughness: 0.5 });
-  for (const [w, h, x, y] of [[2 * WX + 0.12, 0.07, 0, WY0], [2 * WX + 0.12, 0.07, 0, WY1], [0.07, WY1 - WY0, -WX, (WY0 + WY1) / 2], [0.07, WY1 - WY0, WX, (WY0 + WY1) / 2], [0.04, WY1 - WY0, 0, (WY0 + WY1) / 2]]) mesh(RG, new THREE.BoxGeometry(w, h, 0.09), frameM, [x, y, ZW - 0.02]);
-  mesh(RG, new THREE.BoxGeometry(2 * WX + 0.2, 0.05, 0.22), frameM, [0, WY0 - 0.03, ZW + 0.05]);
-  const outTex = canvasTex(512, 384, (g, w, h) => {
-    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1b2333'); gr.addColorStop(0.7, '#2a3040'); gr.addColorStop(1, '#11141b'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    const r = mulberry(5); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,130,150,${0.05 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * w, r() * h * 0.5, 40 + r() * 90, 15 + r() * 30, 0, 0, 7); g.fill(); }
-    g.fillStyle = '#0b0d12'; for (let x = 0; x < w; x += 24) { const hh = 30 + r() * 70; g.fillRect(x, h - hh, 22, hh); }
-    g.fillStyle = 'rgba(255,190,110,0.8)'; for (let i = 0; i < 40; i++) g.fillRect(r() * w, h - 20 - r() * 60, 3, 4);
-    g.strokeStyle = 'rgba(190,205,230,0.22)'; g.lineWidth = 1.4; for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 5, y + 22); g.stroke(); }
-  });
-  const outMat = new THREE.MeshBasicMaterial({ map: outTex, color: new THREE.Color(1, 1, 1) });
-  mesh(RG, new THREE.PlaneGeometry(2 * WX + 0.6, WY1 - WY0 + 0.5), outMat, [0, (WY0 + WY1) / 2, ZW - 0.6], { cast: false });
-  // your sofa, sized to your seated body (measured: seat contact = sit - 0.077, soles = sit - 0.437, back 0.124 behind the hips, knees 0.384 ahead):
-  // cushion top 0.36 m, backrest face 0.13 m behind your hips, cushion front 0.31 m ahead of them, so the shins clear it
-  const SOFA_Z = -1.6, SEAT = 0.36, BACKF = -0.18, FRONT = 0.26;
-  const sofa = new THREE.Group(); sofa.position.set(0, 0, SOFA_Z); RG.add(sofa);
-  { const fab = std('#55657e', { roughness: 0.95 }), cush = std('#5f7090', { roughness: 0.95 }), wood = std('#3a2a1e', { roughness: 0.6 });
-    const D = FRONT + 0.4, zc = (FRONT - 0.4) / 2;
-    mesh(sofa, new RoundedBoxGeometry(2.2, 0.2, D, 3, 0.05), fab, [0, 0.14, zc]);
-    mesh(sofa, new RoundedBoxGeometry(2.2, 0.62, BACKF + 0.4, 3, 0.08), fab, [0, 0.24 + 0.31, (-0.4 + BACKF) / 2]);
-    for (const sx of [-1, 1]) mesh(sofa, new RoundedBoxGeometry(0.22, 0.5, D, 3, 0.08), fab, [sx * 0.99, 0.29, zc]);
-    for (const x of [-0.44, 0.44]) mesh(sofa, new RoundedBoxGeometry(0.86, SEAT - 0.24, FRONT - BACKF, 3, 0.045), cush, [x, (SEAT + 0.24) / 2, (FRONT + BACKF) / 2]);
-    for (const [x, z] of [[-1.0, -0.33], [1.0, -0.33], [-1.0, FRONT - 0.07], [1.0, FRONT - 0.07]]) mesh(sofa, new THREE.CylinderGeometry(0.025, 0.02, 0.04, 10), wood, [x, 0.02, z]);
-    const pil = mesh(sofa, new RoundedBoxGeometry(0.4, 0.36, 0.13, 3, 0.07), std('#ffd23f', { roughness: 0.95 }), [-0.62, SEAT + 0.19, BACKF + 0.08]); pil.rotation.z = -0.12; }
-  const SIT = SEAT + 0.077 + 0.004;   // hips setting: 4 mm of air between you and the cushion, soles then land 0.36 m lower (on the rug)
-  const rug = P.makeRug(2.8, 1.9, '#c9a46a', '#7a3b2e'); rug.position.set(0, 0.006, -0.55); rug.receiveShadow = true; rug.userData.ground = true; RG.add(rug);
-  const lamp = P.makeLamp(); lamp.position.set(-1.6, 0, -1.75); RG.add(lamp);
-  const tblM = std('#6e4a30', { roughness: 0.5 });
-  mesh(RG, new THREE.BoxGeometry(0.5, 0.04, 0.45), tblM, [1.55, 0.55, -1.62]);
-  for (const [x, z] of [[-0.21, -0.18], [0.21, -0.18], [-0.21, 0.18], [0.21, 0.18]]) mesh(RG, new THREE.CylinderGeometry(0.018, 0.015, 0.53, 8), tblM, [1.55 + x, 0.265, -1.62 + z]);
-  const roomPhone = P.makePhone(phoneScreen('charging', 64)); roomPhone.g.rotation.set(-Math.PI / 2, 0, 0.35); roomPhone.g.position.set(1.5, 0.576, -1.58); RG.add(roomPhone.g);
-  mesh(RG, new THREE.BoxGeometry(0.085, 0.12, 0.012), std('#f6f4ef', { roughness: 0.4 }), [1.55, 0.32, ZW + 0.006]);
-  for (const dy of [0.025, -0.025]) mesh(RG, new THREE.BoxGeometry(0.03, 0.03, 0.004), std('#3a3a3a'), [1.55, 0.32 + dy, ZW + 0.013]);
-  mesh(RG, new RoundedBoxGeometry(0.05, 0.055, 0.035, 2, 0.008), std('#ffffff', { roughness: 0.35 }), [1.55, 0.3, ZW + 0.03]);
-  const c3 = new THREE.CatmullRomCurve3([v3(1.55, 0.27, ZW + 0.03), v3(1.56, 0.12, ZW + 0.06), v3(1.62, 0.02, -1.95), v3(1.74, 0.03, -1.82), v3(1.76, 0.3, -1.8), v3(1.72, 0.575, -1.7), v3(1.56, 0.578, -1.64)]);
-  mesh(RG, new THREE.TubeGeometry(c3, 80, 0.0035, 8), std('#f4f4f4', { roughness: 0.45 }));
-  const FRAME = (x, y, c) => { const f = new THREE.Group(); mesh(f, new THREE.BoxGeometry(0.5, 0.38, 0.03), std('#2a2420'), [0, 0, 0]); mesh(f, new THREE.PlaneGeometry(0.42, 0.3), std(c, { roughness: 0.8 }), [0, 0, 0.017]); f.position.set(x, y, ZW + 0.02); RG.add(f); };
-  FRAME(-1.9, 1.75, '#7aa0b8'); FRAME(1.9, 1.7, '#c9a46a');
-  const RPLUG = O.RM.clone().add(v3(1.55, 0.3, ZW + 0.03)), RWIN = O.RM.clone().add(v3(0, 1.7, ZW));
+  { const r = mulberry(3), n = 3000, R = 1500, p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u); p.set([Math.cos(a) * s * R, u * R, Math.sin(a) * s * R], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ size: 2.2, sizeAttenuation: false, color: '#dfe6ff', transparent: true, opacity: 0.8, fog: false })); noOcclude(m); PG.add(m); }
 
   // ================================================================ the host
-  const HP = { ...PRESETS.host, outfit: { ...PRESETS.host.outfit, boots: '#f2c21a' } };
-  const host = makeHuman(HP, 7); scene.add(host.root);
+  const host = makeHuman(PRESETS.host, 7); scene.add(host.root);
+  host.root.rotation.order = 'YXZ';
   host.root.traverse((o) => { if (o.material && o.material.sheen !== undefined && o.material.emissive) o.material.emissive.multiplyScalar(0.25); });
-  // soles: in a standing pose the boots reach below the body origin; measure it once and plant on it
-  const lowestY = (o) => { let m = 1e9; const v = v3(); o.traverse((c) => { if (!c.isMesh || c.material.depthWrite === false) return; const p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(c.matrixWorld); m = Math.min(m, v.y); } }); return m; };
-  for (let i = 0; i < 6; i++) host.update(0, { pos: v3(), yaw: 0 });
-  host.root.updateMatrixWorld(true);
-  const SOLE = -Math.min(lowestY(host.legs.L.kn), lowestY(host.legs.R.kn));   // how far the soles reach below the origin (m)
-  const HEADOFF = host.head.getWorldPosition(v3());   // head centre above the feet, measured at rest
-  A.y += SOLE; B.y += SOLE;
-  const AIR = (t) => (t >= 11.45 && t < 11.85) || (t >= 14.1 && t < 14.35) || (t >= 33.34 && t < 33.62);   // the two hops: off the ground on purpose
-  let poseT = null;
-  const pose = (t, o) => { const n = poseT === null || Math.abs(t - poseT) > 0.2 ? 8 : 1; poseT = t; for (let i = 0; i < n; i++) { host.update(t, o); host.root.updateMatrixWorld(true); } host.root.visible = true; };
+  const blob = host.root.children.find((c) => c.isMesh && c.material && c.material.depthWrite === false); if (blob) blob.visible = false;
+  // sample points over the body, for settling on whatever it rests on (the same kind of points the contact test uses)
+  const SAMP = [];
+  host.root.traverse((m) => { if (!m.isMesh || !m.geometry?.attributes?.position) return; const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return; const n = Math.min(64, m.geometry.attributes.position.count), st = m.geometry.attributes.position.count / n; const idx = []; for (let k = 0; k < n; k++) idx.push(Math.floor(k * st)); SAMP.push([m, idx]); });
+  const _v = v3();
+  const lowest = () => { let lo = 1e9; for (const [m, idx] of SAMP) { let vis = true; for (let p = m; p; p = p.parent) if (!p.visible) { vis = false; break; } if (!vis) continue; const pa = m.geometry.attributes.position; for (const i of idx) { _v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); if (_v.y < lo) lo = _v.y; } } return lo; };
+  host.update(0, {}); host.root.updateMatrixWorld(true);
+  const SC = host.root.children[0].scale.x;   // body scale
   const headW = () => host.head.getWorldPosition(v3());
-  const loc = (pos, yaw, x, y, z) => v3(x, y, z).applyAxisAngle(v3(0, 1, 0), yaw).add(pos);
-  // lip-sync from your voice's loudness (60 fps envelope per line)
   const VO = EVENTS.vo;
   const talkAt = (t) => { for (const k in VO) { const L = LINES[k]; if (!L || !L.env) continue; const s = VO[k]; if (t >= s && t < s + L.duration) return clamp(L.env[Math.min(L.env.length - 1, Math.floor((t - s) * 60))] * 1.1, 0, 1); } return 0; };
-  // expressions: one readable face per line (EXPR), the one big reaction on "Phone: crispy"
-  const EXL = [[0, 'smug'], [3.6, 'proud'], [6.4, 'deadpan'], [8.8, 'smug'], [11.45, 'excited'], [12.6, 'proud'], [13.0, 'proudChin'], [14.7, 'excited'], [17.3, 'deadpan'],
-    [33.34, 'ohno'], [34.41, 'deadpan'], [37.3, 'worried'], [38.7, 'nervous'], [39.83, 'sheepish'], [43.9, 'smug'], [46.91, 'proudChin'], [47.63, 'sly']];
+  const EXL = [[0, 'smug'], [2.2, 'proud'], [3.0, 'smug'], [7.4, 'proudChin'], [9.5, 'smug'], [11.7, 'proud'], [12.2, 'deadpan'], [15.45, 'excited'], [16.3, 'deadpan'],
+    [20.6, 'smug'], [22.5, 'deadpan'], [27.5, 'worried'], [29.7, 'nervous'], [30.97, 'ohno'], [32.0, 'nervous'], [34.55, 'deadpan'], [35.6, 'smug'], [36.3, 'proud'],
+    [37.05, 'smug'], [38.31, 'proudChin'], [39.2, 'smug'], [39.9, 'sly']];
   const LOOPEX = [[-9, 'smug']];
   const REST = [0.06, 0.12, 0.3, 0];
   const FKP = {
     rest: { L: { fk: REST, grip: 0.35 }, R: { fk: REST, grip: 0.35 } },
     cheer: { L: { fk: [2.55, 0.35, 0.35, 0], spread: 1, grip: 0.05 }, R: { fk: [2.55, 0.35, 0.35, 0], spread: 1, grip: 0.05 } },
     pointUp: { L: { fk: REST, grip: 0.35 }, R: { fk: [2.4, 0.12, 0.05, 0], point: 1, grip: 0.8 } },
-    ohno: { L: { fk: [0.9, 0.5, 1.3, 0], spread: 1, grip: 0.1 }, R: { fk: [0.9, 0.5, 1.3, 0], spread: 1, grip: 0.1 } },
-    shrug: { L: { fk: [0.35, 0.65, 1.5, 0], spread: 1, grip: 0.05 }, R: { fk: [0.35, 0.65, 1.5, 0], spread: 1, grip: 0.05 } },
-    lap: { L: { fk: [0.55, 0.12, 0.95, 0], grip: 0.3 }, R: { fk: [0.55, 0.12, 0.95, 0], grip: 0.3 } },
-    present: { L: { fk: [0.55, 0.12, 0.95, 0], grip: 0.3 }, R: { fk: [0.75, 0.95, 0.25, 0], spread: 1, grip: 0.05 } },
+    present: { L: { fk: REST, grip: 0.3 }, R: { fk: [0.75, 0.95, 0.25, 0], spread: 1, grip: 0.05 } },
   };
   const blendFK = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) { const x = a[s], y = b[s]; o[s] = { fk: x.fk.map((v, i) => lerp(v, y.fk[i], k)), grip: lerp(x.grip ?? 0.2, y.grip ?? 0.2, k), spread: lerp(x.spread || 0, y.spread || 0, k), point: lerp(x.point || 0, y.point || 0, k) }; } return o; };
   const fkAt = (list, t, f = 0.22) => { let o = FKP[list[0][1]]; for (let i = 1; i < list.length; i++) { if (t < list[i][0]) break; const k = smooth((t - list[i][0]) / f); o = blendFK(o, FKP[list[i][1]], k); } return o; };
-  const HILL_ARMS = [[3.75, 'rest'], [11.45, 'cheer'], [12.5, 'rest'], [14.7, 'pointUp'], [17.25, 'rest'], [37.27, 'rest'], [39.83, 'shrug']];
-  const ROOM_ARMS = [[0, 'lap'], [46.0, 'present'], [47.55, 'lap']];
+  const loc = (pos, yaw, x, y, z) => v3(x, y, z).applyAxisAngle(v3(0, 1, 0), yaw).add(pos);
 
-  function hostHill(t, ht) {
-    const frozen = (t >= 15.36 && t < 17.25) || (t >= J.H2 && t < J.SU);
-    const tt = frozen ? 15.36 : ht;
-    const talk = frozen ? 0 : talkAt(t);
-    if (ht < 3.75) {
-      // frame 1: at the phone, plugging the cable in; "Genius." turns to us with a raised eureka finger
-      const yaw = lerp(0.4, 0.12, smooth(ramp(ht, 2.3, 2.75)));
-      host.root.position.copy(A); host.root.rotation.y = yaw; host.root.updateMatrixWorld(true);
-      const hp = loc(A, yaw, 0, 1.68, 0.02);
-      const press = smooth(ramp(ht, 0.15, 0.45));
-      const plugT = portW.clone().add(v3(-0.085, -0.075, 0.03)).add(v3(-0.05, -0.02, 0.02).multiplyScalar(1 - press));
-      const eu = loc(hp, yaw, 0.27, -0.02, 0.2).sub(hp).add(hp);
-      const k = smooth(ramp(ht, 2.3, 2.8)), k1 = smooth(ramp(ht, 2.3, 2.5)), k2 = smooth(ramp(ht, 2.45, 2.8));
-      const away = plugT.clone().add(loc(v3(), yaw, -0.12, 0.05, 0.18));
-      const target = plugT.clone().lerp(away, k1).lerp(eu, k2);
-      const pole = loc(A, yaw, 0.7, 0.9, -0.3).lerp(loc(hp, yaw, 0.5, -0.6, -0.1), k);
-      const look = ht < 2.4 ? PH.clone() : v3(0.6, 1.55, 3.0);
-      pose(tt, { pos: A, yaw, expr: exprAt(ht < 0 ? LOOPEX : EXL, ht), look, talk, turn: ht < 2.4 ? 0.25 : 0, nod: ht < 2.4 ? 0.22 : 0.03, tilt: ht > 2.7 ? -0.08 : 0,
-        arms: { R: { target, pole, point: k, grip: lerp(0.85, 0.7, k) }, L: { fk: [0.06, 0.12, 0.3, 0], grip: 0.35 } } });
-      return;
+  // the briefcase on your chest: placed from the chest's frame, its underside clear of you
+  const _q = new THREE.Quaternion(), _p = v3();
+  const PP = () => (typeof window !== 'undefined' && window.__P) || {};
+  const caseOnChest = (down = 0) => {
+    host.chest.updateWorldMatrix(true, false);
+    host.chest.getWorldQuaternion(_q); host.chest.getWorldPosition(_p);
+    bcase.quaternion.copy(_q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)));
+    bcase.position.copy(_p).add(v3(0, 0.03 * SC - down, (0.172 + 0.0475) * SC + (PP().cz ?? -0.04)).applyQuaternion(_q));
+    bcase.updateMatrixWorld(true);
+  };
+  const caseTop = (dx = 0, dy = 0, dz = 0) => bcase.localToWorld(v3(dx, dy, 0.0475 + (PP().hz ?? 0.075) + dz));
+  const arcTo = (a, b, k, out) => { const m = a.clone().lerp(b, 0.5).add(out); const u = 1 - k; return a.clone().multiplyScalar(u * u).addScaledVector(m, 2 * u * k).addScaledVector(b, k * k); };   // quadratic arc via an outward point
+  const caseSide = (sd, dy = 0) => bcase.localToWorld(v3(sd * 0.255, dy, 0.01));   // a hand gripping the case's side (the forearm stays outside it)
+
+  // place: mode 'lie' | 'sit' | 'stand'; hips (x, z); yaw; back (0 upright .. PI/2 flat); floor = what you rest on; lift = extra height
+  function place(t, { hip, yaw, back, floor = 0, clear = 0.006, legs = 'ground', expr, look, nod = 0, turn = 0, tilt = 0, arms, lean = 0 }) {
+    const bb = back / (Math.PI / 2);
+    for (let it = 0; it < 3; it++) {
+      host.root.rotation.set(-back, yaw, 0);
+      const hy = host.hips.position.y * SC;
+      if (it === 0) host.root.position.copy(v3(hip.x, floor + (legs === 'stand' ? 0 : 0.12), hip.z).sub(v3(0, hy, 0).applyEuler(host.root.rotation)).add(v3(0, legs === 'stand' ? hy : 0, 0)));
+      host.root.updateMatrixWorld(true);
+      host.update(t, { expr, look, talk: talkAt(t), nod, turn, tilt, lean, arms: typeof arms === 'function' ? arms() : arms });
+      if (legs === 'ground') for (const s of ['L', 'R']) { const Lg = host.legs[s], sd = s === 'L' ? 1 : -1; Lg.hp.rotation.set(-1.85 * (1 - bb), 0, -sd * (0.05 + 0.04 * (1 - bb))); Lg.kn.rotation.set(0.72 * (1 - bb) + 0.03, 0, 0); Lg.an.rotation.set(-0.22 * (1 - bb), 0, sd * 0.02); }
+      host.root.updateMatrixWorld(true);
+      host.root.position.y += floor + clear - lowest();
+      host.root.updateMatrixWorld(true);
     }
-    // the safe spot (well away from the rod): watch, react, wait
-    let yaw = 0.22, nod = 0, turn = 0, tilt = 0, look = v3(3.2, 1.6, 5.8), hop = 0;
-    hop += 0.09 * Math.max(0, Math.sin(clamp((ht - 11.45) / 0.36, 0, 1) * Math.PI));
-    hop += 0.035 * Math.max(0, Math.sin(clamp((ht - 14.12) / 0.2, 0, 1) * Math.PI));
-    hop += 0.05 * Math.max(0, Math.sin(clamp((ht - 33.36) / 0.24, 0, 1) * Math.PI));   // startle jump on "crispy"
-    if (ht >= 14.7 && ht < 17.25) { look = rodTip.clone(); nod = -0.32; turn = -0.25; }
-    if (ht >= 13.0 && ht < 14.6) { nod = -0.14; tilt = 0.05; }
-    let lean = 0;
-    if (ht >= 33.34 && ht < 34.4) { const toCam = smooth(ramp(ht, 33.62, 33.8)); look = PH.clone().lerp(Bp(0.34, 1.6, 1.3), toCam); nod = lerp(0.05, -0.04, toCam); turn = lerp(-0.2, 0, toCam); lean = -0.12 * smooth(ramp(ht, 33.34, 33.5)) * (1 - smooth(ramp(ht, 34.1, 34.4))); }
-    if (ht >= 37.27 && ht < 38.6) { look = B.clone(); nod = 0.35; }
-    let arms = fkAt(HILL_ARMS, ht);
-    const pos = B.clone().add(v3(0, hop, 0));
-    host.root.position.copy(pos); host.root.rotation.y = yaw; host.root.updateMatrixWorld(true);
-    if (ht >= 34.41 && ht < 37.27) {   // arms crossed, waiting
-      arms = { L: { target: loc(pos, yaw, 0.12, 1.2, 0.2), pole: loc(pos, yaw, -0.55, 1.0, 0.1), grip: 0.6 }, R: { target: loc(pos, yaw, -0.12, 1.24, 0.22), pole: loc(pos, yaw, 0.55, 1.0, 0.1), grip: 0.6 } };
-    } else if (ht >= 33.34 && ht < 34.4) {   // the big reaction: hands fly up beside the cheeks, then drop
-      const up = smooth(ramp(ht, 33.34, 33.5)) * (1 - smooth(ramp(ht, 34.12, 34.4)));
-      const hp = loc(pos, yaw, 0, HEADOFF.y - 0.02, HEADOFF.z - 0.04);
-      const rest = fkAt(HILL_ARMS, ht);
-      if (up > 0.01) arms = {
-        L: { target: loc(pos, yaw, 0.26, 0.86, 0.06).lerp(loc(hp, yaw, 0.15, -0.06, 0.11), up), pole: loc(pos, yaw, 0.7, 0.9, -0.2), spread: 1, grip: 0.08 },
-        R: { target: loc(pos, yaw, -0.26, 0.86, 0.06).lerp(loc(hp, yaw, -0.15, -0.06, 0.11), up), pole: loc(pos, yaw, -0.7, 0.9, -0.2), spread: 1, grip: 0.08 } };
-      else arms = rest;
-    } else if (ht >= 38.7 && ht < 39.83) {   // nervous fidget, hands together
-      const w = Math.sin(ht * 14) * 0.012;
-      arms = { L: { target: loc(pos, yaw, 0.035 + w, 1.02, 0.27), pole: loc(pos, yaw, -0.6, 0.9, 0), grip: 0.5 }, R: { target: loc(pos, yaw, -0.035 + w, 1.04, 0.28), pole: loc(pos, yaw, 0.6, 0.9, 0), grip: 0.5 } };
-    }
-    pose(tt, { pos, yaw, expr: exprAt(EXL, ht), look, talk, nod, turn, tilt, lean, arms });
+    host.root.visible = true;
   }
-  function hostRoom(t) {
-    const pos = O.RM.clone().add(v3(0.35, 0, SOFA_Z + BACKF + 0.13));
-    const glance = smooth(ramp(t, 47.55, 47.85));
-    pose(t, { pos, yaw: 0, sit: SIT, expr: exprAt(EXL, t), talk: talkAt(t), look: glance > 0.5 ? RWIN.clone() : t >= 45.94 && t < 46.85 ? RPLUG.clone() : v3(-4000 + 0.95, 1.3, 1.1),
-      turn: lerp(t >= 45.94 && t < 46.85 ? 0.35 : 0, -0.75, glance), nod: t >= 46.91 && t < 47.6 ? -0.16 : 0.02, tilt: glance * 0.06, arms: fkAt(ROOM_ARMS, t) });
+
+  // the host, per shot
+  const HANDS_ON_CASE = () => { caseOnChest(); return { L: { target: caseTop(-0.12, -0.02), pole: caseTop(-(PP().px ?? 0.5), PP().py ?? -0.3, PP().pz ?? 0.5).add(v3(0, 0, 0)), grip: 0 }, R: { target: caseTop(0.12, -0.02), pole: caseTop(PP().px ?? 0.5, PP().py ?? -0.3, PP().pz ?? 0.5), grip: 0 } }; };
+  function hostAt(t, ht, cam) {
+    // returns what to keep in frame; positions you and your props
+    bcase.visible = false; phone.visible = false;
+    const lieLook = cam.position.clone();
+    if (ht < J.M1 || (ht >= J.L1 && t < J.PL && t >= J.L1)) {   // ---- lying on the carpet (frame 1, the loop, lift-off ... the march)
+      const yaw = ht < J.M1 ? YAW0 : spinYaw(t);
+      const hip = ht < J.M1 ? A.clone() : hipsXZ(t);
+      const lift = ht >= 15.5 && ht < 16.8 ? 0.01 * smooth(ramp(wt(t, DUR), 15.5, 15.62)) * (1 - smooth(ramp(t, 16.35, 16.75))) : 0;
+      const ex = ht < 0 ? LOOPEX : EXL;
+      let arms = 'case', nod = 0.12, turn = 0, tilt = 0;
+      if (ht >= 2.25 && ht < 2.95) arms = 'point';
+      if (ht >= 15.5 && ht < 16.6) arms = 'cheer';
+      if (ht >= 20.6 && ht < 22.55) arms = 'phone';
+      if (ht >= 30.82 && ht < 31.9) arms = 'cheeks';
+      const F = feetDir(yaw), headP = hip.clone().addScaledVector(F, -0.74).add(v3(0, 0.12, 0));
+      const cDown = arms === 'cheeks' ? 0.26 * smooth(ramp(ht, 30.82, 30.97)) * (1 - smooth(ramp(ht, PP().c1 ?? 31.66, PP().c2 ?? 31.86)))
+        : arms === 'phone' ? (PP().cdp ?? 0.08) * smooth(ramp(ht, 20.6, 20.75)) * (1 - smooth(ramp(ht, 22.35, 22.55)))
+        : arms === 'cheer' ? (PP().cdc ?? 0.2) * smooth(ramp(ht, 15.5, 15.7)) * (1 - smooth(ramp(ht, 16.35, 16.6)))
+        : arms === 'point' ? (PP().cd ?? 0) * smooth(ramp(ht, 2.25, 2.35)) * (1 - smooth(ramp(ht, 2.8, 2.95))) : 0;   // the case slides to your belly so your arms clear it
+      let look = lieLook;
+      if (arms === 'phone') look = headP.clone().add(v3(0, 0.36, 0)).addScaledVector(F, 0.16);
+      if (ht >= 23.5 && ht < 27.4) look = N.clone().add(v3(0, 0.3, 0));
+      const armF = () => {
+        if (arms === 'case') return HANDS_ON_CASE();
+        caseOnChest(cDown);
+        if (arms === 'cheer') {   // both fists up: each hand arcs out over the case's side, then straight up
+          const k = smooth(ramp(ht, 15.5, 15.7)) * (1 - smooth(ramp(ht, 16.35, 16.6))); const S2 = sideDir(yaw), os = PP().os ?? 1;
+          const hand = (side, sd) => { const sh = host.arms[side].sh.getWorldPosition(v3()); const up = sh.clone().add(v3(0, 0.62, 0)).addScaledVector(S2, 0.1 * sd * os).addScaledVector(F, -0.06);
+            const from = caseTop(0.12 * sd, -0.02); return { target: arcTo(from, up, k, S2.clone().multiplyScalar(0.28 * sd * os).add(v3(0, 0.12, 0))), pole: caseTop((PP().px ?? 0.5) * sd, PP().py ?? -0.3, PP().pz ?? 0.5).lerp(sh.clone().addScaledVector(S2, 0.5 * sd * os).add(v3(0, 0.1, 0)), k), spread: lerp(0, 1, k), grip: lerp(0, 0.05, k) }; };
+          return { L: hand('L', -1), R: hand('R', 1) }; }
+        if (arms === 'point') { const k = smooth(ramp(ht, 2.25, 2.45)) * (1 - smooth(ramp(ht, 2.75, 2.95))); const sh = host.arms.R.sh.getWorldPosition(v3()); const S2 = sideDir(yaw); const os = PP().os ?? 1; const tg = sh.clone().addScaledVector(F, 0.3).add(v3(0, 0.38, 0)).addScaledVector(S2, 0.12 * os); const rest = caseTop(0.12, -0.02); return { L: { target: caseTop(-0.12, -0.02), pole: caseTop(-(PP().px ?? 0.5), PP().py ?? -0.3, PP().pz ?? 0.5), grip: 0 }, R: { target: arcTo(rest, tg, k, S2.clone().multiplyScalar(0.3 * os).add(v3(0, 0.1, 0))), pole: sh.clone().add(v3(0, 0.1, 0)).addScaledVector(S2, 0.4 * os), point: k, grip: lerp(0, 0.8, k) } }; }
+        if (arms === 'phone') { const k = smooth(ramp(ht, 20.6, 20.85)) * (1 - smooth(ramp(ht, 22.3, 22.55))); const S2 = sideDir(yaw); const ph = headP.clone().add(v3(0, 0.38, 0)).addScaledVector(F, 0.2).addScaledVector(S2, -0.05);
+          phone.visible = k > 0.02; phone.lookAt(cam.position); phone.position.set(0, 0, 0); phone.updateMatrixWorld(true); const gOff = phone.localToWorld(v3(0, -0.105, -0.03));   // the grip, relative to the phone's centre
+          phone.position.copy(arcTo(caseTop(0.12, -0.02).sub(gOff), ph, k, S2.clone().multiplyScalar(0.3 * (PP().os ?? 1)).add(v3(0, 0.22, 0)))); phone.lookAt(cam.position); phone.updateMatrixWorld(true);
+          const grip = phone.localToWorld(v3(0, -0.105, -0.03)); return { L: { target: caseTop(-0.12, -0.02), pole: caseTop(-(PP().px ?? 0.5), PP().py ?? -0.3, PP().pz ?? 0.5), grip: 0 }, R: { target: grip, pole: caseTop(PP().px ?? 0.5, PP().py ?? -0.3, PP().pz ?? 0.5).lerp(grip.clone().addScaledVector(S2, 0.5 * (PP().os ?? 1)).add(v3(0, PP().phy ?? -0.2, 0)).addScaledVector(F, PP().phf ?? 0), k), grip: 0.55 } }; }
+        if (arms === 'cheeks') { const hp = headW(); const S2 = sideDir(yaw); const up = smooth(ramp(ht, 30.84, 31.02)) * (1 - smooth(ramp(ht, 31.62, 31.82)));
+          return { L: { target: arcTo(caseTop(-0.12, -0.02), hp.clone().addScaledVector(S2, 0.13).add(v3(0, 0.05, 0)).addScaledVector(F, 0.06), up, v3(0, 0.2, 0)), pole: caseTop(-(PP().px ?? 0.5), PP().py ?? -0.3, PP().pz ?? 0.5).lerp(hp.clone().addScaledVector(S2, 0.75).addScaledVector(F, -0.05), up), spread: 1, grip: 0.08 },
+            R: { target: arcTo(caseTop(0.12, -0.02), hp.clone().addScaledVector(S2, -0.13).add(v3(0, 0.05, 0)).addScaledVector(F, 0.06), up, v3(0, 0.2, 0)), pole: caseTop(PP().px ?? 0.5, PP().py ?? -0.3, PP().pz ?? 0.5).lerp(hp.clone().addScaledVector(S2, -0.75).addScaledVector(F, -0.05), up), spread: 1, grip: 0.08 } }; }
+        return FKP.rest;
+      };
+      if (ht >= 27.5 && ht < 28.0) { nod = 0.3; }
+      if (ht < 0) nod = 0.12;
+      place(t, { hip, yaw, back: Math.PI / 2, clear: 0.006 + lift, expr: exprAt(ex, ht), look, nod, turn, tilt, arms: armF, legs: 'ground' });
+      bcase.visible = true; caseOnChest(cDown);
+      return { mode: 'lie', hip, yaw };
+    }
+    if (t >= J.W1 && t < J.M2) {   // ---- on the bathroom scale
+      const yaw = 0.15, pos = WP.clone();
+      let arms = fkAt([[0, 'rest'], [12.2, 'pointUp']], t);
+      const crossed = t >= 9.2 && t < 12.15;
+      const pose = () => { host.root.updateMatrixWorld(true); if (!crossed) return arms; const p = host.root.position; return { L: { target: loc(p, yaw, 0.12, 1.2 + 0, 0.21), pole: loc(p, yaw, -0.55, 1.0, 0.1), grip: 0.6 }, R: { target: loc(p, yaw, -0.12, 1.24, 0.23), pole: loc(p, yaw, 0.55, 1.0, 0.1), grip: 0.6 } }; };
+      const look = t >= 8.14 && t < 8.9 ? WP.clone().add(v3(0, 0.03, 0.13)) : cam.position.clone();
+      place(t, { hip: pos, yaw, back: 0, floor: SCALE_TOP, clear: 0.002, legs: 'stand', expr: exprAt(EXL, t), look, nod: t >= 8.14 && t < 8.9 ? 0.35 : 0.02, arms: pose });
+      return { mode: 'stand', hip: pos, yaw };
+    }
+    if (t >= J.CR && t < J.SI) {   // ---- your share: standing in the flooded road
+      const yaw = 0.05;
+      const arms = fkAt([[0, 'rest'], [36.25, 'present']], t);
+      place(t, { hip: C, yaw, back: 0, floor: -0.12, clear: 0.002, legs: 'stand', expr: exprAt(EXL, t), look: cam.position.clone(), nod: 0.04, arms });
+      return { mode: 'stand', hip: C.clone(), yaw };
+    }
+    if (t >= J.SI && t < J.LP) {   // ---- sitting outside the anthill; "So tomorrow..." lie back down
+      const yaw = YAWN + Math.PI, back = lerp(0.18, Math.PI / 2, smoother(ramp(t, 39.95, 40.42)));   // back to the anthill, facing the street
+      const S2 = sideDir(yaw), F = feetDir(yaw);
+      // the briefcase stands beside your right hip; your right hand dusts it
+      const cp = E.clone().addScaledVector(S2, -0.42).addScaledVector(F, 0.12);
+      bcase.visible = true; bcase.position.set(cp.x, 0.0015 + 0.16 + 0.0, cp.z); bcase.quaternion.setFromEuler(new THREE.Euler(0, yaw + Math.PI / 2, 0)); bcase.updateMatrixWorld(true);
+      const dust = t < 39.0 ? Math.sin((t - 37.1) * 14) : 0;
+      const arms = () => { const top = bcase.localToWorld(v3(dust * 0.08, 0.2, 0.07)); const k = 1 - smooth(ramp(t, 37.95, 38.3)); const sh = host.arms.R.sh.getWorldPosition(v3()); const rest = E.clone().addScaledVector(F, 0.3).addScaledVector(S2, -0.13).add(v3(0, 0.17, 0)); /* hand on the thigh */ return { L: { fk: [0.35, 0.05, 0.6, 0], grip: 0.35 }, R: { target: rest.lerp(top, k), pole: sh.clone().addScaledVector(S2, -0.45).addScaledVector(F, -0.25).add(v3(0, -0.25, 0)), grip: 0.25, spread: 0.4 } }; };
+      place(t, { hip: E, yaw, back, floor: 0.0015, clear: 0.003, legs: 'ground', expr: exprAt(EXL, t), look: t < 38.0 ? bcase.position.clone() : cam.position.clone(), nod: t < 38.0 ? 0.25 : 0.03, turn: t < 38.0 ? -0.35 : 0, arms });
+      return { mode: 'sit', hip: E.clone(), yaw };
+    }
+    host.root.visible = false;
+    return null;
   }
 
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)]
   const s3 = (x, y, z) => v3(x, y, z);
-  const Bp = (x, y, z) => B.clone().add(v3(x, y, z));
-  const STp = (x, y, z) => O.ST.clone().add(v3(x, y, z)), SUp = (x, y, z) => O.SU.clone().add(v3(x, y, z)), PLp = (x, y, z) => O.PL.clone().add(v3(x, y, z)), RMp = (x, y, z) => O.RM.clone().add(v3(x, y, z));
-  const phCam = (d, dy = 0, dx = 0) => PH.clone().addScaledVector(PN, d).add(v3(dx, dy, 0));
-  const phLook = PH.clone().add(v3(0, -0.035, 0));
-  const orbit = (a, h) => ROD.clone().add(v3(Math.sin(a) * 6.5, h, Math.cos(a) * 6.5));
-  const OL = ROD.clone().add(v3(0.4, 7.5, 0.3));
-  const b13 = boltAt(13), b15 = boltAt(15);
-  const KM = [-0.6, s3(1.3, 1.45, 3.0), s3(0.34, 1.33, 0.1), 44, 0];
-  const K0 = [0.0, s3(1.2, 1.43, 2.75), s3(0.34, 1.33, 0.1), 44, 0];
-  const K1 = [1.0, s3(1.1, 1.42, 2.55), s3(0.3, 1.34, 0.08), 43, -1];
+  const Mp = (x, y, z) => O.M.clone().add(v3(x, y, z)), Xp = (x, y, z) => O.X.clone().add(v3(x, y, z)), PLp = (x, y, z) => O.PL.clone().add(v3(x, y, z));
+  const faceAt = (yaw, hip = A) => hip.clone().addScaledVector(feetDir(yaw), -0.74).add(v3(0, 0.13, 0));
+  const overFace = (yaw, hip, d = 0.62, back = 0.26, sd = 0.05) => faceAt(yaw, hip).addScaledVector(feetDir(yaw), back).add(v3(0, d, 0)).addScaledVector(sideDir(yaw), sd);
+  const F0 = feetDir(YAW0), FS = feetDir(YSPIN), SS = sideDir(YSPIN);
+  const Ap = (f, y, s, yaw = YAW0, hip = A) => hip.clone().addScaledVector(feetDir(yaw), f).add(v3(0, y, 0)).addScaledVector(sideDir(yaw), s);
+  const KM = [-0.6, Ap(1.95, 2.75, 0.5), Ap(-0.55, 0.1, 0.05), 41, 0];
+  const K0 = [0.0, Ap(1.75, 2.6, 0.42), Ap(-0.58, 0.1, 0.04), 40, 0];
+  const K1 = [1.6, Ap(1.35, 2.25, 0.34), Ap(-0.6, 0.1, 0.03), 39, 0];
+  const T = (u) => trailAt(u);
+  const tcam = (u, h = 0.07, back = 0.09) => { const p = T(u - back); return p.add(v3(0, h, 0)); };
+  const hipT = (t) => hipsXZ(t);
   const KEYS = [
-    // ---- H1: plugging in; "Genius."; the cloud; the phone; the maths; the boots; the strike in slow-mo and frozen time
+    // ---- S1: frame 1 on the carpet; "Genius."
     KM, K0, K1,
-    [2.3, s3(0.8, 1.46, 2.5), s3(0.15, 1.42, 0.05), 44, 0],
-    [2.78, s3(0.52, 1.6, 1.28), s3(0.06, 1.58, 0.0), 34, 0],
-    [3.5, s3(0.49, 1.61, 1.22), s3(0.07, 1.6, 0.0), 33, 1],
-    [3.66, s3(0.47, 1.66, 1.26), s3(0.0, 2.7, -0.7), 40, 0],
-    [3.98, s3(0.37, 1.7, 1.5), s3(-2.2, 13.0, -38), 52, 0],
-    [6.3, s3(0.25, 1.85, 1.62), s3(-2.8, 14.5, -38), 50, -1],
-    [6.44, s3(0.3, 1.6, 1.4), s3(0.0, 4.0, -8), 46, 0],
-    [6.64, phCam(0.58, 0.03), phLook, 32, 0],
-    [8.6, phCam(0.5, 0.02), phLook, 30, 1],
-    [8.85, phCam(0.5, 0.03), phLook, 34, 0],
-    [9.4, s3(3.7, 1.55, 6.5), s3(1.3, 1.78, 1.2), 42, 0],
-    [11.3, s3(3.3, 1.5, 5.9), s3(1.35, 1.72, 1.4), 41, 0],
-    [12.8, s3(2.95, 1.45, 5.45), s3(1.4, 1.66, 1.6), 40, 0],
-    [13.06, Bp(0.62, 0.34, 1.08), Bp(0.02, 0.1, 0.05), 38, 0],
-    [14.5, Bp(0.52, 0.32, 0.98), Bp(0.02, 0.1, 0.05), 37, 1],
-    [14.74, s3(6.6, 0.8, 8.6), s3(-1.0, 9.5, -2.0), 64, 0],
-    [15.3, s3(6.3, 0.8, 8.2), s3(-1.0, 8.2, -1.8), 63, 0],
-    [15.5, orbit(0.95, 1.0), OL, 64, 0],
-    [16.4, orbit(0.5, 1.4), OL, 62, -2],
-    [17.2, orbit(0.05, 1.8), OL, 60, 0],
-    [17.38, Bp(1.1, 1.6, 2.4), Bp(0, 1.5, 0), 40, 0],
-    [17.95, Bp(0.95, 1.6, 2.15), Bp(-0.2, 1.55, 0), 40, 0],
-    [18.07, Bp(0.9, 1.6, 2.05), Bp(1.6, 1.55, 0.3), 42, 0],
-    // ---- ST: the charger lab: the trickle, then a whip right to the fire hose
-    [18.09, STp(-1.6, 1.25, 1.35), STp(-1.4, 1.03, 0), 38, 0],
-    [18.45, STp(-1.36, 1.22, 1.22), STp(-1.12, 1.03, 0), 36, 0],
-    [20.1, STp(-1.27, 1.2, 1.04), STp(-1.1, 1.04, 0), 34, 0],
-    [20.24, STp(-1.0, 1.22, 1.15), STp(-0.2, 1.05, 0), 38, 0],
-    [20.46, STp(1.0, 1.36, 1.8), STp(1.26, 1.18, 0), 46, 0],
-    [22.9, STp(0.96, 1.3, 1.52), STp(1.2, 1.13, 0), 44, 1],
-    [23.11, STp(1.0, 1.3, 1.5), STp(2.4, 1.13, 0.2), 44, 0],
-    // ---- H2: the frozen replay: heat, light, thunder; heat vision
-    [23.13, s3(4.0, 10.6, 9.6), b13.clone().add(v3(-1.6, 0, 0)), 55, 0],
-    [24.8, s3(4.2, 11.4, 8.7), b13, 54, 0],
-    [26.45, s3(3.4, 12.4, 7.0), b13, 50, 0],
-    [26.75, s3(2.0, 13.6, 4.7), b15, 42, 0],
-    [28.85, s3(1.5, 14.1, 3.9), b15, 40, -1],
-    [29.04, s3(1.5, 14.3, 3.9), b15.clone().add(v3(0, 6, 0)), 40, 0],
-    // ---- SU: the Sun beside the bolt
-    [29.06, SUp(-35, -12, 190), SUp(-25, -16, 0), 46, 0],
-    [29.42, SUp(-35, 3, 190), SUp(-25, 0, 0), 46, 0],
-    [31.1, SUp(-30, 5, 176), SUp(-22, 0, 0), 46, 1],
-    [31.29, SUp(-30, 5, 176), SUp(10, 0, 0), 46, 0],
-    // ---- H3: crispy; oh no; the time-lapse; the boots; up and away
-    [31.31, phCam(1.0, 0.1, -0.2), PH.clone().add(v3(0, -0.12, 0)), 38, 0],
-    [31.65, phCam(0.9, 0.08), PH.clone().add(v3(0, -0.12, 0)), 38, 0],
-    [32.18, phCam(0.85, 0.08), PH.clone().add(v3(0, -0.11, 0)), 37, 0],
-    [32.34, phCam(0.56, 0.04), PH.clone().add(v3(0, -0.07, 0)), 32, 0],
-    [33.2, phCam(0.52, 0.04), PH.clone().add(v3(0, -0.07, 0)), 32, 0],
-    [33.4, Bp(0.46, 1.5, 1.85), Bp(0.0, 1.45, 0), 44, 0],
-    [33.58, Bp(0.33, 1.57, 1.22), Bp(0.0, 1.53, 0), 37, 0],
-    [34.3, Bp(0.31, 1.57, 1.12), Bp(0.0, 1.53, 0), 36, 0],
-    [34.5, TLC.clone(), TLL.clone(), 52, 0],
-    [37.15, TLC.clone().add(v3(-0.5, -0.1, -0.7)), TLL.clone(), 50, 0],
-    [37.36, Bp(0.62, 0.32, 1.02), Bp(0.02, 0.19, 0.05), 36, 0],
-    [38.95, Bp(0.55, 0.33, 0.93), Bp(0.02, 0.19, 0.05), 35, 0],
-    [39.3, Bp(0.62, 1.42, 1.55), Bp(0, 1.47, 0), 38, 0],
-    [40.15, Bp(0.72, 1.5, 1.75), Bp(0, 1.5, 0), 40, 0],
-    [40.45, Bp(3.0, 12, 8), Bp(0, 0.5, 0), 55, 0],
-    [40.64, s3(10, 45, 25), s3(0, 0, 0), 60, 0],
-    // ---- PL: the planet
-    [40.66, PLp(0, 18, 225), PLp(0, -6, 0), 50, 0],
-    [43.89, PLp(0, 42, 335), PLp(0, -6, 0), 50, 0],
-    // ---- RM: indoors, with a plug
-    [43.91, RMp(1.25, 1.95, 2.7), RMp(0.3, 1.0, -1.5), 52, 0],
-    [44.9, RMp(0.95, 1.3, 1.1), RMp(0.4, 1.0, -1.5), 44, 0],
-    [45.8, RMp(0.9, 1.25, 0.95), RMp(0.45, 1.0, -1.5), 43, 0],
-    [46.06, RMp(2.45, 0.5, -1.7), RMp(1.55, 0.2, -2.12), 36, 0],
-    [46.75, RMp(2.35, 0.5, -1.68), RMp(1.55, 0.21, -2.12), 34, 0],
-    [47.0, RMp(0.85, 1.2, 0.25), RMp(0.35, 1.1, -1.55), 36, 0],
-    [47.6, RMp(0.85, 1.22, 0.2), RMp(0.35, 1.1, -1.55), 35, 0],
-    [47.92, RMp(1.3, 1.4, 0.5), RMp(0.15, 1.15, -1.9), 40, 0],
-    [48.45, RMp(1.25, 1.4, 0.45), RMp(-0.05, 1.22, -2.0), 40, 0],
-    [48.59, RMp(1.25, 1.4, 0.45), RMp(1.4, 1.2, -2.0), 40, 0],
+    [2.6, Ap(1.1, 2.0, 0.3), Ap(-0.55, 0.1, 0.03), 39, 0],
+    [2.92, Ap(1.0, 1.9, 0.27), Ap(-0.55, 0.1, 0.02), 39, 0],
+    [3.08, overFace(YAW0, A, 0.6, 0.24), faceAt(YAW0), 30, 0],
+    [3.55, overFace(YAW0, A, 0.56, 0.22), faceAt(YAW0), 29, 1],
+    [3.69, overFace(YAW0, A, 0.5, 0.2), faceAt(YAW0).add(v3(0, -0.6, 0)).addScaledVector(F0, 0.6), 32, 0],
+    // ---- M1: the leaf lifter, then a fast truck right to the jeweller's scale
+    [3.71, Mp(0.15, 1.1, 0.8), Mp(0.06, 0.1, 0.0), 40, 0],
+    [3.98, Mp(0.12, 0.3, 1.3), Mp(0.05, 0.1, 0.0), 34, 0],
+    [4.7, Mp(0.1, 0.28, 1.15), Mp(0.05, 0.14, 0.0), 33, 1],
+    [5.9, Mp(0.2, 0.28, 1.05), Mp(0.12, 0.14, 0.0), 32, 0],
+    [6.02, Mp(0.4, 0.24, 0.76), Mp(0.5, 0.15, 0.0), 36, 0],
+    [6.24, Mp(1.95, 1.2, 1.55), Mp(1.8, 0.15, 0.0), 32, 0],
+    [7.2, Mp(1.93, 1.1, 1.38), Mp(1.8, 0.16, 0.0), 31, -1],
+    [7.39, Mp(1.9, 1.1, 1.36), Mp(2.6, 0.16, 0.0), 33, 0],
+    // ---- W: you on the bathroom scale; the sum
+    [7.41, WP.clone().add(v3(-0.6, 1.1, 2.6)), WP.clone().add(v3(0, 0.85, 0)), 42, 0],
+    [7.95, WP.clone().add(v3(-0.4, 1.0, 2.2)), WP.clone().add(v3(0, 0.75, 0)), 40, 0],
+    [8.14, WP.clone().add(v3(0.1, 0.5, 0.58)), WP.clone().add(v3(0, 0.03, 0.12)), 34, 0],
+    [8.85, WP.clone().add(v3(0.1, 0.47, 0.54)), WP.clone().add(v3(0, 0.03, 0.12)), 33, 0],
+    [9.15, WP.clone().add(v3(0.45, 1.35, 2.5)), WP.clone().add(v3(0, 1.0, 0)), 40, 0],
+    [11.6, WP.clone().add(v3(0.25, 1.4, 2.15)), WP.clone().add(v3(0, 1.08, 0)), 39, 0],
+    [11.78, WP.clone().add(v3(0.12, 1.62, 1.05)), WP.clone().add(v3(0, 1.55, 0)), 34, 0],
+    [12.6, WP.clone().add(v3(0.1, 1.6, 0.98)), WP.clone().add(v3(0, 1.55, 0)), 33, 0],
+    [12.74, WP.clone().add(v3(0.1, 1.6, 0.98)), WP.clone().add(v3(1.2, 1.5, 0)), 36, 0],
+    // ---- M2: the weightlifter
+    [12.76, Mp(-2.35, 0.26, 1.05), Mp(-1.82, 0.1, 0.3), 38, 0],
+    [13.9, Mp(-2.32, 0.3, 0.9), Mp(-1.8, 0.075, 0.3), 35, 0],
+    [14.8, Mp(-2.15, 0.29, 0.88), Mp(-1.8, 0.08, 0.3), 33, 1],
+    [15.39, Mp(-1.82, 0.3, 0.9), Mp(-1.8, 0.6, 0.2), 36, 0],
+    // ---- S2: slow-mo lift-off, low; up to top-down; the spin
+    [15.41, Ap(0.95, 1.45, 0.75), Ap(-0.3, 0.08, 0), 44, 0],
+    [16.2, Ap(0.85, 1.35, 0.7), Ap(-0.3, 0.1, 0), 42, 0],
+    [16.9, Ap(0.2, 3.6, 0.06), Ap(-0.35, 0.0, 0), 46, 0],
+    [18.5, Ap(0.17, 3.4, 0.05), Ap(-0.35, 0.0, 0), 45, 0],
+    [20.3, Ap(0.15, 3.2, 0.05), Ap(-0.35, 0.0, 0), 44, 0],
+    // ---- the phone map, then smell vision
+    [20.62, overFace(YSPIN, A, 0.95, 0.7, 0.1), faceAt(YSPIN).add(v3(0, 0.25, 0)).addScaledVector(FS, 0.15), 40, 0],
+    [22.2, overFace(YSPIN, A, 0.85, 0.62, 0.08), faceAt(YSPIN).add(v3(0, 0.28, 0)).addScaledVector(FS, 0.18), 36, 0],
+    [22.75, s3(-0.6, 2.4, 4.1), s3(1.2, 0.0, 0.6), 46, 0],
+    [23.45, s3(-0.45, 2.2, 3.85), s3(1.25, 0.0, 0.55), 45, 0],
+    // ---- the fly-along down the trail to the nest
+    [23.85, tcam(0.02, 0.12, 0.12), T(0.06).add(v3(0, 0.03, 0)), 52, 0],
+    [24.3, tcam(0.15, 0.08), T(0.24).add(v3(0, 0.02, 0)), 54, 0],
+    [24.8, tcam(0.4, 0.075), T(0.5).add(v3(0, 0.02, 0)), 54, 0],
+    [25.3, tcam(0.66, 0.08), T(0.76).add(v3(0, 0.03, 0)), 52, 0],
+    [25.75, N.clone().add(v3(-0.7, 0.28, 0.62)), N.clone().add(v3(0, 0.1, 0)), 44, 0],
+    [27.3, N.clone().add(v3(-0.46, 0.25, 0.42)), N.clone().add(v3(0, 0.1, 0)), 40, 0],
+    [27.49, N.clone().add(v3(-0.44, 0.25, 0.4)), N.clone().add(v3(-1.0, 0.2, 0.9)), 40, 0],
+    // ---- "Wait."
+    [27.51, overFace(YSPIN, A, 0.6, 0.25), faceAt(YSPIN), 31, 0],
+    [27.99, overFace(YSPIN, A, 0.54, 0.22), faceAt(YSPIN).add(v3(0, -0.4, 0)), 30, 0],
+    // ---- X: inside the nest, following the food down
+    [28.01, Xp(0.3, 0.5, 4.2), Xp(0.0, -1.1, 0), 50, 0],
+    [28.7, Xp(0.0, -0.5, 3.3), Xp(-0.3, -1.4, 0), 46, 0],
+    [29.4, Xp(-0.9, -1.25, 2.1), Xp(-1.2, -1.7, 0), 40, 0],
+    [29.69, Xp(-1.0, -1.2, 2.0), Xp(-1.2, -0.2, 0), 42, 0],
+    // ---- S3: the march to the nest
+    [29.71, N.clone().addScaledVector(FN, 0.75).add(v3(0, 1.05, 0)).addScaledVector(SS, 0.35), hipT(29.71).add(v3(0, 0.1, 0)).addScaledVector(FS, -0.2), 40, 0],
+    [30.9, N.clone().addScaledVector(FN, 0.7).add(v3(0, 1.0, 0)).addScaledVector(SS, 0.3), hipT(30.9).add(v3(0, 0.1, 0)).addScaledVector(FS, -0.2), 40, 0],
+    [31.02, overFace(YSPIN, hipT(31.02), 0.62, 0.25), faceAt(YSPIN, hipT(31.02)), 32, 0],
+    [31.55, overFace(YSPIN, hipT(31.55), 0.7, 0.3), faceAt(YSPIN, hipT(31.55)), 34, 0],
+    [31.85, N.clone().addScaledVector(FN, 0.9).add(v3(0, 2.2, 0)).addScaledVector(SS, 0.4), hipT(31.85).addScaledVector(FS, 0.5), 46, 0],
+    [32.14, N.clone().addScaledVector(FN, 2.5).add(v3(0, 8, 0)), hipT(32.14).addScaledVector(FS, 0.6), 55, 0],
+    // ---- PL
+    [32.16, PLp(0, 20, 235), PLp(0, -6, 0), 50, 0],
+    [34.54, PLp(0, 38, 320), PLp(0, -6, 0), 50, 0],
+    // ---- S4: your share (the flooded street)
+    [34.56, C.clone().add(v3(0.3, 0.24, 0.9)), C.clone().add(v3(0, 0.1, 0)), 40, 0],
+    [34.97, C.clone().add(v3(0.24, 0.3, 0.72)), C.clone().add(v3(0, 0.14, 0)), 40, 0],
+    [35.4, C.clone().add(v3(0.6, 1.9, 2.4)), C.clone().add(v3(0, 0.9, 0)), 44, 0],
+    [36.0, C.clone().add(v3(2.5, 6.5, 7.5)), C.clone().add(v3(0, 0.0, -2.5)), 50, 0],
+    [37.04, C.clone().add(v3(3.4, 9.5, 9.5)), C.clone().add(v3(0.5, 0.0, -3.5)), 52, 0],
+    // ---- S5: outside the anthill
+    [37.06, E.clone().addScaledVector(FN, -2.0).add(v3(0, 0.95, 0)).addScaledVector(sideDir(YAWN), -0.95), E.clone().addScaledVector(FN, 0.45).add(v3(0, 0.3, 0)), 41, 0],
+    [38.2, E.clone().addScaledVector(FN, -1.85).add(v3(0, 0.9, 0)).addScaledVector(sideDir(YAWN), -0.82), E.clone().addScaledVector(FN, 0.42).add(v3(0, 0.34, 0)), 40, 0],
+    [38.35, E.clone().addScaledVector(FN, -1.6).add(v3(0, 0.95, 0)), E.clone().add(v3(0, 0.72, 0)), 42, 0],
+    [39.8, E.clone().addScaledVector(FN, -1.5).add(v3(0, 0.93, 0)).addScaledVector(sideDir(YAWN), 0.12), E.clone().add(v3(0, 0.7, 0)), 41, 0],
+    [40.3, E.clone().addScaledVector(FN, -1.25).add(v3(0, 1.9, 0)), E.clone().add(v3(0, 0.15, 0)).addScaledVector(FN, 0.35), 42, 0],
+    [40.44, E.clone().addScaledVector(FN, -1.25).add(v3(0, 2.0, 0)), E.clone().add(v3(1.5, 0.15, 0)).addScaledVector(FN, 0.35), 44, 0],
   ];
-  // the loop: back on the hill in the next lap's time, landing exactly on frame 1
-  const LK = [[J.LP + 0.01 - DUR, s3(1.9, 1.62, 4.6), s3(-0.7, 1.42, 0.0), 48, 0], KM, K0, K1];
+  // the loop: back to the carpet in the next lap's time, landing exactly on frame 1
+  const LK = [[J.LP + 0.01 - DUR, Ap(2.1, 2.5, -0.6), Ap(-0.2, 0.1, 0.05), 44, 0], KM, K0, K1];
   function herm(keys, t, idx) {
     const n = keys.length, V3 = (a) => v3(a[0], a[1], a[2]);
     if (t <= keys[0][0]) return V3(keys[0][idx]);
@@ -530,200 +657,198 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: fr.x, roll: fr.y * D2R };
   }
   function segKeys(t) { let lo = -1e9, hi = 1e9; for (const j of SJ) { if (t < j.t) hi = Math.min(hi, j.t); else lo = Math.max(lo, j.t); } return KEYS.filter((k) => k[0] >= lo && k[0] < hi); }
-  const HITS = [0.45, 2.9, 5.06, 6.46, 7.62, 10.41, 11.45, 14.15, 15.36, 19.19, 22.43, 25.56, 26.03, 27.04, 30.37, 32.24, 33.34, 35.5, 38.7, 41.92, 44.96, 45.94, 46.91];
+  const HITS = [0.58, 3.02, 4.72, 6.73, 8.14, 10.77, 11.72, 13.24, 14.81, 15.58, 17.25, 20.01, 22.91, 26.14, 27.57, 28.51, 30.97, 31.27, 33.01, 35.59, 38.31, 39.26];
   const punch = (x, hits) => hits.reduce((m, h) => { const u = x - h; return Math.max(m, u < 0 ? Math.exp(-((u / 0.07) ** 2)) : Math.exp(-u / 0.32)); }, 0);
-  const SHAKE = [[15.36, 0.35, 0.09], [21.49, 1.2, 0.012], [26.03, 0.3, 0.14], [35.5, 0.2, 0.03], [36.7, 0.2, 0.03]];
+  const SHAKE = [[15.58, 0.3, 0.012], [14.95, 0.25, 0.01], [30.97, 0.3, 0.012]];
   const shake = (t) => { const v = v3(); for (const [a, d, amp] of SHAKE) { const k = t > a && t < a + d * 4 ? Math.exp(-(t - a) / d) * amp : 0; v.add(v3(Math.sin(t * 91) * k, Math.sin(t * 77 + 1) * k * 0.8, Math.sin(t * 63 + 2) * k * 0.5)); } return v; };
   function camRaw(t) {
-    if (t < J.LP) { const c = camKeys(segKeys(t), t); c.fov *= 1 - 0.07 * punch(t, HITS); c.pos.add(shake(t)); return c; }
+    if (t < J.LP) {
+      const c = camKeys(segKeys(t), t);
+      if (t > 31.02 && t < 31.55) { const u = smooth((t - 31.02) / 0.53); c.pos.copy(overFace(YSPIN, hipT(t), lerp(0.62, 0.7, u), lerp(0.25, 0.3, u))); c.look.copy(faceAt(YSPIN, hipT(t))); c.fov = lerp(32, 34, u); }   // ride along with the sliding face
+      c.fov *= 1 - 0.07 * punch(t, HITS); c.pos.add(shake(t)); return c;
+    }
     return camKeys(LK, t - DUR);
   }
 
-  // ================================================================ per-set updates
-  const _q = new THREE.Matrix4(), _p = v3(), _s = v3();
-  let HUD = { cam: null, t: 0 };
-  function lightsHill(fl, flashPos) {
-    scene.background = null; scene.fog.density = 0.0042; scene.environmentIntensity = 1.0;
-    hemi.color.set('#6f7f9c').lerp(new THREE.Color('#c4d2ff'), clamp(fl, 0, 1)); hemi.groundColor.set('#1e2118'); hemi.intensity = 0.8 + 1.8 * fl;
-    placeDir(key, v3(5, 7, 6), v3(0, 0, 0)); key.color.set('#a9bcdc'); key.intensity = 1.7;
-    placeDir(rim, v3(-4, 5, -7), v3(0, 0, 0)); rim.color.set('#cfd9ff'); rim.intensity = 1.5;
-    placeDir(warm, v3(0, 1, -10), v3(0, 0, 0)); warm.intensity = 0.25;
-    flash.position.copy(flashPos); flash.intensity = 900 * clamp(fl, 0, 1.5);
-    spotA.intensity = spotB.intensity = lampL.intensity = 0;
+  // ================================================================ swarms, per frame
+  const hd = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+  function antsStreet(t, w, st) {
+    const lieMode = st && st.mode === 'lie';
+    const ctr = st && lieMode ? st.hip : A;
+    const showCarpet = (t < J.SI && !(t >= J.CR)) || t >= J.LP;
+    carpet.visible = showCarpet; carpet.position.set(ctr.x, 0, ctr.z); carpet.userData.tick(w);
+    // edge ants: a seething ring around the carpet; in the tug of war, six groups pull outward; in the march, everyone heads for the nest
+    const r = mulberry(5), tug = smooth(ramp(t, 16.9, 17.25)) * (1 - smooth(ramp(t, 20.4, 20.7)));
+    const march = t >= J.X2 && t < J.PL ? smooth(ramp(t, 29.75, 30.0)) : 0;
+    const lift = t >= 15.45 && t < 16.4 ? 1 : 0;
+    EDGE.visible = showCarpet;
+    for (let i = 0; i < EDGE.count; i++) {
+      const a0 = r() * 6.283, rad = 0.35 + Math.sqrt(r()) * 0.9, sp = (0.3 + r() * 0.6) * (r() < 0.5 ? 1 : -1), ph = r();
+      if (!showCarpet) break;
+      let a = a0 + w * sp / rad * 0.25, rr = rad + Math.sin(w * 3 + ph * 20) * 0.02;
+      const g = Math.floor(((a0 % 6.283) / 6.283) * 6), ga = g / 6 * 6.283 + 0.5;
+      let x = ctr.x + Math.cos(a) * rr, z = ctr.z + Math.sin(a) * rr, h = a + (sp > 0 ? Math.PI / 2 : -Math.PI / 2);
+      if (tug > 0) { const pull = Math.sin(w * 9 + g) * 0.025; const gx = ctr.x + Math.cos(ga) * (rad * 0.85 + pull) + Math.cos(a0) * 0.12, gz = ctr.z + Math.sin(ga) * (rad * 0.85 + pull) + Math.sin(a0) * 0.12; x = lerp(x, gx, tug); z = lerp(z, gz, tug); h = lerp(h, -ga + Math.PI / 2 + Math.PI, 0) * (1 - tug) + (Math.atan2(Math.cos(ga), Math.sin(ga))) * tug; }
+      if (march > 0) h = lerp(h, YAWN, march) + Math.sin(w * 8 + i) * 0.15;
+      EDGE.userData.set(i, x, 0.0015, z, h + Math.sin(w * 6 + ph * 9) * 0.25, lift ? -0.35 * (0.5 + 0.5 * Math.sin(w * 20 + i)) : 0, 0.9 + r() * 0.25);
+    }
+    EDGE.instanceMatrix.needsUpdate = true;
+    // the trail: two lanes, to and from the nest
+    const showTrail = !(t >= J.CR && t < J.SI);
+    TRL.visible = showTrail;
+    if (showTrail) { const r2 = mulberry(9); for (let i = 0; i < TRL.count; i++) { const lane = i % 2 ? 1 : -1, u0 = r2(), sp = 0.035 + r2() * 0.02; const u = ((u0 + lane * w * sp) % 1 + 1) % 1; const p = trailAt(u), q = trailAt(Math.min(1, u + 0.01)), tg = q.clone().sub(p).normalize(); const nrm = v3(-tg.z, 0, tg.x); p.addScaledVector(nrm, lane * 0.012 + (r2() - 0.5) * 0.02); const pitch = -Math.asin(clamp(tg.y, -1, 1)) * lane; TRL.userData.set(i, p.x, p.y, p.z, hd(v3(), tg) + (lane < 0 ? Math.PI : 0) + Math.sin(w * 7 + i) * 0.2, pitch, 0.9 + r2() * 0.2); } TRL.instanceMatrix.needsUpdate = true; }
+    // around the nest
+    { const r3 = mulberry(11); for (let i = 0; i < NEST.count; i++) { const a = r3() * 6.283 + w * (r3() - 0.5) * 0.8, d = 0.05 + r3() * 0.5; const x = N.x + Math.cos(a) * d, z = N.z + Math.sin(a) * d; NEST.userData.set(i, x, moundY(x, z) + 0.012, z, a + Math.PI / 2 * (i % 2 ? 1 : -1) + Math.sin(w * 5 + i) * 0.4, 0, 0.9 + r3() * 0.2); } NEST.instanceMatrix.needsUpdate = true; }
+    // the flood
+    const fl = t >= J.CR && t < J.SI; flood.visible = fl; CRW.visible = fl;
+    if (fl) { flood.children.forEach((c) => c.userData.tick(w)); const r4 = mulberry(13); for (let i = 0; i < CRW.count; i++) { const a = r4() * 6.283 + w * (r4() - 0.5) * 0.5, d = 0.18 + Math.sqrt(r4()) * 1.6; CRW.userData.set(i, C.x + Math.cos(a) * d, -0.12 + 0.0015, C.z + Math.sin(a) * d, a + Math.PI / 2 + Math.sin(w * 5 + i) * 0.5, 0, 0.9 + r4() * 0.2); } CRW.instanceMatrix.needsUpdate = true; }
   }
-  function updHill(t, cam) {
+
+  // ================================================================ per-set updates
+  let HUD = { cam: null, t: 0, tug: [] };
+  function lightsGolden(tgt, ext, smell = 0) {
+    scene.background = null; sky.visible = true;
+    scene.fog.color.set('#e2c29c').lerp(new THREE.Color('#06140f'), smell); scene.fog.density = lerp(0.012, 0.05, smell);
+    scene.environmentIntensity = lerp(0.85, 0.12, smell);
+    hemi.color.set('#a8c0e0'); hemi.groundColor.set('#6a5038'); hemi.intensity = lerp(0.6, 0.08, smell);
+    sunAt(tgt, ext, lerp(3.2, 0.25, smell)); fill.intensity = lerp(0.55, 0.05, smell);
+    pt.intensity = 0;
+  }
+  function updStreet(t, cam) {
     const loop = t >= J.LP, ht = loop ? t - DUR : t, w = wt(t, DUR);
-    const replay = t >= J.H2 && t < J.SU;
     sky.position.copy(cam.position);
-    sky.userData.u.uTime.value = w; grass.userData.uTime.value = w; rain.userData.u.uTime.value = w;
-    // ---- bolts
-    const far = Math.max(pulse(ht, -0.08, 0.22), pulse(ht, 3.95, 0.16), pulse(ht, 4.5, 0.14), pulse(ht, 5.06, 0.2), pulse(ht, 5.7, 0.16), ht > 3.9 && ht < 6.4 ? 0.22 : 0);
-    farBolt.userData.setAlpha(clamp(far * 1.2, 0, 1));
-    let strike = 0, leader = 0;
-    if (!loop && t >= 14.7 && t < 17.25) { leader = 1; strike = t >= 15.36 ? 1 : 0.5; }
-    if (replay) { leader = 1; strike = 1; }
-    const lead = 1 - (1 - ramp(t, 14.7, 15.36)) ** 3;   // the stepped leader races down, then crawls the last metres
-    clipP.constant = leader && !replay && t < 15.36 ? -lerp(rodTip.y + 170, rodTip.y - 0.2, lead) : 1e5;
-    rodBolt.userData.setAlpha(strike);
-    const cloudFl = pulse(ht, 1.8, 0.18) * 0.8;
-    let tlFl = 0;
-    for (const s of TL) { const a = t >= 34.41 && t < 37.27 ? pulse(t, s.at, 0.13) : 0; s.b.userData.setAlpha(clamp(a * 1.3, 0, 1)); tlFl = Math.max(tlFl, a); }
-    // ---- sky, rain, light
-    let fl = Math.max(far * 0.75, cloudFl, tlFl * 0.6), fdir = v3(-25, 220, -520), fpos = v3(-60, 120, -200);
-    if (cloudFl > far * 0.75) fdir = v3(-40, 160, -120);
-    if (strike >= 1) { const kk = replay ? 0.35 : Math.max(0.35, pulse(t, 15.36, 0.12) * 1.3); fl = Math.max(fl, kk); fdir = rodTip.clone().add(v3(10, 60, -30)); fpos = rodTip.clone().add(v3(0.3, 1.5, 0.4)); }
-    else if (leader) { fl = Math.max(fl, 0.25 + 0.2 * lead); fdir = rodTip.clone().add(v3(-6, 120, -25)); }
-    if (tlFl > 0.02) { const s = TL.reduce((b, x) => (pulse(t, x.at, 0.13) > pulse(t, b.at, 0.13) ? x : b)); fdir = s.g.clone().add(v3(0, 150, 0)); fpos = s.g.clone().add(v3(0, 40, 0)); }
-    sky.userData.u.uFlash.value = 0.35 + fl * 1.2; sky.userData.u.uFlashDir.value.copy(fdir.normalize());
-    rain.userData.u.uFlash.value = clamp(fl * 0.6, 0, 0.6);
-    lightsHill(strike >= 1 || tlFl > 0.02 ? fl : fl * 0.4, fpos);
-    // ---- the cable glows through the strike
-    cable.material.emissive.set('#9fb6ff'); cable.material.emissiveIntensity = strike >= 1 ? (replay ? 1.6 : 1.6 * clamp(pulse(t, 15.36, 0.6) + 0.4, 0, 1)) : 0;
-    // ---- the phone: low -> charging -> white overload -> crispy
-    const crispy = !loop && t >= 17.25 && !replay;
-    setScreen(loop ? (ht < 0.45 && ht > -9 ? 'low' : 'charging') : t < 0.45 ? 'low' : t < 15.36 ? 'charging' : crispy ? 'crispy' : 'white');
-    if (ht < 0.45 && ht >= -0.05) setScreen('low');
-    if (loop && ht < 0.45) setScreen('low');
-    scr.material.emissiveIntensity = crispy ? 0.9 : (strike >= 1 ? 2.2 : 1.3);
-    body.material.color.copy(crispy ? new THREE.Color('#0c0907') : bodyCol); body.material.roughness = crispy ? 0.95 : 0.3;
-    const xr = !loop && t >= 6.5 && t < 8.83;
-    xray.visible = xr; body.visible = !xr; scr.visible = !xr;
-    xray.children[0].material.opacity = 0.16; cell.material.opacity = 0.85 + 0.1 * Math.sin(t * 8);
-    // smoke from the toasted phone (H3), and sparks at the moment of contact
-    const sm = crispy && t >= 31.3;
-    smoke.forEach((s, i) => {
-      if (!sm) { s.visible = false; return; }
-      const life = 2.4, a = ((w * 0.45 + i / smoke.length * life) % life) / life, puff = 1 + 2.5 * pulse(t, 32.9, 0.5);
-      s.visible = true; s.position.copy(PH).add(v3(Math.sin(i * 2.1 + a * 3) * 0.05 * a, 0.06 + a * 0.6, Math.cos(i * 1.7) * 0.04 * a));
-      s.scale.setScalar((0.06 + a * 0.4) * puff); s.material.opacity = 0.42 * Math.sin(a * Math.PI) * (0.8 + 0.4 * pulse(t, 32.9, 0.5));
-    });
-    const spk = !loop && t >= 15.36 && t < 15.9 ? 1 - (t - 15.36) / 0.54 : crispy && t >= 33.96 && t < 34.35 ? 1 - (t - 33.96) / 0.39 : 0;
-    sparks.forEach((s, i) => {
-      if (spk <= 0) { s.visible = false; return; }
-      const r = mulberry(i * 13 + 5), u = 1 - spk, dir = v3(r() - 0.5, r() * 0.9, r() - 0.5).normalize();
-      s.visible = true; s.position.copy(PH).addScaledVector(dir, u * (0.25 + r() * 0.35)).add(v3(0, -u * u * 0.3, 0)); s.scale.setScalar(0.03 * spk + 0.01); s.material.opacity = spk;
-    });
-    // ---- thunder rings
-    const ringK = replay ? ramp(t, 26.03, 26.6) : 0;
-    ringMat.opacity = ringK > 0 && ringK < 1 ? 0.55 * (1 - ringK) : 0;
-    rings.forEach((r, i) => { r.scale.setScalar(0.5 + ringK * (14 + i * 4)); r.visible = ringMat.opacity > 0.01; });
-    // ---- you
-    hostHill(t, ht);
-    // ---- what the frame must hold
-    const hd = headW(), focus = [];
-    let fd = cam.position.distanceTo(hd);
-    if (loop && ht <= -0.5) { /* whip arriving */ }
-    else if (ht < 2.4) { focus.push(['you', hd, host.root], ['phone', PH, stand]); }
-    else if (ht < 3.42) focus.push(['you', hd, host.root]);
-    else if (!loop && t < 6.4 && t > 4.0) { const m = farBolt.userData.main[Math.floor(farBolt.userData.main.length * 0.5)]; focus.push(['bolt', m, farBolt]); fd = 400; }
-    else if (!loop && t > 6.7 && t < 8.7) { focus.push(['phone', PH, stand]); fd = cam.position.distanceTo(PH); }
-    else if (!loop && t > 9.5 && t < 12.9) focus.push(['you', hd, host.root]);
-    else if (!loop && t > 13.15 && t < 14.42) { const bt = B.clone().add(v3(0, 0.12, 0.05)); focus.push(['boots', bt, host.root]); fd = cam.position.distanceTo(bt); }
-    else if (!loop && t > 14.8 && t < 17.2) { focus.push(['rod', rodTip, rod]); fd = cam.position.distanceTo(rodTip); }
-    else if (!loop && t > 17.45 && t < 18.0) focus.push(['you', hd, host.root]);
-    else if (replay && t > 23.3 && t < 28.8) { const bp = t > 26.6 ? b15 : b13; focus.push(['channel', bp, rodBolt]); fd = cam.position.distanceTo(bp); }
-    else if (t > 31.5 && t < 33.25) { focus.push(['phone', PH, stand]); fd = cam.position.distanceTo(PH); }
-    else if (t > 33.5 && t < 34.2) focus.push(['you', hd, host.root]);
-    else if (t > 34.6 && t < 37.2) focus.push(['you', hd, host.root]);
-    else if (t > 37.45 && t < 38.9) { const bt = B.clone().add(v3(0, 0.12, 0.05)); focus.push(['boots', bt, host.root]); fd = cam.position.distanceTo(bt); }
-    else if (t > 39.45 && t < 40.2) focus.push(['you', hd, host.root]);
-    else if (loop && ht > -0.5) { focus.push(['you', hd, host.root]); }
-    if (t > 34.41 && t < 37.27) fd = 12;
+    const st = hostAt(t, ht, cam);
+    const smell = t >= 22.54 && t < J.WT ? smooth(ramp(t, 22.54, 22.85)) * (1 - smooth(ramp(t, 25.95, 26.35))) : 0;
+    const tgt = st ? st.hip.clone() : t >= 23.5 && t < J.WT ? N.clone() : A.clone();
+    lightsGolden(tgt, t >= J.CR && t < J.SI ? 12 : t >= 22.54 && t < J.WT ? 4 : 3, smell);
+    antsStreet(t, w, st);
+    // the scales' display
+    bdisp.material.map = t >= 7.9 ? LED.w70 : LED.blank;
+    // smell vision: the ribbon and rising scent puffs
+    trailU.uT.value = w; trailU.uA.value = smell; ribbon.visible = smell > 0.01;
+    glowL.intensity = smell * 3; glowL.position.copy(trailAt(0.5)).add(v3(0, 0.3, 0));
+    puffs.forEach((p, i) => { if (smell < 0.01) { p.visible = false; return; } const u = (p.userData.u + w * 0.05) % 1, a = ((w * 0.6 + i * 0.37) % 1); p.visible = true; p.position.copy(trailAt(u)).add(v3(Math.sin(i) * 0.01, 0.01 + a * 0.12, 0)); p.scale.setScalar(0.015 + a * 0.04); p.material.opacity = smell * 0.35 * Math.sin(a * Math.PI); });
+    // tug-of-war arrow anchors (for the overlay)
+    HUD.tug = []; if (st && t >= 17.0 && t < 20.6) for (let g = 0; g < 6; g++) { const ga = g / 6 * 6.283 + 0.5; HUD.tug.push([A.clone().add(v3(Math.cos(ga) * 0.75, 0.02, Math.sin(ga) * 0.75)), A.clone().add(v3(Math.cos(ga) * 1.35, 0.02, Math.sin(ga) * 1.35))]); }
+    // what the frame must hold
+    const focus = []; let fd = 3;
+    const hd2 = host.root.visible ? headW() : null;
+    const youF = () => { focus.push(['you', hd2, host.root]); fd = cam.position.distanceTo(hd2); };
+    if (loop && ht < -0.3) { /* whip arriving */ fd = cam.position.distanceTo(A); }
+    else if (ht < 3.5) { youF(); }
+    else if (t >= J.W1 && t < J.M2) { if (t > 8.25 && t < 8.8) { const d = WP.clone().add(v3(0, 0.03, 0.13)); focus.push(['scale display', d, bscale]); fd = cam.position.distanceTo(d); } else if (t >= 9.25 && t < 12.52) youF(); else fd = cam.position.distanceTo(WP.clone().add(v3(0, 1, 0))); }
+    else if (t >= J.L1 && t < 16.35) { youF(); }
+    else if (t > 16.95 && t < 20.3) { focus.push(['you', A.clone().add(v3(0, 0.15, 0)), host.root]); fd = cam.position.distanceTo(A); }
+    else if (t > 20.75 && t < 22.25) { const pp = phone.position.clone(); focus.push(['phone', pp, phone]); if (t > 21.0) youF(); fd = cam.position.distanceTo(pp); }
+    else if (t > 22.85 && t < 23.45) { focus.push(['trail', trailAt(0.45), null], ['anthill', N.clone().add(v3(0, 0.1, 0)), hill]); fd = cam.position.distanceTo(trailAt(0.4)); }
+    else if (t > 24.0 && t < 25.4) { const u = t < 24.3 ? 0.24 : t < 24.8 ? 0.24 + (t - 24.3) / 0.5 * 0.26 : 0.5 + (t - 24.8) / 0.5 * 0.26; const p = trailAt(clamp(u - 0.02, 0, 1)); fd = cam.position.distanceTo(p); }
+    else if (t > 25.85 && t < 27.3) { const np = N.clone().add(v3(0, 0.1, 0)); focus.push(['anthill', np, hill]); fd = cam.position.distanceTo(np); }
+    else if (t > 27.62 && t < 27.9) youF();
+    else if (t > J.X2 + 0.15 && t < 31.0) { const hp = hipT(t).add(v3(0, 0.15, 0)); focus.push(['you', hp, host.root]); fd = cam.position.distanceTo(hp); }
+    else if (t >= 31.08 && t < 31.6) youF();
+    else if (t > 34.65 && t < 34.97) { const fp = C.clone().add(v3(0, 0.08, 0)); focus.push(['your feet', fp, host.root]); fd = cam.position.distanceTo(fp); }
+    else if (t > 35.2 && t < 37.0) { const cp = C.clone().add(v3(0, 0.9, 0)); focus.push(['you in the ants', cp, host.root]); fd = cam.position.distanceTo(C); }
+    else if (t > J.SI + 0.15 && t < 40.3) { youF(); }
+    else if (loop) youF();
+    else if (st) fd = cam.position.distanceTo(st.hip);
     return { focus, fd };
   }
-
-  function updStudio(t, cam) {
-    scene.background = new THREE.Color('#08090b'); scene.fog.density = 0; scene.environmentIntensity = 0.25;
-    hemi.color.set('#9aa6b8'); hemi.groundColor.set('#111215'); hemi.intensity = 0.25;
-    placeDir(key, STp(2, 5, 4), STp(0, 1, 0)); key.color.set('#ffffff'); key.intensity = 0.35;
-    placeDir(rim, STp(0, 4, -4), STp(0, 1, 0)); rim.intensity = 0.8; rim.color.set('#9fb4ff');
-    warm.intensity = 0; flash.intensity = 0; lampL.intensity = 0;
-    const blast = smooth(ramp(t, 20.75, 20.95));
-    placeDir(spotA, STp(-1.1, 3.6, 1.6), STp(-1.1, 1.0, 0)); spotA.intensity = 5;
-    placeDir(spotB, STp(1.1, 3.6, 1.6), STp(1.1, 1.0, 0)); spotB.intensity = 5 + 6 * blast * (0.7 + 0.3 * Math.sin(t * 40));
-    flash.position.copy(STp(1.1, 1.3, 0.4)); flash.intensity = 1.5 * blast * (0.6 + 0.4 * Math.sin(t * 53));
-    // trickle: a few slow glowing dots along the thin cable
-    for (let i = 0; i < 16; i++) {
-      const on = t >= 18.81 ? 1 : 0, u = ((t - 18.0) * 0.07 + i / 16) % 1;
-      c1.getPointAt(u, _p).add(O.ST); _p.sub(SG.position);
-      _q.compose(_p, new THREE.Quaternion(), _s.setScalar(on * 0.011)); trickle.setMatrixAt(i, _q);
-    }
-    trickle.instanceMatrix.needsUpdate = true;
-    ph1.scr.material.map = t >= 19.73 ? LAB.a42 : LAB.a41;
-    // torrent: hundreds of fast dots, a cone from the nozzle onto the phone, splashing off
-    const r = mulberry(9);
-    for (let i = 0; i < 600; i++) {
-      const sp = 1.4 + r() * 1.2, ph = r(), ang = r() * 6.283, rad = r();
-      const u = ((t * sp + ph) % 1);
-      const splash = r() < 0.35;
-      if (blast <= 0) { _q.compose(_p.set(0, -50, 0), new THREE.Quaternion(), _s.setScalar(0.0001)); torrent.setMatrixAt(i, _q); continue; }
-      if (!splash) { _p.copy(NOZ).lerp(PHB, u).add(v3(Math.cos(ang) * rad * 0.035 * (0.3 + u), Math.sin(ang) * rad * 0.035 * (0.3 + u), 0)); }
-      else { const d = v3(Math.cos(ang), 0.4 + r() * 0.8, Math.sin(ang) * 0.6 + 0.3).normalize(); _p.copy(PHB).addScaledVector(d, u * (0.2 + r() * 0.3)).add(v3(0, -u * u * 0.25, 0)); }
-      _q.compose(_p, new THREE.Quaternion(), _s.setScalar((splash ? 0.006 * (1 - u) : 0.009) * blast)); torrent.setMatrixAt(i, _q);
-    }
-    torrent.instanceMatrix.needsUpdate = true;
-    const shk = t >= 21.49 ? 0.004 : 0;
-    ph2.g.position.set(PB.x + Math.sin(t * 97) * shk, 1.084 + Math.sin(t * 83) * shk, 0.02); ph2.g.rotation.z = Math.sin(t * 71) * shk * 6;
-    ph2.scr.material.map = blast > 0.5 ? LAB.white : LAB.a41;
-    // sparks off the overloaded phone from 22.0
-    const sp = t >= 22.0 ? 1 : 0;
-    sparks.forEach((s, i) => {
-      if (!sp) { s.visible = false; return; }
-      const rr = mulberry(i * 7 + 1), per = 0.35 + rr() * 0.3, u = ((t - 22.0) / per + rr()) % 1, dir = v3(rr() - 0.5, 0.3 + rr(), rr() - 0.2).normalize();
-      s.visible = true; s.position.copy(O.ST).add(PHB).addScaledVector(dir, u * 0.4).add(v3(0, -u * u * 0.4, 0)); s.scale.setScalar(0.018 * (1 - u) + 0.004); s.material.opacity = 1 - u;
-    });
-    const p1 = O.ST.clone().add(v3(PA.x, 1.09, 0.03)), p2 = O.ST.clone().add(v3(PB.x, 1.09, 0.03));
-    const right = t >= 20.3;
-    if (t < 18.4 || t > 22.8 || (t > 20.05 && t < 20.5)) return { focus: [], fd: 2 };
-    return { focus: [[right ? 'lightning phone' : 'charger phone', right ? p2 : p1, right ? ph2.g : ph1.g]], fd: cam.position.distanceTo(right ? p2 : p1) };
+  function lightsMacro(tgt) {
+    scene.background = null; sky.visible = true; scene.fog.color.set('#e6c8a2'); scene.fog.density = 0.085; scene.environmentIntensity = 0.8;
+    hemi.color.set('#a8c0e0'); hemi.groundColor.set('#7a6448'); hemi.intensity = 0.55; sunAt(tgt, 2.2, 3.4); fill.intensity = 0.6; pt.intensity = 0;
   }
-
-  function updSun(t, cam) {
-    scene.background = new THREE.Color('#000000'); scene.fog.density = 0; scene.environmentIntensity = 0.0;
-    hemi.intensity = 0; key.intensity = 0; rim.intensity = 0; warm.intensity = 0; flash.intensity = 0; spotA.intensity = spotB.intensity = lampL.intensity = 0;
-    sunU.uTime.value = t;
-    sunBolt.userData.setAlpha(1);
-    const sc = O.SU.clone();
-    return { focus: [['sun', sc.clone().add(v3(-15, 10, 55)), sun]], fd: 200 };
+  function updMacro(t, cam) {
+    const w = wt(t, DUR);
+    sky.position.copy(cam.position);
+    const first = t < J.W1;
+    lightsMacro(first ? (t < 6.0 ? Mp(0, 0, 0) : Mp(1.8, 0, 0)) : Mp(-1.8, 0, 0.2));
+    // H1: grabs the leaf on "lift" and hoists it overhead; a proud little walk
+    { const walk = smooth(ramp(t, 5.1, 5.9)); H1.root.position.set(Math.sin(HY1) * 0.05 * walk, 0, Math.cos(HY1) * 0.05 * walk);
+      const lift = smooth(ramp(t, 4.41, 4.72)), dip = smooth(ramp(t, 4.1, 4.38)) * (1 - lift);
+      H1.body.rotation.x = -0.18 * lift; H1.body.position.y = 0.012 * lift;
+      H1.pose({ feet: walk > 0 && walk < 1 ? gait(H1, w * 1.8, 0.05) : null, wave: 1, open: lift > 0 ? 0 : 0.6, nod: 0.45 * dip - 0.25 * lift, t: w });
+      H1.root.updateMatrixWorld(true);
+      const held = new THREE.Matrix4().multiplyMatrices(H1.head.matrixWorld, new THREE.Matrix4().compose(v3(0, 0.085, 0.035), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.3, Math.PI / 2, 0, 'YXZ')), v3(1, 1, 1)));
+      const ground = new THREE.Matrix4().compose(O.M.clone().add(v3(Math.sin(HY1) * 0.17, 0.004, Math.cos(HY1) * 0.17)), new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, HY1)), v3(1, 1, 1));
+      const pa = v3(), qa = new THREE.Quaternion(), sa = v3(), pb = v3(), qb = new THREE.Quaternion();
+      ground.decompose(pa, qa, sa); held.decompose(pb, qb, sa);
+      const k = t < 4.41 ? 0 : lift; leaf.position.copy(pa.lerp(pb, k)).sub(O.M); leaf.quaternion.copy(qa.slerp(qb, k)); }
+    // H2 on the pan; the display
+    H2.pose({ wave: 1, t: w + 2, nod: Math.sin(w * 1.3) * 0.05 });
+    const reading = t >= 6.73 ? 'a' : 'z'; lcd.material.map = lcd.material.emissiveMap = LCD[reading];
+    if (t >= 6.55 && t < 6.73) { const f = Math.floor(t * 30) % 2; lcd.material.map = lcd.material.emissiveMap = f ? LCD.a : LCD.z; }
+    // H3: rears up with the barbell, wobbles, topples onto its back
+    { const rear = smooth(ramp(t, 13.95, 14.35)), top = smoother(ramp(t, 14.81, 15.05));
+      const wob = Math.sin(t * 22) * 0.08 * ramp(t, 14.2, 14.8) * (1 - top);
+      const pitch = -0.75 * rear + wob - (Math.PI - 0.75) * top;
+      H3.root.position.copy(WL); H3.root.rotation.set(0, 0, 0); H3.body.rotation.set(pitch, 0, 0);
+      // pivot about the tail end
+      const pv = v3(0, 0.03, -0.38 * 0.24); H3.body.position.copy(pv.clone().sub(pv.clone().applyEuler(H3.body.rotation)));
+      H3.body.position.y += top * 0.06;
+      const flail = top > 0.9 ? 1 : 0;
+      const feet = H3.legs.map((g) => { if (flail) return g.knee0.clone().multiplyScalar(1.1).add(v3(0, Math.sin(w * 18 + g.i * 2 + g.s) * 0.02, 0)); if (g.i === 0 && rear > 0.2) return v3(g.s * 0.06, 0.14 + 0.1 * rear, 0.16); const inv = new THREE.Matrix4().makeRotationX(-pitch); return g.foot0.clone().applyMatrix4(inv).add(v3(0, -0.01, 0)); });
+      H3.pose({ feet, wave: 1, open: 0.3, t: w });
+      H3.root.updateMatrixWorld(true);
+      const hold = H3.body.localToWorld(v3(0, 0.14 + 0.1 * rear + 0.03, 0.17)).sub(O.M);
+      const barOn = t >= 13.95 && t < 14.81;
+      const fall = smooth(ramp(t, 14.81, 14.95));
+      if (barOn) bar.position.copy(v3(WL.x, 0.06, WL.z + 0.2).lerp(hold, rear)); else if (t >= 14.81) bar.position.copy(hold.clone().lerp(v3(WL.x, 0.06, WL.z + 0.26), fall)); else bar.position.set(WL.x, 0.06, WL.z + 0.2);
+      bar.rotation.set(0, 0, wob * 0.5); }
+    // background walkers
+    { const r = mulberry(21); for (let i = 0; i < MW.count; i++) { const z0 = -1.2 - r() * 2.5, x0 = (r() - 0.5) * 8, dir = r() < 0.5 ? 1 : -1, sp = 0.12 + r() * 0.1; const x = ((x0 + dir * w * sp + 4) % 8 + 8) % 8 - 4; MW.userData.set(i, x, 0, z0, dir * Math.PI / 2 + Math.sin(w * 4 + i) * 0.1, 0, 0.9 + r() * 0.2); } MW.instanceMatrix.needsUpdate = true; }
+    const focus = []; let fd = 1;
+    const hd1 = H1.head.getWorldPosition(v3()), hd2 = H2.head.getWorldPosition(v3()), hd3 = H3.head.getWorldPosition(v3());
+    if (first) { if (t > 3.95 && t < 5.88) { focus.push(['ant', hd1, H1.root]); fd = cam.position.distanceTo(hd1); } else if (t > 6.3 && t < 7.18) { const dp = lcd.getWorldPosition(v3()); focus.push(['ant on the scale', hd2, H2.root], ['display', dp, jsc]); fd = cam.position.distanceTo(hd2); } else fd = cam.position.distanceTo(t < 6.1 ? hd1 : hd2); }
+    else { if (t > 12.9 && t < 14.95) { focus.push(['weightlifter', hd3, H3.root]); } fd = cam.position.distanceTo(hd3); }
+    return { focus, fd };
   }
-
-  function updPlanet(t, cam) {
-    scene.background = new THREE.Color('#000000'); scene.fog.density = 0; scene.environmentIntensity = 0.0;
-    hemi.intensity = 0; key.intensity = 0; rim.intensity = 0; warm.intensity = 0; flash.intensity = 0; spotA.intensity = spotB.intensity = lampL.intensity = 0;
-    plU.uTime.value = t;
-    const on = smooth(ramp(t, 40.8, 41.3));
-    FL.forEach((f, i) => { const x = ((t - 40.6) / f.per + f.ph) % 1; const k = x < 0.12 ? Math.exp(-x / 0.03) * (0.6 + 0.4 * Math.sin(x * 160) ** 2) : 0; flashes[i].set(f.d.x, f.d.y, f.d.z, k * on); });
+  function updNest(t, cam) {
+    const w = wt(t, DUR);
+    sky.position.copy(cam.position); sky.visible = true; scene.background = null;
+    scene.fog.color.set('#3a2616'); scene.fog.density = 0.03; scene.environmentIntensity = 0.45;
+    hemi.color.set('#ffe0b8'); hemi.groundColor.set('#3a2414'); hemi.intensity = 0.5;
+    placeDir(key, Xp(-2, 4, 6), Xp(0, -1.4, 0)); key.intensity = 2.6; key.color.set('#ffd2a0');
+    Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 30 }); key.shadow.camera.updateProjectionMatrix();
+    fill.intensity = 0.3; pt.position.copy(Xp(-1.3, -1.6, 0.6)); pt.intensity = 2.5;
+    // ants walk the tunnels: down with crumbs, up without
+    const r = mulberry(41), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+    for (let i = 0; i < XA.count; i++) {
+      const ti = i % 3, crv = TUN[ti], down = r() < 0.6, sp = 0.09 + r() * 0.05, u0 = r();
+      const u = ((u0 + (down ? 1 : -1) * w * sp) % 1 + 1) % 1;
+      const p = crv.getPointAt(u), p2 = crv.getPointAt(Math.min(1, u + 0.01)), tg = p2.clone().sub(p).normalize();
+      if (!down) tg.negate();
+      const y = p.y - TR * 0.62, z = -depthAt(p.x, p.y - TR * 0.62) + 0.005;
+      // an ant on a wall walks on the tunnel floor: heading along the tunnel in the x-y plane, seen side-on
+      const heading = Math.atan2(tg.x, 0.0001) ; const pitch = -Math.atan2(tg.y, Math.abs(tg.x) + 1e-4);
+      XA.userData.set(i, p.x, y, Math.max(z, -0.3) + 0.0, heading, pitch, 0.9 + r() * 0.2);
+      const cp = v3(p.x + Math.sign(tg.x || 1) * 0.11, y + 0.06, Math.max(z, -0.3) + 0.0);
+      m4.compose(cp, q, v3(0.035, 0.03, 0.03).multiplyScalar(down ? 1 : 0.0001)); crumbs.setMatrixAt(i, m4);
+    }
+    XA.instanceMatrix.needsUpdate = true; crumbs.instanceMatrix.needsUpdate = true;
+    const pan = Xp(-1.3, -1.72, -0.3);
+    const fd = cam.position.distanceTo(t < 29.0 ? Xp(0, -0.8, 0) : pan);
+    return { focus: t > 29.05 && t < 29.4 ? [['pantry', pan, null]] : [], fd };
+  }
+  function updPlanet(t) {
+    scene.background = new THREE.Color('#000000'); sky.visible = false; scene.fog.density = 0; scene.environmentIntensity = 0;
+    hemi.intensity = 0; key.intensity = 0; fill.intensity = 0; pt.intensity = 0; glowL.intensity = 0;
+    plU.uTime.value = t; plU.uG.value = 0.6 + 1.4 * smooth(ramp(t, 33.6, 34.0));
     return { focus: [['planet', O.PL.clone().add(v3(0, 20, 60)), earth]], fd: 300 };
   }
 
-  function updRoom(t, cam) {
-    scene.background = new THREE.Color('#000000'); scene.fog.density = 0; scene.environmentIntensity = 0.3;
-    hemi.color.set('#ffe6cc'); hemi.groundColor.set('#3a2a20'); hemi.intensity = 0.55;
-    placeDir(key, RMp(1.6, 2.6, 1.6), RMp(0.2, 0.6, -1.4)); key.color.set('#ffe2c2'); key.intensity = 0.9;
-    const wf = pulse(t, 48.2, 0.1) + 0.6 * pulse(t, 48.38, 0.08);
-    placeDir(rim, RMp(0, 2.2, -4), RMp(0.3, 1.0, -1)); rim.color.set('#b8c8ff'); rim.intensity = 0.35 + 3 * wf;
-    warm.intensity = 0; flash.intensity = 0; spotA.intensity = spotB.intensity = 0;
-    lampL.position.copy(RMp(-1.6, 1.45, -1.75)); lampL.intensity = 4.5;
-    outMat.color.setScalar(1 + 3.5 * wf);
-    hostRoom(t);
-    const hd = headW();
-    const plug = t >= 45.9 && t < 47.0, settled = t >= 46.15 && t < 46.7;
-    const whip = (t > 45.8 && t < 45.9) || t > 48.48;
-    return { focus: plug ? (settled ? [['plug', RPLUG, null]] : []) : whip ? [] : [['you', hd, host.root]], fd: cam.position.distanceTo(plug ? RPLUG : hd) };
-  }
-
-  const hideTransient = () => { sunBolt.userData.setAlpha(0); host.root.visible = false; sparks.forEach((s) => { s.visible = false; }); };
+  const ALL = () => { host.root.visible = false; bcase.visible = false; phone.visible = false; ribbon.visible = false; glowL.intensity = 0; puffs.forEach((p) => { p.visible = false; }); };
   function update(t, camera) {
     const set = setOf(t);
     for (const k in SETS) SETS[k].visible = k === set;
-    hideTransient();
+    ALL();
     camera.updateMatrixWorld(true);
-    const r = set === 'H' ? updHill(t, camera) : set === 'ST' ? updStudio(t, camera) : set === 'SU' ? updSun(t, camera) : set === 'PL' ? updPlanet(t, camera) : updRoom(t, camera);
-    HUD = { cam: camera, t };
-    return { subjects: [], focus: r.focus, focusDist: r.fd, actors: host.root.visible ? [['you', host.root, { air: AIR(t) }]] : [] };
+    const r = set === 'S' ? updStreet(t, camera) : set === 'M' ? updMacro(t, camera) : set === 'X' ? updNest(t, camera) : updPlanet(t, camera);
+    HUD.cam = camera; HUD.t = t;
+    const st = host.root.visible;
+    return { subjects: [], focus: r.focus, focusDist: r.fd, actors: st ? [['you', host.root, { air: false }]] : [] };
   }
 
-  // ================================================================ the 2D overlay (tags, the sum, the stopwatch, the thermometers, counters)
+  // ================================================================ the 2D overlay (tags, the sum, counters, arrows)
   const FONT = (px) => `900 ${px}px Inter`;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const STY = { fact: ['#14213d', '#ffd23a'], bad: ['#ff3b4e', '#ffffff'], ok: ['#1fbf6a', '#ffffff'] };
@@ -731,129 +856,90 @@ export function buildWorld(renderer, EVENTS, LINES) {
     if (s <= 0.002) return;
     const [bg, fg] = STY[style];
     g.save(); g.translate(x, y); g.scale(s, s);
-    g.font = FONT(px); let tw = g.measureText(text).width + (check ? px * 1.0 : 0);
-    let k = Math.min(1, (W - 140) / tw); g.scale(k, k);
+    g.font = FONT(px); const tw = g.measureText(text).width + (check ? px * 1.0 : 0);
+    const k = Math.min(1, (W - 140) / tw); g.scale(k, k);
     const h = px * 1.55 + (sub ? px * 0.62 : 0), w = tw + px * 1.1;
     g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 22; g.shadowOffsetY = 9;
     rr(g, -w / 2, -h / 2, w, h, Math.min(h / 2, 44)); g.fillStyle = bg; g.fill();
     g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke();
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = fg;
     let x0 = -tw / 2;
-    if (check) {   // a drawn tick (Inter has no check-mark glyph)
-      g.save(); g.translate(x0 + px * 0.38, -(sub ? px * 0.31 : 0)); g.lineWidth = px * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = fg;
-      g.beginPath(); g.moveTo(-px * 0.28, 0); g.lineTo(-px * 0.06, px * 0.22); g.lineTo(px * 0.32, -px * 0.24); g.stroke(); g.restore(); x0 += px * 1.0;
-    }
+    if (check) { g.save(); g.translate(x0 + px * 0.38, -(sub ? px * 0.31 : 0)); g.lineWidth = px * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = fg; g.beginPath(); g.moveTo(-px * 0.28, 0); g.lineTo(-px * 0.06, px * 0.22); g.lineTo(px * 0.32, -px * 0.24); g.stroke(); g.restore(); x0 += px * 1.0; }
     g.fillText(text, x0, -(sub ? px * 0.31 : 0) + px * 0.04);
     if (sub) { g.font = FONT(Math.round(px * 0.42)); g.textAlign = 'center'; g.globalAlpha = 0.9; g.fillText(sub, 0, px * 0.52); }
     g.restore();
   }
   const TAGS = [
-    [5.06, 6.35, '1 BOLT ≈ 1,000,000,000 J', 'ok', { check: true }],
-    [7.62, 8.75, 'PHONE BATTERY ≈ 50,000 J', 'fact'],
-    [13.6, 14.6, 'MY SAFETY GEAR', 'fact'],
-    [17.02, 18.0, 'MAIN SURGE: TENS OF MICROSECONDS', 'bad'],
-    [19.19, 20.15, 'NORMAL CHARGER ≈ 20 W', 'fact'],
-    [22.43, 23.05, 'LIGHTNING: UP TO ~1,000,000,000,000 W', 'bad', { sub: 'FOR AN INSTANT' }],
-    [24.15, 26.4, 'MOST ENERGY NEVER REACHES THE GROUND', 'bad'],
-    [27.04, 28.95, 'AIR ≈ 50,000 °F (≈ 28,000 °C)', 'fact'],
-    [30.37, 31.22, "5× HOTTER THAN THE SUN'S SURFACE", 'bad'],
-    [32.24, 33.12, 'BATTERY: 0%', 'bad'],
-    [35.5, 37.2, 'WHERE & WHEN: UNPREDICTABLE', 'bad'],
-    [38.7, 40.15, 'RUBBER SOLES: ZERO PROTECTION', 'bad', { sub: 'US NATIONAL WEATHER SERVICE' }],
-    [41.92, 43.85, '≈ 40 FLASHES EVERY SECOND', 'ok', { check: true }],
-    [44.96, 47.45, 'WHEN THUNDER ROARS, GO INDOORS', 'ok', { sub: 'US NATIONAL WEATHER SERVICE' }],
+    [4.72, 5.95, 'UP TO 50× ITS WEIGHT', 'ok', { check: true, sub: 'SOME ANT SPECIES' }],
+    [6.73, 7.35, '1 ANT ≈ 3 mg', 'fact'],
+    [8.3, 9.3, 'ME ≈ 70 kg', 'fact'],
+    [13.24, 15.3, 'AT 10×: ≈ 2,300,000 ANTS', 'bad', { sub: 'MOST ANTS LIFT 10–50× THEIR WEIGHT' }],
+    [15.9, 16.4, '+1 cm', 'ok', { px: 80 }],
+    [17.25, 18.55, 'TUG OF WAR', 'bad', { sub: 'MOST ANTS PULL DIFFERENT WAYS', y: 0.6 }],
+    [22.91, 23.9, 'ANTS FOLLOW SCENT TRAILS', 'ok', { check: true }],
+    [26.14, 27.4, 'THEIR NEST', 'fact'],
+    [28.51, 29.6, 'ANTS CARRY FOOD HOME', 'ok', { check: true }],
+    [31.27, 32.05, 'YOU = FOOD?', 'bad', { px: 76 }],
+    [33.01, 34.45, '≈ 20,000,000,000,000,000 ANTS', 'fact', { sub: '20 QUADRILLION · PNAS 2022' }],
+    [35.59, 36.95, '≈ 2.5 MILLION ANTS PER PERSON', 'ok', { check: true }],
+    [38.4, 38.98, "(THEY'RE NOT YOURS)", 'bad', { px: 52, y: 0.13 }],
   ];
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   function panel(g, x, y, w, h) { g.save(); g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 24; g.shadowOffsetY = 10; rr(g, x, y, w, h, 40); g.fillStyle = 'rgba(20,33,61,0.93)'; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke(); g.restore(); }
+  function arrow(g, a, b, col, s) { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy); if (L < 10) return; const ux = dx / L, uy = dy / L; g.save(); g.globalAlpha = s; g.lineCap = 'round'; g.strokeStyle = '#ffffff'; g.lineWidth = 26; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x - ux * 30, b.y - uy * 30); g.stroke(); g.strokeStyle = col; g.lineWidth = 15; g.stroke();
+    g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(b.x + ux * 10, b.y + uy * 10); g.lineTo(b.x - ux * 42 - uy * 30, b.y - uy * 42 + ux * 30); g.lineTo(b.x - ux * 42 + uy * 30, b.y - uy * 42 - ux * 30); g.closePath(); g.stroke(); g.fill(); g.restore(); }
   function overlay(g, t, W, H) {
     const Y = H * 0.265;
-    // strike + window flashes on screen
-    const wf = Math.max(t >= 15.36 && t < 15.44 ? 1 : t >= 15.44 ? Math.exp(-(t - 15.44) / 0.05) * 0.8 : 0);
-    if (wf > 0.01 && t < 15.8) { g.fillStyle = `rgba(240,244,255,${wf})`; g.fillRect(0, 0, W, H); }
-    if (t < 3.5) {   // safety corner tag
-      const a = 1 - smooth(ramp(t, 3.2, 3.5)); g.save(); g.globalAlpha = a; g.font = FONT(30); const tw = g.measureText('CARTOON. NEVER TRY THIS.').width;
-      rr(g, 36, 676, tw + 44, 56, 28); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ffd23a'; g.textBaseline = 'middle'; g.fillText('CARTOON. NEVER TRY THIS.', 58, 705); g.restore();
-    }
-    if (t >= J.H2 && t < J.SU) {   // replay badge
-      g.save(); g.font = FONT(34); rr(g, 36, 250, 210, 62, 31); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ff3b4e'; g.beginPath(); g.arc(70, 281, 12, 0, 7); g.globalAlpha = 0.6 + 0.4 * Math.sin(t * 8); g.fill(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('REPLAY', 94, 283); g.restore();
+    if (t < 3.5) {   // the cartoon label
+      const a = 1 - smooth(ramp(t, 3.2, 3.5)); g.save(); g.globalAlpha = a; g.font = FONT(30); const s = 'CARTOON MATHS. REAL ANT FACTS.'; const tw = g.measureText(s).width;
+      rr(g, 36, 676, tw + 44, 56, 28); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ffd23a'; g.textBaseline = 'middle'; g.fillText(s, 58, 705); g.restore();
     }
     for (const [t0, t1, text, sty, o] of TAGS) {
       if (t < t0 || t > t1 + 0.2) continue;
-      pillTag(g, W, W / 2, Y, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {});
+      pillTag(g, W, W / 2, o && o.y ? H * o.y : Y, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {});
     }
-    // the sum: 1,000,000,000 J / 54,000 J = 18,500 charges = 50 years
-    if (t >= 8.95 && t < 13.0) {
-      const a = smooth(ramp(t, 8.95, 9.15)) * (1 - smooth(ramp(t, 12.8, 13.0)));
-      g.save(); g.globalAlpha = a; const x = 90, y = 300, w = W - 180, h = 430; panel(g, x, y, w, h);
+    // the sum: 70 kg / 150 mg ~ 466,667 ants (best case)
+    if (t >= 9.6 && t < 12.2) {
+      const a = smooth(ramp(t, 9.6, 9.8)) * (1 - smooth(ramp(t, 12.0, 12.2)));
+      g.save(); g.globalAlpha = a; const x = 90, y = 290, w = W - 180, h = 460; panel(g, x, y, w, h);
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = '#ffffff'; g.font = FONT(64); g.fillText('1,000,000,000 J', W / 2, y + 80);
-      if (t >= 9.6) { g.globalAlpha = a * smooth(ramp(t, 9.6, 9.8)); g.fillText('÷ 54,000 J', W / 2, y + 160); g.globalAlpha = a; }
-      if (t >= 10.3) { g.fillStyle = '#ffffff'; g.fillRect(x + 80, y + 210, w - 160, 8); }
-      if (t >= 10.41) { const n = Math.min(18500, 18500 * smooth(ramp(t, 10.41, 10.95))); g.fillStyle = '#ffd23a'; g.font = FONT(72); g.fillText(`≈ ${fmt(Math.round(n / 100) * 100)} CHARGES`, W / 2, y + 275); }
-      if (t >= 11.45) { g.font = FONT(80); g.fillStyle = '#1fbf6a'; const s = pop(t, 11.45, 0.3); g.save(); g.translate(W / 2, y + 365); g.scale(s, s); g.fillText('≈ 50 YEARS!', 0, 0); g.restore(); }
+      g.fillStyle = '#ffffff'; g.font = FONT(66); g.fillText('70 kg', W / 2, y + 75);
+      if (t >= 9.85) { g.globalAlpha = a * smooth(ramp(t, 9.85, 10.05)); g.fillText('÷ 150 mg', W / 2, y + 150); g.font = FONT(30); g.fillStyle = '#9fb3d9'; g.fillText('(1 ANT LIFTS 3 mg × 50)', W / 2, y + 200); g.globalAlpha = a; }
+      if (t >= 10.2) { g.fillStyle = '#ffffff'; g.fillRect(x + 80, y + 232, (w - 160) * smooth(ramp(t, 10.2, 10.4)), 8); }
+      if (t >= 10.5) { const n = Math.min(466667, 466667 * smooth(ramp(t, 10.5, 11.05))); g.fillStyle = '#ffd23a'; g.font = FONT(76); g.fillText(`≈ ${fmt(n)} ANTS`, W / 2, y + 305); }
+      if (t >= 11.3) { const s = pop(t, 11.3, 0.3); g.save(); g.translate(W / 2, y + 395); g.rotate(-0.05); g.scale(s, s); g.font = FONT(46); const tw = g.measureText('HALF A MILLION · BEST CASE').width + 50; rr(g, -tw / 2, -36, tw, 72, 20); g.fillStyle = '#1fbf6a'; g.fill(); g.fillStyle = '#ffffff'; g.fillText('HALF A MILLION · BEST CASE', 0, 3); g.restore(); }
       g.restore();
     }
-    // stopwatch in frozen time
-    if (t >= 16.0 && t < 17.25) {
-      const a = smooth(ramp(t, 16.0, 16.15)) * (1 - smooth(ramp(t, 17.1, 17.25))); const cx = W / 2, cy = 560;
-      g.save(); g.globalAlpha = a; panel(g, cx - 260, cy - 190, 520, 380);
-      g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.beginPath(); g.arc(cx, cy - 30, 105, 0, 7); g.stroke(); g.fillStyle = '#fff'; g.fillRect(cx - 20, cy - 160, 40, 22);
-      const ang = (t - 16.0) * 0.4 - Math.PI / 2; g.lineWidth = 9; g.strokeStyle = '#ffd23a'; g.beginPath(); g.moveTo(cx, cy - 30); g.lineTo(cx + Math.cos(ang) * 88, cy - 30 + Math.sin(ang) * 88); g.stroke();
-      g.font = FONT(64); g.fillStyle = '#ffd23a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('0.00003 s', cx, cy + 130); g.restore();
+    // tug of war arrows: from the carpet out, six ways
+    if (HUD.cam && HUD.tug.length && t >= 17.25 && t < 20.5) {
+      const s = smooth(ramp(t, 17.25, 17.5)) * (1 - smooth(ramp(t, 20.2, 20.5)));
+      const P = (p) => { const q = p.clone().project(HUD.cam); return { x: (q.x * 0.5 + 0.5) * W, y: (-q.y * 0.5 + 0.5) * H }; };
+      HUD.tug.forEach(([a, b], i) => { const wv = 0.92 + 0.08 * Math.sin(t * 10 + i * 1.7); const bb = a.clone().lerp(b, wv); arrow(g, P(a), P(bb), ['#ff3b4e', '#ffd23a', '#2f7cf6', '#1fbf6a', '#ff8a1f', '#b06bff'][i], s); });
     }
-    // thermometers at the Sun: the lightning bar shoots 5x higher
-    if (t >= J.SU && t < J.H3) {
-      const a = smooth(ramp(t, 29.1, 29.25)) * (1 - smooth(ramp(t, 31.12, 31.28)));
-      const base = 1200, unit = 110, b1 = unit * smooth(ramp(t, 29.1, 29.35)), b2 = unit * 5 * smooth(ramp(t, 29.39, 29.85));
-      g.save(); g.globalAlpha = a;
-      const bar = (x, hgt, c, lab, val) => {
-        rr(g, x - 70, base - hgt - 20, 140, hgt + 40, 40); g.fillStyle = 'rgba(0,0,0,0.55)'; g.fill();
-        rr(g, x - 50, base - hgt, 100, hgt, 30); g.fillStyle = c; g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
-        g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = FONT(36); const lw = g.measureText(lab).width + 40; rr(g, x - lw / 2, base + 26, lw, 54, 27); g.fillStyle = 'rgba(0,0,0,0.65)'; g.fill(); g.fillStyle = '#ffffff'; g.fillText(lab, x, base + 54);
-        if (hgt > 20) { g.font = FONT(44); g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.75)'; g.strokeText(val, x, base - hgt - 52); g.fillStyle = '#ffd23a'; g.fillText(val, x, base - hgt - 52); }
-      };
-      bar(300, b1, '#ff8a1f', "SUN'S SURFACE", '≈ 10,000 °F'); bar(780, b2, '#a9c4ff', 'LIGHTNING', '≈ 50,000 °F');
-      g.restore();
-    }
-    // time-lapse clock
-    if (t >= 34.45 && t < 37.27) {
-      const a = smooth(ramp(t, 34.45, 34.6)) * (1 - smooth(ramp(t, 37.1, 37.27))), cx = W - 150, cy = 440;
-      g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(20,33,61,0.9)'; g.beginPath(); g.arc(cx, cy, 92, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = '#fff'; g.stroke();
-      const hA = (t - 34.41) * 2.2 - Math.PI / 2, mA = (t - 34.41) * 26 - Math.PI / 2; g.lineCap = 'round';
-      g.lineWidth = 10; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(hA) * 45, cy + Math.sin(hA) * 45); g.stroke();
-      g.strokeStyle = '#ffd23a'; g.lineWidth = 7; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(mA) * 70, cy + Math.sin(mA) * 70); g.stroke(); g.restore();
-    }
-    // x-ray card on the boots: miles of air vs a centimetre of rubber
-    if (t >= 37.9 && t < 38.68) {
-      const a = smooth(ramp(t, 37.9, 38.05)) * (1 - smooth(ramp(t, 38.55, 38.68)));
-      pillTag(g, W, W / 2, Y, 'RUBBER SOLE ≈ 1 cm', 'fact', a, { sub: 'THE BOLT JUST CROSSED MILES OF AIR' });
-    }
-    // planet counter
-    if (t >= 41.32 && t < J.RM) {
-      const a = smooth(ramp(t, 41.32, 41.5)); const n = Math.floor((t - 41.32) * 40);
-      g.save(); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = FONT(46); g.fillStyle = '#ffffff';
-      g.lineWidth = 10; g.strokeStyle = 'rgba(0,0,0,0.7)'; g.strokeText(`FLASHES SO FAR: ${fmt(n)}`, W / 2, Y + 130); g.fillText(`FLASHES SO FAR: ${fmt(n)}`, W / 2, Y + 130);
-      g.restore();
-      if (t >= 43.3) pillTag(g, W, W / 2, Y + 230, '≈ 1.3 BILLION A YEAR', 'fact', pop(t, 43.3), { px: 54 });
+    // spin counter
+    if (t >= 18.6 && t < 20.6) {
+      const spins = Math.max(0, Math.floor((spinYaw(t) - YAW0 + 0.3) / (Math.PI * 2) * 2) / 2);
+      const a = smooth(ramp(t, 18.6, 18.8)) * (1 - smooth(ramp(t, 20.4, 20.6)));
+      const n = t < 19.3 ? 0 : t < 20.01 ? 1 : 2; void spins;
+      g.save(); g.globalAlpha = a; g.font = FONT(54); g.textAlign = 'center'; g.textBaseline = 'middle'; const s = `SPINS: ${n}`; const tw = g.measureText(s).width + 70;
+      const sc = 1 + 0.25 * (pulse(t, 19.3, 0.12) + pulse(t, 20.01, 0.12)); g.translate(W / 2, Y); g.scale(sc, sc);
+      rr(g, -tw / 2, -46, tw, 92, 46); g.fillStyle = '#14213d'; g.fill(); g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#ffd23a'; g.fillText(s, 0, 4); g.restore();
     }
   }
 
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const s = setOf(t); return s === 'SU' ? 0.75 : s === 'PL' ? 1.1 : s === 'RM' ? 1.05 : 1.0; },
-    bloom: (t) => { const s = setOf(t); return s === 'SU' ? [1.0, 0.7, 0.6] : s === 'PL' ? [0.9, 0.6, 0.5] : s === 'ST' ? [1.2, 0.6, 0.5] : s === 'RM' ? [1.4, 0.4, 0.5] : [1.6, 0.45 + 0.4 * pulse(t, 15.36, 0.4), 0.45]; },
+    exposure: (t) => { const s = setOf(t); const smell = t >= 22.54 && t < J.WT ? smooth(ramp(t, 22.54, 22.85)) * (1 - smooth(ramp(t, 26.3, 26.8))) : 0; return s === 'PL' ? 1.1 : s === 'X' ? 1.05 : lerp(1.0, 0.9, smell); },
+    bloom: (t) => { const s = setOf(t); const smell = t >= 22.54 && t < J.WT ? 1 : 0; return s === 'PL' ? [0.9, 0.6, 0.5] : smell ? [0.55, 0.9, 0.6] : [1.4, 0.35, 0.5]; },
     post: (t) => {
-      const s = setOf(t), rep = t >= J.H2 && t < J.SU;
-      const thermal = rep ? smooth(ramp(t, 26.48, 26.68)) * (1 - smooth(ramp(t, 28.85, 29.0))) : 0;
-      const warp = rep ? Math.max(smooth(ramp(t, 25.05, 25.2)) * (1 - smooth(ramp(t, 25.5, 25.7))), thermal * 0.35) : 0;
-      const glare = rep ? pulse(t, 25.56, 0.12) * 0.9 : 0;
-      const ap = s === 'SU' || s === 'PL' ? 0 : s === 'H' && ((t > 3.9 && t < 6.4) || (t > 14.7 && t < 17.25) || rep || (t > 34.41 && t < 37.27)) ? 0.0003 : 0.0012;
-      return { thermal, warp, glare, sat: 1.0, aperture: ap };
+      const s = setOf(t);
+      const ap = s === 'PL' ? 0 : s === 'M' ? 0.0035 : s === 'X' ? 0.0012 : (t > 16.6 && t < 20.5) || (t > 22.6 && t < 23.5) || (t > 35.1 && t < J.SI) ? 0.0004 : t > 23.8 && t < 25.5 ? 0.003 : 0.0014;
+      return { thermal: 0, warp: 0, glare: 0, sat: 1.0, aperture: ap };
     },
-    vignette: 0.22,
-    title: { lines: ['WHAT IF YOU CHARGED', 'YOUR PHONE WITH', 'LIGHTNING?'], hi: ['CHARGED', 'PHONE', 'LIGHTNING?'], hold: 2.0, out: 0.4 },
-    cta: { lines: ['WHAT SHOULD I', 'TRY NEXT? 👇'], t0: 47.5, t1: DUR - 0.3 },
-    hilite: new Set(['LIGHTNING', 'GENIUS', 'BILLION', 'JOULES', '50,000', '18,000', 'CHARGES', '50', 'YEARS', 'BATTERY', 'RUBBER', 'BOOTS', 'PROBLEM', 'MICROSECONDS', '20', 'WATTS', 'TRILLION', 'HEAT', 'LIGHT', 'THUNDER', 'DEGREES', 'FAHRENHEIT', 'FIVE', "SUN'S", 'ZERO', 'CRISPY', 'APPOINTMENTS', 'PROTECTION', 'OOPS', '40', 'SECOND', 'INDOORS', 'PLUG', 'REVOLUTIONARY', 'STILL']),
+    vignette: 0.2,
+    title: { lines: ['HOW MANY ANTS', 'WOULD IT TAKE', 'TO CARRY YOU?'], hi: ['ANTS', 'CARRY', 'YOU?'], hold: 2.2, out: 0.4 },
+    cta: { lines: ['WHAT SHOULD I', 'TRY NEXT? 👇'], t0: 39.0, t1: DUR - 0.3 },
+    hilite: new Set(['ANTS', 'GENIUS', 'WORK', '50', 'WEIGHT', 'THREE', 'MILLIGRAMS', '70', 'KILOS', 'HALF', 'MILLION', 'EASY', 'TWO', 'WEIGHTLIFTER', 'LIFT-OFF', 'PROBLEM', 'DIFFERENT', 'SPINNING', 'MAPS', 'SMELLS', 'NEST', 'FOOD', 'LUNCH', 'PASSENGER', '20', 'QUADRILLION', 'EARTH', 'HUMAN', 'EXIST', 'STILL']),
   };
 }

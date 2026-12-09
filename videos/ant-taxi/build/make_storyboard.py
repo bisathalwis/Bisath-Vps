@@ -3,37 +3,35 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1 (already doing it)', 'The title over you on the storm hill, a bolt already flashing behind. Your hand on the cable plug at the phone. Corner tag: "CARTOON. NEVER TRY THIS."'),
-(0.6, '"I\'m charging my phone..."', 'Click: the plug goes in, the phone shows a charging bolt. Slow push in.'),
-(3.2, '"...Genius."', 'Snap zoom to your smug face and a raised eureka finger.'),
-(5.3, '"One bolt carries about a billion joules."', 'Whip up to the cloud: a far bolt flickers and restrikes. Green tag: "1 BOLT ≈ 1,000,000,000 J" with a tick.'),
-(7.9, '"My phone holds about fifty thousand."', 'Snap down into the phone: an x-ray shows the battery inside. Tag: "PHONE BATTERY ≈ 50,000 J".'),
-(11.7, '"That\'s 18,000 charges. Fifty years of battery!"', 'Pull back to you at a safe spot. A sum card: 1,000,000,000 ÷ 54,000, the counter rolls to "≈ 18,500 CHARGES", then "≈ 50 YEARS!" and you hop with both arms up.'),
-(14.0, '"Safety first: rubber boots."', 'Whip down to your bright yellow boots; a proud heel tap. Tag: "MY SAFETY GEAR".'),
-(15.1, '"Here it comes!" (slow-mo)', 'Wide and low: the bolt steps down from the cloud towards the rod while you point up, excited.'),
-(16.6, '"Problem one: it\'s over in microseconds."', 'White flash on contact, then frozen time: a bullet-time orbit round the frozen bolt and the hanging rain. A stopwatch reads "0.00003 s".'),
-(17.6, '(full speed again)', 'Tag: "MAIN SURGE: TENS OF MICROSECONDS". Snap back to full speed: the bolt is already gone. You, deadpan.'),
-(19.5, '"My charger sips twenty watts."', 'Whip to a dark charger lab: a normal charger, a thin cable, a gentle trickle of glowing dots. Tag: "NORMAL CHARGER ≈ 20 W". Battery ticks to 42 %.'),
-(22.6, '"Lightning shoves in up to a trillion."', 'Whip right: a fat hose blasts a torrent of dots at the same tiny phone. It shakes and sparks. Red tag: "LIGHTNING: UP TO ~1,000,000,000,000 W / FOR AN INSTANT".'),
-(24.5, '"Problem two: most turns into heat..."', 'Whip back to the strike, frozen, "REPLAY". Tag: "MOST ENERGY NEVER REACHES THE GROUND". Heat shimmer on "heat".'),
-(26.1, '"...light and thunder."', 'A glare burst on "light", then the thunder: shock rings burst out of the channel and the camera shakes.'),
-(27.6, '"The air hits 50,000 degrees Fahrenheit."', 'Heat vision: the channel glows white-hot. Tag: "AIR ≈ 50,000 °F (≈ 28,000 °C)".'),
-(30.6, '"Five times hotter than the Sun\'s surface."', 'Whip up to the Sun with a bolt in front of it. Thermometer bars: the Sun\'s surface ≈ 10,000 °F, the lightning bar shoots 5× higher. Tag: "5× HOTTER THAN THE SUN\'S SURFACE".'),
-(32.6, '"Battery: zero percent."', 'Whip back to the phone on its stand: a smoking, toasted brick with a cracked "0%" screen. Tag: "BATTERY: 0%".'),
-(33.7, '"Phone: crispy."', 'THE big reaction: your face, eyes wide, mouth an O, hands up. Embers pop off the phone.'),
-(35.6, '"Problem three: lightning doesn\'t take appointments."', 'Time-lapse: clouds race, you wait with arms crossed. Bolts hit over there, far away, a lone tree, never your rod. A clock spins. Tag: "WHERE & WHEN: UNPREDICTABLE".'),
-(38.2, '"And rubber boots?"', 'Snap to your boots: "RUBBER SOLE ≈ 1 cm / THE BOLT JUST CROSSED MILES OF AIR".'),
-(38.8, '"Zero protection."', 'Red tag: "RUBBER SOLES: ZERO PROTECTION (US National Weather Service)".'),
-(39.95, '"Oops."', 'Up to your face: nervous, then a sheepish shrug.'),
-(40.45, '"Good news..."', 'The camera rises up and away from the hill into a white flash.'),
-(42.4, '"...lightning flashes forty times every second."', 'The whole planet, flickering with storms. Green tag: "≈ 40 FLASHES EVERY SECOND" and a counter ticking up 40 a second.'),
-(43.6, '(the counter)', 'Tag: "≈ 1.3 BILLION A YEAR".'),
-(45.3, '"So I\'m charging indoors."', 'White flash into your living room: dry on the sofa (still in your boots). Green tag: "WHEN THUNDER ROARS, GO INDOORS".'),
-(46.4, '"With a plug."', 'Snap to the wall socket: a normal charger, a white cable to your phone on the side table.'),
-(47.2, '"Revolutionary."', 'Back to you: proud chin, presenting the plug like an invention.'),
-(48.1, '"Still genius."', 'A sly glance over your shoulder at the storm in the window. Lightning flashes outside. Comment prompt: "WHAT SHOULD I TRY NEXT?".'),
-(49.0, '"So tomorrow..." LOOP', 'Whip back to the hill: you at the phone again, reaching for the plug.'),
-(49.95, '(the last frame = frame 1)', 'The title comes back; the loop lands on frame 1 and "I\'m charging my phone with lightning" starts again.'),
+(0.0, 'FRAME 1 (already doing it)', 'You lie on the pavement hugging your briefcase on a carpet of ants. Title on frame 1. Corner tag: "CARTOON MATHS. REAL ANT FACTS."'),
+(2.4, '"...carry me to work."', 'You point down the street, the swarm seething around you.'),
+(3.1, '"Genius."', 'Snap zoom over your smug face.'),
+(4.2, '(whip down to ant size)', 'Whip into the ant world: one ant on giant concrete under a wall of grass.'),
+(4.9, '"Some ants lift 50 times their weight."', 'It hoists a leaf like a sail. Green tag: "UP TO 50× ITS WEIGHT (SOME ANT SPECIES)".'),
+(6.8, '"One ant: three milligrams."', 'An ant on a jeweller\'s scale: the screen ticks 0.000 g to 0.003 g. Tag: "1 ANT ≈ 3 mg".'),
+(8.4, '"Me: about 70 kilos."', 'Whip to you on a bathroom scale: "70.0 kg". Tag: "ME ≈ 70 kg".'),
+(10.4, '"Simple maths: half a million ants."', 'Sum card: 70 kg ÷ 150 mg (1 ant lifts 3 mg × 50). A counter rolls to 466,667.'),
+(11.8, '"Easy."', 'Arms crossed, smug. Card: "HALF A MILLION · BEST CASE".'),
+(13.4, '"Okay, two million."', 'Whip back to ant size: a tiny weightlifter ant under a barbell. Red tag: "AT 10×: ≈ 2,300,000 ANTS".'),
+(14.8, '"Not every ant\'s a weightlifter."', 'It strains and wobbles. Sub-line: "MOST ANTS LIFT 10–50× THEIR WEIGHT".'),
+(15.7, '"Lift-off!" (slow-mo)', 'Back on the street in slow motion: you rise one whole centimetre, both fists up. Tag: "+1 cm".'),
+(17.6, '"Problem one: most ants pull different ways."', 'Top-down: six gangs of ants pull outwards, arrows on each. Tag: "TUG OF WAR".'),
+(19.4, '"I\'m not going to work. I\'m spinning."', 'You spin round and round on the carpet. A counter: "SPINS: 3".'),
+(21.3, '"Problem two: they don\'t read maps."', 'You hold up your phone: a map with a "WORK" pin. The ants ignore it.'),
+(23.0, '"They follow smells."', 'Smell vision: the street darkens and a glowing green scent trail lights up. Tag: "ANTS FOLLOW SCENT TRAILS".'),
+(24.6, '"And this smell trail goes..."', 'The camera rides low along the trail, ants marching both ways.'),
+(26.3, '"...to their nest."', 'It ends at an anthill. Tag: "THEIR NEST".'),
+(27.7, '"Wait."', 'Whip to your face: worried.'),
+(28.9, '"Ants carry food to the nest."', 'Whip into a cross-section of the nest: tunnels, chambers, a pantry full of seeds. Tag: "ANTS CARRY FOOD HOME".'),
+(30.4, '"I\'m not the passenger."', 'The whole swarm marches you feet first towards the anthill.'),
+(31.4, '"I\'m the lunch."', 'THE big reaction: hands on cheeks, eyes wide. Red tag: "YOU = FOOD?"'),
+(33.2, '"Good news: 20 quadrillion ants live on Earth."', 'White flash to the whole planet, glittering with ants. Tag: "≈ 20,000,000,000,000,000 ANTS (20 QUADRILLION · PNAS 2022)".'),
+(34.9, '"That\'s two and a half million..."', 'White flash: you stand in the road. Ants swarm over your shoes.'),
+(35.9, '"...for every human."', 'Crane up: the whole street is carpeted with ants. Tag: "≈ 2.5 MILLION ANTS PER PERSON". You present yourself.'),
+(37.4, '"So my ants already exist."', 'Whip: you sit outside the anthill, the briefcase beside you, ants streaming in behind.'),
+(38.6, '(the tag)', 'Proud chin. Red tag: "(THEY\'RE NOT YOURS)".'),
+(39.4, '"Still genius."', 'Smug. Comment prompt: "WHAT SHOULD I TRY NEXT?"'),
+(40.2, '"So tomorrow..." LOOP', 'You lie back down; whip to frame 1 and "I\'m getting ants to carry me to work" starts again.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -44,12 +42,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1499)
+fr_of = lambda t: min(round(t * 30), 1227)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF YOU CHARGED YOUR PHONE WITH LIGHTNING?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "HOW MANY ANTS WOULD IT TAKE TO CARRY YOU?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
