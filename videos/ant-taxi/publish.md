@@ -1,5 +1,7 @@
 # Publish pack: How Many Ants Would It Take to Carry You? (40.9 s, loops)
 
+**The file:** `ant-taxi.mp4`, 1080×1920, 30 fps, 40.9 s, 48.4 MB. Loudness −15.8 LUFS, true peak −2.5 dBFS (measured on the MP4).
+
 **The format:** episode 8 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. You lie on the pavement hugging your briefcase on a carpet of ants: "I'm getting ants to carry me to work. Genius."
 - **Half right:** some ants lift 50 times their weight. One ant weighs about 3 mg and you weigh about 70 kg, so the maths says half a million ants: "Easy."
