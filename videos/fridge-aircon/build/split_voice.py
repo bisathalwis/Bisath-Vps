@@ -17,6 +17,7 @@ episode 10 keeps every line at its recorded speed: FMIN = FMAX = 1):
 Usage: python3 split_voice.py
 """
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -59,9 +60,15 @@ PAUSE = {("n0", "fridge."): 0.28, ("n1", "open,"): 0.30, ("n2", "works."): 0.26,
 
 
 # one steady speaking rate for every line (syllables per second of speech); stretch limits so nothing sounds robotic
-RATE, FMIN, FMAX = 5.0, 1.0, 1.0      # episode 10: no stretch (only when the creator asks)
+RATE, FMIN, FMAX = 5.0, 1.0, 1.0      # A (natural): no stretch
+if os.environ.get("EVEN"):              # B (even speed, the creator asked): gentle limits so it never sounds processed
+    RATE, FMIN, FMAX = 4.8, 0.92, 1.2
 FCAP = {}
 NUMW = {"1902,": "nineteen-oh-two"}
+# episode 10: the phase-vocoder (rubberband) sounded robotic at x1.35, so speech uses WSOLA (ffmpeg atempo): it moves
+# whole pitch periods instead of resynthesising phases, which keeps a voice natural at small changes
+import os
+ENGINE = os.environ.get("ENGINE", "atempo")
 RB = ("rubberband=tempo={f:.4f}:pitch=1:transients=crisp:detector=compound:phase=laminar:window=standard:"
       "smoothing=off:formant=preserved:pitchq=quality")
 
@@ -105,7 +112,7 @@ def stretch(y, sr, f):
     pad = int(0.05 * sr)
     a, b = HERE / "audio" / "_in.wav", HERE / "audio" / "_out.wav"
     sf.write(str(a), np.concatenate([np.zeros(pad), y, np.zeros(pad)]), sr, subtype="FLOAT")
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(a), "-af", RB.format(f=f), "-ar", str(sr),
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(a), "-af", (f"atempo={f:.4f}" if ENGINE == "atempo" else RB.format(f=f)), "-ar", str(sr),
                     "-c:a", "pcm_f32le", str(b)], check=True)
     z, _ = sf.read(str(b))
     a.unlink(); b.unlink()
@@ -293,7 +300,7 @@ for k in keys:
     full[j: j + len(out[k])] += out[k]
 tmp = HERE / "audio" / "_full.wav"
 sf.write(str(tmp), full, sr, subtype="PCM_16")
-subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-b:a", "160k", str(HERE.parent / "voice" / "full.mp3")], check=True)
+subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-b:a", "160k", str(HERE.parent / "voice" / os.environ.get("OUT", "full.mp3"))], check=True)
 tmp.unlink()
 print("line  raw(s)  cut(s)  removed  gain(dB)  tempo  syl/s before -> after  starts")
 for k in keys:

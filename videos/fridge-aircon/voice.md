@@ -7,7 +7,16 @@
 | Version | File | Length | What's done |
 |---|---|---|---|
 | **A: natural speed** (the house rule) | `voice/full.mp3` | **49.2 s** | Silence trimmed only. Every line at the speed you recorded it. |
-| **B: even speed**, as in episode 8 | `voice/full-even-speed.mp3` | **42.2 s** | As A, plus each line brought towards one steady speed: pitch and formants kept, at most +35 % / −15 % per line. |
+| **B: even speed**, as in episode 8 (**remade**) | `voice/full-even-speed.mp3` | **44.6 s** | As A, plus a gentle speed-up on the slow lines. |
+
+## Why B was remade (you said the first B sounded robotic)
+
+The first B used a phase-vocoder stretch (rubberband) of up to ×1.35. On speech that gives a metallic, phasey sound. The new B is different in two ways:
+- **A different stretch: WSOLA (ffmpeg `atempo`).** It moves whole pitch periods of the voice instead of re-synthesising it, so the voice keeps its natural texture.
+- **Smaller changes:** at most ×1.20 faster and ×0.92 slower per line, instead of ×1.35 and ×0.85.
+  - **Six slow lines get the full ×1.20:** the hook (n0), n1, n2, n3, n7 and n12.
+  - **Most other lines change by under 15 %** (n9 and n10 by under 2 %).
+- **Result:** 44.6 s, 2.83 words a second. The retention gate passes on every check.
 
 ## What I did to the recording (both versions)
 
@@ -43,7 +52,7 @@
 | Check | Result | Target |
 |---|---|---|
 | First word | 0.00 s | ≤ 0.1 s |
-| Pace | 2.56 words a second | ≥ 2.8 (under; version B: about 3.0) |
+| Pace | 2.56 words a second | ≥ 2.8 (under; version B: 2.83, OK) |
 | Voice coverage | 97 % | ≥ 75 % |
 | Longest gap | 0.12 s | ≤ 0.6 s |
 | Tail | 0.20 s | ≤ 0.3 s |
