@@ -34,7 +34,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Video ready (`men-disappear.mp4`, 47.2 s), waiting for your approval | — | — | — |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
-| 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Script written, waiting for your approval | — | — | — |
+| 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Script approved, waiting for your voice recording | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 

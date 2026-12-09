@@ -60,10 +60,7 @@ It's our own story and doesn't copy any reference.
 3. "I'm not the passenger. I'm the lunch." (a true behaviour, landed like a punchline)
 4. "So my ants already exist." (a true number, twisted into your logic)
 
-**Your catchphrase (pick one; it then ends every episode from now on):**
-- **A. "Still genius."** My pick: short, deadpan, and it works after any disaster.
-- **B. "Big brain. Mostly."**
-- **C. "Nailed it. Kind of."**
+**Your catchphrase: "Still genius."** (you picked A). It ends every episode from now on.
 
 **Why it should hold viewers:**
 1. **The first second is a contract:** a man lying on millions of ants, already doing it.

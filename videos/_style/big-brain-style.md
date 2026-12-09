@@ -70,7 +70,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
   - **"Genius" claims:** a half-wrong claim gets its real number in the on-screen tag.
   - **Cartoon:** speculation and cartoon exaggeration are labelled in `script.md` and `camera-path.md`.
 - **Family-friendly.** No swearing.
-- **The catchphrase:** the same line in every episode, chosen by the creator at the pilot (see the pilot script for the options). Once picked, write it here.
+- **The catchphrase: "Still genius."** (the creator's pick, 9 Dec 2026). It's said in every episode, just before the loop line, deadpan and smug, whatever disaster just happened.
 
 ## 4. Motion rules (Stage 3): Zack's feel in our look, no hard cuts
 

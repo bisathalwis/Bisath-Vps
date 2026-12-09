@@ -148,7 +148,7 @@ Hide every scene seam inside the move: motion blur on whips, a solid/dark object
 | 2–6 s | Your half-true "genius" logic, in 2–3 quick visuals. |
 | 6–36 s | The consequence chain: one cause and its visible effect per line; something new every 1–1.5 s; cross-sections, x-ray and slow-mo; 2–3 half-right beats. |
 | 36–44 s | The true twist (sourced). |
-| 44–50 s | The catchphrase, then the loop into frame 1. |
+| 44–50 s | The catchphrase **"Still genius."** (the creator's pick), then the loop into frame 1. |
 
 **Motion: fast, but still no hard cuts.**
 - **Whip-pans:** join kind `whip`, a 6–8-frame blur smear.

@@ -89,7 +89,7 @@ Each rule has the creator's own words in quotes. They were said after something 
   2. Your half-true logic.
   3. The consequence chain: cause and visible effect, 2–3 half-right beats.
   4. The true twist.
-  5. The catchphrase, then the loop.
+  5. The catchphrase **"Still genius."** (the creator picked it: "A"), then the loop.
   - Lines are first person, present tense, 9 words or fewer. The full guide is in `videos/_style/big-brain-style.md`.
 - "Find strong hooks... they must be in full of curiosity like wht gonna happen next."
 - "We need more stay to watch rate and average view percentage."
