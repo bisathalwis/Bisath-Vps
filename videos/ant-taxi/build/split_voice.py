@@ -1,6 +1,7 @@
 """Stage 2: turn your ElevenLabs take into the 16 script lines, with the dead air cut out.
 
-What it does, and only this (house rule: the voice is never sped up, slowed down or pitch-shifted):
+What it does (house rule: the voice is never pitch-shifted; speed is changed ONLY because the creator asked, for episode 8:
+"Keep a consistent speed. Edit line by line so u can consistent the audio"):
   - finds each line in the take from the speech-to-text word times (audio/vo/whisper_words.json);
   - cuts the silent middle out of long pauses, but only where the audio really is silent (energy below -36 dB of the
     take's loud speech; blips under 30 ms don't count), with 6 ms fades at every splice so there are no clicks:
@@ -8,6 +9,9 @@ What it does, and only this (house rule: the voice is never sped up, slowed down
       pause after a comma in a list      -> at most 0.15 s
       any other pause inside a line      -> at most 0.20 s
   - trims each line to its speech (+0.02 s before, +0.08 s after), one gain per line, a -1 dBFS safety limiter;
+  - evens out the speed, line by line: each line's speaking rate (syllables per second of speech, not counting
+    pauses of 0.15 s or more) is brought to RATE by a pitch- and formant-preserving rubberband stretch, limited to
+    FMIN..FMAX (per-line caps in FCAP) so no line sounds processed;
   - places the lines back to back (events.json), with a short beat between lines;
   - writes lines.json (word times for the captions, mouth envelope at 60 fps) and ../voice/full.mp3 to listen to.
 Usage: python3 split_voice.py
@@ -52,6 +56,61 @@ DROP = set()                    # nothing cut: every scripted line is kept
 # comic and dramatic beats keep a longer pause than the default caps: (line, word before the pause) -> max pause (s)
 PAUSE = {("n0", "work!"): 0.28, ("n4", "Okay,"): 0.26, ("n7", "work."): 0.22, ("n9", "to"): 0.42, ("n10", "Wait,"): 0.30,
          ("n11", "passenger,"): 0.22, ("n15", "genius."): 0.22}
+
+
+# one steady speaking rate for every line (syllables per second of speech); stretch limits so nothing sounds robotic
+RATE, FMIN, FMAX = 5.0, 0.85, 1.35
+FCAP = {"n9": 1.2}               # "goes... <slowly> to their nest" is slow on purpose (the script asks for it)
+NUMW = {"20": "twenty", "50": "fifty", "70": "seventy"}
+RB = ("rubberband=tempo={f:.4f}:pitch=1:transients=crisp:detector=compound:phase=laminar:window=standard:"
+      "smoothing=off:formant=preserved:pitchq=quality")
+
+
+def syllables(text):
+    import re
+    n = 0
+    for w in text.split():
+        w = re.sub(r"[^a-z']", "", NUMW.get(w.strip(".,!?:…"), w).lower())
+        if not w:
+            continue
+        k = len(re.findall(r"[aeiouy]+", w))
+        if w.endswith("e") and not w.endswith(("le", "ee")) and k > 1:
+            k -= 1
+        if w.endswith("es") and k > 1 and not w.endswith(("ses", "zes", "ches")):
+            k -= 1
+        n += max(1, k)
+    return n
+
+
+def speech_time(y, sr):
+    """seconds of actual speech: 10 ms frames above -30 dB of the line level; gaps under 0.15 s count as speech"""
+    hop = int(0.01 * sr)
+    n = len(y) // hop
+    on = np.sqrt((y[: n * hop].reshape(n, hop) ** 2).mean(1)) > 0.12 * 10 ** (-30 / 20)
+    idx = np.where(on)[0]
+    v = np.zeros(n, bool)
+    for a, b in zip(idx[:-1], idx[1:]):
+        v[a] = True
+        if b - a <= 15:
+            v[a:b] = True
+    if len(idx):
+        v[idx[-1]] = True
+    return v.sum() * 0.01
+
+
+def stretch(y, sr, f):
+    """tempo x f with the pitch and formants kept (ffmpeg rubberband); a 50 ms pad each side keeps the edges clean"""
+    if abs(f - 1) < 0.02:
+        return y
+    pad = int(0.05 * sr)
+    a, b = HERE / "audio" / "_in.wav", HERE / "audio" / "_out.wav"
+    sf.write(str(a), np.concatenate([np.zeros(pad), y, np.zeros(pad)]), sr, subtype="FLOAT")
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(a), "-af", RB.format(f=f), "-ar", str(sr),
+                    "-c:a", "pcm_f32le", str(b)], check=True)
+    z, _ = sf.read(str(b))
+    a.unlink(); b.unlink()
+    p2 = int(round(pad / f))
+    return z[p2: p2 + int(round(len(y) / f))]
 
 
 # caption times read off the audio where speech-to-text bunched two words onto one instant (times in the cut line)
@@ -193,6 +252,10 @@ for i, k in enumerate(keys):
     g = 0.12 / max(1e-9, np.sqrt(np.mean(voiced ** 2)))     # one gain per line
     g *= 10 ** (LOUD.get(k, 0.0) / 20)
     y = y * g
+    rate0 = syllables(LINES[k]) / max(0.1, speech_time(y, sr))
+    f = float(np.clip(RATE / rate0, FMIN, min(FMAX, FCAP.get(k, FMAX))))
+    y = stretch(y, sr, f)
+    rate1 = syllables(LINES[k]) / max(0.1, speech_time(y, sr))
     pk = np.abs(y).max()
     lim = 10 ** (-1 / 20)
     if pk > lim:                                             # a simple look-ahead-free safety limit (rarely touched)
@@ -202,7 +265,7 @@ for i, k in enumerate(keys):
     script_words = LINES[k].split()
     tw = [(w[0], mapt(w[1]), mapt(w[2])) for w in ws]
     assert len(tw) == len(script_words), (k, [w[0] for w in tw], script_words)
-    words = [[sw, st, en] for sw, (_, st, en) in zip(script_words, tw)]
+    words = [[sw, round(st / f, 2), round(en / f, 2)] for sw, (_, st, en) in zip(script_words, tw)]
     words = [[sw, *WORD_AT.get((k, sw), (st, en))] for sw, st, en in words]
     env_n = int(round(len(y) / sr * 60))
     hop60 = sr / 60
@@ -210,12 +273,13 @@ for i, k in enumerate(keys):
     mx = max(1e-9, np.percentile(env, 95))
     env = [round(min(1.0, v / mx), 2) for v in env]
     lines_json[k] = {"voice": "elevenlabs_user", "engine": "elevenlabs (your recording)", "gain_db": round(20 * np.log10(g), 1),
-                     "text": LINES[k], "duration": round(len(y) / sr, 2), "words": words, "env": env}
+                     "text": LINES[k], "duration": round(len(y) / sr, 2), "words": words, "env": env,
+                     "tempo": round(f, 3), "rate_before": round(rate0, 2), "rate_after": round(rate1, 2)}
     if i:
         t_at += BEAT[k]
     events[k] = round(t_at, 2)
     t_at += len(y) / sr
-    report[k] = (round(e1 - s0, 2), round(len(y) / sr, 2), round(cuts, 2), round(20 * np.log10(g), 1))
+    report[k] = (round(e1 - s0, 2), round(len(y) / sr, 2), round(cuts, 2), round(20 * np.log10(g), 1), f, rate0, rate1)
     out[k] = y
 
 for k in DROP:
@@ -234,8 +298,10 @@ tmp = HERE / "audio" / "_full.wav"
 sf.write(str(tmp), full, sr, subtype="PCM_16")
 subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(tmp), "-b:a", "160k", str(HERE.parent / "voice" / "full.mp3")], check=True)
 tmp.unlink()
-print("line  raw(s)  cut(s)  removed  gain(dB)  starts")
+print("line  raw(s)  cut(s)  removed  gain(dB)  tempo  syl/s before -> after  starts")
 for k in keys:
     r = report[k]
-    print(f"{k}   {r[0]:5.2f}   {r[1]:5.2f}   {r[2]:5.2f}   {r[3]:+5.1f}    {events[k]:5.2f}")
+    print(f"{k:4}  {r[0]:5.2f}   {r[1]:5.2f}   {r[2]:5.2f}   {r[3]:+5.1f}   x{r[4]:.2f}   {r[5]:4.2f} -> {r[6]:4.2f}      {events[k]:5.2f}")
+r1 = np.array([report[k][6] for k in keys])
+print(f"speaking rate after: median {np.median(r1):.2f}, spread (p10-p90) {np.percentile(r1, 10):.2f}-{np.percentile(r1, 90):.2f} syl/s")
 print(f"total {t_at + TAIL:.2f} s (raw take {len(x) / sr:.2f} s)")

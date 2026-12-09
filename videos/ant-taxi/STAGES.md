@@ -5,6 +5,6 @@ Episode 8, the first in the new "Big-Brain What If?" style (`videos/_style/big-b
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` (111 words, about 42–46 s, first person as the confident "big brain", catchphrase "Still genius.", sourced facts and labelled cartoon parts) | Approved (you picked catchphrase A) |
-| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your ElevenLabs recording, cut and cleaned, never sped up) | Your 3:08 PM take, cut from 56.8 s to 44.9 s, all 16 lines kept. Waiting for your approval (optional re-takes of n0 and n2, see `voice.md`) |
+| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your ElevenLabs recording, cut and cleaned, never sped up) | Your 3:08 PM take, cut from 56.8 s to 44.9 s, all 16 lines kept; then one steady speed line by line, at your request (pitch kept) → 40.9 s. Waiting for your approval (optional re-takes of n0 and n2, see `voice.md`) |
 | 3 | Storyboard | `storyboard.jpg` + `camera-path.md` (new motion: whip-pans, snap zooms, slow-mo, pace check) | Not started |
 | 4 | Video | `ant-taxi.mp4` + `publish.md` + `thumbnail.jpg` | Not started |
