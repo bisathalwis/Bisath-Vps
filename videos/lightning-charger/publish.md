@@ -1,4 +1,4 @@
-# Publish pack: What If You Charged Your Phone With Lightning? (50.0 s, loops)
+# Publish pack: What If You Charged Your Phone With Lightning? (41.7 s, loops)
 
 **The format:** episode 9 of the "What if?" series, and the first finished video in the new **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. You plug your phone into a giant lightning rod in a storm: "I'm charging my phone with lightning. Genius."
@@ -89,7 +89,7 @@ When thunder roars, go indoors. Which "What if" should I try next? 👇
 
 **Thumbnail:** upload `thumbnail.jpg` (1080×1920). In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
 
-**Cover frame (if you can only pick a frame):** use frame 1: you plugging the giant cable into your phone on the stormy hill, under the title "WHAT IF YOU CHARGED YOUR PHONE WITH LIGHTNING?". It matches title 1 and is also the loop frame. Backup: 11.5 s, your victory hop under "≈ 50 YEARS!".
+**Cover frame (if you can only pick a frame):** use frame 1: you plugging the giant cable into your phone on the stormy hill, under the title "WHAT IF YOU CHARGED YOUR PHONE WITH LIGHTNING?". It matches title 1 and is also the loop frame. Backup: 9.6 s, your victory hop under "≈ 50 YEARS!".
 
 **Settings:**
 - Category: Education

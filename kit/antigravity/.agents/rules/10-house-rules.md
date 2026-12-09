@@ -43,6 +43,7 @@ Each rule has the creator's own words in quotes. They were said after something 
   - with **Eleven v3 audio tags**, such as `<excited>`, `<gasps>`, `<whispers>`, `<laughs>` or `<dramatic pause>`. **Always write the tags in angle brackets `<...>`, never square brackets `[...]`** (the creator's rule).
   Then wait for their audio file.
 - "Its sounds like robotic. Fix tht and do not tht mistake again ever." **Never time-stretch, speed up, slow down or pitch-shift the voice.**
+  - **Only exception: when the creator asks for it.** For episode 9 they asked: "Can u fast wisper and match the video for it. So its het enrgetic. Do not re remder the whole video". `build/speedup.py` sped the **whole finished video** up 1.2× from the rendered frames, so the picture, captions, music and voice all moved together with no re-render; the pitch and formants were kept, and the loop seam stayed clean. Never do this without being asked. For future episodes, ask the creator to record faster in ElevenLabs instead.
   - Banned: `atempo`, rubberband, resampling to change speed, and pitch correction.
   - Allowed: cutting silence (never speech), trimming, one gain per line, a −1 dBFS safety limiter, and 6–10 ms fades at splices.
 - "Edit as u want. Like cuts. We need to get more engagement." You may tighten the pauses and drop a whole weak line (as `n7` was dropped in episode 3). Say what you cut and why.
