@@ -35,6 +35,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
 | 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Script approved, waiting for your voice recording | — | — | — |
+| 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | Script written, waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -46,20 +47,16 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
 Each idea below is pitched in the Big-Brain style: your genius plan, then the true twist. The facts were checked on 9 Dec 2026; each is re-checked at its script stage.
-1. **How many lightning bolts would it take to charge your phone for life?** "I'm charging my phone with lightning. Genius."
-   - Half right: one bolt holds roughly 1–5 billion joules, enough for tens of thousands of phone charges (our maths, using a phone battery of about 15 Wh).
-   - Very wrong: it's over in a split second, and most of it becomes heat, light and thunder.
-   - Twist: a bolt is about 5 times hotter than the surface of the Sun (NOAA).
-2. **What if you cooled your house by leaving the fridge open?** "Free air-con. Genius."
+1. **What if you cooled your house by leaving the fridge open?** "Free air-con. Genius."
    - Half right: the air in front of the door goes cold.
    - Very wrong: the fridge dumps that heat out of its back, plus its motor's, so the kitchen gets warmer.
    - Twist: an air-conditioner is basically a fridge with its hot side outside the window.
-3. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2. "I'm spooning my way to the other side of the planet. Genius."
+2. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2. "I'm spooning my way to the other side of the planet. Genius."
    - The deepest hole ever dug (12.26 km) took about 20 years; Earth is about 12,742 km across.
    - Twist: from most land, the other side of the planet is ocean (only about 15 % of land has land opposite it).
-4. **What if you sneezed in space?** "I'm sneezing my way to the space station. Genius."
+3. **What if you sneezed in space?** "I'm sneezing my way to the space station. Genius."
    - Half right: every action has a reaction, but a sneeze gives you only a tiny push.
    - Twist: spacewalkers can't wipe their nose, so they aim their sneezes. A foam block in the helmet doubles as a nose-scratcher.
-5. **What if everyone on Earth jumped at the same time?** Avoid copying any well-known "what if" book's take; only do it with our own angle.
+4. **What if everyone on Earth jumped at the same time?** Avoid copying any well-known "what if" book's take; only do it with our own angle.
 
 Viewer ideas from the pinned comments go to the top of this list.
