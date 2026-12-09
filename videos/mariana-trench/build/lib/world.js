@@ -156,20 +156,32 @@ function makeSub() {
 }
 // the foam cup: drawn on like the real ones scientists send down
 function makeFoamCup() {
-  const tex = P.texOf(512, 256, (g, w, h) => {
+  // the cup's face gets more worried the more it's squeezed: 0 happy, 1 nervous, 2 screaming
+  const face = (f) => P.texOf(512, 256, (g, w, h) => {
     g.fillStyle = '#fbfaf4'; g.fillRect(0, 0, w, h);
-    g.lineCap = 'round'; g.lineWidth = 10;
-    g.strokeStyle = '#ff4a6a'; g.beginPath(); g.arc(120, 120, 60, 0, 7); g.stroke();
-    g.fillStyle = '#ff4a6a'; g.beginPath(); g.arc(98, 104, 9, 0, 7); g.arc(142, 104, 9, 0, 7); g.fill();
-    g.beginPath(); g.arc(120, 128, 32, 0.25, Math.PI - 0.25); g.stroke();
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 10; g.strokeStyle = g.fillStyle = '#ff4a6a';
+    g.beginPath(); g.arc(120, 120, 60, 0, 7); g.stroke();
+    if (f === 0) { g.beginPath(); g.arc(98, 104, 9, 0, 7); g.arc(142, 104, 9, 0, 7); g.fill(); g.beginPath(); g.arc(120, 128, 32, 0.25, Math.PI - 0.25); g.stroke(); }
+    if (f === 1) {
+      g.beginPath(); g.arc(98, 106, 12, 0, 7); g.arc(142, 106, 12, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(96, 150); for (let x = 96; x <= 144; x += 8) g.lineTo(x, 150 + (x / 8 % 2 ? 6 : -6)); g.stroke();
+      g.fillStyle = '#4ab8ff'; g.beginPath(); g.moveTo(178, 70); g.quadraticCurveTo(192, 96, 178, 102); g.quadraticCurveTo(164, 96, 178, 70); g.fill();   // a sweat drop
+    }
+    if (f === 2) {
+      g.lineWidth = 7; g.beginPath(); g.moveTo(84, 84); g.lineTo(106, 92); g.moveTo(156, 84); g.lineTo(134, 92); g.stroke();
+      g.beginPath(); g.arc(98, 108, 13, 0, 7); g.arc(142, 108, 13, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(120, 148, 16, 22, 0, 0, 7); g.fill();
+    }
     g.strokeStyle = '#2a7aff'; g.lineWidth = 9; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(240, 70 + i * 50); for (let x = 240; x < 480; x += 12) g.lineTo(x, 70 + i * 50 + 14 * Math.sin(x * 0.08 + i)); g.stroke(); }
-    g.fillStyle = '#ffb000'; g.font = P.FONT(64, 900); g.fillText('HI!', 330, 230);
+    g.fillStyle = '#ffb000'; g.font = P.FONT(64, 900); g.fillText(['HI!', 'UH...', 'HELP!'][f], 320, 230);
   });
+  const faces = [face(0), face(1), face(2)], tex = faces[0];
   const g = new THREE.Group();
   const cup = mesh(g, new THREE.CylinderGeometry(0.1, 0.07, 0.24, 28, 1, true), std('#ffffff', { map: tex, roughness: 0.85, side: THREE.DoubleSide }), [0, -0.12, 0]);
   mesh(g, new THREE.TorusGeometry(0.1, 0.008, 8, 28).rotateX(Math.PI / 2), std('#ffffff', { roughness: 0.8 }), [0, 0, 0]);
   mesh(g, new THREE.CircleGeometry(0.07, 24).rotateX(Math.PI / 2), std('#f4f2ea', { roughness: 0.85 }), [0, -0.24, 0]);
   g.userData.cup = cup;
+  let cur = 0; g.userData.setFace = (f) => { if (f !== cur) { cur = f; cup.material.map = faces[f]; cup.material.needsUpdate = true; } };
   return g;
 }
 // ---------------------------------------------------------------- the depth counter (a screen card)
@@ -269,7 +281,23 @@ function makeEverest() {
   const m = new THREE.Mesh(geo, fill); noOcclude(m); g.add(m);
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), wire); noOcclude(e); g.add(e);
   const snow = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.0, depthWrite: false, fog: false, toneMapped: false });
-  g.userData.mats = [fill, wire, snow];
+  // a snowman on the summit: the whole mountain hangs upside down, so he does too
+  const sm = new THREE.Group(); sm.rotation.z = Math.PI; sm.position.set(0, -0.05, 0); g.add(sm);
+  const B = (c) => new THREE.MeshBasicMaterial({ color: c, fog: false, toneMapped: false, transparent: true });
+  const white = B('#f4fbff'), shade = B('#c4d6ea'), coal = B('#1c2230'), carrot = B('#ff8a2a'), scarf = B('#ff3b4e');
+  mesh(sm, new THREE.SphereGeometry(0.42, 20, 14), white, [0, 0.36, 0]);
+  mesh(sm, new THREE.SphereGeometry(0.43, 20, 14, 0, Math.PI), shade, [0, 0.36, -0.01]);
+  mesh(sm, new THREE.SphereGeometry(0.3, 20, 14), white, [0, 0.98, 0]);
+  mesh(sm, new THREE.SphereGeometry(0.22, 20, 14), white, [0, 1.42, 0]);
+  mesh(sm, new THREE.TorusGeometry(0.2, 0.06, 8, 20).rotateX(Math.PI / 2), scarf, [0, 1.22, 0]);
+  mesh(sm, new THREE.BoxGeometry(0.1, 0.3, 0.04), scarf, [0.14, 1.06, 0.2]);
+  mesh(sm, new THREE.ConeGeometry(0.05, 0.26, 10).rotateX(Math.PI / 2), carrot, [0, 1.4, 0.32]);
+  for (const x of [-0.08, 0.08]) mesh(sm, new THREE.SphereGeometry(0.035, 8, 6), coal, [x, 1.5, 0.19]);
+  for (const y of [0.88, 1.02]) mesh(sm, new THREE.SphereGeometry(0.035, 8, 6), coal, [0, y, 0.29]);
+  for (const sx of [-1, 1]) mesh(sm, new THREE.CylinderGeometry(0.02, 0.02, 0.5, 5).rotateZ(sx * 1.0), B('#5a3a22'), [sx * 0.42, 1.05, 0]);
+  sm.scale.setScalar(2.6); noOcclude(sm);
+  const smMats = [white, shade, coal, carrot, scarf];
+  g.userData.mats = [fill, wire, snow]; g.userData.snowman = smMats;
   return g;
 }
 // ---------------------------------------------------------------- the first crew's sub, 1960: a ghostly outline of our own (a float and a ball under it, no markings)
@@ -375,6 +403,11 @@ function makeBag() {
     g.strokeStyle = 'rgba(140,165,180,0.55)'; g.lineWidth = 3;
     for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(30 + i * 24, 120); g.quadraticCurveTo(40 + i * 22, 220, 24 + i * 25, h - 10); g.stroke(); }
     g.strokeStyle = 'rgba(120,150,170,0.7)'; g.lineWidth = 4; g.strokeRect(18, 110, w - 36, h - 116);
+    g.fillStyle = '#e8343c'; g.textAlign = 'center'; g.font = P.FONT(36, 900);
+    g.fillText('THANK YOU!', w / 2, 170); g.fillText('THANK YOU!', w / 2, 214);
+    g.font = P.FONT(22, 900); g.fillText('HAVE A NICE DAY', w / 2, 300);
+    g.lineWidth = 5; g.strokeStyle = '#e8343c'; g.beginPath(); g.arc(w / 2, 250, 18, 0, 7); g.stroke();
+    g.beginPath(); g.arc(w / 2, 252, 10, 0.3, Math.PI - 0.3); g.stroke(); g.beginPath(); g.arc(w / 2 - 7, 245, 2.5, 0, 7); g.arc(w / 2 + 7, 245, 2.5, 0, 7); g.fill();
   });
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, color: '#ffffff', transparent: true, alphaTest: 0.3, opacity: 0.95, roughness: 0.35, side: THREE.DoubleSide, emissive: '#c8dce6', emissiveIntensity: 0.3 }));
   const g = new THREE.Group(); g.add(m); g.userData.m = m;
@@ -384,6 +417,18 @@ function bagWave(bag, t) {
   const geo = bag.userData.m.geometry, pos = geo.attributes.position, b = geo.userData.base;
   for (let i = 0; i < pos.count; i++) { const x = b[i * 3], y = b[i * 3 + 1]; pos.setXYZ(i, x * (1 - 0.12 * Math.sin(t * 1.3 + y * 3)), y + 0.02 * Math.sin(t * 1.7 + x * 6), 0.07 * Math.sin(t * 1.5 + x * 7 + y * 5) + 0.05 * Math.sin(t * 0.9 + y * 4)); }
   pos.needsUpdate = true; geo.computeVertexNormals();
+}
+
+function makePlaster() {
+  const tex = P.texOf(256, 96, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = '#f2c79a'; g.beginPath(); g.roundRect(4, 8, w - 8, h - 16, 36); g.fill();
+    g.fillStyle = '#e3ad7c'; g.beginPath(); g.roundRect(w / 2 - 40, 16, 80, h - 32, 10); g.fill();
+    g.fillStyle = 'rgba(150,100,60,0.5)'; for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(24 + (i % 9) * 26 + (i % 9 > 3 ? 64 : 0) * 0, 32 + Math.floor(i / 9) * 32, 3, 0, 7); g.fill(); }
+  });
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ map: tex, color: '#b8916c', transparent: true, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  for (const r of [0.6, -0.6]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.11), mat); m.rotation.z = r; g.add(m); }
+  noOcclude(g); g.userData.mat = mat; return g;
 }
 export function buildWorld(renderer, EVENTS) {
   const DUR = EVENTS.scene_end;
@@ -475,6 +520,12 @@ export function buildWorld(renderer, EVENTS) {
   const siltTex = softTex('rgba(200,196,180,0.75)', 'rgba(160,156,140,0)');
   const siltS = sprites(DS, 16, siltTex);
   const thumb = makeThumb(); DS.add(thumb);
+  // gags: a plaster for your own glass, your coffee jumping at the BANG, and the same bag already sinking past you in frame 1
+  const plaster = makePlaster(); sub.add(plaster);
+  const PL = v3(-0.62, 0.36, 0.84).normalize(); plaster.position.copy(PL).multiplyScalar(SUB_R - 0.03); plaster.quaternion.setFromUnitVectors(v3(0, 0, 1), PL);
+  const coffeeM = std('#5a2e14', { roughness: 0.2 }), drops = [];
+  { const r = mulberry(19); for (let i = 0; i < 12; i++) { const m = mesh(DS, new THREE.SphereGeometry(0.014 + r() * 0.012, 8, 6), coffeeM, [0, 0, 0]); m.userData.v = v3((r() - 0.5) * 0.9, 0.9 + r() * 0.8, (r() - 0.5) * 0.9); m.visible = false; noOcclude(m); drops.push(m); } }
+  const bag0 = makeBag(); DS.add(bag0);
   const thumbL = new THREE.PointLight('#ffe8d0', 0, 4, 1.6); DS.add(thumbL);
   const mug = makeMug(); sub.add(mug);
   const bag = makeBag(); DS.add(bag);
@@ -581,6 +632,7 @@ export function buildWorld(renderer, EVENTS) {
     // --- the foam cup on its string, shrinking with the pressure
     const tip = cupW.clone();
     const sw = 0.06 * Math.sin(x * 1.1), cupS = loop ? 1 : lerp(1, 0.42, smooth(ramp(t, 16.95, 20.2)));
+    cup.userData.setFace(loop || t < 16.9 ? 0 : t < 19.75 ? 1 : 2);
     cup.position.copy(tip).add(v3(sw, -0.5, 0.04 * Math.sin(x * 0.8))); cup.scale.setScalar(cupS * 1.8);
     work.position.copy(tip).add(v3(0.5, -0.2, 0.6)); work.intensity = loop ? 0 : 3.0 * deep; cup.rotation.set(0.1 * Math.sin(x * 0.9), x * 0.3, sw);
     string.geometry.setFromPoints([tip, cup.position.clone().add(v3(0, 0.02, 0))]);
@@ -608,7 +660,7 @@ export function buildWorld(renderer, EVENTS) {
     // --- Everest, tip passing you at 8,849 m
     const evOn = loop ? 0 : smooth(ramp(t, 24.5, 25.0)) * (1 - smooth(ramp(t, 28.4, 28.85)));
     everest.visible = evOn > 0.01;
-    if (everest.visible) { everest.position.set(-3.0, (d - 8849) * 0.02, -1.8); everest.rotation.y = 0.4; const [fm, wm, sm] = everest.userData.mats; fm.opacity = evOn; wm.opacity = 0.18 * evOn; sm.opacity = 0; }
+    if (everest.visible) { everest.position.set(-3.0, (d - 8849) * 0.02, -1.8); everest.rotation.y = 0.4; const [fm, wm, sm] = everest.userData.mats; fm.opacity = evOn; wm.opacity = 0.18 * evOn; sm.opacity = 0; everest.userData.snowman.forEach((m) => { m.opacity = evOn; }); }
     // --- the 1960 crew's sub
     const gOn = loop ? 0 : smooth(ramp(t, 28.85, 29.4)) * (1 - smooth(ramp(t, 34.0, 34.7)));
     ghost.visible = gOn > 0.01;
@@ -624,7 +676,16 @@ export function buildWorld(renderer, EVENTS) {
     const thOn = loop ? 0 : pop(t, 37.98, 0.35) * (1 - smooth(ramp(t, 39.75, 40.05)));
     thumb.visible = thOn > 0.01; thumbL.intensity = 0;
     if (thumb.visible) { thumb.position.set(-1.75, floorY, 2.4); thumb.rotation.y = 0.5; const land = t > 38.42 ? Math.exp(-(t - 38.42) / 0.12) : 0;
-      thumb.scale.set(thOn, thOn * (1 - 0.08 * land), thOn); thumbL.position.set(-0.4, floorY + 2.6, 3.8); thumbL.intensity = 5 * thOn; const car = thumb.userData.car; car.position.y = 1.47 + 0.9 * (1 - smooth(ramp(t, 38.2, 38.42))) ** 2; car.visible = t > 38.18; }
+      thumb.scale.set(thOn, thOn * (1 - 0.08 * land), thOn); thumbL.position.set(-0.4, floorY + 2.6, 3.8); thumbL.intensity = 5 * thOn; const car = thumb.userData.car; car.position.y = 1.47 + 0.9 * (1 - smooth(ramp(t, 38.2, 38.42))) ** 2; car.visible = t > 38.18;
+      if (t > 38.42) { const k = Math.min(1, (t - 38.42) / 0.3); thumb.position.x += 0.012 * k * Math.sin(t * 47); thumb.rotation.z = 0.01 * k * Math.sin(t * 61); } }
+    // the plaster goes on as your hand leaves the glass, and stays for the rest of the dive
+    plaster.visible = !loop && t > 33.3; if (plaster.visible) { const k = pop(t, 33.3, 0.2); plaster.scale.setScalar(Math.max(0.001, k)); }
+    // your coffee jumps out of the mug at the BANG
+    { const dt = t - 31.7; const on = !loop && dt > 0 && dt < 0.7; const top = mug.localToWorld(v3(0, 0.1, 0));
+      drops.forEach((m) => { m.visible = on; if (on) m.position.copy(top).addScaledVector(m.userData.v, dt).add(v3(0, -2.6 * dt * dt, 0)); }); }
+    // frame-1 easter egg: the same bag is already sinking just under the waves, right where you're heading
+    bag0.visible = loop || t < 4.2;
+    if (bag0.visible) { bag0.position.set(1.7 + 0.1 * Math.sin(x * 0.7), -0.5 + d - 1.25 - 0.15 * (x + 2), -1.9); bag0.rotation.set(0.3 * Math.sin(x * 0.8), -0.6 + 0.2 * Math.sin(x * 0.5), 0.2 * Math.sin(x)); bagWave(bag0, x); bag0.userData.m.material.opacity = 0.9; }
     // the bag
     bag.visible = !loop && t > 40.9;
     if (bag.visible) { const p = along(BAG, t); bag.position.copy(p).add(v3(0.05 * Math.sin(t * 0.9), 0.04 * Math.sin(t * 1.3), 0)); bag.rotation.set(0.2 * Math.sin(t * 0.7), -0.4 + 0.25 * Math.sin(t * 0.5), 0.15 * Math.sin(t * 0.8)); bagWave(bag, t);
@@ -667,7 +728,7 @@ export function buildWorld(renderer, EVENTS) {
       fc('the snailfish', snail.getWorldPosition(v3()), snail, 21.95, 24.2);
       fc("Everest's tip", everest.getWorldPosition(v3()), everest, 25.7, 27.3);
       fc('the 1960 sub', ghost.getWorldPosition(v3()).add(v3(0, -0.2, 0.6)), ghost, 29.3, 31.8);
-      fc('you', hd, Hy.root, 32.3, 32.85);
+      fc('you', hd, Hy.root, 31.6, 32.85);
       fc('you', hd, Hy.root, 35.0, 37.05);
       fc('the thumb and car', thumb.localToWorld(v3(-0.32, 1.5, 0.18)), thumb, 38.3, 39.7);
       fc('you', hd, Hy.root, 39.95, 40.35);
@@ -722,7 +783,7 @@ export function buildWorld(renderer, EVENTS) {
     // ---- the first crew, 1960: BANG, a window cracked, they kept going
     [29.4, s3(2.2, 0.6, 4.8), s3(-1.7, -0.1, -0.7), 52, 0],
     [30.6, s3(0.6, 0.35, 4.6), s3(-2.6, -0.2, -1.0), 46, -1],
-    [31.6, s3(-0.6, 0.15, 3.2), s3(-3.4, -0.3, -1.1), 42, 0],
+    [31.6, s3(2.75, 0.8, 1.5), s3(-1.5, 0.1, -0.48), 50, 0],
     [32.4, s3(1.0, 0.45, 2.5), s3(-0.1, 0.3, 0.1), 42, 1],
     [33.3, s3(1.2, 0.6, 3.9), s3(-1.5, 0.0, -0.5), 50, 0],
     [34.2, s3(0.8, 1.4, 4.0), s3(-2.2, -2.2, -0.9), 52, 0],

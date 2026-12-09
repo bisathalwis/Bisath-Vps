@@ -186,6 +186,27 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - Show the user a look-test still (turnaround plus an in-world frame) before the storyboard whenever the look changes.
 - The hero is the viewer ("you"), so the hero looks at the camera on every "you". Captions and Storyteller E stay the same.
 
+## Humour: "semi-genius" funny (the user's standing ask, from episode 7)
+
+Every episode must be funny in a clever way: the joke lands *because* the fact is true. Never silly for its own sake, and never mean.
+- **Script (Stage 1):**
+  - At least 3 smart jokes per script, about one every 12–15 s.
+  - **Deadpan understatement:** "Your red mug? Grey." "He was fine."
+  - **A true fact said like a punchline:** set it up as scary, then land it as absurd.
+  - **One twist the viewer didn't see coming.** It must be real (e.g. the plastic bag at 10,898 m).
+  - The host is confident and a little clueless. The science is the smart part; the host is the funny part.
+- **Visual gags (Stage 3), which never need a re-record:**
+  - **Objects with feelings:** a face that reacts to the science (the foam cup goes HI! → UH... → HELP!).
+  - **Pay off the fact visually:** the snowman stuck upside down on an upside-down Everest.
+  - **The host reacts physically:** coffee jumps at the BANG; a plaster goes on their own glass after "a window cracked".
+  - **A running gag** that stays on screen (the plaster stays for the rest of the dive).
+  - **Funny print on props:** generic text only, no brands ("THANK YOU! HAVE A NICE DAY").
+  - **A frame-1 Easter egg for the loop:** the ending's object is already in frame 1, so a rewatch pays off.
+- **Rules:**
+  - The facts rule still wins. A gag may exaggerate a picture (label it as a cartoon in `camera-path.md`), but never a number.
+  - Gags must not steal focus from the line being spoken; at most one gag per beat.
+  - List every gag in `camera-path.md` under "Comedy pass".
+
 ## Retention: stayed-to-watch and average view percentage
 
 Viewers decide to stay or swipe within about the first second (that's stayed-to-watch). Average view percentage is lost to dead air and to an ending that signals "over". Plan for both in the script, before anything is built.

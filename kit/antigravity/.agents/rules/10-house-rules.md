@@ -83,6 +83,20 @@ Each rule has the creator's own words in quotes. They were said after something 
 - No dead air: no gap over 0.6 s, and voice covering at least 75 % of the runtime.
 - The ending loops. The last line runs into the first, the last frame equals frame 1, and there's no fade, outro or "subscribe" card.
 - A comment prompt pill ("WHAT SHOULD WE TRY NEXT? 👇") is drawn in the render during the last line and gone before the loop point.
+- "Can u make these videos more funney. Like semi genius." Every episode is funny in a clever way: the joke lands because the fact is true.
+  - **The script:** at least 3 smart jokes, about one every 12–15 s:
+    - deadpan understatement;
+    - a true fact landed like a punchline;
+    - one real twist.
+  - **The host:** confident and a little clueless; the science is the smart part.
+  - **Visual gags that never need a re-record:**
+    - objects with faces that react to the science;
+    - the host reacting physically;
+    - one running gag that stays on screen;
+    - generic funny print on props;
+    - a frame-1 Easter egg that pays off on the loop.
+  - **Limits:** at most one gag per beat. Gags never change a number. List them in `camera-path.md` under "Comedy pass".
+  - **Where to look:** the full guide is in the skill's "Humour" section, and episode 7 (`mariana-trench`) is the worked example.
 
 ## 7. Music and sound
 - "The sounds are too noisy. And hurting ears." "I dont like this guitar background music... like a piano... so it dont disturb ears... Remember to not make this mistake ever again."
