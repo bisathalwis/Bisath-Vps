@@ -1,21 +1,22 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Charged Your Phone With Lightning?" (49.99 s, loops).
+"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Cooled Your House With an Open Fridge?" (44.58 s, loops).
 
-The ending (the whip back to the hill and the push into frame 1; loop time c = -1.39 .. 0) and the hook (the plug clicks,
-"Genius."; c = 0 .. 3.66) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (the whip back to the kitchen at 44.3; loop time c = -0.28 .. 0) and the hook (the open fridge, "Genius.";
+c = 0 .. 4.46) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme (new for this episode): a confident, cheeky F - Am - Bb - C at 104 BPM on a soft felt piano, with rain and
-thunder under every hill scene. A colour per world:
-- the hill: pedalled arpeggio and rain;
-- the slow-mo: a rising swell;
-- frozen time: near silence and a faint ring;
-- the charger lab: tiptoe staccato, then a roaring hose;
-- the replay: a low pad;
-- the Sun: a rising run;
-- crispy: falling notes;
-- the time-lapse: a fast clock;
-- the planet: a soft music box;
-- the living room: the theme, warm, with rain on the window.
+Our own theme (new for this episode): a breezy, smug G - Em - C - D at 100 BPM on a soft felt piano, over the low hum
+of the fridge in every kitchen scene. A colour per beat:
+- the kitchen: the theme, pedalled;
+- the fridge-cam: a cold shimmer and the door seal;
+- the x-ray: a low pad and the heat whooshing round;
+- the top-down loop: rippling sixteenths, heat going in circles;
+- the compressor: a hum and two clanks;
+- the thermometer: a rising glide, then the "oh no";
+- the water vision: bubbles;
+- the frost (slow-mo): a swell, crackles and chattering teeth;
+- "Wait.": near silence and one idea ding;
+- the air-conditioner: the theme with a soft kick, a cool whoosh and a hum;
+- 1902: a slow music box, the presses thudding in time, and a paper snap.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz, and chimes sit an octave lower.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -35,10 +36,10 @@ EVENTS = json.loads((HERE / "events.json").read_text())
 DUR = float(EVENTS["scene_end"])              # the whole video
 N = int(round(SR * DUR))
 V = EVENTS["vo"]
-rng = np.random.default_rng(66)
+rng = np.random.default_rng(10)
 t = np.arange(N) / SR
-ST, H2, SU, H3, PL, RM, LP = 18.08, 23.12, 29.05, 31.3, 40.65, 43.9, 48.6   # joins, mirror lib/world.js J
-J1 = 3.66   # the first whip: the end of the loop cue
+IN, FC, TOP, CMP, TH, UP, FZ, WT, OUT, P, K2, LP = 4.46, 10.24, 18.0, 21.7, 24.46, 26.2, 29.49, 31.93, 34.47, 37.47, 42.78, 44.3   # joins, mirror lib/world.js J
+J1 = IN   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
 # ----------------------------------------------------------------- helpers
@@ -181,12 +182,12 @@ def S(*xs):
     return out
 
 
-# ----------------------------------------------------------------- music: our own cheeky theme on a soft piano
-BPM = 104
+# ----------------------------------------------------------------- music: our own breezy theme on a soft piano
+BPM = 100
 B = 60 / BPM
-CH = [[53, 57, 60, 65], [52, 57, 60, 64], [53, 58, 62, 65], [52, 55, 60, 64]]   # F, Am, Bb, C
-ROOT = [41, 45, 46, 48]
-MOTIF = [77, None, None, 76, 72, None, 74, None, 72, None, 69, None, 72, None, None, None]  # 16 eighths: a cocky little turn
+CH = [[55, 59, 62, 67], [52, 55, 59, 64], [52, 55, 60, 64], [54, 57, 62, 66]]   # G, Em, C, D
+ROOT = [43, 52, 48, 50]
+MOTIF = [74, None, 79, None, 78, 76, None, 74, 76, None, None, 71, 74, None, None, None]  # 16 eighths: a smug little hop
 _PIANO = {}
 FM = [41, 53, 60, 65, 69]
 AMm = [45, 57, 60, 64, 69]
@@ -195,6 +196,13 @@ CM = [48, 55, 60, 64, 67]
 DMm = [38, 50, 57, 62, 65]
 GMm = [43, 55, 58, 62, 67]
 FLOW = [29, 41, 48, 53, 57]
+GM = [43, 55, 59, 62, 67]
+EMm = [40, 52, 55, 59, 64]
+CMj = [48, 55, 60, 64, 67]
+DM = [38, 50, 54, 57, 62]
+GLOW = [31, 43, 50, 55, 59]
+ELOWm = [28, 40, 47, 52, 55]
+FLAT7 = [41, 53, 57, 60, 65]
 DLOWm = [26, 38, 45, 50, 53]
 def piano(m, dur=1.4, vel=0.6):
     """a soft felt piano note: a few slightly inharmonic partials, two detuned strings, quick hammer,
@@ -476,185 +484,226 @@ def tagpop(at, buf, m=79, g=0.05):
     place(buf, S(blip(m, 0.06), thump(240, 80, 40) * 0.25), at, g)
 
 
-# ================================================================= the story (video time J1 .. LP)
+
+# ================================================================= sound helpers for the kitchen
+def seal(at, buf, g=0.1):
+    """the fridge door unsticks: a soft rubbery pop and a breath of cold air"""
+    place(buf, S(thump(95, 40, 30) * 0.7, noiseband(0.08, 200, 900, 0.002, 0.07) * 0.4), at, g)
+    place(buf, noiseband(0.9, 300, 2200, 0.15, 0.6) * 0.5, at + 0.04, g)
+
+
+def chatter(t0, t1, buf, g=0.03, per=0.075):
+    """chattering teeth: quick little double clicks, below 2.6 kHz"""
+    k = 0
+    q = np.random.default_rng(7)
+    while t0 + k * per < t1:
+        place(buf, tick(2200 if k % 2 else 1600, 0.012), t0 + k * per + q.uniform(0, 0.012), g)
+        k += 1
+
+
+def glide(at, buf, f0, f1, d, g=0.03):
+    """a soft sine glide (the thermometer rising, a bar growing)"""
+    n = int(d * SR)
+    place(buf, (tone(np.geomspace(f0, f1, 40), d) + 0.3 * tone(np.geomspace(f0, f1, 40) * 2, d)) * env(n, 0.05, d * 0.3), at, g)
+
+
+def motor(t0, t1, buf, g=0.05):
+    """the compressor hums: a low 100 Hz buzz with a slow wobble, fading in and out"""
+    n = int((t1 - t0) * SR)
+    tt = np.arange(n) / SR
+    x = sum(np.sin(2 * np.pi * 100 * h * tt) / h ** 1.5 for h in range(1, 6)) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * tt))
+    x = fft_filter(x + 0.4 * rumble((t1 - t0), 50, 400), hi=700)
+    place(buf, x / max(1e-9, np.abs(x).max()) * env(n, 0.25, 0.3), t0, g)
+
+
+def snap(at, buf, g=0.12):
+    """a paper sheet snaps flat: a dry flick and a tiny thump"""
+    place(buf, S(noiseband(0.06, 400, 3600, 0.001, 0.055), thump(200, 60, 40) * 0.3), at, g)
+
+
+def press(at, buf, g=0.05):
+    """an old print press stamps: a soft wooden thud and a faint clack"""
+    place(buf, S(thump(75, 30, 14), noiseband(0.04, 500, 2000, 0.002, 0.035) * 0.25), at, g)
+
+
+def drip(at, buf, g=0.03):
+    place(buf, tone(np.linspace(1100, 520, 8), 0.06) * env(int(0.06 * SR), 0.003, 0.04), at, g)
+
+
+def sizzle(at, buf, d=1.0, g=0.025):
+    """warm air shimmering off the coils: a quiet airy hiss"""
+    hiss(at, buf, d, g, 700, 3200)
+
+
+# ================================================================= the story (video time IN .. LP)
 music = np.zeros(N)
 sfx = np.zeros(N)
-hum = fft_filter(rng.normal(0, 1, N), lo=90, hi=500)
-hum /= np.abs(hum).max()
-rainN = fft_filter(rng.normal(0, 1, N), lo=500, hi=4200)   # an FFT filter is circular, so the rain is seamless at the loop
-rainN /= np.abs(rainN).max()
-hoseN = fft_filter(rng.normal(0, 1, N), lo=70, hi=1600)
-hoseN /= np.abs(hoseN).max()
+fridgeN = fft_filter(rng.normal(0, 1, N), lo=45, hi=260)         # an FFT filter is circular: the hum is seamless at the loop
+fridgeN /= np.abs(fridgeN).max()
+hum60 = sum(np.sin(2 * np.pi * 60 * h * t) / h ** 2 for h in (1, 2, 3))
+roomN = fft_filter(rng.normal(0, 1, N), lo=120, hi=1400)
+roomN /= np.abs(roomN).max()
 
-# ---- H. the hill: the bolt and the joules, the phone's x-ray, the sum, the boots
-music += groove(J1 + 0.05, 14.6, "piano", 0.85, drums=True, mel=True, step=0.5, k0=16) * win(J1, 14.65, 0.1)
-place(sfx, whoosh(0.5, 0.5, 300, 2600), J1 - 0.3, 0.24)                             # whip up to the cloud
-place(music, chord(FM + [77], 1.4, 0.58), 3.66, 0.28)                                # one bolt
-for c in [3.95, 4.5, 5.06, 5.7]:
-    zap(c, sfx, 0.035)                                                               # the far bolt restrikes
-thunder(4.2, sfx, 3.2, 0.13)
-tagpop(5.06, sfx, 79)                                                                # 1 BOLT = 1,000,000,000 J
-place(sfx, whoosh(0.35, 0.45, 400, 3000), 6.3, 0.18)                                 # snap down into the phone
-place(music, chord(AMm + [76], 1.4, 0.56), 6.46, 0.28)                               # my phone holds...
-place(sfx, hum[: int(1.6 * SR)] * env(int(1.6 * SR), 0.1, 0.5), 6.5, 0.03)            # the x-ray hum
-tagpop(7.62, sfx, 76)                                                                # PHONE = 50,000 J
-place(music, chord(BBM + [74], 1.4, 0.56), 8.83, 0.28)                               # that's...
-place(sfx, tick(2000, 0.02), 9.6, 0.05)                                              # the divide line
+# ---- IN. the fridge-cam: door open, free air-con, my face is freezing
+music += groove(IN + 0.05, FC - 0.1, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(IN, FC, 0.08)
+place(sfx, whoosh(0.5, 0.5, 300, 2600), IN - 0.3, 0.24)                              # whip into the fridge
+place(sfx, sparkle(0.6, 84), 4.86, 0.05)                                              # fridges make cold
+place(music, chord(GM + [74], 1.3, 0.56), 4.86, 0.26)
+place(sfx, ding(84, 0.6, 1.0), 5.0, 0.04)                                             # INSIDE ~ 4 C
+seal(5.37, sfx, 0.1)                                                                  # door open...
+place(music, chord(CMj + [76, 79], 1.6, 0.6), 6.44, 0.3)                              # free air-con
+tagpop(6.7, sfx, 79)
+place(sfx, whoosh(0.35, 0.45, 400, 3000), 7.24, 0.15)                                 # snap back to my face
+place(music, chord(DM + [78], 1.2, 0.6), 7.87, 0.32)                                  # it works!
+place(sfx, ding(81, 0.7, 1.0), 7.89, 0.05)
+tagpop(7.87, sfx, 81)                                                                 # HALF RIGHT
+place(sfx, noiseband(1.4, 250, 1600, 0.3, 0.8), 8.6, 0.05)                            # cold air pours out
+chatter(9.4, 10.1, sfx, 0.018)                                                        # my face is freezing
+place(sfx, whoosh(0.5, 0.55, 300, 2600), FC - 0.3, 0.26)                              # whip to the side
+
+# ---- FC. problem one: it moves heat; the x-ray
+place(music, chord(EMm, 1.6, 0.5), 10.3, 0.26)                                        # problem one (deadpan)
+place(sfx, S(thump(70, 40, 14) * 0.6), 12.16, 0.12)                                   # doesn't make cold
+tagpop(12.16, sfx, 72)
+place(music, chord(ELOWm + [55, 59], 1.6, 0.56), 12.16, 0.28)
+music += pad(12.8, 17.9, 0.9, transpose=-12) * win(12.8, 17.95, 0.3)                  # the x-ray: a low pad
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 13.2, 0.14)                                   # thermal vision on
+place(sfx, rumble(2.6, 40, 200) * env(int(2.6 * SR), 0.4, 0.8), 13.35, 0.04)
+for c in [13.5, 14.31, 15.2]:
+    place(sfx, whoosh(0.7, 0.5, 250, 1600), c - 0.35, 0.1)                            # heat whooshes round the pipes
+tagpop(14.31, sfx, 76)                                                                # A FRIDGE = A HEAT PUMP
+place(sfx, thump(90, 40, 20), 15.21, 0.06)                                            # out the back
+place(music, chord(CMj + [72], 1.3, 0.5), 15.54, 0.24)                                # so the back...
+sizzle(16.2, sfx, 1.6, 0.03)
+place(music, chord(DM + [74, 78], 1.6, 0.6), 17.57, 0.32)                             # ...is a heater
+tagpop(17.57, sfx, 79)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), TOP - 0.3, 0.26)                             # whip up overhead
+
+# ---- TOP. door open: heat going in circles
+music += groove(TOP + 0.05, CMP - 0.1, "flow", 0.9, drums=False, mel=False, step=0.25, k0=0) * win(TOP, CMP, 0.08)
+for i, c in enumerate([18.4, 19.2, 20.0, 20.8]):
+    place(sfx, whoosh(0.8, 0.5, 250, 1800), c, 0.1 + 0.02 * i)                       # the ring of arrows turns
+tagpop(19.62, sfx, 76)                                                                # HEAT GOING IN CIRCLES
+place(music, chord(GM + [79], 1.4, 0.56), 20.41, 0.28)                                # into...
+place(music, chord(EMm + [76], 1.6, 0.5), 21.19, 0.26)                                # ...my kitchen
+place(sfx, whoosh(0.5, 0.55, 300, 2600), CMP - 0.3, 0.26)                             # whip down to the compressor
+
+# ---- CMP. the motor runs nonstop
+motor(21.75, 24.5, sfx, 0.06)
+place(sfx, S(thump(80, 40, 18), noiseband(0.05, 300, 1500, 0.002, 0.04) * 0.3), 21.9, 0.08)   # it kicks on
+clank(22.55, sfx, 0.07)                                                               # plus its motor...
+place(music, chord(DM + [74], 1.3, 0.56), 22.55, 0.28)
+clank(23.15, sfx, 0.06)                                                               # ...runs nonstop
+place(music, chord(CMj + [76, 79], 1.4, 0.6), 23.93, 0.3)                             # more heat
+tagpop(23.93, sfx, 79)                                                                # MOTOR WORK -> HEAT
+place(sfx, whoosh(0.5, 0.55, 300, 2600), TH - 0.3, 0.26)                              # whip to the thermometer
+
+# ---- TH. warming, not cooling; the big "oh no"
+glide(24.7, sfx, 300, 900, 1.7, 0.03)                                                 # the column climbs
+run([67, 71, 74, 79], 24.75, 0.4, 0.45, 0.13, music)                                  # tick tick tick upward
+place(sfx, thump(110, 40, 26), 25.58, 0.05)                                           # cooling down (no)
+tagpop(25.58, sfx, 79)                                                                # WARMER, NOT COOLER
+place(sfx, whoosh(0.4, 0.5, 300, 2600), UP - 0.3, 0.22)                               # whip up to my face
+place(music, chord(FLAT7 + [69, 72], 1.8, 0.64), 26.3, 0.36)                          # warming up! (the flat seven: oh no)
+place(sfx, S(thump(90, 50, 18) * 0.8), 26.3, 0.1)
+for c in [26.7, 26.95, 27.2]:
+    drip(c, sfx, 0.025)                                                               # sweat drops
+place(music, chord(EMm, 1.6, 0.5), 27.11, 0.24)                                       # problem two
+# the water vision: bubbles drifting in the air
+q = np.random.default_rng(23)
 for i in range(18):
-    place(sfx, tick(2400 if i % 2 else 1700, 0.015), 10.41 + i * 0.055, 0.025)       # the counter rolls
-place(music, chord(CM + [72, 76], 1.6, 0.62), 11.45, 0.34)                           # FIFTY YEARS!
-run([72, 76, 79, 84], 11.45, 0.07, 0.5, 0.14, music)
-place(sfx, ding(81, 0.8, 1.0), 11.47, 0.07)
-place(sfx, thump(110, 40, 26), 11.82, 0.08)                                          # you land from the hop
-place(sfx, whoosh(0.45, 0.5, 250, 2000), 12.85, 0.2)                                 # whip down to the boots
-place(music, chord(FM + [72], 1.4, 0.56), 13.04, 0.26)                               # safety first
-tagpop(13.6, sfx, 79)                                                                # MY SAFETY GEAR
-place(sfx, S(thump(130, 50, 30), noiseband(0.05, 300, 1200, 0.002, 0.04) * 0.3), 14.15, 0.1)   # rubber heel tap
-place(sfx, thump(120, 40, 30), 14.33, 0.05)
+    bubble(27.75 + i * 0.095 + q.uniform(0, 0.04), sfx, 0.014)
+place(sfx, noiseband(1.8, 180, 900, 0.4, 0.8), 27.7, 0.03)                             # a soft underwater wash
+tagpop(28.32, sfx, 76)                                                                # AIR IS FULL OF WATER VAPOUR
+place(music, chord(CMj + [72, 76], 1.4, 0.56), 28.95, 0.28)                           # water
+place(sfx, whoosh(0.5, 0.55, 300, 2600), FZ - 0.3, 0.26)                              # whip into the freezer
 
-# ---- slow-mo: the leader steps down; contact; frozen time
-music += swell(14.7, 15.36, [41, 53, 60, 65, 69], 0.05)
-place(sfx, rumble(0.7, 30, 160) * env(int(0.7 * SR), 0.5, 0.1), 14.68, 0.08)
-for c in [14.82, 15.0, 15.14, 15.26]:
-    place(sfx, noiseband(0.09, 500, 2600, 0.003, 0.08), c, 0.04)                     # the leader crackles, slowed
-thunder(15.36, sfx, 1.2, 0.34, near=True)                                            # CONTACT
-place(music, chord(FLOW + [60, 65, 69], 2.2, 0.7), 15.36, 0.42)
-place(sfx, (np.sin(2 * np.pi * 1050 * np.arange(int(1.8 * SR)) / SR) * env(int(1.8 * SR), 0.3, 0.6)), 15.45, 0.006)   # frozen: a faint ring
-for i in range(6):
-    place(sfx, tick(2400, 0.015), 16.6 + i * 0.1, 0.03)                              # the stopwatch
-tagpop(17.02, sfx, 76)                                                               # tens of microseconds
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 17.12, 0.16)                                # snap back to full speed
-thunder(17.3, sfx, 2.2, 0.2)                                                         # the thunder finally arrives
-place(music, chord(DMm + [69], 1.6, 0.56), 17.3, 0.28)                               # microseconds (deadpan)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), ST - 0.3, 0.26)                             # whip into the charger lab
+# ---- FZ. slow-mo: the frost grows into a glacier
+music += swell(29.5, 31.25, [40, 52, 59, 64, 67, 71], 0.045)
+place(sfx, rumble(1.7, 30, 160) * env(int(1.7 * SR), 0.5, 0.3), 29.5, 0.06)
+q = np.random.default_rng(31)
+for i in range(12):
+    crack(29.6 + i * 0.13 + q.uniform(0, 0.05), sfx, 0.025)                           # ice crystals crackle, slowed
+place(sfx, sparkle(0.8, 84), 30.95, 0.06)                                             # FROST BUILD-UP
+tagpop(30.95, sfx, 76)
+chatter(30.3, 31.85, sfx, 0.02, 0.085)                                                # the fridge's teeth chatter
+place(music, chord(ELOWm + [59, 64], 2.0, 0.6), 31.34, 0.32)                          # a glacier
+place(sfx, S(thump(55, 30, 10) * 0.7), 31.34, 0.12)
 
-# ---- ST. the charger lab: a trickle vs a fire hose
-music += groove(ST + 0.05, 20.2, "stacc", 0.8, drums=False, mel=False, step=1.0, k0=0) * win(ST, 20.25, 0.08)
-place(music, chord(FM + [72], 1.3, 0.54), 18.17, 0.26)                               # my charger sips
-q = np.random.default_rng(21)
-for i in range(16):
-    bubble(18.81 + i * 0.085 + q.uniform(0, 0.03), sfx, 0.012)                      # the trickle of dots
-tagpop(19.19, sfx, 76)                                                               # 20 W
-place(sfx, blip(84, 0.06), 19.73, 0.04)                                              # +1 %
-place(sfx, whoosh(0.45, 0.5, 250, 2200), 20.0, 0.24)                                 # whip right to the hose
-place(music, chord(FLOW + [60, 65], 1.8, 0.66), 20.31, 0.38)                         # lightning shoves in
-sfx += hoseN * 0.1 * win(20.75, 22.95, 0.15) * np.clip((t - 20.6) / 0.5, 0, 1)        # the torrent roars
-clank(21.49, sfx, 0.08)                                                              # the phone shakes
-for i in range(4):
-    zap(22.0 + i * 0.09, sfx, 0.04)                                                  # sparks
-tagpop(22.43, sfx, 81)                                                               # up to a trillion W
-place(music, chord(CM + [76], 1.4, 0.58), 22.43, 0.3)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), H2 - 0.3, 0.26)                             # whip to the frozen replay
+# ---- WT. "Wait." one idea
+place(sfx, whoosh(0.3, 0.45, 400, 3000), WT - 0.2, 0.15)
+place(sfx, ding(84, 1.1, 1.0), 31.97, 0.08)                                           # wait (the idea)
+place(music, piano(79, 1.4, 0.45), 31.97, 0.18)
+place(music, chord(CMj + [76], 1.4, 0.5), 32.65, 0.26)                                # the hot side...
+place(music, chord(DM + [78, 81], 1.6, 0.56), 33.65, 0.28)                            # ...outside? (hanging)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), OUT - 0.3, 0.26)                             # whip to the window
 
-# ---- H2. the frozen replay: heat, light, thunder; heat vision
-music += pad(H2 + 0.05, SU - 0.05, 0.9, transpose=-12) * win(H2, SU, 0.3)
-place(music, chord(DMm + [65], 1.6, 0.54), 23.16, 0.26)                              # problem two
-tagpop(24.15, sfx, 76)                                                               # most energy never reaches the ground
-music += swell(24.6, 25.1, [53, 60, 65, 69], 0.03)                                   # heat shimmer
-place(sfx, sparkle(0.5, 84), 25.56, 0.06)                                            # light: the glare
-thunder(26.03, sfx, 2.0, 0.3, near=True)                                             # thunder: the shock rings
-place(music, chord(FLOW + [60], 1.6, 0.6), 26.03, 0.3)
-place(sfx, tone(np.linspace(70, 150, 30), 2.4) * env(int(2.4 * SR), 0.3, 0.6), 26.5, 0.04)   # heat vision hum
-place(music, chord(AMm + [76], 1.4, 0.58), 27.04, 0.3)                               # 50,000 F
-tagpop(27.04, sfx, 79)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), SU - 0.3, 0.26)                             # whip up to the Sun
+# ---- OUT. I just invented the air-conditioner
+music += groove(OUT + 0.05, P - 0.15, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(OUT, P - 0.1, 0.08)
+place(sfx, S(thump(120, 60, 22), noiseband(0.12, 300, 2000, 0.005, 0.1) * 0.5), 34.95, 0.12)   # the AC pops in
+clank(35.05, sfx, 0.04)
+motor(35.1, 37.4, sfx, 0.025)                                                         # its quiet hum
+for c in [35.3, 35.9, 36.5, 37.1]:
+    place(sfx, noiseband(0.6, 250, 1400, 0.15, 0.4), c, 0.04)                         # cold puffs blow in
+place(sfx, rumble(1.6, 60, 400) * env(int(1.6 * SR), 0.3, 0.6), 35.3, 0.03)          # the back glows (heat outside)
+place(music, chord(CMj + [76], 1.3, 0.56), 35.64, 0.28)                               # invented
+tagpop(35.64, sfx, 79)                                                                # MY INVENTION!
+place(music, chord(GM + [74, 79], 1.8, 0.66), 36.39, 0.36)                            # the air-conditioner!
+place(sfx, ding(83, 0.9, 1.0), 36.41, 0.07)
+run([67, 71, 74, 79, 83], 36.39, 0.07, 0.5, 0.13, music)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), P - 0.6, 0.3)                                 # into the white flash
 
-# ---- SU. the Sun: the bar shoots 5x
-run([65, 69, 72, 77, 81], 29.1, 0.08, 0.5, 0.15, music)
-place(sfx, tone(np.linspace(300, 1300, 30), 0.9) * env(int(0.9 * SR), 0.05, 0.3), 29.39, 0.03)   # the bar shoots up
-place(music, chord(BBM + [74, 77], 1.6, 0.6), 29.39, 0.32)
-tagpop(30.37, sfx, 81)                                                               # 5x hotter
-place(music, chord(CM + [76, 79], 1.4, 0.6), 30.37, 0.3)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), H3 - 0.3, 0.26)                             # whip down to the crispy phone
+# ---- P. 1902: a Brooklyn print shop (a slower music box and the presses)
+music += groove(P + 0.1, K2 - 0.15, "music_box", 0.9, drums=False, mel=True, step=1.0, k0=8) * win(P, K2, 0.1)
+for i in range(int((K2 - P - 0.3) / (2 * B))):
+    press(P + 0.3 + i * 2 * B, sfx, 0.04)                                             # the presses thud in time
+sfx += roomN * 0.006 * win(P, K2, 0.2)                                                # a quiet old room
+place(music, chord(EMm + [71, 76], 1.6, 0.56), 37.97, 0.3)                            # plot twist
+tagpop(37.97, sfx, 76)
+place(music, chord(DM + [74], 1.4, 0.5), 39.49, 0.24)                                 # people
+tagpop(40.05, sfx, 79)                                                                # 1902
+place(sfx, ding(79, 0.9, 1.0), 40.07, 0.05)
+place(sfx, noiseband(1.0, 300, 2400, 0.2, 0.6), 41.0, 0.03)                           # the sheets ripple
+place(sfx, noiseband(0.6, 300, 2400, 0.1, 0.4), 41.6, 0.025)
+snap(42.19, sfx, 0.13)                                                                # ...flat!
+place(music, chord(GM + [74, 79], 1.6, 0.6), 42.19, 0.3)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), K2 - 0.6, 0.3)                                # into the white flash
 
-# ---- H3. crispy; oh no
-hiss(31.35, sfx, 2.0, 0.03, 700, 3000)                                               # the phone smoulders
-place(music, chord(DMm, 1.6, 0.5), 31.34, 0.24)                                      # battery...
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 32.1, 0.15)                                 # snap to the 0 %
-for i, m in enumerate([72, 69, 65, 60]):
-    place(music, piano(m, 0.9, 0.5), 32.24 + i * 0.13, 0.2)                          # zero percent (deflating)
-puff(32.9, sfx, 0.7, 0.09)                                                           # smoke puff
-place(music, chord(DLOWm + [57, 62], 1.8, 0.64), 33.34, 0.36)                        # crispy!
-place(sfx, thump(90, 50, 18), 33.34, 0.1)
-place(sfx, thump(120, 40, 28), 33.6, 0.07)                                           # you land from the startle hop
-for c in [33.96, 34.08, 34.22]:
-    crack(c, sfx, 0.05)                                                              # embers pop
+# ---- K2. back home: still genius
+music += groove(K2 + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(K2, LP, 0.08)
+place(music, chord(GM + [74, 79], 1.6, 0.62), 43.03, 0.34)                            # still genius
+place(sfx, ding(83, 0.8, 1.0), 43.05, 0.06)
+place(sfx, blip(79, 0.06), 43.71, 0.03)                                               # so tomorrow...
 
-# ---- the time-lapse: a fast clock, bolts everywhere but your rod
-place(sfx, whoosh(0.4, 0.5, 300, 2400), 34.3, 0.18)
-clock(34.45, 37.2, sfx, 0.02, 0.09)
-music += groove(34.45, 37.2, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(34.45, 37.25, 0.08)
-for c in [34.9, 35.5, 36.1, 36.7]:
-    zap(c, sfx, 0.03)
-    thunder(c + 0.12, sfx, 1.1, 0.1)
-tagpop(35.5, sfx, 76)                                                                # unpredictable
-
-# ---- the boots: zero protection; oops
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 37.15, 0.16)                                # snap to the boots
-place(music, chord(GMm + [70], 1.4, 0.54), 37.29, 0.26)                              # and rubber boots?
-place(sfx, hum[: int(1.2 * SR)] * env(int(1.2 * SR), 0.1, 0.4), 38.0, 0.03)           # x-ray boots
-place(sfx, S(thump(70, 40, 14) * 0.6), 38.7, 0.14)                                   # ZERO PROTECTION
-tagpop(38.7, sfx, 72)
-place(music, chord(DLOWm + [57], 1.6, 0.58), 38.7, 0.3)
-place(music, piano(76, 0.7, 0.5), 39.83, 0.2)                                        # oops (two sheepish notes)
-place(music, piano(72, 1.0, 0.45), 40.0, 0.2)
-music += swell(40.22, 40.65, [53, 60, 65, 69, 72], 0.04)                             # up and away
-place(sfx, whoosh(0.7, 0.8, 400, 3000), PL - 0.6, 0.3)                               # into the white flash
-
-# ---- PL. the planet: storms everywhere
-music += groove(PL + 0.05, RM - 0.1, "music_box", 0.8, drums=False, mel=True, step=1.0, k0=8) * win(PL, RM, 0.1)
-place(music, chord(FLOW + [60, 65, 69, 72], 2.4, 0.6), 40.7, 0.32)                  # good news
-thunder(41.32, sfx, 2.5, 0.08)
-tagpop(41.92, sfx, 79)                                                               # 40 a second
-for i in range(14):
-    place(sfx, tick(2400 if i % 2 else 1900, 0.012), 42.6 + i * 0.085, 0.018)       # the counter ticks
-tagpop(43.3, sfx, 81)                                                                # 1.3 billion a year
-place(music, chord(BBM + [74], 1.4, 0.56), 43.3, 0.26)
-place(sfx, whoosh(0.7, 0.8, 400, 3000), RM - 0.6, 0.3)                               # into the white flash
-
-# ---- RM. the living room: the theme, warm; rain on the window
-music += groove(RM + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(RM, LP, 0.08)
-place(music, chord(FM + [72, 77], 1.6, 0.6), 43.95, 0.32)                            # so I'm charging indoors
-tagpop(44.96, sfx, 76)                                                               # when thunder roars
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 45.8, 0.15)                                 # snap to the plug
-click(46.05, sfx, 0.09)                                                              # with a plug
-place(music, chord(CM + [76, 79], 1.6, 0.6), 46.91, 0.32)                            # Revolutionary.
-place(music, chord(FM + [77, 81], 1.6, 0.6), 47.63, 0.32)                            # Still genius.
-thunder(48.2, sfx, 2.0, 0.07)                                                        # the flash outside
-
-# ================================================================= the loop cue: back to the hill + the hook
+# ================================================================= the loop cue: back to the kitchen + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -1.39: the ending starts at the whip back to the hill
+C0 = LP - DUR                                  # -0.28: the ending starts at the whip back to the kitchen
 U = lambda c: c - C0
 E = lambda tv: U(tv - DUR)                     # video time at the end -> cue time
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
-place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to the hill
-lmus += groove(E(LP) + 0.05, U(J1 - 0.05), "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(E(LP), U(J1), 0.08)
-lmus += swell(E(49.2), U(0.0), [53, 60, 65, 69], 0.03)                              # the push into frame 1
-# the hook: the bolt behind you, the plug clicks, "Genius."
-place(lmus, chord(FM + [72, 77], 2.0, 0.64), U(0.0), 0.34)                          # I'm charging my phone with lightning.
-place(lsfx, noiseband(0.1, 600, 3000, 0.002, 0.08), U(0.02), 0.04)                  # the bolt behind you crackles
-thunder(U(0.25), lsfx, 3.0, 0.14)                                                   # ...and rumbles
-click(U(0.45), lsfx, 0.09)                                                          # the plug clicks in
-place(lsfx, blip(79, 0.06), U(0.6), 0.03)                                           # charging
-zap(U(1.8), lsfx, 0.04)                                                             # the cloud flashes
-place(lmus, chord(BBM + [74], 1.4, 0.56), U(1.8), 0.28)                             # lightning
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(2.75), 0.15)                            # snap zoom
-place(lmus, chord(CM + [76, 79], 1.6, 0.62), U(2.9), 0.34)                          # Genius.
-place(lsfx, ding(81, 0.8, 1.0), U(2.92), 0.06)
+place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to the kitchen
+lmus += groove(U(0.0) + 0.05, U(J1 - 0.05), "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(U(0.0), U(J1), 0.08)
+lmus += swell(E(LP), U(0.0), [55, 62, 67, 71], 0.03)                                # the push into frame 1
+# the hook: the open fridge, the mist, "Genius."
+place(lmus, chord(GM + [74, 79], 2.0, 0.64), U(0.0), 0.34)                          # I'm cooling my whole house...
+place(lsfx, noiseband(2.4, 300, 2200, 0.4, 1.2), U(0.05), 0.04)                     # cold mist rolls out
+place(lsfx, sparkle(0.5, 84), U(1.0), 0.03)
+place(lmus, chord(CMj + [76], 1.4, 0.56), U(2.88), 0.28)                            # ...with the fridge
+tagpop(U(3.08), lsfx, 79)
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(3.45), 0.15)                            # snap zoom
+place(lmus, chord(DM + [74, 78], 1.6, 0.62), U(3.61), 0.34)                         # Genius.
+place(lsfx, ding(83, 0.8, 1.0), U(3.63), 0.06)
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
-    fo = int(0.25 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
+    fo = int(0.2 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
     buf[N - iU:] += loop[: iU]                                                          # c < 0: the end of the video
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
 
-# ---- the rain bed (after the loop merge: it runs straight through the seam)
-hill = np.clip(win(-1, ST, 0.1) + win(H2, SU, 0.1) + win(H3, PL, 0.2) + win(LP, DUR + 1, 0.1), 0, 1)
-frozen = np.clip(win(15.36, 17.25, 0.05) + win(H2, SU, 0.08), 0, 1)
-rainmask = hill * (1 - frozen) * (1 - 0.6 * win(14.7, 15.36, 0.1)) * (1 + 0.5 * win(34.41, 37.27, 0.2)) + 0.3 * win(RM, LP, 0.3)
-sfx += rainN * 0.02 * rainmask
+# ---- the fridge hum (after the loop merge: it runs straight through the seam), quieter in the print shop and the freezer
+kitchen = 1 - win(P, K2, 0.2)
+sfx += (fridgeN * 0.016 + hum60 * 0.004) * kitchen * (1 - 0.5 * win(FZ, 31.2, 0.1))
 
 def box_same(x, n):
     """np.convolve(x, np.ones(n) / n, "same"), computed with a running sum (same numbers, much faster)"""
