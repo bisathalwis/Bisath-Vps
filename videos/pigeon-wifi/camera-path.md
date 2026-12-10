@@ -71,7 +71,7 @@
 ## Facts on screen (from `script.md`)
 
 - **1 MEMORY CARD = 2 TB:** 2 TB microSD cards exist; a microSD card weighs about 0.25 g.
-- **HALF RIGHT ✔, ≈ 3 gigabits/s across town:** labelled **our estimate** (2 TB in about 1.5 hours at a racing pigeon's ~60 km/h).
+- **HALF RIGHT ✔, ≈ 3 gigabits/s across town:** labelled **our estimate** (2 TB carried about 80 km: about 80 minutes at a racing pigeon's ~60 km/h, ≈ 3,300 Mbit/s).
 - **RFC 1149: IP over Avian Carriers:** a real internet document, an April Fools' joke (1 April 1990).
 - **PING ≈ 50–100 MIN:** the real pigeon test in Bergen, Norway, 2001.
 - **ONLY 4 OF 9 CAME BACK:** the 2001 test (9 pings, 4 returned). The hawk is labelled as our cartoon.

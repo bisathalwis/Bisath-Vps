@@ -1,21 +1,18 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Saved All Your Photos on Floppy Disks?" (44.45 s, loops).
+"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Replaced Your WiFi With a Pigeon?" (41.03 s, loops).
 
-The ending (the whip back to frame 1 at 44.17; loop time c = -0.28 .. 0) and the hook (the first floppy goes in,
-"Genius."; c = 0 .. 4.71) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (the whip back to frame 1 at 40.62; loop time c = -0.41 .. 0) and the hook (the router flies, "Genius.";
+c = 0 .. 4.71) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme (new for this episode): a bright, clicky C - Am - F - G at 104 BPM on a soft felt piano, over the
-little sounds of an old floppy drive (the clunk of a disk going in, the stepper buzz of the head seeking).
+Our own theme (new for this episode): a light, hopping C - Am - F - G at 100 BPM on a soft felt piano, over
+pigeon sounds (all synthesised): soft coos, wing flaps, the wind up high.
 A colour per beat:
-- half right: the red X slams on, the bill tears, the padlock snaps;
-- the x-ray: a low pad, the disk spinning, the head seeking;
-- problem one: the photo pops out, grows, and SQUASHES against the slot; two snips; the drive sweats;
-- the flood: the gallery scrolls, photos flutter out, floppies clatter down;
-- the stack: a rising rattle, a thump on the ceiling, a burst through the roof, shingles;
-- the reaction on a flat-six chord; problem two: the drive grinds;
-- the time-lapse: disks swapped over and over, crickets at night, mugs clinking down; the bonk off the phone;
-- "Wait.": one idea ding, into the save icon;
-- the 1970s: a slow music box over a machine-room hum, relay clicks, the big 8-inch disk going in.
+- the memory card: a spin, the x-ray pad, the layers popping up; the card snaps onto her leg; the take-off;
+- over the town: wind and wingbeats; problem one: a click, buffering blips, the clock spinning an hour;
+- problem two: a soft distant hawk cry, the swipe, feathers; the "oh no" flat-six chord;
+- problem three: she lands home; the car hum, the stop at the kerb, the cage door;
+- "Wait.": one idea ding, the crane into the clouds;
+- 2009: a sunny music box over soft birdsong and wind; the bar ticking up; the landing; "four percent".
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -37,7 +34,7 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(10)
 t = np.arange(N) / SR
-IN, XR, PH, HF, GA, CR, X, RX, P2, TL, SL, WT, R, L2, LP = 4.71, 7.74, 11.27, 13.66, 16.45, 20.99, 22.20, 23.55, 24.45, 27.78, 30.39, 32.27, 34.48, 42.18, 44.17   # joins, mirror lib/world.js J
+FC, IN, TIE, X1, RF, P1, HK, BK, CAR, W, SJ, L2, LP = 3.3, 4.71, 7.68, 9.36, 12.12, 14.86, 17.66, 20.90, 22.84, 25.18, 28.55, 38.70, 40.62   # joins, mirror lib/world.js J
 J1 = IN   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
@@ -181,12 +178,12 @@ def S(*xs):
     return out
 
 
-# ----------------------------------------------------------------- music: our own scurrying theme on a soft piano
-BPM = 104
+# ----------------------------------------------------------------- music: our own hopping theme on a soft piano
+BPM = 100
 B = 60 / BPM
 CH = [[52, 55, 60, 64], [52, 57, 60, 64], [53, 57, 60, 65], [55, 59, 62, 67]]   # C, Am, F, G
 ROOT = [48, 45, 41, 43]
-MOTIF = [76, None, 79, None, 76, 74, None, 72, None, 74, 76, None, 79, None, None, None]  # 16 eighths: a clicky little tune
+MOTIF = [72, None, 74, 76, None, 79, None, 76, 74, None, 72, None, 74, None, None, None]  # 16 eighths: a hopping little tune
 DBM = [37, 49, 53, 56, 61]   # D-flat: the flat six, the "oh no"
 _PIANO = {}
 FM = [41, 53, 60, 65, 69]
@@ -673,162 +670,187 @@ def hum70(t0, t1, buf, g=0.02):
     place(buf, x / max(1e-9, np.abs(x).max()) * env(n, 0.3, 0.3), t0, g)
 
 
+# ----------------------------------------------------------------- pigeon-episode sounds (our own, all synthesised)
+def coo(at, buf, g=0.05):
+    """a soft pigeon coo: "croo-oo", a low throaty glide with a flutter, low-passed"""
+    for k, (d, f0, f1) in enumerate([(0.22, 270, 320), (0.38, 310, 250)]):
+        n = int(d * SR)
+        tt = np.arange(n) / SR
+        f = np.geomspace(f0, f1, n)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        x = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)) * (0.75 + 0.25 * np.sin(2 * np.pi * 22 * tt))
+        place(buf, fft_filter(x, hi=1400) * env(n, 0.03, d * 0.5), at + k * 0.24, g)
+
+
+def wings(t0, t1, buf, g=0.04, rate=7.0):
+    """wing beats: soft feathery whumps"""
+    q = np.random.default_rng(int(t0 * 100) + 5)
+    at = t0
+    while at < t1:
+        place(buf, S(noiseband(0.07, 250, 1800, 0.008, 0.055), thump(110, 30, 30) * 0.25), at, g * q.uniform(0.7, 1.0))
+        at += 1 / rate * q.uniform(0.9, 1.1)
+
+
+def wind(t0, t1, buf, g=0.03):
+    """wind up high: low airy noise, slowly swelling"""
+    n = int((t1 - t0) * SR)
+    tt = np.arange(n) / SR
+    x = fft_filter(rng.normal(0, 1, n), lo=120, hi=900) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * tt + t0))
+    place(buf, x / max(1e-9, np.abs(x).max()) * env(n, 0.3, 0.3), t0, g)
+
+
+def hawk(at, buf, g=0.012):
+    """a soft, distant hawk cry: a falling "kee-ahh" with a little vibrato (well under 5 kHz)"""
+    d = 0.7
+    n = int(d * SR)
+    tt = np.arange(n) / SR
+    f = np.geomspace(1900, 1250, n) * (1 + 0.012 * np.sin(2 * np.pi * 9 * tt))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    place(buf, fft_filter(np.sin(ph) + 0.3 * np.sin(2 * ph), hi=3500) * env(n, 0.04, 0.4), at, g)
+
+
 # ================================================================= the story (video time IN .. LP)
 music = np.zeros(N)
 sfx = np.zeros(N)
 roomN = fft_filter(rng.normal(0, 1, N), lo=120, hi=1400)       # circular: a seamless quiet room tone at the loop
 roomN /= np.abs(roomN).max()
 
-# ---- IN. no cloud, no monthly fee, nobody can hack it (half right)
-music += groove(IN + 0.05, XR - 0.1, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(IN, XR, 0.08)
-place(sfx, whoosh(0.5, 0.5, 300, 2600), IN - 0.3, 0.24)                              # whip to the cloud
-place(sfx, S(thump(80, 40, 16) * 0.6, noiseband(0.08, 300, 1800, 0.002, 0.07) * 0.3), 4.97, 0.1)   # the red X slams on
-place(music, chord(AMm + [72], 1.2, 0.5), 4.97, 0.24)                                 # no cloud
-tear(6.04, sfx, 0.08)                                                                 # the bill tears
-place(music, chord(FM + [77], 1.2, 0.52), 6.04, 0.26)                                 # no monthly fee
-lock_snap(7.09, sfx, 0.08)                                                            # the padlock
-place(music, chord(GM + [74, 79], 1.4, 0.58), 7.09, 0.3)                              # nobody can hack it
-tagpop(7.2, sfx, 79)                                                                  # HALF RIGHT
-place(sfx, whoosh(0.5, 0.55, 300, 2600), XR - 0.3, 0.26)                              # whip to the x-ray
+# ---- IN. one tiny memory card holds two terabytes (it spins; the x-ray)
+music += groove(IN + 0.05, TIE - 0.1, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(IN, TIE, 0.08)
+glide(4.9, sfx, 500, 900, 0.5, 0.02)                                                  # the card spins
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 5.35, 0.1)                                    # x-ray
+music += pad(5.5, TIE - 0.1, 0.8, transpose=-12) * win(5.5, TIE, 0.3)
+for i, c in enumerate([5.75, 5.95, 6.15, 6.35]):
+    pop_in(c, sfx, 0.035, 72 + 3 * i)                                                 # the chip layers fan out
+place(music, chord(CMj + [76], 1.4, 0.55), 6.76, 0.28)                                # terabytes
+tagpop(6.8, sfx, 79)                                                                  # 1 MEMORY CARD = 2 TB
+place(sfx, whoosh(0.5, 0.55, 300, 2600), TIE - 0.3, 0.26)                             # whip to you and the pigeon
 
-# ---- XR. each disk holds 1.44 megabytes (the x-ray: the disk spinning)
-spin(XR, PH, sfx, 0.012)
-seek(8.6, 11.0, sfx, 0.012)
-place(sfx, whoosh(0.5, 0.5, 300, 2200), 7.95, 0.1)                                    # the case turns see-through
-music += pad(8.0, PH - 0.1, 0.9, transpose=-12) * win(8.0, PH, 0.3)
-place(music, chord(CMj + [76], 1.4, 0.5), 9.03, 0.26)                                 # one point four
-tagpop(9.0, sfx, 76)                                                                  # 1 FLOPPY = 1.44 MB
-place(sfx, blip(84, 0.06), 10.43, 0.03)                                               # megabytes
-place(sfx, whoosh(0.5, 0.55, 300, 2600), PH - 0.3, 0.26)                              # whip to the phone
+# ---- TIE. tie it to her leg, fly it across town
+place(sfx, whoosh(0.4, 0.6, 500, 2600), 7.95, 0.08)                                   # the card flies to her leg
+lock_snap(8.32, sfx, 0.08)                                                            # SNAP onto the band
+place(music, chord(FM + [77], 1.2, 0.52), 8.32, 0.26)                                 # leg
+wings(8.82, 9.4, sfx, 0.05, 9)                                                        # she takes off
+place(music, chord(GM + [74], 1.2, 0.52), 8.82, 0.26)                                 # fly
+place(sfx, whoosh(0.5, 0.55, 300, 2600), X1 - 0.3, 0.26)                              # whip up over the town
 
-# ---- PH. problem one: one phone photo is three megabytes (it squashes against the slot)
-place(music, chord(DMm, 1.6, 0.5), 11.42, 0.26)                                       # problem one
-place(sfx, S(thump(70, 40, 14) * 0.5), 11.42, 0.08)
-tagpop(11.42, sfx, 72)
-pop_in(11.98, sfx, 0.05, 79)                                                          # the photo pops out of the phone
-glide(12.0, sfx, 300, 700, 0.5, 0.025)                                                # it grows
-place(sfx, whoosh(0.45, 0.6, 400, 2600), 12.55, 0.12)                                 # it flies at the slot
-squash(13.0, sfx, 0.12)                                                               # SQUASH
-place(music, chord(BBM + [74], 1.4, 0.56), 13.24, 0.3)                                # three megabytes
-tagpop(13.04, sfx, 74)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), HF - 0.3, 0.26)                              # whip to the drive
+# ---- X1. that's faster than most home internet (over the town)
+music += groove(X1 + 0.05, RF - 0.1, "piano", 0.85, drums=True, mel=True, step=0.5, k0=8) * win(X1, RF, 0.08)
+wind(X1, RF, sfx, 0.03)
+wings(X1 + 0.1, RF - 0.1, sfx, 0.03, 5)
+for c in [10.1, 10.9, 11.7]:
+    place(sfx, blip(64, 0.08), c, 0.02)                                               # the HOME INTERNET bar inches along
+place(sfx, whoosh(0.45, 0.6, 400, 2600), 10.45, 0.12)                                # she zooms past it
+place(music, chord(AMm + [76], 1.2, 0.55), 10.38, 0.28)                               # faster
+tagpop(11.0, sfx, 79)                                                                 # HALF RIGHT
+place(music, chord(GM + [74, 79], 1.4, 0.58), 11.0, 0.3)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), RF - 0.3, 0.26)                              # whip to the document
 
-# ---- HF. one photo doesn't even fit on one disk (cut in half; the drive sweats)
-snip(14.6, sfx, 0.06)
-pop_in(15.05, sfx, 0.05, 76)
-pop_in(15.15, sfx, 0.05, 79)                                                          # BEACH 1/2, BEACH 2/2
-place(music, chord(GMm + [70], 1.4, 0.5), 15.41, 0.26)                                # fit
-for c in [15.5, 15.8, 16.1]:
-    drip(c, sfx, 0.022)                                                               # the drive sweats
-tagpop(15.9, sfx, 70)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), GA - 0.3, 0.26)                              # whip to the gallery
+# ---- RF. there's even an official internet standard for it (RFC 1149)
+snap(12.35, sfx, 0.1)                                                                 # the document pops up
+place(music, chord(CMj + [72, 76], 1.4, 0.56), 12.74, 0.3)                            # official
+place(sfx, S(thump(90, 40, 18) * 0.4), 12.74, 0.06)                                   # the smug nod
+tagpop(13.4, sfx, 76)                                                                 # RFC 1149
+place(music, piano(79, 1.0, 0.4), 13.4, 0.16)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), P1 - 0.3, 0.26)                              # whip to the laptop
 
-# ---- GA. three thousand photos = six thousand floppies (the flood)
-music += groove(GA + 0.05, CR - 0.1, "stacc", 0.85, drums=True, mel=False, step=0.5, k0=8) * win(GA, CR, 0.08)
-for c in np.arange(16.5, 16.9, 0.08):
-    place(sfx, tick(1800, 0.015), c, 0.02)                         # the gallery scrolls
-flutter(16.9, 19.2, sfx, 0.05)                                                        # the photos stream out
-place(music, chord(FM + [77, 81], 1.6, 0.6), 17.26, 0.3)                              # three thousand
-tagpop(17.3, sfx, 79)
-place(sfx, sparkle(0.6, 84), 18.95, 0.03)                                             # photos turn into floppies
-clatter(19.0, 20.9, sfx, 60, 0.03)                                                    # floppies rain down
-place(music, chord(DMm + [74, 77], 1.6, 0.6), 19.46, 0.32)                            # six thousand
-place(sfx, S(thump(60, 30, 12) * 0.6), 19.46, 0.1)
-tagpop(19.6, sfx, 77)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), CR - 0.3, 0.26)                              # whip low to the stack
+# ---- P1. problem one: every click takes about an hour
+place(music, chord(DMm, 1.6, 0.5), 15.0, 0.26)                                        # problem one
+place(sfx, S(thump(70, 40, 14) * 0.5), 15.0, 0.08)
+tagpop(15.0, sfx, 72)
+click(15.95, sfx, 0.08)                                                               # CLICK
+for k in range(6):
+    place(sfx, blip(72 + (k % 3) * 2, 0.05), 16.2 + k * 0.12, 0.015)                  # buffering
+clock(16.5, 17.5, sfx, 0.03, per=0.07)                                                # the clock spins a whole hour
+glide(16.5, sfx, 300, 600, 1.0, 0.015)
+place(music, chord(GMm + [70], 1.4, 0.52), 16.9, 0.28)                                # an hour
+tagpop(16.9, sfx, 70)                                                                 # PING 50-100 MIN
+place(sfx, whoosh(0.5, 0.55, 300, 2600), HK - 0.3, 0.26)                              # whip up to the sky
 
-# ---- CR / X. stacked up, it's as tall as a six-storey building
-stackup(21.0, 0.75, sfx, 0.05)                                                        # every disk flies into one stack
-place(sfx, S(thump(55, 40, 10) * 0.8), 21.7, 0.14)                                    # it hits the ceiling
-music += swell(21.0, 22.2, [48, 55, 60, 64, 67], 0.035)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), X - 0.3, 0.26)                               # whip outside
-place(sfx, S(thump(50, 35, 9), noiseband(0.25, 200, 1800, 0.003, 0.2) * 0.5), 22.25, 0.18)   # it bursts out of the roof
-for c in np.arange(22.35, 22.9, 0.09):
-    place(sfx, S(noiseband(0.03, 400, 2000, 0.001, 0.025), thump(180, 50, 50) * 0.2), c, 0.03)   # shingles clatter
-glide(22.3, sfx, 160, 900, 1.2, 0.035)                                                # up, and up
-place(music, chord(CMj + [72, 76], 1.6, 0.6), 22.78, 0.3)                             # six-storey
-tagpop(22.7, sfx, 79)
-place(music, chord(AMm + [76, 81], 1.4, 0.62), 23.62, 0.32)                           # building
-creak(23.25, sfx, 0.4, 0.03)                                                          # the top wobbles
+# ---- HK. problem two: hawks. half my packets never come back
+wind(HK, BK, sfx, 0.03)
+wings(HK + 0.05, 18.6, sfx, 0.03, 5)
+place(music, chord(DMm + [74], 1.4, 0.5), 17.74, 0.26)                                # problem two
+tagpop(17.74, sfx, 72)
+hawk(18.2, sfx, 0.012)                                                                # a soft, distant hawk cry
+place(sfx, whoosh(0.6, 0.7, 300, 2400), 18.25, 0.14)                                  # it dives
+place(sfx, S(thump(80, 40, 14) * 0.6), 18.74, 0.1)                                   # SWIPE
+place(sfx, whoosh(0.3, 0.4, 500, 3000), 18.7, 0.12)
+puff(18.76, sfx, 0.5, 0.06)                                                           # feathers
+place(music, chord(DBM, 1.8, 0.62), 18.74, 0.32)                                      # hawks (the flat six: oh no)
+wings(19.3, BK - 0.1, sfx, 0.035, 7)                                                  # she flaps on, ruffled
+place(music, chord(GMm + [70], 1.4, 0.5), 19.6, 0.26)                                 # never come back
+tagpop(19.6, sfx, 70)                                                                 # ONLY 4 OF 9
+place(sfx, whoosh(0.5, 0.55, 300, 2600), BK - 0.3, 0.26)                              # whip to the window
 
-# ---- RX. the one big reaction
-place(sfx, whoosh(0.3, 0.45, 400, 3000), RX - 0.2, 0.18)                              # whip to my face
-place(music, chord(DBM, 1.8, 0.66), RX + 0.05, 0.34)                                  # THE reaction (the flat six: oh no)
-place(sfx, S(thump(90, 50, 18) * 0.8), RX + 0.05, 0.1)
-for c in [23.8, 24.05]:
-    drip(c, sfx, 0.025)                                                               # sweat drops
-place(sfx, whoosh(0.5, 0.55, 300, 2600), P2 - 0.3, 0.26)                              # whip to the drive
+# ---- BK. problem three: she only flies home
+wings(BK + 0.05, 21.95, sfx, 0.04, 8)
+place(music, chord(DMm, 1.6, 0.5), 21.17, 0.26)                                       # problem three
+tagpop(21.17, sfx, 72)
+place(sfx, S(thump(160, 50, 40) * 0.4), 21.95, 0.06)                                  # she lands on the sill
+place(music, chord(FM + [72], 1.2, 0.5), 21.95, 0.26)                                 # home
+tagpop(22.1, sfx, 76)                                                                 # HOMING = ONE WAY
+coo(22.39, sfx, 0.05)                                                                 # smug
+place(sfx, whoosh(0.5, 0.55, 300, 2600), CAR - 0.3, 0.26)                             # whip to the street
 
-# ---- P2. problem two: each disk takes forty seconds to read (the drive grinds)
-place(music, chord(DMm, 1.6, 0.5), 24.51, 0.26)                                       # problem two
-tagpop(24.51, sfx, 72)
-grind(25.2, TL + 0.05, sfx, 0.022)
-seek(24.7, TL, sfx, 0.014)
-place(music, chord(GMm + [70], 1.4, 0.5), 26.37, 0.26)                                # forty seconds
-tagpop(26.37, sfx, 70)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), TL - 0.3, 0.26)                              # whip wide
+# ---- CAR. to send anything, I drive her there first
+music += groove(CAR + 0.05, W - 0.1, "stacc", 0.85, drums=True, mel=False, step=0.5, k0=0) * win(CAR, W, 0.08)
+motor(CAR, 25.1, sfx, 0.035)                                                          # the car hums along
+for c in [23.4, 23.9, 24.4]:
+    clink(c, sfx, 0.012, 1300)                                                        # the cage rattles
+place(music, chord(BBM + [70], 1.4, 0.52), 24.09, 0.28)                               # drive
+place(sfx, S(thump(60, 30, 12) * 0.6), 24.95, 0.1)                                   # it stops at the kerb
+place(sfx, whoosh(0.4, 0.5, 300, 2600), W - 0.3, 0.24)                                # whip to you
 
-# ---- TL. finding one selfie could take three days (the time-lapse)
-music += swell(27.9, 30.3, [53, 60, 65, 69, 72], 0.03)
-for k in range(8):
-    insert(27.95 + k * 0.3, sfx, 0.045)                                               # you swap disks, over and over
-seek(27.9, SL - 0.1, sfx, 0.012, rate=14)
-for c in [28.65, 30.25]:
-    place(sfx, sparkle(0.5, 84), c, 0.02)                                             # sunrise
-for c in [28.3, 29.9]:
-    cricket(c, sfx, 0.012)                                                            # night
-for i in range(6):
-    clink(28.15 + i * 0.36, sfx, 0.03, 1400 + 90 * i)                                 # the mugs pile up
-place(music, chord(DMm + [74, 77], 1.6, 0.58), 29.47, 0.3)                            # three days
-tagpop(29.3, sfx, 74)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), SL - 0.3, 0.26)                              # whip to the phone
+# ---- W. "Wait." has a pigeon ever actually beaten the internet?
+place(sfx, ding(84, 1.1, 1.0), 25.23, 0.08)                                           # wait (the idea)
+place(music, piano(76, 1.4, 0.45), 25.23, 0.18)
+creak(26.45, sfx, 0.35, 0.04)                                                         # the cage door
+place(sfx, S(thump(220, 60, 50) * 0.3), 26.6, 0.05)
+wings(26.6, 27.9, sfx, 0.045, 9)                                                      # she flies up
+music += swell(26.6, SJ, [48, 55, 60, 64, 67], 0.035)                                 # crane up into the clouds
+place(music, chord(GM + [74, 79], 1.6, 0.52), 27.5, 0.26)                             # the internet? (hanging)
+wind(27.3, SJ, sfx, 0.035)
+place(sfx, whoosh(0.8, 0.8, 400, 3000), SJ - 0.6, 0.3)                                # into the white flash
 
-# ---- SL. my phone doesn't even have a floppy slot (the bonk)
-place(sfx, whoosh(0.6, 0.75, 400, 2600), 31.3, 0.08)                                  # a floppy flies in
-bonk(31.86, sfx, 0.12)                                                                # BONK
-place(music, chord(BBM + [70], 1.4, 0.52), 31.86, 0.26)                               # slot
-place(sfx, whoosh(0.5, 0.55, 300, 2600), WT - 0.3, 0.26)                              # whip to my face
-
-# ---- WT. "Wait." who still uses floppies anyway? (the save icon; into it)
-place(sfx, ding(84, 1.1, 1.0), 32.34, 0.08)                                           # wait (the idea)
-place(music, piano(76, 1.4, 0.45), 32.34, 0.18)
-place(sfx, blip(79, 0.06), 33.5, 0.03)                                                # the save icon
-place(music, chord(FM + [77], 1.4, 0.5), 33.49, 0.26)                                 # floppies
-place(music, chord(GM + [74, 79], 1.6, 0.56), 34.05, 0.3)                             # anyway? (hanging)
-place(sfx, whoosh(0.8, 0.8, 400, 3000), R - 0.6, 0.3)                                 # into the white flash
-
-# ---- R. the 1970s: the nuclear command system, on 8-inch floppies until 2019 (a slow music box, the machine room)
-music += groove(R + 0.15, L2 - 0.15, "music_box", 0.9, drums=False, mel=True, step=1.0, k0=8) * win(R, L2, 0.1)
-hum70(R - 0.05, L2, sfx, 0.018)
-relay(R + 0.3, L2 - 0.1, sfx, 0.014)
-sfx += roomN * 0.004 * win(R, L2, 0.2)
-place(music, chord(DMm + [74, 77], 1.6, 0.56), 34.67, 0.3)                            # plot twist
-place(sfx, S(thump(70, 40, 14) * 0.5), 34.67, 0.08)
-tagpop(34.67, sfx, 72)
-place(music, chord(AMm + [76], 1.6, 0.56), 35.97, 0.3)                                # nuclear
-tagpop(35.97, sfx, 76)
-insert(38.75, sfx, 0.09)                                                              # the 8-inch floppy goes in
-place(sfx, noiseband(0.5, 300, 1800, 0.05, 0.2) * 0.4, 38.2, 0.06)                    # the big slide
-spin(38.8, 40.6, sfx, 0.012, 180)
-place(music, chord(FM + [72, 77], 1.4, 0.52), 38.13, 0.28)                            # eight-inch
-place(music, chord(CMj + [76], 1.4, 0.52), 39.68, 0.28)                               # 2019
-tagpop(39.25, sfx, 79)
-pop_in(41.45, sfx, 0.05, 74)                                                          # the plaque pops on
-place(music, chord(GM + [74, 79], 1.6, 0.56), 41.57, 0.3)                             # it still works
-for c in np.arange(41.6, 42.1, 0.125):
-    place(sfx, blip(76 + (int(c * 8) % 2) * 3, 0.04), c, 0.012)                       # the lights blink proudly
+# ---- S. 2009: Winston vs the office internet line (a sunny music box over birdsong)
+music += groove(SJ + 0.15, L2 - 0.15, "music_box", 0.9, drums=False, mel=True, step=1.0, k0=8) * win(SJ, L2, 0.1)
+for c in np.arange(29.2, 38.4, 1.15):
+    bird(c, sfx, 0.006)                                                               # soft birdsong far off
+sfx += roomN * 0.003 * win(SJ, L2, 0.2)
+place(music, chord(DMm + [74, 77], 1.6, 0.56), 28.7, 0.3)                             # plot twist
+place(sfx, S(thump(70, 40, 14) * 0.5), 28.7, 0.08)
+tagpop(28.7, sfx, 72)
+place(music, chord(CMj + [76, 79], 1.4, 0.58), 29.44, 0.3)                            # yes.
+place(sfx, ding(84, 0.7, 1.0), 29.44, 0.05)
+place(music, chord(FM + [77], 1.4, 0.52), 30.3, 0.28)                                 # South Africa
+tagpop(30.3, sfx, 79)
+coo(31.9, sfx, 0.04)                                                                  # Winston, proud
+place(music, chord(AMm + [76], 1.4, 0.52), 32.64, 0.28)                               # Winston
+tagpop(32.64, sfx, 76)
+wings(33.2, 34.2, sfx, 0.045, 9)                                                      # he takes off
+wind(33.3, 37.5, sfx, 0.025)
+wings(34.2, 37.3, sfx, 0.025, 5)
+place(music, chord(GM + [74, 79], 1.4, 0.56), 34.93, 0.3)                             # eighty kilometres
+tagpop(34.93, sfx, 79)
+place(sfx, whoosh(0.6, 0.6, 300, 2000), 35.85, 0.08)                                  # pull back: the bar
+for i, c in enumerate([36.6, 37.1, 37.6, 38.08]):
+    place(sfx, blip(67 + 2 * i, 0.07), c, 0.02)                                       # 1 %... 2 %... 3 %... 4 %
+place(sfx, S(thump(140, 50, 30) * 0.5), 37.45, 0.07)                                  # Winston lands
+place(music, chord(DBM, 1.6, 0.6), 38.08, 0.3)                                        # four percent (oh no, internet)
+tagpop(38.12, sfx, 72)                                                                # THE LINE: 4 %
 place(sfx, whoosh(0.7, 0.8, 400, 3000), L2 - 0.6, 0.3)                                # into the white flash
 
-# ---- L2. back home: still genius; so tomorrow... (the drive gulps)
+# ---- L2. back home: still genius; so tomorrow... (she puffs her chest)
 music += groove(L2 + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(L2, LP, 0.08)
-place(music, chord(CMj + [76, 79], 1.6, 0.62), 42.47, 0.34)                           # still genius
-place(sfx, ding(84, 0.8, 1.0), 42.49, 0.06)
-place(sfx, blip(79, 0.06), 43.41, 0.03)                                               # so tomorrow...
-place(sfx, tone(np.linspace(520, 300, 10), 0.18) * env(int(0.18 * SR), 0.01, 0.1), 43.7, 0.03)   # the drive gulps
+place(music, chord(CMj + [76, 79], 1.6, 0.62), 39.11, 0.34)                           # still genius
+place(sfx, ding(84, 0.8, 1.0), 39.13, 0.06)
+place(sfx, blip(79, 0.06), 39.86, 0.03)                                               # so tomorrow...
+coo(40.2, sfx, 0.045)                                                                 # she puffs her chest
 
 # ================================================================= the loop cue: back to frame 1 + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -0.28: the ending starts at the whip back to frame 1
+C0 = LP - DUR                                  # -0.41: the ending starts at the whip back to frame 1
 U = lambda c: c - C0
 E = lambda tv: U(tv - DUR)                     # video time at the end -> cue time
 LU = U(J1)
@@ -837,16 +859,19 @@ lsfx = np.zeros(N)
 place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to frame 1
 lmus += groove(U(0.0) + 0.05, U(J1 - 0.05), "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(U(0.0), U(J1), 0.08)
 lmus += swell(E(LP), U(0.0), [48, 55, 60, 64], 0.03)                                # the push into frame 1
-# the hook: the first floppy goes in, "Genius."
-place(lmus, chord(CMj + [72, 76], 2.0, 0.62), U(0.0), 0.32)                         # I'm saving all my photos...
-place(lsfx, blip(84, 0.05), U(1.7), 0.02)                                           # the drive blinks
-insert(U(2.95), lsfx, 0.09)                                                         # ...on floppy disks (it goes in)
-place(lmus, chord(AMm + [76], 1.4, 0.56), U(2.66), 0.28)
-spin(U(2.98), U(J1), lsfx, 0.01)
-seek(U(3.1), U(4.1), lsfx, 0.012)
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(3.55), 0.15)                            # snap to my face
-place(lmus, chord(GM + [74, 79], 1.6, 0.62), U(4.2), 0.34)                          # Genius.
-place(lsfx, ding(84, 0.8, 1.0), U(4.22), 0.06)
+# the hook: the router flies, "Genius."
+place(lmus, chord(CMj + [72, 76], 2.0, 0.62), U(0.0), 0.32)                         # I cancelled my internet
+place(lsfx, whoosh(0.4, 0.6, 400, 2600), U(0.7), 0.12)                              # you fling the router
+clank(U(1.0), lsfx, 0.1)                                                            # it lands out of shot
+place(lsfx, tone(np.linspace(700, 380, 10), 0.25) * env(int(0.25 * SR), 0.01, 0.15), U(1.05), 0.02)   # NO INTERNET
+coo(U(1.79), lsfx, 0.05)                                                            # the pigeon hops, coos
+place(lsfx, S(thump(180, 50, 45) * 0.3), U(1.8), 0.04)
+place(lmus, chord(AMm + [76], 1.4, 0.56), U(1.79), 0.28)                            # pigeon
+puff(U(2.6), lsfx, 0.4, 0.03)                                                       # chest puffed
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(FC - 0.2), 0.15)                        # snap to my face
+place(lmus, chord(GM + [74, 79], 1.6, 0.62), U(3.96), 0.34)                         # Genius.
+place(lsfx, ding(84, 0.8, 1.0), U(3.98), 0.06)
+place(lsfx, whoosh(0.5, 0.55, 300, 2600), U(J1 - 0.3), 0.26)                        # whip to the memory card
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
     fo = int(0.2 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
@@ -854,7 +879,7 @@ for buf, loop in ((music, lmus), (sfx, lsfx)):
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
 
 # ---- the room tone (after the loop merge: it runs straight through the seam), only in the living room
-living = 1 - win(X, RX, 0.15) - win(R, L2, 0.2)
+living = 1 - win(X1, RF, 0.15) - win(HK, BK, 0.15) - win(CAR, L2, 0.2)
 sfx += roomN * 0.004 * np.clip(living, 0, 1)
 
 
