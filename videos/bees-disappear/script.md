@@ -22,7 +22,7 @@ It's our own story and doesn't copy any reference. It rides your best format so 
 
 **Tone:** silly, smart and friendly. Cute, round cartoon bees that pop into sparkles (nothing dies on screen). The wasps are cartoon-grumpy, not scary. Nobody gets stung.
 
-**Length:** 113 words, about 40–45 s at your usual pace plus short beats. If it runs long, I cut words; I never speed up the voice unless you ask.
+**Length:** 103 words, about 38–43 s at your usual pace plus short beats. If it runs long, I cut words; I never speed up the voice unless you ask.
 
 **Voice:** your usual AI Studio voice (Gemini TTS, **Rasalgethi**), **as the character, in the first person.** Confident and deadpan, as if the idea is obviously brilliant. The opening line is the most energetic one.
 
