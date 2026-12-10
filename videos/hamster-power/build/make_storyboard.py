@@ -3,40 +3,42 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.3, 'FRAME 1 (already doing it)', 'The title over you, arms spread in front of the wide-open fridge. Cold mist rolls out, a fan spins. Corner label: "CARTOON KITCHEN. REAL FRIDGE PHYSICS."'),
-(3.4, '"I\'m cooling my whole house with the fridge. Genius."', 'You point at the fridge, then a snap zoom to your smug face on "Genius."'),
-(5.4, '"Fridges make cold."', 'Whip INSIDE the fridge: fridge-cam looking out past the food at you basking. Blue tag: "INSIDE ≈ 4 °C".'),
-(6.7, '"Door open... free air-con."', 'Tag: "FREE AIR-CON?"'),
-(8.2, '"And look, it works!"', 'Out to your face: your glasses fog up white. Green tag: "HALF RIGHT ✔ / cold air spills out... for a while".'),
-(9.4, '"My face is freezing."', 'You hug yourself, shivering.'),
-(11.3, '"Problem one: a fridge doesn\'t make cold."', 'Whip to the fridge\'s cartoon face: a guilty toothy grin, eyes sliding sideways, a sweat drop.'),
-(12.4, '(the fridge shakes its head)', 'Red tag: "IT DOESN\'T MAKE COLD".'),
-(13.9, '"It moves heat..."', 'X-ray heat vision: the fridge goes see-through; glowing heat dots flow out of the food, into the pipes.'),
-(14.9, '"...from the inside out the back."', 'Tag: "A FRIDGE = A HEAT PUMP / it moves heat from inside to outside".'),
-(16.6, '"So the back of my fridge..."', 'Orbit round behind the fridge (cutaway wall): the back coils glow, heat haze shimmers.'),
-(17.7, '"...is a heater."', 'Push in on the coils. Red tag: "THE BACK = A HEATER".'),
-(19.6, '"Door open, it\'s moving kitchen heat..."', 'Whip up to top-down: a ring of arrows spins round the kitchen and the fridge. Labels: HEAT IN, HEAT OUT, BACK TO THE KITCHEN.'),
-(20.8, '"...into my kitchen."', 'Tag: "HEAT GOING IN CIRCLES / door open: kitchen → fridge → kitchen". The loop speeds up.'),
-(22.8, '"Plus its motor runs nonstop."', 'Whip down into the compressor: x-ray, the motor spins inside, the whole thing hums and shakes.'),
-(24.1, '"More heat."', 'A glow pulse. Red tag: "MOTOR WORK → HEAT / its electricity ends up as heat in the room".'),
-(25.7, '"My kitchen isn\'t cooling down."', 'Whip to the wall thermometer: the red line climbs, a big arrow bobs up. Tag: "WARMER, NOT COOLER".'),
-(26.6, '"It\'s warming up."', 'Whip to THE big reaction: you, mouth wide open, hands to your cheeks, sweat drops.'),
-(28.6, '"Problem two: room air is full of water."', 'Water vision: the kitchen turns blue, the air full of droplets that stream into the open fridge. Tag: "AIR IS FULL OF WATER VAPOUR".'),
-(30.4, '"So now my fridge..." (slow-mo)', 'Whip inside: in slow motion, frost crystals spread over the cold plate and shelves.'),
-(31.5, '"...is growing a glacier."', 'Pull out: an ice slab and icicles; the fridge\'s face turns blue, teeth chattering. Tag: "FROST BUILD-UP".'),
-(32.2, '"Wait."', 'Whip to your face: shock, then the idea.'),
-(32.9, '"What if the hot side..."', 'Eureka finger up, a sly grin.'),
-(34.2, '"...was outside?"', 'You look at the window; the camera pans to it.'),
-(35.1, '"I just invented..."', 'Whip through the wall to outside: a window air-conditioner pops into your window, you behind the glass.'),
-(35.9, '(proud)', 'Tag: "MY INVENTION!" Its outside grille glows warm, heat shimmers off it; cold air puffs inside.'),
-(36.9, '"...the air-conditioner."', 'Green tag: "AIR-CON = A FRIDGE ✔ / with its hot side outside". Crane up.'),
-(38.4, '"Plot twist..."', 'White flash into 1902, in sepia: a print shop, iron presses, workers from behind. Tag: "PLOT TWIST".'),
-(39.9, '"...the first one wasn\'t for people."', 'A worker at the press, from behind; sheets hang drying.'),
-(40.6, '"Nineteen-oh-two."', 'Big stamp: "1902 / A PRINT SHOP · BROOKLYN, NEW YORK". The hanging paper ripples and curls in the damp air.'),
-(41.6, '"It kept a print shop\'s paper..."', 'Pan to the first modern air-conditioner: a cabinet of cooling coils, its fan spins up.'),
-(42.4, '"...flat."', 'The damp air clears and the paper snaps flat. Tag: "1902: BUILT FOR PAPER / not people · the first modern air-conditioner".'),
-(43.3, '"Still genius."', 'White flash back to the kitchen: proud chin. Comment prompt: "WHAT SHOULD I TRY NEXT?".'),
-(44.1, '"So tomorrow..." LOOP', 'A sly look at the fridge, then a whip back to frame 1.'),
+(0.3, 'FRAME 1 (already doing it)', 'The title over you, behind a tall table: a hamster sprints in a wheel, a tiny generator, a wire runs to the wall power panel. Night; the fire is lit. Corner label: "CARTOON HOUSE. REAL HAMSTER MATH."'),
+(3.7, '"...with a hamster wheel."', 'Snap in to the wheel: the hamster running flat out, the wheel spinning.'),
+(4.9, '"Genius."', 'Punch zoom to your smug face.'),
+(6.3, '"Hamsters run all night."', 'Whip to the wheel up close. Night-blue tag: "UP TO ~9 KM A NIGHT".'),
+(7.4, '"Free electricity."', 'Tag: "FREE ELECTRICITY?"'),
+(9.1, '"And look, it works!"', 'Pan to a tiny LED on the table: it glows green.'),
+(10.4, '"The light\'s on."', 'Pull back fast: one tiny LED in a big room. Green tag: "HALF RIGHT ✔ / enough for one tiny LED".'),
+(11.4, '"Problem one..."', 'Whip to the generator; it turns x-ray: magnet spinning, copper coils glowing. Red tag: "PROBLEM 1".'),
+(13.0, '"...less than one watt."', 'Tag: "1 HAMSTER ≈ 0.5 W / at best · less than one watt". The LED flickers on "watt".'),
+(15.0, '"My house uses..."', 'Whip to the wall panel: HAMSTER 0.5 W vs HOUSE, the red bar climbing.'),
+(16.3, '"...about twelve hundred."', 'Pan the room: the TV, the lamp, the fridge and the oven switch on. Tag: "AVERAGE HOME ≈ 1,200 W / about 28 kWh a day (US average)".'),
+(17.6, '"Nonstop."', 'Red tag: "NONSTOP".'),
+(18.9, '"So I just need..."', 'Whip to your face: scheming, finger up.'),
+(20.4, '"...a few thousand hamsters."', 'Crane up through the ceiling: wheels pop up everywhere, stacked on the floor. Tag: "≈ 2,400 HAMSTERS / if every one ran nonstop".'),
+(21.3, '"Problem two..."', 'Whip down to the hamster. Red tag: "PROBLEM 2".'),
+(22.7, '"...hamsters don\'t run nonstop."', 'It slows down and yawns.'),
+(24.5, '"They sprint a few hours..."', 'Pull back to the room and the window. Tag: "MOSTLY ACTIVE AT NIGHT".'),
+(26.2, '"...then sleep all day."', 'Time-lapse: the moon goes, the sun comes up; every hamster curls up asleep, Zzz. The appliances go dark. Tag: "ASLEEP MOST OF THE DAY".'),
+(27.7, '"So make that fifteen thousand..."', 'Whip outside: the house stuffed with wheels, the roof bulges, wheels roll out of the door. Red tag: "≈ 15,000 HAMSTERS / rough estimate · ~4 hours of running a day".'),
+(28.7, '"...hamsters."', 'A wheel (with hamster) pops out of the chimney.'),
+(30.6, '"Each one eats a spoonful of food a day."', 'Whip to the hamster at a spoon of seeds: it stuffs its cheeks huge. Tag: "≈ 10 g OF FOOD A DAY".'),
+(32.2, '"That\'s a hundred and fifty kilos."', 'Whip to the driveway: a truck tips its bed and seeds pour into a mountain. Red tag: "150 KG OF FOOD / 15,000 × 10 g".'),
+(32.7, '(THE big reaction)', 'Whip to your face: mouth wide, hands to your cheeks, sweat drops.'),
+(34.1, '"Every day."', 'Whip out: the truck tips again, the mountain doubles. Tag: "EVERY. SINGLE. DAY."'),
+(35.9, '"The hamster food costs more than the electricity."', 'Whip to a giant balance scale on the lawn: FOOD slams down, the POWER bulb flies up. Tag: "FOOD BILL ≫ POWER BILL / ≈ $300 of food vs ≈ $5 of power a day (estimates)".'),
+(36.9, '"Wait."', 'Whip to you at the fireplace: shock.'),
+(37.5, '"What if the animal..."', 'Eureka finger.'),
+(38.6, '"...was bigger?"', 'You look at the fire; the camera pushes in. Tag: "PLOT TWIST".'),
+(40.9, '"...people already tried that..."', 'Dark join THROUGH the flames into a 1700s kitchen, in sepia: a roast turning on a spit in front of a big hearth.'),
+(42.2, '"...with dogs."', 'Pan to the wall: a short-legged dog running in a big wooden wheel.'),
+(43.2, '"Turnspit dogs ran in kitchen wheels..."', 'The dog up close. Tag: "THE TURNSPIT DOG / 1500s–1800s · bred to run in kitchen wheels".'),
+(45.2, '"...turning the roast."', 'Down the belt to the spit: the roast turns. Tag: "WHEEL → BELT → SPIT".'),
+(46.4, '"Then a gadget took their job."', 'A brass clockwork roasting jack pops onto the mantel; a chain now turns the spit. Tag: "REPLACED BY A MACHINE / the clockwork roasting jack".'),
+(47.7, '"Relatable."', 'The dog hops out of the wheel and curls up happy by the fire.'),
+(48.5, '"Still genius."', 'White flash back to the living room (night): proud chin, the hamster running. Comment prompt: "WHAT SHOULD I TRY NEXT?"'),
+(50.1, '"So tomorrow..." LOOP', 'A sly look at the hamster; it stops and side-eyes you. Whip back to frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -46,13 +48,13 @@ try:
     fr = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
-cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1336)
+cw, ch, cap, cols = 360, 640, 206, 9
+fr_of = lambda t: min(round(t * 30), 1524)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF YOU COOLED YOUR HOUSE WITH AN OPEN FRIDGE?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF YOU POWERED YOUR HOUSE WITH A HAMSTER WHEEL?  Stage 3 storyboard: realistic 3D world, whips + one dark join + one white flash (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
