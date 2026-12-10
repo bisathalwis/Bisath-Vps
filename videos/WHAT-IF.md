@@ -40,6 +40,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 11 | What If You Powered Your House With a Hamster Wheel? (`hamster-power`) | Script approved; voice approved (A, 50.9 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 12 | What If You Saved All Your Photos on Floppy Disks? (`floppy-photos`) | Script approved; voice approved (A, 44.5 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 13 | What If You Replaced Your WiFi With a Pigeon? (`pigeon-wifi`) | Script approved; voice approved (A, 41.1 s); storyboard approved; video **approved**, ready to post | — | — | — |
+| 14 | What If You Mailed Yourself Instead of Flying? (`mail-yourself`) | Script written, waiting for your OK | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
