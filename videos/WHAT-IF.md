@@ -38,7 +38,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | Video ready (`lightning-charger.mp4`, sped up 1.2× at your request: 41.7 s). Approved, ready to upload (you upload it in YouTube Studio) | — | — | — |
 | 10 | What If You Cooled Your House With an Open Fridge? (`fridge-aircon`) | Script approved; voice approved (B, 44.6 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 11 | What If You Powered Your House With a Hamster Wheel? (`hamster-power`) | Script approved; voice approved (A, 50.9 s); storyboard approved; video ready, waiting for your approval | — | — | — |
-| 12 | What If You Saved All Your Photos on Floppy Disks? (`floppy-photos`) | Script approved; voice approved (A, 44.5 s); storyboard ready, waiting for your approval | — | — | — |
+| 12 | What If You Saved All Your Photos on Floppy Disks? (`floppy-photos`) | Script approved; voice approved (A, 44.5 s); storyboard approved; video in progress | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
