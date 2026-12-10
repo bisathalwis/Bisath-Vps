@@ -281,7 +281,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host.root.updateMatrixWorld(true);
       host.update(t, { expr, look, talk: talkAt(t), nod, turn, tilt, lean, arms: typeof arms === 'function' ? arms() : arms });
       host.root.updateMatrixWorld(true);
-      host.root.position.y += floor + clear - lowest();
+      host.root.position.y += floor + clear - lowest() + (PP().sink ?? 0);
       host.root.updateMatrixWorld(true);
     }
     host.root.visible = true;

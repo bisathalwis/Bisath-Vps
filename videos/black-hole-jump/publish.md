@@ -1,6 +1,6 @@
 # Publish pack: What If I Jumped Into a Black Hole? (47.5 s, loops)
 
-**The file:** `black-hole-jump.mp4`, 1080×1920, 30 fps, SPECS_PENDING.
+**The file:** `black-hole-jump.mp4`, 1080×1920, 30 fps, 47.5 s, 22.1 MB. Loudness −15.9 LUFS, true peak −2.7 dBFS (measured on the MP4).
 
 **The format:** episode 11 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. You stand on a diving board in space, above a glowing black hole: "I'm jumping into a black hole. Free time travel. Genius."
