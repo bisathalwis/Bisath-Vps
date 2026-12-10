@@ -277,7 +277,7 @@ for i, k in enumerate(keys):
     tw = [(w[0], mapt(w[1]), mapt(w[2])) for w in ws]
     assert len(tw) == len(script_words), (k, [w[0] for w in tw], script_words)
     words = [[sw, round(st / f, 2), round(en / f, 2)] for sw, (_, st, en) in zip(script_words, tw)]
-    words = [[sw, *WORD_AT.get((k, sw), (st, en))] for sw, st, en in words]
+    words = [[sw, *((round(WORD_AT[(k, sw)][0] / f, 2), round(WORD_AT[(k, sw)][1] / f, 2)) if (k, sw) in WORD_AT else (st, en))] for sw, st, en in words]  # WORD_AT is in unstretched line time
     env_n = int(round(len(y) / sr * 60))
     hop60 = sr / 60
     env = [float(np.sqrt(np.mean(y[int(j * hop60): int((j + 1) * hop60)] ** 2))) for j in range(env_n)]
