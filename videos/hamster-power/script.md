@@ -29,7 +29,7 @@ The story and characters are our own and don't copy any reference.
 
 **Tone:** silly, smart and friendly. Nobody gets hurt. The hamsters are happy: they love wheels. The turnspit dogs are shown trotting, never suffering. The hamster gets a face of its own (the "objects with feelings" gag): keen at first, then tired, then asleep with a tiny snore.
 
-**Length:** 126 words. Episode 10's 122 words came to 44.6 s, so this should land about 45–48 s, inside the 40–50 s target. If it runs long I'll cut words, never speed up the voice.
+**Length:** 128 words. Episode 10's 122 words came to 44.6 s, so this should land about 45–48 s, inside the 40–50 s target. If it runs long I'll cut words, never speed up the voice.
 
 **Voice:** your own ElevenLabs recording, as the character, in the first person. Confident and deadpan, as if every idea is obviously brilliant. The opening line is the most energetic part of the video.
 
