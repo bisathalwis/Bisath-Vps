@@ -651,7 +651,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     for (const m of [sideM, frontM, plainM]) { m.opacity = op; if (m.transparent !== xr > 0.001) { m.transparent = xr > 0.001; m.needsUpdate = true; } m.depthWrite = xr < 0.5; m.emissive.copy(XRAYCOL).multiplyScalar(0.5 * xr); }
     FACE.rotation.z = bs.flip || (bs.air && bs.rz < -Math.PI / 2) ? Math.PI : 0; FACE.position.y = FACE.rotation.z ? -0.22 : 0.22;
     BFLOOR.userData.ground = !(bs.flip || (bs.air && bs.rz < -Math.PI / 2)); BLID.userData.ground = !BFLOOR.userData.ground;
-    BOXIN.visible = xr > 0.02; FACE.material.opacity = 1 - xr * 0.88;
+    BOXIN.visible = xr > 0.02; FACE.material.opacity = 1 - xr; FACE.visible = xr < 0.98;
     faceLT.set(face || { on: false });
     BOXG.updateMatrixWorld(true);
   }

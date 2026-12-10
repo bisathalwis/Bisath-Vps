@@ -1,18 +1,17 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Replaced Your WiFi With a Pigeon?" (41.03 s, loops).
+"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "What If You Mailed Yourself Instead of Flying?" (44.28 s, loops).
 
-The ending (the whip back to frame 1 at 40.62; loop time c = -0.41 .. 0) and the hook (the router flies, "Genius.";
-c = 0 .. 4.71) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (the whip back to frame 1 at 44.0; loop time c = -0.28 .. 0) and the hook (the ticket flies, the stamp slap,
+"Genius."; c = 0 .. 4.31) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme (new for this episode): a light, hopping C - Am - F - G at 100 BPM on a soft felt piano, over
-pigeon sounds (all synthesised): soft coos, wing flaps, the wind up high.
-A colour per beat:
-- the memory card: a spin, the x-ray pad, the layers popping up; the card snaps onto her leg; the take-off;
-- over the town: wind and wingbeats; problem one: a click, buffering blips, the clock spinning an hour;
-- problem two: a soft distant hawk cry, the swipe, feathers; the "oh no" flat-six chord;
-- problem three: she lands home; the car hum, the stop at the kerb, the cage door;
-- "Wait.": one idea ding, the crane into the clouds;
-- 2009: a sunny music box over soft birdsong and wind; the bar ticking up; the landing; "four percent".
+Our own theme: the light, hopping C - Am - F - G at 100 BPM on a soft felt piano. A colour per place (all synthesised):
+- the lawn: the ticket flutters off, the stamp SLAP, the box's bloop of a smile;
+- the stamp vs the ticket: a paper unrolling flutter; the sky: a far-off plane rumble, the x-ray whoosh;
+- the cargo hold: a low engine drone; the x-ray; "no middle seat";
+- the post office: the needle glide climbing, spinning, the glass crack, the needle flying off, the "oh no" chord;
+- the sorting centre: the belts' hum and parcel taps; down the chute (tumble, bonk, landing); calendar flips over
+  night crickets; the rulebook ticks and the cross; "Wait." one idea ding and the crane up;
+- 1913-1914: a sepia music box over birdsong, footsteps on the dirt road, a soft steam train chuff, the rubber stamp THUMP.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -34,8 +33,8 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(10)
 t = np.arange(N) / SR
-FC, IN, TIE, X1, RF, P1, HK, BK, CAR, W, SJ, L2, LP = 3.3, 4.71, 7.68, 9.36, 12.12, 14.86, 17.66, 20.90, 22.84, 25.18, 28.55, 38.70, 40.62   # joins, mirror lib/world.js J
-J1 = IN   # the first whip: the end of the loop cue
+ST, PL, HO, PO, SC, DY, RB, W, T, TR, END, LP = 4.31, 6.71, 9.10, 11.55, 15.40, 20.78, 24.29, 27.62, 30.38, 36.79, 42.27, 44.0   # joins, mirror lib/world.js J
+J1 = ST   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
 # ----------------------------------------------------------------- helpers
@@ -709,178 +708,207 @@ def hawk(at, buf, g=0.012):
     place(buf, fft_filter(np.sin(ph) + 0.3 * np.sin(2 * ph), hi=3500) * env(n, 0.04, 0.4), at, g)
 
 
-# ================================================================= the story (video time IN .. LP)
+# ----------------------------------------------------------------- mail-episode sounds (our own, all synthesised)
+def chuff(t0, t1, buf, g=0.02, per=0.36):
+    """a steam train far off: soft breathy chuffs in pairs, low-passed"""
+    k = 0
+    while t0 + k * per < t1:
+        place(buf, noiseband(0.16, 200, 1400, 0.01, 0.13) * (1.0 if k % 2 == 0 else 0.6), t0 + k * per, g)
+        k += 1
+
+
+def whistle(at, buf, d=1.1, g=0.012):
+    """a far steam whistle: a soft two-tone chord (sines, well under 5 kHz)"""
+    n = int(d * SR)
+    place(buf, (tone(np.full(4, 560.0), d) + tone(np.full(4, 700.0), d) * 0.8) * env(n, 0.08, 0.4), at, g)
+
+
+def jet(t0, t1, buf, g=0.05):
+    """a plane high overhead: a low airy rumble that swells and fades"""
+    n = int((t1 - t0) * SR)
+    x = fft_filter(rng.normal(0, 1, n), lo=60, hi=700)
+    x = x / max(1e-9, np.abs(x).max()) * np.sin(np.linspace(0, np.pi, n)) ** 1.5
+    place(buf, x, t0, g)
+
+
+def crinkle(t0, t1, buf, g=0.015):
+    """snack wrappers: little crackly rustles"""
+    q = np.random.default_rng(int(t0 * 10) + 3)
+    for c in np.sort(q.uniform(t0, t1, int((t1 - t0) * 18))):
+        place(buf, noiseband(0.03, 1500, 4200, 0.001, 0.025), c, g * q.uniform(0.4, 1.0))
+
+
 music = np.zeros(N)
 sfx = np.zeros(N)
 roomN = fft_filter(rng.normal(0, 1, N), lo=120, hi=1400)       # circular: a seamless quiet room tone at the loop
 roomN /= np.abs(roomN).max()
 
-# ---- IN. one tiny memory card holds two terabytes (it spins; the x-ray)
-music += groove(IN + 0.05, TIE - 0.1, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(IN, TIE, 0.08)
-glide(4.9, sfx, 500, 900, 0.5, 0.02)                                                  # the card spins
-place(sfx, whoosh(0.5, 0.5, 300, 2200), 5.35, 0.1)                                    # x-ray
-music += pad(5.5, TIE - 0.1, 0.8, transpose=-12) * win(5.5, TIE, 0.3)
-for i, c in enumerate([5.75, 5.95, 6.15, 6.35]):
-    pop_in(c, sfx, 0.035, 72 + 3 * i)                                                 # the chip layers fan out
-place(music, chord(CMj + [76], 1.4, 0.55), 6.76, 0.28)                                # terabytes
-tagpop(6.8, sfx, 79)                                                                  # 1 MEMORY CARD = 2 TB
-place(sfx, whoosh(0.5, 0.55, 300, 2600), TIE - 0.3, 0.26)                             # whip to you and the pigeon
+# ---- ST. a stamp costs way less than a plane ticket
+music += groove(ST + 0.05, PL - 0.1, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(ST, PL, 0.08)
+pop_in(4.75, sfx, 0.04, 79)                                                           # the tiny stamp pops
+place(music, chord(FM + [77], 1.2, 0.5), 4.42, 0.26)                                  # stamp
+flutter(5.13, 6.45, sfx, 0.03)                                                        # the ticket keeps unrolling
+place(music, chord(AMm + [76], 1.2, 0.52), 5.13, 0.26)                                # way less
+tagpop(6.05, sfx, 79)                                                                 # STAMP << PLANE TICKET
+place(sfx, whoosh(0.5, 0.55, 300, 2600), PL - 0.3, 0.26)                              # whip up to the sky
 
-# ---- TIE. tie it to her leg, fly it across town
-place(sfx, whoosh(0.4, 0.6, 500, 2600), 7.95, 0.08)                                   # the card flies to her leg
-lock_snap(8.32, sfx, 0.08)                                                            # SNAP onto the band
-place(music, chord(FM + [77], 1.2, 0.52), 8.32, 0.26)                                 # leg
-wings(8.82, 9.4, sfx, 0.05, 9)                                                        # she takes off
-place(music, chord(GM + [74], 1.2, 0.52), 8.82, 0.26)                                 # fly
-place(sfx, whoosh(0.5, 0.55, 300, 2600), X1 - 0.3, 0.26)                              # whip up over the town
+# ---- PL. parcels even fly... in the cargo hold
+wind(PL, HO, sfx, 0.03)
+jet(6.8, 9.2, sfx, 0.06)                                                              # the plane passes high overhead
+place(music, chord(GM + [74], 1.4, 0.5), 7.42, 0.26)                                  # fly
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 7.7, 0.1)                                     # x-ray
+music += pad(7.75, HO - 0.1, 0.8, transpose=-12) * win(7.75, HO, 0.3)
+tagpop(8.3, sfx, 79)                                                                  # HALF RIGHT
+place(music, chord(CMj + [76, 79], 1.4, 0.56), 8.37, 0.3)                             # cargo
+place(sfx, whoosh(0.5, 0.6, 300, 2600), 8.6, 0.16)                                    # snap zoom into the belly
+place(sfx, S(thump(55, 30, 10) * 0.6), HO, 0.08)                                      # dark: inside
 
-# ---- X1. that's faster than most home internet (over the town)
-music += groove(X1 + 0.05, RF - 0.1, "piano", 0.85, drums=True, mel=True, step=0.5, k0=8) * win(X1, RF, 0.08)
-wind(X1, RF, sfx, 0.03)
-wings(X1 + 0.1, RF - 0.1, sfx, 0.03, 5)
-for c in [10.1, 10.9, 11.7]:
-    place(sfx, blip(64, 0.08), c, 0.02)                                               # the HOME INTERNET bar inches along
-place(sfx, whoosh(0.45, 0.6, 400, 2600), 10.45, 0.12)                                # she zooms past it
-place(music, chord(AMm + [76], 1.2, 0.55), 10.38, 0.28)                               # faster
-tagpop(11.0, sfx, 79)                                                                 # HALF RIGHT
-place(music, chord(GM + [74, 79], 1.4, 0.58), 11.0, 0.3)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), RF - 0.3, 0.26)                              # whip to the document
+# ---- HO. no security line. no middle seat.
+motor(HO, PO - 0.05, sfx, 0.03)                                                       # the engines' low drone
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 9.75, 0.1)                                    # x-ray
+place(music, chord(FM + [72], 1.2, 0.5), 9.45, 0.26)                                  # security
+place(music, chord(GM + [74, 79], 1.2, 0.54), 10.82, 0.28)                            # middle seat
+place(sfx, ding(84, 0.7, 1.0), 11.05, 0.05)                                           # thumbs-up
+place(sfx, whoosh(0.5, 0.55, 300, 2600), PO - 0.3, 0.26)                              # whip to the post office
 
-# ---- RF. there's even an official internet standard for it (RFC 1149)
-snap(12.35, sfx, 0.1)                                                                 # the document pops up
-place(music, chord(CMj + [72, 76], 1.4, 0.56), 12.74, 0.3)                            # official
-place(sfx, S(thump(90, 40, 18) * 0.4), 12.74, 0.06)                                   # the smug nod
-tagpop(13.4, sfx, 76)                                                                 # RFC 1149
-place(music, piano(79, 1.0, 0.4), 13.4, 0.16)
-place(sfx, whoosh(0.5, 0.55, 300, 2600), P1 - 0.3, 0.26)                              # whip to the laptop
+# ---- PO. problem one: the weight limit is seventy pounds. I'm... not.
+music += groove(PO + 0.05, 13.9, "piano", 0.8, drums=False, mel=True, step=0.5, k0=8) * win(PO, 13.95, 0.08)
+place(music, chord(DMm, 1.6, 0.5), 11.6, 0.26)                                        # problem one
+place(sfx, S(thump(70, 40, 14) * 0.5), 11.65, 0.08)
+tagpop(11.65, sfx, 72)
+glide(12.2, sfx, 220, 520, 1.0, 0.02)                                                 # the needle climbs
+tagpop(13.1, sfx, 76)                                                                 # 70 lb
+place(music, chord(GMm + [70], 1.2, 0.5), 13.24, 0.26)                                # seventy
+glide(13.2, sfx, 520, 1600, 0.8, 0.025)                                               # it spins past MAX
+crack(14.0, sfx, 0.08)                                                                # the glass cracks
+place(sfx, S(thump(90, 50, 16) * 0.5), 14.0, 0.08)
+place(sfx, whoosh(0.4, 0.5, 500, 3000), 14.02, 0.1)                                   # the needle flies off
+place(music, chord(DBM, 1.6, 0.6), 14.72, 0.3)                                        # not. (oh no)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), SC - 0.3, 0.26)                              # whip down into the sorting centre
 
-# ---- P1. problem one: every click takes about an hour
-place(music, chord(DMm, 1.6, 0.5), 15.0, 0.26)                                        # problem one
-place(sfx, S(thump(70, 40, 14) * 0.5), 15.0, 0.08)
-tagpop(15.0, sfx, 72)
-click(15.95, sfx, 0.08)                                                               # CLICK
-for k in range(6):
-    place(sfx, blip(72 + (k % 3) * 2, 0.05), 16.2 + k * 0.12, 0.015)                  # buffering
-clock(16.5, 17.5, sfx, 0.03, per=0.07)                                                # the clock spins a whole hour
-glide(16.5, sfx, 300, 600, 1.0, 0.015)
-place(music, chord(GMm + [70], 1.4, 0.52), 16.9, 0.28)                                # an hour
-tagpop(16.9, sfx, 70)                                                                 # PING 50-100 MIN
-place(sfx, whoosh(0.5, 0.55, 300, 2600), HK - 0.3, 0.26)                              # whip up to the sky
+# ---- SC. problem two: the sorting centre. conveyor belts, chutes, and nobody reads "this side up"
+motor(SC, T - 0.1, sfx, 0.022)                                                        # the belts hum
+clatter(SC, 18.2, sfx, 6, 0.012)                                                      # parcels tapping along
+clatter(19.0, RB, sfx, 4, 0.008)
+music += groove(SC + 0.05, 18.25, "stacc", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(SC, 18.3, 0.08)
+place(music, chord(DMm + [74], 1.4, 0.5), 15.5, 0.26)                                 # problem two
+tagpop(15.5, sfx, 72)
+place(music, chord(FM + [77], 1.2, 0.5), 16.6, 0.26)                                  # sorting
+place(music, chord(AMm + [76], 1.2, 0.5), 17.4, 0.26)                                 # conveyor
+place(sfx, whoosh(0.6, 0.6, 300, 2400), 18.33, 0.14)                                  # down the chute
+bonk(18.55, sfx, 0.06)                                                                # it tumbles
+place(sfx, S(thump(60, 40, 10) * 0.8), 18.95, 0.12)                                   # it lands upside down
+place(music, chord(DBM, 1.6, 0.6), 18.95, 0.3)
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 19.38, 0.1)                                   # x-ray
+for i, c in enumerate([19.8, 19.98, 20.16]):
+    place(sfx, blip(76 - 3 * i, 0.07), c, 0.025)                                      # THIS SIDE UP points down
+drip(20.3, sfx, 0.025)                                                                # the box sweats
+place(sfx, whoosh(0.5, 0.55, 300, 2600), DY - 0.3, 0.26)                              # whip
 
-# ---- HK. problem two: hawks. half my packets never come back
-wind(HK, BK, sfx, 0.03)
-wings(HK + 0.05, 18.6, sfx, 0.03, 5)
-place(music, chord(DMm + [74], 1.4, 0.5), 17.74, 0.26)                                # problem two
-tagpop(17.74, sfx, 72)
-hawk(18.2, sfx, 0.012)                                                                # a soft, distant hawk cry
-place(sfx, whoosh(0.6, 0.7, 300, 2400), 18.25, 0.14)                                  # it dives
-place(sfx, S(thump(80, 40, 14) * 0.6), 18.74, 0.1)                                   # SWIPE
-place(sfx, whoosh(0.3, 0.4, 500, 3000), 18.7, 0.12)
-puff(18.76, sfx, 0.5, 0.06)                                                           # feathers
-place(music, chord(DBM, 1.8, 0.62), 18.74, 0.32)                                      # hawks (the flat six: oh no)
-wings(19.3, BK - 0.1, sfx, 0.035, 7)                                                  # she flaps on, ruffled
-place(music, chord(GMm + [70], 1.4, 0.5), 19.6, 0.26)                                 # never come back
-tagpop(19.6, sfx, 70)                                                                 # ONLY 4 OF 9
-place(sfx, whoosh(0.5, 0.55, 300, 2600), BK - 0.3, 0.26)                              # whip to the window
+# ---- DY. problem three: it's not express. two to five days. in a box.
+place(music, chord(DMm, 1.6, 0.5), 20.85, 0.26)                                       # problem three
+tagpop(20.85, sfx, 72)
+music += pad(21.3, RB - 0.1, 0.8, transpose=-12) * win(21.3, RB, 0.3)
+for c in [21.9, 22.4, 22.9, 23.4]:
+    snap(c, sfx, 0.06)                                                                # the calendar flips
+for c in [21.7, 22.7]:
+    cricket(c, sfx, 0.02)                                                             # night
+tagpop(22.2, sfx, 79)                                                                 # 2-5 DAYS
+place(music, chord(GMm + [70], 1.4, 0.5), 22.97, 0.26)                                # two to five days
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 23.4, 0.1)                                    # x-ray
+crinkle(23.5, 24.2, sfx, 0.014)                                                       # the wrappers
+place(sfx, whoosh(0.5, 0.55, 300, 2600), RB - 0.3, 0.26)                              # whip up to the rulebook
 
-# ---- BK. problem three: she only flies home
-wings(BK + 0.05, 21.95, sfx, 0.04, 8)
-place(music, chord(DMm, 1.6, 0.5), 21.17, 0.26)                                       # problem three
-tagpop(21.17, sfx, 72)
-place(sfx, S(thump(160, 50, 40) * 0.4), 21.95, 0.06)                                  # she lands on the sill
-place(music, chord(FM + [72], 1.2, 0.5), 21.95, 0.26)                                 # home
-tagpop(22.1, sfx, 76)                                                                 # HOMING = ONE WAY
-coo(22.39, sfx, 0.05)                                                                 # smug
-place(sfx, whoosh(0.5, 0.55, 300, 2600), CAR - 0.3, 0.26)                             # whip to the street
+# ---- RB. and people aren't on the list of mailable things. I checked.
+snap(24.4, sfx, 0.08)                                                                 # the page pops up
+for i, c in enumerate([24.75, 25.15, 25.5]):
+    pop_in(c, sfx, 0.04, 76 + 2 * i)                                                  # bees, chicks, birds: tick
+    place(music, piano(72 + 2 * i, 0.9, 0.4), c, 0.16)
+place(sfx, S(thump(70, 40, 12) * 0.7), 25.95, 0.1)                                    # PEOPLE: cross
+place(music, chord(DBM, 1.6, 0.58), 25.95, 0.3)
+place(sfx, whoosh(0.5, 0.5, 300, 2200), 26.9, 0.08)                                   # x-ray
+place(music, chord(GMm + [70], 1.2, 0.48), 27.11, 0.24)                               # I checked
+place(sfx, whoosh(0.4, 0.5, 300, 2600), W - 0.3, 0.22)                                # whip to the box
 
-# ---- CAR. to send anything, I drive her there first
-music += groove(CAR + 0.05, W - 0.1, "stacc", 0.85, drums=True, mel=False, step=0.5, k0=0) * win(CAR, W, 0.08)
-motor(CAR, 25.1, sfx, 0.035)                                                          # the car hums along
-for c in [23.4, 23.9, 24.4]:
-    clink(c, sfx, 0.012, 1300)                                                        # the cage rattles
-place(music, chord(BBM + [70], 1.4, 0.52), 24.09, 0.28)                               # drive
-place(sfx, S(thump(60, 30, 12) * 0.6), 24.95, 0.1)                                   # it stops at the kerb
-place(sfx, whoosh(0.4, 0.5, 300, 2600), W - 0.3, 0.24)                                # whip to you
+# ---- W. "Wait." has anyone ever actually mailed a person?
+place(sfx, ding(84, 1.1, 1.0), 27.71, 0.08)                                           # wait (the idea)
+place(music, piano(76, 1.4, 0.45), 27.71, 0.18)
+music += swell(28.6, T, [48, 55, 60, 64, 67], 0.035)                                  # crane up through the skylight
+place(music, chord(GM + [74, 79], 1.6, 0.52), 29.93, 0.26)                            # a person? (hanging)
+wind(29.0, T, sfx, 0.03)
+place(sfx, whoosh(0.8, 0.8, 400, 3000), T - 0.6, 0.3)                                 # into the white flash
 
-# ---- W. "Wait." has a pigeon ever actually beaten the internet?
-place(sfx, ding(84, 1.1, 1.0), 25.23, 0.08)                                           # wait (the idea)
-place(music, piano(76, 1.4, 0.45), 25.23, 0.18)
-creak(26.45, sfx, 0.35, 0.04)                                                         # the cage door
-place(sfx, S(thump(220, 60, 50) * 0.3), 26.6, 0.05)
-wings(26.6, 27.9, sfx, 0.045, 9)                                                      # she flies up
-music += swell(26.6, SJ, [48, 55, 60, 64, 67], 0.035)                                 # crane up into the clouds
-place(music, chord(GM + [74, 79], 1.6, 0.52), 27.5, 0.26)                             # the internet? (hanging)
-wind(27.3, SJ, sfx, 0.035)
-place(sfx, whoosh(0.8, 0.8, 400, 3000), SJ - 0.6, 0.3)                                # into the white flash
-
-# ---- S. 2009: Winston vs the office internet line (a sunny music box over birdsong)
-music += groove(SJ + 0.15, L2 - 0.15, "music_box", 0.9, drums=False, mel=True, step=1.0, k0=8) * win(SJ, L2, 0.1)
-for c in np.arange(29.2, 38.4, 1.15):
+# ---- T. plot twist: yes. America, 1913 (a sepia music box over birdsong)
+music += groove(T + 0.15, END - 0.15, "music_box", 0.9, drums=False, mel=True, step=1.0, k0=8) * win(T, END, 0.1)
+for c in np.arange(31.0, 36.6, 1.3):
     bird(c, sfx, 0.006)                                                               # soft birdsong far off
-sfx += roomN * 0.003 * win(SJ, L2, 0.2)
-place(music, chord(DMm + [74, 77], 1.6, 0.56), 28.7, 0.3)                             # plot twist
-place(sfx, S(thump(70, 40, 14) * 0.5), 28.7, 0.08)
-tagpop(28.7, sfx, 72)
-place(music, chord(CMj + [76, 79], 1.4, 0.58), 29.44, 0.3)                            # yes.
-place(sfx, ding(84, 0.7, 1.0), 29.44, 0.05)
-place(music, chord(FM + [77], 1.4, 0.52), 30.3, 0.28)                                 # South Africa
-tagpop(30.3, sfx, 79)
-coo(31.9, sfx, 0.04)                                                                  # Winston, proud
-place(music, chord(AMm + [76], 1.4, 0.52), 32.64, 0.28)                               # Winston
-tagpop(32.64, sfx, 76)
-wings(33.2, 34.2, sfx, 0.045, 9)                                                      # he takes off
-wind(33.3, 37.5, sfx, 0.025)
-wings(34.2, 37.3, sfx, 0.025, 5)
-place(music, chord(GM + [74, 79], 1.4, 0.56), 34.93, 0.3)                             # eighty kilometres
-tagpop(34.93, sfx, 79)
-place(sfx, whoosh(0.6, 0.6, 300, 2000), 35.85, 0.08)                                  # pull back: the bar
-for i, c in enumerate([36.6, 37.1, 37.6, 38.08]):
-    place(sfx, blip(67 + 2 * i, 0.07), c, 0.02)                                       # 1 %... 2 %... 3 %... 4 %
-place(sfx, S(thump(140, 50, 30) * 0.5), 37.45, 0.07)                                  # Winston lands
-place(music, chord(DBM, 1.6, 0.6), 38.08, 0.3)                                        # four percent (oh no, internet)
-tagpop(38.12, sfx, 72)                                                                # THE LINE: 4 %
-place(sfx, whoosh(0.7, 0.8, 400, 3000), L2 - 0.6, 0.3)                                # into the white flash
+wind(T, TR, sfx, 0.015)
+place(music, chord(DMm + [74, 77], 1.6, 0.56), 30.5, 0.3)                             # plot twist
+place(sfx, S(thump(70, 40, 14) * 0.5), 30.5, 0.08)
+tagpop(30.5, sfx, 72)
+place(music, chord(CMj + [76, 79], 1.4, 0.58), 31.31, 0.3)                            # yes.
+place(sfx, ding(84, 0.7, 1.0), 31.31, 0.05)
+place(music, chord(FM + [77], 1.4, 0.52), 32.61, 0.28)                                # America
+tagpop(32.6, sfx, 79)
+for k in range(int((36.5 - 33.0) / 0.42)):
+    step(33.0 + k * 0.42, sfx, 0.03)                                                  # footsteps on the dirt road
+place(music, chord(AMm + [76], 1.4, 0.52), 34.02, 0.28)                               # parents
+place(music, chord(GM + [74, 79], 1.4, 0.56), 35.83, 0.3)                             # fifteen cents
+tagpop(35.83, sfx, 79)
+place(sfx, whoosh(0.5, 0.55, 300, 2600), TR - 0.3, 0.26)                              # whip to the train
 
-# ---- L2. back home: still genius; so tomorrow... (she puffs her chest)
-music += groove(L2 + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(L2, LP, 0.08)
-place(music, chord(CMj + [76, 79], 1.6, 0.62), 39.11, 0.34)                           # still genius
-place(sfx, ding(84, 0.8, 1.0), 39.13, 0.06)
-place(sfx, blip(79, 0.06), 39.86, 0.03)                                               # so tomorrow...
-coo(40.2, sfx, 0.045)                                                                 # she puffs her chest
+# ---- TR. a year later, a little girl rode the mail train with stamps on her coat. then the post office banned it.
+chuff(TR, END - 0.1, sfx, 0.02)
+whistle(37.0, sfx, 1.1, 0.012)
+place(music, chord(FM + [72, 77], 1.4, 0.52), 38.03, 0.28)                            # little girl
+place(music, chord(CMj + [76, 79], 1.4, 0.56), 39.38, 0.3)                            # stamps
+tagpop(39.6, sfx, 79)                                                                 # 1914: 53c
+snap(40.55, sfx, 0.08)                                                                # the notice pops up
+place(sfx, whoosh(0.4, 0.4, 300, 2000), 41.0, 0.06)                                   # the rubber stamp rises
+press(41.46, sfx, 0.16)                                                               # THUMP: NO CHILDREN
+place(sfx, S(thump(60, 40, 10) * 0.7), 41.46, 0.1)
+place(music, chord(DBM, 1.8, 0.62), 41.46, 0.32)                                      # banned
+place(sfx, whoosh(0.5, 0.55, 300, 2600), END - 0.3, 0.26)                             # whip home
+
+# ---- END. still genius. so, Grandma's...
+music += groove(END + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=0) * win(END, LP, 0.08)
+place(music, chord(CMj + [76, 79], 1.6, 0.62), 42.4, 0.34)                            # still genius
+place(sfx, ding(84, 0.8, 1.0), 42.42, 0.06)
+place(sfx, blip(79, 0.06), 43.4, 0.03)                                                # so, Grandma's...
+pop_in(43.68, sfx, 0.035, 84)                                                         # the box winks
 
 # ================================================================= the loop cue: back to frame 1 + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -0.41: the ending starts at the whip back to frame 1
+C0 = LP - DUR                                  # -0.28: the ending starts at the whip back to frame 1
 U = lambda c: c - C0
 E = lambda tv: U(tv - DUR)                     # video time at the end -> cue time
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
-place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to frame 1
+place(lsfx, whoosh(0.4, 0.3, 300, 2600), U(C0), 0.26)                               # whip back to frame 1
 lmus += groove(U(0.0) + 0.05, U(J1 - 0.05), "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(U(0.0), U(J1), 0.08)
 lmus += swell(E(LP), U(0.0), [48, 55, 60, 64], 0.03)                                # the push into frame 1
-# the hook: the router flies, "Genius."
-place(lmus, chord(CMj + [72, 76], 2.0, 0.62), U(0.0), 0.32)                         # I cancelled my internet
-place(lsfx, whoosh(0.4, 0.6, 400, 2600), U(0.7), 0.12)                              # you fling the router
-clank(U(1.0), lsfx, 0.1)                                                            # it lands out of shot
-place(lsfx, tone(np.linspace(700, 380, 10), 0.25) * env(int(0.25 * SR), 0.01, 0.15), U(1.05), 0.02)   # NO INTERNET
-coo(U(1.79), lsfx, 0.05)                                                            # the pigeon hops, coos
-place(lsfx, S(thump(180, 50, 45) * 0.3), U(1.8), 0.04)
-place(lmus, chord(AMm + [76], 1.4, 0.56), U(1.79), 0.28)                            # pigeon
-puff(U(2.6), lsfx, 0.4, 0.03)                                                       # chest puffed
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(FC - 0.2), 0.15)                        # snap to my face
-place(lmus, chord(GM + [74, 79], 1.6, 0.62), U(3.96), 0.34)                         # Genius.
-place(lsfx, ding(84, 0.8, 1.0), U(3.98), 0.06)
-place(lsfx, whoosh(0.5, 0.55, 300, 2600), U(J1 - 0.3), 0.26)                        # whip to the memory card
+# the hook: the ticket flies, the stamp slap, "Genius."
+place(lmus, chord(CMj + [72, 76], 2.0, 0.62), U(0.0), 0.32)                         # I'm not flying to Grandma's
+place(lsfx, whoosh(0.4, 0.6, 400, 2600), U(0.55), 0.12)                             # you fling the ticket
+flap(U(0.8), lsfx, 0.05)
+flap(U(1.15), lsfx, 0.035)                                                          # it flutters off
+place(lmus, chord(FM + [77], 1.4, 0.54), U(2.26), 0.28)                             # mailing
+place(lsfx, S(thump(110, 60, 20) * 0.7, noiseband(0.05, 400, 2600, 0.001, 0.045) * 0.5), U(2.4), 0.14)   # SLAP: the stamp
+pop_in(U(2.75), lsfx, 0.04, 79)                                                     # the box smiles
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(3.2), 0.12)                             # push in to my face
+place(lmus, chord(GM + [74, 79], 1.6, 0.62), U(3.67), 0.34)                         # Genius.
+place(lsfx, ding(84, 0.8, 1.0), U(3.69), 0.06)
+place(lsfx, whoosh(0.5, 0.55, 300, 2600), U(J1 - 0.3), 0.26)                        # whip to the stamp
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
-    fo = int(0.2 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
+    fo = int(0.15 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
     buf[N - iU:] += loop[: iU]                                                          # c < 0: the end of the video
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
 
-# ---- the room tone (after the loop merge: it runs straight through the seam), only in the living room
-living = 1 - win(X1, RF, 0.15) - win(HK, BK, 0.15) - win(CAR, L2, 0.2)
-sfx += roomN * 0.004 * np.clip(living, 0, 1)
+# ---- the room tone (after the loop merge: it runs straight through the seam): outdoors on the lawn, indoors in the post office
+lawn = 1 - win(ST, END, 0.15)
+sfx += roomN * 0.004 * np.clip(lawn + win(PO, SC, 0.15), 0, 1)
 
 
 def box_same(x, n):
