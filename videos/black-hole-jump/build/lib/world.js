@@ -178,7 +178,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const BHS = makeBlackHole(1.1, { tilt: 0.24, diskOut: 3.6, seed: 6 }); SG.add(BHS.g);
   const arrowM = (c) => new THREE.MeshBasicMaterial({ color: c });
   const makeArrow = (len, rad, c) => { const g = new THREE.Group(); mesh(g, new THREE.CylinderGeometry(rad, rad, len, 16), arrowM(c), [0, -len / 2, 0], { cast: false }); mesh(g, new THREE.ConeGeometry(rad * 2.4, rad * 4, 20).rotateX(Math.PI), arrowM(c), [0, -len - rad * 2, 0], { cast: false }); noOcclude(g); SG.add(g); return g; };
-  const ARF = makeArrow(0.9, 0.05, '#ff3b4e'), ARH = makeArrow(0.3, 0.025, '#ffd23a');
+  const ARF = makeArrow(0.6, 0.05, '#ff3b4e'), ARH = makeArrow(0.3, 0.025, '#ffd23a');
 
   // ================================================================ X: the space station + the far view
   const XG = mk('X');
@@ -346,7 +346,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     // ---- B1: frame 1; push in; look down at the hole; the dive; "Genius."
     KM, K0,
     [1.6, Bp(0.55, -0.1, 2.2), Bp(0, -0.2, 0), 50, 0],
-    [2.5, Bp(0.9, 0.6, 2.7), Bp(0, -0.9, -1.0), 56, 0],
+    [2.5, Bp(0.9, 0.7, 2.9), Bp(0, -1.4, -1.6), 56, 0],
     [3.5, Bp(0.8, 0.0, 2.3), Bp(0, -0.4, -0.2), 50, 0],
     [4.15, Bp(0.6, 0.2, 1.7), Bp(0, 0.05, -0.35), 44, 0],
     [4.35, Bp(0.35, 0.35, 0.95), Bp(0, 0.25, -0.4), 34, 0],
@@ -359,8 +359,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [9.9, Wp(0.4, 0.05, 2.2), Wp(0.5, 0, 0), 42, 0],
     [12.71, Wp(0.5, 0.0, 2.9), Wp(0.5, 0, 0), 44, 0],
     // ---- S: the small black hole and the fall (keys follow your body's middle)
-    ...[[12.73, 0.5, -1.8, 10.0, -2.2, 50], [14.3, 0.4, -1.4, 8.6, -1.9, 48], [16.0, 0.3, -0.3, 3.8, 0.0, 44], [17.6, 0.3, 0.3, 3.0, 0.0, 44],
-      [19.2, 0.4, 0.6, 4.6, 0.5, 46], [20.8, 0.6, 2.0, 9.0, 1.8, 54], [21.6, 0.3, 4.3, 2.6, 4.1, 40], [22.75, 0.15, 4.35, 1.7, 4.2, 34], [24.61, 0.4, 4.1, 4.6, 3.9, 42]]
+    ...[[12.73, 0.5, -1.8, 10.0, -2.2, 50], [14.3, 0.4, -1.4, 8.6, -1.9, 48], [16.0, 0.3, -0.5, 4.2, -0.3, 44], [17.6, 0.3, 0.3, 3.0, 0.0, 44],
+      [19.2, 0.4, 0.6, 4.6, 0.5, 46], [20.8, 0.6, 2.0, 9.0, 1.8, 54], [21.75, 0.3, 4.3, 3.0, 4.1, 40], [22.75, 0.15, 4.35, 1.7, 4.2, 34], [24.61, 0.4, 4.1, 4.6, 3.9, 42]]
       .map(([tk, x, dy, z, ly, f]) => { const c = sY(tk) + 0.9; return [tk, Sp(x, c + dy, z), Sp(0, c + ly, 0), f, 0]; }),
     // ---- X: the station, then the telescope
     [24.63, Xp(1.6, 0.9, -6.0), Xp(0, 0, -1.4), 44, 0],

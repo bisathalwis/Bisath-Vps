@@ -1,24 +1,20 @@
-"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If Every Bee Disappeared?" (42.84 s, loops).
+"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If I Jumped Into a Black Hole?" (47.49 s, loops).
 
-The ending (the whip into frame 1; loop time c = -0.34 .. 0) and the hook ("I'm deleting every bee on Earth. No more
-stings. Genius."; c = 0 .. 5.2) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
-Story cues are in video time.
+The ending (the whip into frame 1) and the hook (c = 0 .. 5.95) are ONE continuous cue split across the end and the
+start of the video, so the loop is seamless. Story cues are in video time.
 
-Our own theme (new for this episode): a sunny, sauntering garden tune, G - Em - C - D at 104 BPM on a soft felt piano.
+Our own theme (new for this episode): a floaty, wondering space tune, Am - F - C - G at 92 BPM on a soft felt piano.
 A colour per world:
-- the orchard: the pedalled theme, a breeze and birds far away, soft cartoon bee hums;
-- the press (slow-mo): the bees' hum sinks with the world clock, a big chord, the bees pop one by one;
-- the field: the theme and the wind; the market: light staccato, the grain pan clanks down;
-- the crates: staccato with soft kicks, falling notes as the crates shrink, a low thud for "crash";
-- the breakfast: the colour drains (a falling slide and a flat chord), a toast crunch, the fist chord;
-- the family tree: a low pad and a soft music box; the gold branch sparkles;
-- the wasp: a lower, wobblier buzz that grows as it arrives; the "oh no" falls into a sour chord;
-- the cacao tree: the music box and a tiny high midge hum; the bee wall: a swell and more and more hums;
-- the bee hotel and the button: the theme again, smug.
+- the board: a low space hum, the theme; the dive (slow-mo): a rising swell, a whoosh, a big chord on "Genius.";
+- the watch: a slow clock tick that slows down; the calendar: fast page flips and a rising run;
+- the small black hole: a deep rumble that grows; arrow pops; a rubbery stretch slide; THE noodle reaction (falling notes);
+- the station: a soft hum, a beep; the telescope: the theme thins out, a falling slide on "red", a camera click;
+- the giant black hole: a big low pad; the torch click; the beam's rising-then-falling sweep;
+- the Sun: a warm chord, the shrink (a falling slide into a low thud), then a cold, quiet pad: "just dark";
+- back on the board: the theme, smug.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
-Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz, and chimes sit an octave lower.
-Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
-the takes are placed at events.json times and only levelled (the opening line sits 1.5 dB above the rest).
+Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
+Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted.
 Usage: python3 audio.py <out.wav> [gain]
 """
 import json
@@ -36,8 +32,8 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(1010)
 t = np.arange(N) / SR
-F, K, SH, TB, T, TB2, C, G, H, E, LP = 5.2, 7.98, 10.48, 17.5, 20.8, 26.43, 30.45, 33.93, 37.88, 40.55, 42.5   # joins, mirror lib/world.js J
-J1 = F   # the first whip: the end of the loop cue
+W, S_, X, XT, G, U_, E, LP = 5.95, 12.72, 24.62, 27.3, 32.98, 38.96, 45.42, 47.25   # joins, mirror lib/world.js J
+J1 = W   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
 # ----------------------------------------------------------------- helpers
@@ -181,11 +177,11 @@ def S(*xs):
 
 
 # ----------------------------------------------------------------- music: our own garden theme on a soft piano
-BPM = 104
+BPM = 92
 B = 60 / BPM
-CH = [[55, 59, 62, 67], [52, 55, 59, 64], [52, 55, 60, 64], [54, 57, 62, 66]]   # G, Em, C, D
-ROOT = [43, 40, 48, 50]
-MOTIF = [71, None, None, 74, 76, None, 74, None, 79, None, 76, 74, 71, None, None, None]  # 16 eighths: a sunny saunter
+CH = [[57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [55, 59, 62, 67]]   # Am, F, C, G
+ROOT = [45, 41, 48, 43]
+MOTIF = [76, None, 72, None, 69, None, None, 71, 72, None, 76, None, 79, None, None, None]  # 16 eighths: floating, wondering
 _PIANO = {}
 GM = [43, 55, 59, 62, 67]
 EMm = [40, 52, 55, 59, 64]
@@ -520,161 +516,119 @@ def drain(at, buf, d=0.5, g=0.05):
 # ================================================================= the story (video time J1 .. LP)
 music = np.zeros(N)
 sfx = np.zeros(N)
+FM = [41, 53, 57, 60, 65]
 
-# ---- F. the wheat field
-whip(F, sfx)
-music += groove(F + 0.05, K - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(F, K, 0.08)
-place(sfx, noiseband(K - F, 150, 900, 0.4, 0.4), F, 0.035)                          # wind over the field
-place(music, chord(GM + [74], 1.2, 0.5), 5.26, 0.24)                                 # Bread? Fine.
-tagpop(6.34, sfx, 79)                                                                # WHEAT · RICE · CORN
-place(music, chord(CMj + [72, 76], 1.4, 0.56), 6.32, 0.28)
-place(sfx, whoosh(0.6, 0.5, 250, 1500), 6.7, 0.09)                                   # the pan to the corn
-place(music, chord(DM + [74], 1.2, 0.5), 7.55, 0.24)                                 # ...don't need bees
+# ---- W. the watch and the calendar
+whip(W, sfx)
+music += pad(W + 0.05, S_ - 0.05, 0.8) * win(W, S_, 0.15)
+k, tt = 0, W + 0.3
+while tt < 12.6:                                                                     # the tick slows down, then the calendar races
+    clock_rate = 1.0 if tt < 7.4 else (0.35 if tt < 10.0 else 1.0)
+    place(sfx, tick(1500 if k % 2 else 1700, 0.02), tt, 0.05)
+    tt += 0.5 / clock_rate if tt < 11.1 else 0.11
+    k += 1
+place(music, chord(AMm + [72, 76], 1.8, 0.6), 7.67, 0.3)                             # time slows (+ tag)
+tagpop(7.69, sfx, 79)
+place(sfx, whoosh(1.2, 0.5, 200, 900), 8.7, 0.08)                                    # the ripple
+place(music, chord(FM + [69, 72], 1.4, 0.55), 10.21, 0.28)                           # one hour for me
+tagpop(10.23, sfx, 76)
+run([60, 64, 67, 72, 76, 79, 84], 11.18, 0.17, 0.45, 0.2, music)                    # years fly by
+tagpop(11.6, sfx, 70)
 
-# ---- K. the scale
-whip(K, sfx)
-music += groove(K + 0.05, SH - 0.05, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=8) * win(K, SH, 0.08)
-boing(8.46, sfx, 0.035, up=True)                                                     # the fruit pan swings
-clank(9.02, sfx, 0.22)                                                               # the grain pan slams down
-place(music, chord(GLOW + [62, 67, 71], 1.8, 0.62), 9.02, 0.32)                      # by weight: safe
-tagpop(9.04, sfx, 79)                                                                # 60 % BY WEIGHT
-place(music, chord(GM + [71, 74, 79], 1.6, 0.6), 9.99, 0.32)                         # Easy.
-place(sfx, ding(79, 0.8, 1.0), 10.01, 0.05)
+# ---- S. the small black hole
+whip(S_, sfx)
+place(sfx, rumble(S_ - 12.72 + 11.8, 30, 160) * np.linspace(0.3, 1.0, int((11.8) * SR)), S_, 0.05)   # it pulls, harder and harder
+music += groove(S_ + 0.05, 19.1, "piano", 0.75, drums=False, mel=True, step=0.5, k0=0) * win(S_, 19.1, 0.1)
+place(music, chord(AMm, 1.4, 0.5), 12.84, 0.26)                                      # problem one
+tagpop(14.29, sfx, 79)
+place(sfx, S(blip(72, 0.07), thump(160, 60, 30) * 0.3), 16.29, 0.06)                 # the big arrow
+tagpop(16.69, sfx, 70)
+place(sfx, blip(84, 0.06), 17.49, 0.04)                                              # the small arrow
+place(sfx, tone(np.geomspace(140, 520, int(1.4 * SR)), 1.4) * env(int(1.4 * SR), 0.05, 0.4), 19.25, 0.07)   # the stretch: a rubbery slide
+boing(20.7, sfx, 0.05, up=True)
+place(music, chord(FM + [72, 77], 1.8, 0.6), 19.26, 0.3)                             # spaghettification
+tagpop(19.92, sfx, 79)
+for i, m in enumerate([76, 72, 69, 64]):
+    place(music, piano(m, 0.8, 0.5), 21.67 + i * 0.07, 0.2)                          # I'm a noodle (oh no)
+place(sfx, thump(85, 45, 16), 21.67, 0.08)
+place(music, chord([43, 55, 59, 62, 67, 71], 1.8, 0.62), 23.55, 0.32)                # a genius noodle (proud)
+place(sfx, whoosh(0.25, 0.4, 300, 2000), 23.5, 0.08)
 
-# ---- SH. the crates
-whip(SH, sfx)
-music += groove(SH + 0.05, TB - 0.05, "stacc", 0.75, drums=True, mel=False, step=0.5, k0=16) * win(SH, TB, 0.08)
-place(music, chord(AMm + [72], 1.4, 0.54), 10.55, 0.26)                              # problem one
-for i, c in enumerate([11.19, 11.54, 11.78]):
-    place(sfx, S(blip(76 + 3 * i, 0.07), thump(200, 70, 40) * 0.3), c, 0.05)         # a bee badge pops on
-place(music, chord(EMm + [67, 71], 1.6, 0.56), 12.42, 0.28)                          # main food crops
-tagpop(12.44, sfx, 70)                                                               # 87 OF 115
-for c in (14.98, 15.56, 16.22):
-    boing(c, sfx, 0.04, up=False)                                                    # the crate shrinks
-    place(music, piano({14.98: 67, 15.56: 64, 16.22: 60}[c], 0.7, 0.45), c, 0.18)
-place(sfx, S(thump(60, 35, 10), rumble(0.5, 40, 200) * env(int(0.5 * SR), 0.005, 0.4) * 0.4), 16.83, 0.14)   # crash
-place(music, chord(ELOWm + [52, 58], 1.8, 0.62), 16.83, 0.34)
-tagpop(16.86, sfx, 70)                                                               # HARVESTS DROP 40-90 %
+# ---- X. the station; the telescope
+whip(X, sfx)
+place(sfx, noiseband(XT - X, 80, 400, 0.3, 0.3), X, 0.03)                            # the station hum
+music += groove(X + 0.05, XT - 0.05, "stacc", 0.7, drums=False, mel=True, step=0.5, k0=8) * win(X, XT, 0.08)
+beep(25.7, sfx, 81, 0.03)
+whip(XT, sfx, 0.18)
+music += pad(XT + 0.05, G - 0.05, 0.8, transpose=-12) * win(XT, G, 0.2)
+place(music, chord(AMm + [72], 1.6, 0.5), 28.17, 0.26)                               # freeze
+tagpop(28.19, sfx, 76)
+place(sfx, tone(np.geomspace(700, 160, int(1.6 * SR)), 1.6) * env(int(1.6 * SR), 0.1, 0.5), 30.4, 0.04)   # going red
+place(music, chord([40, 52, 55, 59], 1.6, 0.45), 31.16, 0.24)
+tagpop(31.18, sfx, 70)
+click(32.3, sfx, 0.16)                                                               # the photo
 
-# ---- TB. breakfast goes beige; worth it
-whip(TB, sfx)
-music += groove(TB + 0.05, 18.5, "piano", 0.7, drums=False, mel=True, step=0.5, k0=0) * win(TB, 18.5, 0.08)
-drain(18.55, sfx, 0.6, 0.05)                                                         # beige
-run([74, 71, 67, 64, 62, 59], 18.55, 0.07, 0.42, 0.15, music)
-place(music, chord([40, 52, 55, 59], 1.4, 0.45), 18.95, 0.22)                        # a flat, beige chord
-crunch(19.62, sfx, 0.08)                                                             # the toast
-place(sfx, whoosh(0.25, 0.4, 300, 2000), 19.92, 0.1)                                 # the fist goes up
-place(music, chord(GM + [74, 79], 1.6, 0.62), 19.95, 0.34)                           # Worth it! No more stings.
-music += groove(19.95, T - 0.1, "stacc", 0.7, drums=True, mel=True, step=0.5, k0=0) * win(19.95, T, 0.06)
+# ---- G. the giant black hole
+whip(G, sfx)
+music += pad(G + 0.05, U_ - 0.3, 1.0, transpose=-12) * win(G, U_, 0.2)
+place(sfx, rumble(U_ - G, 25, 120) * 0.6, G, 0.04)
+place(music, chord(CMj + [72, 76], 1.6, 0.6), 33.07, 0.3)                            # good news
+tagpop(34.17, sfx, 79)
+click(35.84, sfx, 0.1)                                                               # the torch
+place(sfx, tone(np.concatenate([np.geomspace(400, 1200, int(1.0 * SR)), np.geomspace(1200, 200, int(1.0 * SR))]), 2.0) * env(int(2.0 * SR), 0.1, 0.6), 36.3, 0.035)   # the beam goes up... and back in
+place(music, chord(AMm + [69], 1.4, 0.5), 35.6, 0.24)                                # bad news
+place(music, chord([40, 52, 55, 58], 1.8, 0.55), 37.23, 0.3)                         # not even light
+tagpop(37.25, sfx, 70)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), U_ - 0.6, 0.3)                               # into the white flash
 
-# ---- T. the family tree (dark dip)
-place(sfx, whoosh(0.6, 0.7, 200, 1400), T - 0.45, 0.16)                              # into the dark
-music += pad(T + 0.05, TB2 - 0.05, 0.9, transpose=-12) * win(T, TB2, 0.25)
-place(music, chord(AMm, 1.4, 0.5), 20.9, 0.24)                                       # problem two
-place(sfx, buzz(1.2, 150, 1.0, 3), 20.95, 0.012)                                     # the hunting wasp
-for i, c in enumerate([21.3, 21.9, 22.05, 22.2, 22.35, 22.5, 22.6]):
-    place(sfx, blip(72 + 2 * i, 0.06), c, 0.025)                                     # the branches grow
-music += groove(21.3, 23.1, "music_box", 0.7, drums=False, mel=True, step=1.0, k0=0) * win(21.3, 23.15, 0.15)
-place(music, chord(CMj + [72, 76, 79], 1.8, 0.62), 23.18, 0.32)                      # hunting wasps -> the bee
-place(sfx, sparkle(0.6, 84), 23.18, 0.05)
-tagpop(23.2, sfx, 79)
-place(sfx, buzz(2.2, 210, 1.0, 4), 23.3, 0.012)                                      # the little bee
-music += groove(23.4, TB2 - 0.05, "music_box", 0.75, drums=False, mel=True, step=1.0, k0=8) * win(23.4, TB2, 0.1)
-poof(25.57, sfx, 0.1)                                                                # the salad pops in
-tagpop(25.6, sfx, 76)                                                                # WASPS THAT SWITCHED TO POLLEN
-place(music, chord(DM + [74, 78], 1.4, 0.56), 25.57, 0.28)
+# ---- U. the Sun and Earth
+music += swell(U_, 41.0, [45, 57, 64, 69], 0.035)
+place(music, chord(FM + [72], 1.4, 0.5), 39.04, 0.26)                                # Twist:
+tagpop(40.24, sfx, 79)
+place(sfx, tone(np.geomspace(900, 90, int(0.8 * SR)), 0.8) * env(int(0.8 * SR), 0.02, 0.3), 41.0, 0.06)   # the Sun shrinks
+place(sfx, S(thump(55, 35, 10), rumble(0.5, 30, 150) * env(int(0.5 * SR), 0.005, 0.4) * 0.4), 41.7, 0.12)
+music += groove(41.8, E - 0.05, "music_box", 0.7, drums=False, mel=True, step=1.0, k0=0) * win(41.8, E, 0.1)
+place(music, chord([45, 57, 60, 64, 69], 2.0, 0.6), 42.61, 0.3)                      # same orbit
+tagpop(42.63, sfx, 79)
+place(music, chord([33, 45, 52, 57], 2.2, 0.45), 44.76, 0.28)                        # just dark (cold, low)
 
-# ---- TB2. proud; the wasp; THE reaction
-whip(TB2, sfx)
-music += groove(TB2 + 0.05, 28.9, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(TB2, 28.95, 0.08)
-place(music, chord(GM + [71, 74], 1.4, 0.56), 27.22, 0.28)                           # vegetarians (proud)
-wb = buzz(C - 28.0, 240, 1.0, 9, wob=4.0)                                            # the wasp: flies in, then hovers
-wb *= np.clip(np.linspace(0.25, 1.6, len(wb)), 0, 1)
-place(sfx, wb, 28.0, 0.03)
-for i, m in enumerate([74, 71, 67, 62]):
-    place(music, piano(m, 0.8, 0.5), 29.21 + i * 0.07, 0.2)                          # oh no (falling)
-place(sfx, thump(85, 45, 16), 29.21, 0.1)
-place(music, chord(ELOWm + [52, 58], 2.0, 0.66), 29.5, 0.36)                         # still here (a sour flat fifth)
-tagpop(29.62, sfx, 70)                                                               # WASPS: NOT DELETED
-
-# ---- C. the cacao tree
-whip(C, sfx)
-music += groove(C + 0.05, G - 0.3, "music_box", 0.85, drums=False, mel=True, step=1.0, k0=0) * win(C, G, 0.1)
-place(music, chord(CMj + [72, 76], 1.6, 0.6), 30.52, 0.3)                            # good news
-place(music, chord(GM + [74, 79], 1.6, 0.6), 31.75, 0.3)                             # chocolate's safe
-for c in (30.9, 31.6, 32.3):
-    bird(c, sfx, 0.008)
-place(sfx, buzz(1.5, 420, 1.0, 12, wob=9.0), 31.9, 0.008)                            # the tiny midge
-tagpop(32.46, sfx, 79)                                                               # CACAO: TINY MIDGES
-place(sfx, whoosh(0.7, 0.8, 400, 3000), G - 0.6, 0.3)                                # into the white flash
-
-# ---- G. the bee wall
-music += swell(G, 35.45, [43, 55, 62, 67], 0.035)
-place(music, chord(AMm + [72], 1.2, 0.5), 34.0, 0.24)                                # Twist:
-place(sfx, buzz(1.0, 200, 1.0, 14), 34.0, 0.012)                                     # one bee
-for i in range(8):
-    place(sfx, buzz(3.4 - i * 0.3, 170 + 23 * i, 1.0, 20 + i), 34.4 + i * 0.3, 0.004 + 0.001 * i)   # more and more bees
-place(music, chord(GLOW + [62, 67, 71, 74], 2.6, 0.68), 35.49, 0.38)                 # twenty thousand
-tagpop(35.52, sfx, 79)
-place(sfx, sparkle(0.9, 86), 35.49, 0.05)
-music += groove(35.6, H - 0.05, "piano", 0.8, drums=False, mel=True, step=0.5, k0=8) * win(35.6, H, 0.1)
-
-# ---- H. the bee hotel
-whip(H, sfx)
-music += groove(H + 0.05, E - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=16) * win(H, E, 0.08)
-place(sfx, blip(79, 0.06), 38.1, 0.03)                                               # the mason bee peeks out
-place(music, chord(EMm + [71], 1.3, 0.5), 38.37, 0.24)                               # alone
-tagpop(38.2, sfx, 76)                                                                # 90 %+ LIVE ALONE
-place(sfx, buzz(1.4, 230, 1.0, 31), 38.7, 0.014)                                     # the male bee flies in
-tagpop(39.17, sfx, 79)                                                               # MALE BEES: NO STINGER
-place(sfx, S(blip(84, 0.06), blip(79, 0.08)), 39.2, 0.03)                            # x-ray circle
-place(music, chord(DM + [74, 78], 1.4, 0.56), 40.05, 0.28)                           # sting
-
-# ---- E. back at the button: still genius
+# ---- E. back on the board: still genius
 whip(E, sfx)
 music += groove(E + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=8) * win(E, LP, 0.08)
-place(music, chord(GM + [71, 74, 79], 1.6, 0.62), 40.63, 0.34)                       # Still genius.
-place(sfx, ding(79, 0.8, 1.0), 40.95, 0.05)
-place(music, piano(74, 0.5, 0.45), 41.85, 0.18)                                      # so tomorrow... (sly)
-place(music, piano(76, 0.6, 0.45), 41.99, 0.18)
+place(music, chord([43, 55, 59, 62, 67, 71], 1.6, 0.62), 45.55, 0.34)                # Still genius.
+place(sfx, ding(79, 0.8, 1.0), 45.87, 0.05)
+place(music, piano(72, 0.5, 0.45), 46.69, 0.18)                                      # so tomorrow... (sly)
+place(music, piano(76, 0.6, 0.45), 46.83, 0.18)
 
 # ================================================================= the loop cue: the whip + the hook
-# loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -0.34: the ending starts at the whip into frame 1
+C0 = LP - DUR
 U = lambda c: c - C0
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
 place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # the whip into frame 1
-lmus += swell(U(C0), U(0.0), [43, 55, 62, 67], 0.03)
-# the hook: the button, the bees, the slow-mo press, "Genius."
-lmus += np.roll(groove(0.0, 1.45, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, 1.45, 0.06), int(round(U(0.0) * SR)))
-place(lmus, chord(GM + [74, 79], 2.0, 0.64), U(0.0), 0.34)                          # I'm deleting every bee...
-for i in range(5):                                                                   # the orchard bees (full speed)
-    place(lsfx, buzz(1.6, 185 + 19 * i, 1.0, 40 + i), U(-0.1 + i * 0.05), 0.012)
-for i in range(4):                                                                   # slow-mo: their hum sinks with the world clock
-    place(lsfx, buzz(1.1, 190 + 20 * i, 1.0, 50 + i, glide=60 + 6 * i), U(1.45), 0.012)
-lmus += swell(U(1.2), U(1.5), [43, 55, 62], 0.04)
-click(U(1.5), lsfx, 0.18)                                                            # the press
-place(lmus, chord(GLOW + [62, 67, 71, 74], 2.8, 0.7), U(1.5), 0.42)                  # DELETE (slow-mo)
-for i, c in enumerate([1.57, 1.69, 1.8, 1.92, 2.04, 2.15, 2.27, 2.39, 2.5]):
-    poof(U(c), lsfx, 0.07 * (1 - i * 0.05))                                          # the bees pop, one by one
-place(lmus, chord(CMj + [72], 1.4, 0.5), U(2.85), 0.24)                             # No more stings.
-lmus += np.roll(groove(2.85, J1 - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=8) * win(2.85, J1, 0.06), int(round(U(0.0) * SR)))
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(4.45), 0.15)                            # snap zoom
-place(lmus, chord(CMj + [76, 79], 1.6, 0.62), U(4.63), 0.34)                        # Genius.
-place(lsfx, ding(79, 0.8, 1.0), U(4.65), 0.06)
+lmus += swell(U(C0), U(0.0), [45, 57, 64, 69], 0.03)
+lmus += np.roll(groove(0.0, 3.4, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, 3.4, 0.06), int(round(U(0.0) * SR)))
+place(lmus, chord(AMm + [72, 76], 2.0, 0.64), U(0.0), 0.34)                         # I'm jumping into a black hole
+place(lmus, chord([33, 45, 52, 57], 2.0, 0.5), U(1.92), 0.26)                       # ...a black hole (low)
+for i in range(3):
+    boing(U(2.7 + i * 0.25), lsfx, 0.03, up=True)                                    # bouncing on the board
+lmus += swell(U(3.1), U(3.5), [41, 53, 60, 65], 0.04)
+place(lsfx, whoosh(1.4, 0.6, 200, 1600), U(3.5), 0.2)                               # the slow-mo dive
+place(lmus, chord(FM + [72, 77], 2.4, 0.6), U(3.5), 0.34)
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(4.1), 0.15)                             # snap zoom
+place(lmus, chord([43, 55, 59, 62, 67, 71, 74], 1.6, 0.62), U(4.27), 0.36)          # Genius.
+place(lsfx, ding(79, 0.8, 1.0), U(4.29), 0.06)
+place(lsfx, whoosh(1.0, 0.4, 150, 700), U(5.0), 0.1)                                # falling away
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
-    fo = int(0.15 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
-    buf[N - iU:] += loop[: iU]                                                          # c < 0: the end of the video
-    place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
+    fo = int(0.15 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0
+    buf[N - iU:] += loop[: iU]
+    place(buf, loop[iU: iLU + int(2 * SR)], 0.0)
 
-# ---- the orchard bed (after the loop merge: it runs straight through the seam): a light breeze, birds far away
-orchard = np.clip(win(-1, F, 0.1) + win(TB, T, 0.1) + win(TB2, C, 0.1) + win(H, DUR + 1, 0.1), 0, 1)
-sfx += fft_filter(rng.normal(0, 1, N), lo=150, hi=900) * 0.012 * orchard
-for c in [0.8, 3.4, 18.1, 20.2, 27.0, 38.5, 41.2]:
-    place(sfx, S(note(93, 0.08, "sine", hi=4000) * 0.6, np.pad(note(96, 0.07, "sine", hi=4000), (int(0.1 * SR), 0)) * 0.5), c, 0.006)   # a bird, far off
+# ---- the space bed (runs through the seam): a low, soft hum on the board
+board = np.clip(win(-1, W, 0.1) + win(E, DUR + 1, 0.1), 0, 1)
+sfx += fft_filter(rng.normal(0, 1, N), lo=40, hi=200) * 0.02 * board
 
 
 def box_same(x, n):
