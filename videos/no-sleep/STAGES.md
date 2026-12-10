@@ -5,6 +5,6 @@ Episode 13, the sixth in the "Big-Brain What If?" style (`videos/_style/big-brai
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` (98 words, about 40–45 s, first person as the confident "big brain", catchphrase "Still genius.", sourced facts, labelled cartoon parts, copy-ready AI Studio blocks) | Approved (you sent the recording) |
-| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your AI Studio recording, cut and cleaned; speed unchanged; 43.2 s) | Waiting for your approval |
-| 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | Not started |
+| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your AI Studio recording, cut and cleaned; speed unchanged; 43.2 s) | Approved |
+| 3 | Storyboard | `storyboard.jpg` + `camera-path.md` (25 stills from the real render; focus and contact check 0 problems in 432 frames; sink test 7/7 caught; pace 1.32/s, longest gap 1.45 s) | Waiting for your approval |
 | 4 | Video | `no-sleep.mp4` + `publish.md` + `thumbnail.jpg` | Not started |
