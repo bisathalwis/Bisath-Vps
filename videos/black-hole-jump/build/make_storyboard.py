@@ -3,43 +3,38 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1 (already doing it)', 'Golden-hour orchard. Your finger hovers over a big red DELETE: BEES button, bees buzzing round you. Title on frame 1. Corner tag: "CARTOON BUTTON. REAL BEE FACTS."'),
-(1.5, '"...every bee" (slow-mo press)', 'Slow motion: your finger presses the dome. Camera shake.'),
-(2.0, '"...on Earth."', 'Still slow-mo: the bees pop one by one into sparkles.'),
-(3.3, '"No more stings."', 'Back to full speed: the orchard is empty. You look smug.'),
-(4.63, '"Genius."', 'Snap zoom onto your face.'),
-(5.4, '"Bread? Fine."', 'Whip to a loaf on a fence post in a wheat field.'),
-(6.5, '"Wheat, rice and corn..."', 'Rise over the wheat. Green tag: "WHEAT · RICE · CORN, NO BEES NEEDED (WIND / SELF-POLLINATED)".'),
-(7.4, '"...don\'t need bees."', 'Pan to the row of corn, the field moving in the wind.'),
-(8.4, '"Most of our food..."', 'Whip into a market barn: a giant brass balance, grain against fruit.'),
-(9.3, '"...by weight: safe."', 'The grain pan slams down. Green tag: "≈ 60 % OF FOOD BY WEIGHT".'),
-(10.0, '"Easy."', 'Snap in on the heavy grain pan.'),
-(10.7, '"Problem one:"', 'Whip to a shelf of four crates: wheat, apples, blueberries, almonds.'),
-(11.85, '"three in four..."', 'A bee badge pops on 3 of the 4 crates. Counter: "3 IN 4".'),
-(13.0, '"...do better with pollinators."', 'Red tag: "87 OF 115 TOP FOOD CROPS DO BETTER WITH ANIMAL POLLINATORS · KLEIN 2007".'),
-(15.2, '"Apples..."', 'Push in: the apple crate shrinks to a few apples.'),
-(16.4, '"...blueberries, almonds..."', 'The blueberries and almonds shrink too.'),
-(16.95, '"...crash."', 'Pull back: three near-empty crates. Red tag: "HARVESTS DROP 40–90 %".'),
-(18.2, '"My breakfast is now..."', 'Whip down onto your breakfast: fruit bowl, jam, smoothie.'),
-(18.9, '"...beige."', 'All the colour drains out. Everything is beige.'),
-(19.6, '"Worth it."', 'You bite your plain toast...'),
-(20.3, '"No more stings."', '...and punch the air.'),
-(21.2, '"Problem two:"', 'Dark dip to an x-ray family tree. At the root: a hunting wasp.'),
-(22.9, '"Bees evolved from..."', 'The tree grows. Wasp branches; one glowing gold branch.'),
-(23.5, '"...hunting wasps."', 'The gold branch turns into a bee. Green tag: "BEES EVOLVED FROM HUNTING WASPS".'),
-(25.8, '"Basically wasps that went vegetarian."', 'The bee gets a tiny salad. Tag: "WASPS THAT SWITCHED TO POLLEN".'),
-(26.8, '"I deleted the vegetarians."', 'Whip back to you at the table, proud, toast in hand.'),
-(28.6, '(a buzz)', 'A wasp flies in towards your toast.'),
-(29.5, '"The wasps are still here."', 'THE reaction: it hovers at your toast, staring at you. Red tag: "WASPS: NOT DELETED".'),
-(30.9, '"Good news:"', 'Whip to a cacao tree. Pods grow straight off the trunk.'),
-(31.7, '"...chocolate\'s safe."', 'Push in to the tiny flowers on the bark.'),
-(32.9, '"Tiny flies pollinate it."', 'Macro: a midge lands on a flower. Green tag: "CACAO: POLLINATED BY TINY MIDGES".'),
-(34.2, '"Twist:"', 'White flash: one bee.'),
-(36.0, '"...over 20,000 kinds of bee."', 'Pull back: hundreds of different bees. Tag: "20,000+ BEE SPECIES".'),
-(38.3, '"Most live alone."', 'Whip to a bee hotel: one mason bee peeks out. Green tag: "90 %+ OF BEE SPECIES LIVE ALONE".'),
-(39.6, '"Male bees can\'t even sting."', 'A male bee hovers in. X-ray circle: "NO STINGER". Tag: "MALE BEES: NO STINGER".'),
-(40.9, '"Still genius."', 'Whip back to you at the button. Smug. Comment prompt: "WHAT SHOULD I DELETE NEXT?" (pointing down)'),
-(42.1, '"So tomorrow..." LOOP', 'Your finger goes back over the button; whip to frame 1 and "I\'m deleting every bee on Earth" starts again.'),
+(0.0, 'FRAME 1 (already doing it)', 'You on a diving board in space, goggles up, a glowing black hole far below. Title on frame 1. Corner tag: "CARTOON PHYSICS. REAL SPACE FACTS."'),
+(2.0, '"...a black hole."', 'Crane up and tilt down: the black hole and its orange disk below the board.'),
+(3.6, '"Free time travel."', 'Slow-mo: a confident backward dive off the board, arms up.'),
+(4.3, '"Genius."', 'Snap zoom onto your face, mid-air.'),
+(6.4, '"Near a black hole..."', 'Whip to a giant floating wristwatch.'),
+(8.4, '"...time really slows down."', 'The second hand crawls. Green tag: "GRAVITY SLOWS TIME".'),
+(10.5, '"One hour for me..."', 'Pull back: the watch turns one hour. Tag "ME: 1 HOUR".'),
+(12.0, '"...years for everyone else."', 'A calendar beside it flies through the years. Red tag + sub-line: "ONLY IF YOU HOVER VERY CLOSE... AND GET BACK OUT".'),
+(13.4, '"Problem one:"', 'Whip to a small black hole. You fall in, feet first.'),
+(14.6, '"...a small black hole."', 'Tag: "SMALL BLACK HOLE, A FEW TIMES THE SUN\'S MASS".'),
+(16.5, '"It pulls my feet..."', 'A big red arrow on your feet.'),
+(17.6, '"...harder than my head."', 'A small yellow arrow on your head. Red tag: "TIDAL FORCE".'),
+(19.6, '"...spaghettification."', 'You stretch long and thin like taffy. Tag: "SPAGHETTIFICATION (A REAL SCIENCE WORD)".'),
+(21.0, '(the stretch settles)', 'Pull back: the whole noodle, still talking.'),
+(22.4, '"I\'m a noodle."', 'THE reaction: your long noodle face, eyes wide.'),
+(23.9, '"A genius noodle."', 'Proud: a fist up from a very long arm.'),
+(25.3, '"Problem two:"', 'Whip to a space station. Two friends at the round window.'),
+(26.8, '"...I never get in."', 'Push in on your friends watching.'),
+(28.4, '"My friends see me freeze..."', 'Whip into their telescope view: you hang at the edge, stopped. Tag: "FROM OUTSIDE, YOU SEEM TO STOP".'),
+(30.8, '"Slowly going red."', 'You turn red. Tag: "YOUR LIGHT STRETCHES TO RED".'),
+(32.5, '"Then gone." (the photo)', 'You fade out. A friend snaps a photo: it\'s just red. "MY FRIEND. PROBABLY."'),
+(33.6, '"Good news:"', 'Whip to a giant black hole. You drift down above its edge.'),
+(34.6, '"...won\'t stretch me there."', 'Still in one piece. Green tag: "GIANT BLACK HOLE, GENTLE STRETCH AT THE EDGE".'),
+(36.2, '"Bad news:"', 'You switch on a torch.'),
+(37.6, '"Not even light."', 'The beam goes up, bends over and falls back in. Red tag: "NOT EVEN LIGHT ESCAPES".'),
+(39.5, '"Twist:"', 'White flash: the Sun, with Earth on its orbit.'),
+(40.6, '"If the Sun became..."', 'Tag: "IF... (THE SUN IS TOO SMALL TO EVER DO THIS)".'),
+(41.5, '"...a black hole..."', 'The Sun shrinks into a tiny black hole.'),
+(43.2, '"Earth would keep orbiting."', 'Earth keeps circling on the same path. Green tag: "SAME MASS = SAME ORBIT".'),
+(44.9, '"Just dark."', 'No sunlight. Earth goes on round, in the dark.'),
+(45.9, '"Still genius."', 'Whip back to you on the diving board. Smug. Comment prompt: "WHERE SHOULD I JUMP NEXT?"'),
+(47.0, '"So tomorrow..." LOOP', 'Push in; whip to frame 1, and "I\'m jumping into a black hole" starts again.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -50,12 +45,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1284)
+fr_of = lambda t: min(round(t * 30), 1424)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF EVERY BEE DISAPPEARED?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF I JUMPED INTO A BLACK HOLE?  Stage 3 storyboard: 3D space world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
