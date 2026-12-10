@@ -1,6 +1,6 @@
 # Publish pack: What If Every Bee Disappeared? (42.8 s, loops)
 
-**The file:** `bees-disappear.mp4`, 1080×1920, 30 fps, 42.8 s. (Size and loudness are filled in once the MP4 is made.)
+**The file:** `bees-disappear.mp4`, 1080×1920, 30 fps, 42.8 s, 29.9 MB. Loudness −16.0 LUFS, true peak −2.7 dBFS (measured on the MP4).
 
 **The format:** episode 10 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. Your finger hovers over a big red DELETE: BEES button: "I'm deleting every bee on Earth. No more stings. Genius."
