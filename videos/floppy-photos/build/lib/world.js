@@ -1,217 +1,201 @@
-// "What If You Powered Your House With a Hamster Wheel?" Episode 11 of the Big-Brain What If?, in the realistic look.
-// The host (the creator's own 3D character, look unchanged) is the confident half-right "big brain", running the house on one hamster.
-// Three places, joined only by whip smears, one dark join (through the fireplace) and one white flash (no hard cuts):
-//   L  your living room in the mint-and-coral house: a table with a hamster wheel and a tiny generator, a wire to the wall power
-//      panel, a tiny LED, the appliances, a fireplace, a window (night -> day in a time-lapse)
-//   X  the outside of the same house: stuffed with wheels, the roof bulging; the driveway (a truck of seeds); a giant balance scale
-//   K  a kitchen in the 1700s, in sepia: a hearth with a roast on a spit, a turnspit dog in a wall wheel, a clockwork roasting jack
-// The hamster and the dog are our own cartoon-realistic animals, built from simple shapes. No logos, brands, flags or real people.
-// Everything is a pure function of t.
+// "What If You Saved All Your Photos on Floppy Disks?" Episode 12 of the Big-Brain What If?, in the realistic look.
+// The host (the creator's own 3D character, look unchanged) is the confident half-right "big brain", backing up a
+// whole camera roll on 3.5-inch floppy disks.
+// Three places, joined only by whip smears and two white flashes (no hard cuts):
+//   L  your living room in the mint-and-coral house: a tall side table with a floppy drive (with a face), your phone on a
+//      stand, a box of disks; the window goes day / night / day in a time-lapse
+//   X  the outside of the same house: one stack of floppies punches out of the roof and up to 19 m
+//   R  a 1970s computer room (warm vintage tint): cabinets of blinking lights, a console with an 8-inch floppy drive
+// No logos, brands, flags, weapons or real people. Everything is a pure function of t.
 //
-// time map (events.json: your approved voice A, 50.85 s, loops)
-//   0.00 L  frame 1: you beside the table, the wheel spinning, a wire to the wall; "Genius." ................ whip 5.30
-//   5.30 L  the wheel up close; the tiny LED lights; pull back: one LED in a dark room (HALF RIGHT) ............ whip 10.74
-//  10.74 L  x-ray of the generator: less than one watt ........................................................ whip 14.62
-//  14.62 L  the wall panel: 1,200 W; the appliances light up ................................................... whip 17.86
-//  17.86 L  your face, the idea; crane up: the room fills with wheels ......................................... whip 20.72
-//  20.72 L  the hamster slows, yawns; pull back: a time-lapse to day, every hamster asleep ..................... whip 26.52
-//  26.52 X  the house, stuffed: the roof bulges, a wheel pops out of the chimney ............................... whip 28.86
-//  28.86 L  the hamster stuffs its cheeks: a spoonful a day ................................................... whip 31.20
-//  31.20 X  a truck dumps 150 kg of seeds; your one big reaction (whip in 32.36, whip out 33.05) ................ whip 34.50
-//  34.50 X  the balance scale: food bill vs power bill ......................................................... whip 36.62
-//  36.62 L  "Wait." you at the fireplace; push into the fire ................................................... dark 39.72
-//  39.72 K  out of a 1700s hearth: the roast, the wall wheel, the turnspit dog; the roasting jack takes over ..... white 47.92
-//  47.92 L  "Still genius. So tomorrow..." ........................................................................ whip 50.57 = frame 1
+// time map (events.json: your approved voice A, 44.45 s, loops)
+//   0.00 L  frame 1: you behind the table; a floppy slides into the drive; "Genius." ................... whip 4.71
+//   4.71 L  no cloud (a cloud, crossed out), no fee (a bill tears), nobody can hack it (a padlock) ....... whip 7.74
+//   7.74 L  x-ray of the drive: the thin magnetic disk spinning inside its case: 1.44 MB .................. whip 11.27
+//  11.27 L  a beach photo pops out of the phone, far too big, and squashes against the slot ............... whip 13.66
+//  13.66 L  the photo is cut in half: BEACH 1/2 and BEACH 2/2; the drive sweats ......................... whip 16.45
+//  16.45 L  the gallery streams out of the phone: ~2,800 photos; they turn into ~6,000 floppies ......... whip 20.99
+//  20.99 L  the disks stack into one column, up through the ceiling ...................................... whip 22.20
+//  22.20 X  outside: the stack punches out of the roof, up to ~19 m ....................................... whip 23.55
+//  23.55 L  your one big reaction ........................................................................... whip 24.45
+//  24.45 L  problem two: the drive grinds, ~40 s per disk .................................................. whip 27.78
+//  27.78 L  time-lapse: day, night, day, night; you swap disks; the coffee mugs pile up ................... whip 30.39
+//  30.39 L  a floppy bonks off the side of your phone: no slot ............................................. whip 32.27
+//  32.27 L  "Wait." your face; the save icon on your phone; dive into it ................................... white 34.48
+//  34.48 R  the 1970s computer room: the nuclear command system; an 8-inch floppy; "It still works." ..... white 42.18
+//  42.18 L  "Still genius. So tomorrow..." ........................................................................ whip 44.17 = frame 1
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { v3, lerp, smooth, ramp, mulberry, std, mesh, noOcclude, clamp, canvasTex, woodTex, sph } from './core.js';
 import { makeHuman, exprAt, PRESETS } from './human.js';
 import { plasterTex } from './nature.js';
 import { makeLeafyTree, skyDome, clapTex, shingleTex, makeBungalow } from './town.js';
-import { makeFlatTV, makeLamp, makeSofa, makeRug } from './props.js';
+import { makeFlatTV, makeLamp, makeSofa, makeRug, makePhone, makeChair } from './props.js';
 import { makeCable } from './real.js';
 
 // ---------------------------------------------------------------- timeline
-const J = { IN: 5.30, XR: 10.74, PM: 14.62, CR: 17.86, P2: 20.72, X: 26.52, FD: 28.86, TR: 31.20, RX: 32.36, RO: 33.05, SC: 34.50, W: 36.62, K: 39.72, L2: 47.92, LP: 50.57 };
+const J = { IN: 4.71, XR: 7.74, PH: 11.27, HF: 13.66, GA: 16.45, CR: 20.99, X: 22.20, RX: 23.55, P2: 24.45, TL: 27.78, SL: 30.39, WT: 32.27, R: 34.48, L2: 42.18, LP: 44.17 };
 const SJ = [
-  { t: J.IN, kind: 'whip', dir: 0 },               // frame 1 -> the wheel up close
-  { t: J.XR, kind: 'whip', dir: 0 },               // the dark room -> the generator (x-ray)
-  { t: J.PM, kind: 'whip', dir: 0 },               // the generator -> the wall panel
-  { t: J.CR, kind: 'whip', dir: 0 },               // the appliances -> your face
-  { t: J.P2, kind: 'whip', dir: Math.PI / 2 },     // the crane -> down into the hamster
-  { t: J.X, kind: 'whip', dir: Math.PI / 2 },      // the room -> outside: the house
-  { t: J.FD, kind: 'whip', dir: 0 },               // the chimney -> the hamster eating
-  { t: J.TR, kind: 'whip', dir: 0 },               // the hamster -> the driveway
-  { t: J.RX, kind: 'whip', dir: Math.PI / 2 },     // the seed mountain -> your face (the big reaction)
-  { t: J.RO, kind: 'whip', dir: Math.PI / 2 },     // your face -> wide: the mountain grows
-  { t: J.SC, kind: 'whip', dir: 0 },               // the driveway -> the balance scale
-  { t: J.W, kind: 'whip', dir: 0 },                // the scale -> you at the fireplace
-  { t: J.K, kind: 'dark', pre: 0.25, post: 0.35 }, // into the fire -> out of a 1700s hearth
-  { t: J.L2, kind: 'white', pre: 0.2, post: 0.3 }, // the 1700s -> the living room
+  { t: J.IN, kind: 'whip', dir: 0 },               // frame 1 -> the cloud
+  { t: J.XR, kind: 'whip', dir: 0 },               // the padlock -> the drive, x-ray
+  { t: J.PH, kind: 'whip', dir: 0 },               // the drive -> the phone
+  { t: J.HF, kind: 'whip', dir: 0 },               // the squashed photo -> the drive's front
+  { t: J.GA, kind: 'whip', dir: 0 },               // the two halves -> the gallery
+  { t: J.CR, kind: 'whip', dir: Math.PI / 2 },     // the pile -> the stack (low, looking up)
+  { t: J.X, kind: 'whip', dir: Math.PI / 2 },      // up through the ceiling -> outside, the roof
+  { t: J.RX, kind: 'whip', dir: Math.PI / 2 },     // the top of the stack -> your face
+  { t: J.P2, kind: 'whip', dir: 0 },               // your face -> the drive, grinding
+  { t: J.TL, kind: 'whip', dir: 0 },               // the drive -> wide: the time-lapse
+  { t: J.SL, kind: 'whip', dir: 0 },               // the time-lapse -> the phone
+  { t: J.WT, kind: 'whip', dir: 0 },               // the phone -> your face
+  { t: J.R, kind: 'white', pre: 0.22, post: 0.3 }, // into the save icon -> the 1970s room
+  { t: J.L2, kind: 'white', pre: 0.2, post: 0.3 }, // the 1970s -> the living room
   { t: J.LP, kind: 'whip', dir: 0 },               // "So tomorrow..." -> frame 1 (the loop)
 ];
 export const JOINS = [];
 // every visible change, for the pace gate (kit/antigravity/tools/pace_check.py): nothing may stand still for more than 1.5 s
 export const BEATS = [
-  [0.0, 'frame 1: you, the wheel spinning on the table, a wire to the wall; title'], [0.8, 'push in'], [1.9, 'the wire glints'], [3.0, 'you present the wheel'],
-  [3.6, 'snap zoom to the wheel'], [4.82, '"Genius." punch, smug face'], [5.3, 'whip: the wheel up close'], [5.55, 'tag: UP TO ~9 KM A NIGHT'], [6.16, 'the hamster sprints'],
-  [7.0, 'tag: FREE ELECTRICITY?'], [8.04, 'pan to the LED'], [8.79, 'the tiny LED lights'], [9.92, 'pull back: one LED in a dark room'], [9.95, 'tag: HALF RIGHT'],
-  [10.74, 'whip: x-ray of the generator'], [10.98, 'tag: PROBLEM 1'], [11.8, 'the magnet spins, the coil glows'], [12.3, 'tag: 1 HAMSTER ≈ 0.5 W'], [13.3, 'push in'], [13.87, 'the LED flickers'],
-  [14.62, 'whip: the wall panel'], [15.2, 'the house bar climbs'], [15.45, 'pan: the TV turns on'], [15.75, 'the lamp turns on'], [15.85, 'tag: AVERAGE HOME ≈ 1,200 W'], [16.4, 'the fridge, the oven glow'],
-  [17.42, 'tag: NONSTOP'], [17.86, 'whip: your face, scheming'], [18.55, 'finger up'], [19.45, 'crane up: wheels pop in everywhere'], [19.66, 'tag: ≈ 2,400 HAMSTERS'],
-  [20.72, 'whip down: the hamster'], [20.78, 'tag: PROBLEM 2'], [21.8, 'it slows down'], [22.4, 'it yawns'], [23.3, 'it stops'],
-  [23.95, 'pull back to the window'], [24.1, 'tag: MOSTLY ACTIVE AT NIGHT'], [24.6, 'time-lapse: the sun comes up'], [25.61, 'every hamster falls asleep (Zzz)'], [25.61, 'tag: ASLEEP MOST OF THE DAY'],
-  [26.52, 'whip: the house outside, stuffed'], [27.23, 'the roof bulges + tag: ≈ 15,000'], [27.8, 'wheels spill out of the door'], [28.29, 'a wheel pops out of the chimney'],
-  [28.86, 'whip: the hamster at a spoon of seeds'], [29.6, 'it stuffs its cheeks'], [30.0, 'tag: ≈ 10 g A DAY'], [30.6, 'cheeks full'],
-  [31.2, 'whip: the driveway, a truck tips its bed'], [31.55, 'seeds pour'], [32.15, 'tag: 150 KG OF FOOD'], [32.36, 'whip: your big reaction'], [33.05, 'whip out: the mountain grows'],
-  [33.14, 'tag: EVERY. SINGLE. DAY.'], [33.9, 'the mountain towers'], [34.5, 'whip: the balance scale'], [35.3, 'the food side slams down'], [35.5, 'tag: FOOD BILL ≫ POWER BILL'], [36.1, 'the bulb flies up'],
-  [36.62, 'whip: you at the fireplace, "Wait."'], [37.2, 'finger up'], [37.7, 'you look at the fire'], [38.35, 'push into the fire'], [39.13, 'tag: PLOT TWIST'],
-  [39.72, 'dark join: out of a 1700s hearth (sepia)'], [40.6, 'the roast turns on the spit'], [41.2, 'pan along the kitchen'], [41.76, 'the dog in the wall wheel'], [42.75, 'tag: THE TURNSPIT DOG'],
-  [43.06, 'the dog runs'], [43.9, 'down the belt'], [44.96, 'the roast turns'], [45.85, 'up to the mantel'], [46.29, 'the roasting jack pops in'], [46.35, 'tag: REPLACED BY A MACHINE'],
-  [46.65, 'the dog hops out'], [47.2, 'the dog curls up by the fire'], [47.57, 'happy dog'], [47.92, 'white flash: the living room'], [48.34, 'proud chin'], [48.7, 'comment prompt'],
-  [49.54, 'a sly look at the hamster'], [50.0, 'the hamster gulps'], [50.57, 'whip to frame 1'],
+  [0.0, 'frame 1: you behind the table, the drive, the phone, the box of disks; title'], [0.8, 'push in'], [1.7, 'the drive blinks'], [2.45, 'the floppy slides into the drive'],
+  [2.95, 'the drive whirs'], [3.6, 'snap to your face'], [4.2, '"Genius." punch, proud chin'], [4.71, 'whip: a cloud over the table'], [4.97, 'red cross on the cloud'],
+  [5.5, 'pan to the bill'], [6.04, 'the bill tears in half'], [6.7, 'pan to the box'], [7.09, 'a padlock snaps on'], [7.2, 'tag: HALF RIGHT'],
+  [7.74, 'whip: the drive'], [8.2, 'x-ray: the case goes see-through'], [8.6, 'the disk spins'], [9.0, 'tag: 1 FLOPPY = 1.44 MB'], [10.0, 'the read head moves'], [10.6, 'push in'],
+  [11.27, 'whip: the phone'], [11.42, 'tag: PROBLEM 1'], [11.98, 'a photo pops out of the phone'], [12.5, 'it grows'], [12.7, 'it flies at the slot'], [13.0, 'SQUASH'], [13.04, 'tag: 1 PHONE PHOTO ≈ 2-5 MB'],
+  [13.66, 'whip: the drive front, the photo squashed'], [14.6, 'the photo splits in half'], [15.05, 'two floppies: BEACH 1/2, BEACH 2/2'], [15.4, 'the drive sweats'], [15.9, 'tag: 1 PHOTO > 1 FLOPPY'],
+  [16.45, 'whip: the phone, the gallery scrolls'], [16.9, 'thumbnails stream out'], [17.3, 'tag: ≈ 2,800 PHOTOS'], [18.0, 'pull back: a cloud of photos'], [18.95, 'photos turn into floppies'],
+  [19.3, 'floppies rain down'], [19.6, 'tag: ≈ 6,000 FLOPPIES'], [20.2, 'the table disappears under disks'], [20.99, 'whip: low, the disks stack into a column'], [21.7, 'it hits the ceiling'],
+  [22.2, 'whip: outside, the stack out of the roof'], [22.7, 'tag: ≈ 19 m'], [22.9, 'crane up the stack'], [23.3, 'the top wobbles'], [23.55, 'whip: your face, the one big reaction'], [23.9, 'sweat'],
+  [24.45, 'whip: the drive, grinding'], [24.51, 'tag: PROBLEM 2'], [25.3, 'the progress bar crawls'], [26.37, 'tag: ≈ 40 s PER DISK'], [27.0, 'push in'],
+  [27.78, 'whip: wide, you at the table'], [27.95, 'time-lapse: night'], [28.1, 'a mug'], [28.7, 'day'], [29.1, 'mugs pile up'], [29.3, 'tag: ≈ 3 DAYS'], [29.9, 'night again'],
+  [30.39, 'whip: the phone'], [31.2, 'a floppy flies in'], [31.86, 'BONK: no slot'], [32.0, 'it falls flat'],
+  [32.27, 'whip: your face, "Wait."'], [32.6, 'finger up'], [33.2, 'you look down at the phone'], [33.5, 'the save icon'], [34.0, 'zoom into the icon'],
+  [34.48, 'white: a 1970s computer room'], [34.67, 'tag: PLOT TWIST'], [35.6, 'pan along the cabinets'], [35.97, 'tag: US NUCLEAR COMMAND SYSTEM'], [37.0, 'the lights blink'],
+  [37.87, 'push to the console'], [38.13, 'an 8-inch floppy slides into the drive'], [38.9, 'next to your 3.5-inch one'], [39.25, 'tag: 8-INCH FLOPPIES UNTIL 2019'], [40.0, 'push in'],
+  [40.66, 'pan to a cabinet'], [41.45, 'a plaque pops on: IT STILL WORKS'], [41.6, 'the lights blink proudly'], [42.18, 'white flash: the living room'], [42.47, 'proud chin'], [42.7, 'comment prompt'],
+  [43.41, 'a sly look at the drive'], [43.7, 'the drive gulps'], [44.17, 'whip to frame 1'],
 ];
-const O = { L: v3(0, 0, 0), X: v3(300, 0, 0), K: v3(600, 0, 0) };
-const setOf = (t) => (t >= J.X && t < J.FD) || (t >= J.TR && t < J.W) ? 'X' : t >= J.K && t < J.L2 ? 'K' : 'L';
+const O = { L: v3(0, 0, 0), X: v3(300, 0, 0), R: v3(600, 0, 0) };
+const setOf = (t) => (t >= J.X && t < J.RX) ? 'X' : t >= J.R && t < J.L2 ? 'R' : 'L';
 const D2R = Math.PI / 180;
 const pop = (t, t0, d = 0.25) => { const u = clamp((t - t0) / d, 0, 1); return u <= 0 ? 0 : u >= 1 ? 1 : 1 + Math.sin(u * Math.PI) * 0.35 * (1 - u) + (smooth(u) - 1); };
-const pulse = (t, at, d) => (t >= at ? Math.exp(-(t - at) / d) : 0);
 
 // ---------------------------------------------------------------- living-room places (metres; L is at the origin)
 const ZB = -2.0, HT = 2.7, XW = 3.0;                // back wall, ceiling height, side walls at ±XW
 const TBL = v3(-0.05, 0, 0.0), TOP = 1.0;           // the tall side table, its top surface
-const WR = 0.17, WW = 0.13;                         // the hamster wheel: radius, width
-const WC = v3(-0.12, TOP + 0.03 + WR, 0.0);         // the wheel's centre (axis along z, the open side to the camera)
-const GEN = v3(WC.x, WC.y, WC.z - WW / 2 - 0.075);  // the generator on the axle behind the wheel
-const LED = v3(0.22, TOP, 0.14);                    // the tiny LED on the table
-const EAT = v3(0.2, TOP, -0.16);                    // where the hamster eats (n9)
-const PNL = v3(1.25, 1.42, ZB + 0.04);              // the wall power panel
+const DRV = v3(-0.12, TOP, 0.04);                   // the floppy drive (its base centre)
+const DRW = 0.12, DRH = 0.03, DRD = 0.15, DFZ = DRV.z + DRD / 2;   // its size; its front face z
+const SLOTY = TOP + 0.016;                          // the slot's height
+const PHN = v3(0.22, TOP, 0.06), PTILT = 0.3;       // the phone on its stand; tilted back
+const PNRM = v3(0, Math.sin(PTILT), Math.cos(PTILT)); // the phone screen's normal
+const PSC = PHN.clone().add(v3(0, 0.088, 0.006));   // the phone screen's centre
+const BOXP = v3(-0.42, TOP, -0.12);                 // the box of disks
+const CLD = v3(-0.05, TOP + 0.42, 0.02);            // the cloud (n1)
+const BILL = v3(0.08, TOP, 0.2);                    // the bill (n1)
+const COL = v3(0.95, 0, 0.45);                      // the stack of floppies (n7), in the room
 const FX = -1.35, FZ = ZB + 0.42;                   // the fireplace: centre x, front face z
 const WINX = 1.85, WINW = 1.0, WY0 = 0.95, WY1 = 2.0; // the window in the back wall
-const HA = v3(0.45, 0, -1.4);                      // you, frame 1 (behind the table, to its right)
-const HW = v3(-0.42, 0, -1.05);                     // you, at the fireplace (n12)
+const HA = v3(0.45, 0, -1.4);                       // you (behind the table, to its right)
 const feetDir = (y) => v3(Math.sin(y), 0, Math.cos(y));
 const loc = (pos, yaw, x, y, z) => v3(x, y, z).applyAxisAngle(v3(0, 1, 0), yaw).add(pos);
 const Xp = (x, y, z) => O.X.clone().add(v3(x, y, z));
-const Kp = (x, y, z) => O.K.clone().add(v3(x, y, z));
-// the outside (X): the house front at z=+3, the driveway, the truck, the scale
-const HX = Xp(3.75, 0, 6.3), HXY = -0.55;           // you, on the lawn beside the driveway (n10)
-const MNT = Xp(6.0, 0.004, 5.1);                    // the seed mountain
-const TRK = Xp(6.0, 0, 8.3);                        // the truck (its bed towards the house)
-const SCL = Xp(-3.1, 0, 8.4);                       // the balance scale
-const CHIM = Xp(-1.1, 6.45, 1.0);                  // the chimney top
-// the 1700s kitchen (K)
-const KZB = -2.5;                                   // its back wall
-const DWC = Kp(2.1, 1.42, -2.2), DR = 0.5, DW = 0.36; // the dog wheel on the wall: centre, radius, width
-const SPIT = Kp(0, 0.75, -1.5);                     // the spit (along x), the roast in the middle
-const PUL = Kp(1.42, 0.75, -1.5);                   // the spit's pulley
-const JACK = Kp(1.02, 1.86, -1.5);                  // the clockwork roasting jack on the mantel
-const CURL = Kp(1.72, 0, -0.85);                    // where the dog curls up by the fire
+const Rp = (x, y, z) => O.R.clone().add(v3(x, y, z));
+const XCOL = Xp(1.2, 0, 0.6);                       // the stack, outside (through the roof)
+const XTOP = 19.1;                                  // its height: 5,800 x 3.3 mm
+// the 1970s room (R)
+const RZB = -2.5;                                   // its back wall
+const DESK = Rp(0, 0, -0.45), DTOP = 0.75;          // the console desk
+const BIGD = Rp(0.1, DTOP, -0.6);                   // the 8-inch drive unit (base centre); 0.5 x 0.22 x 0.45
+const BIGFZ = BIGD.z + 0.225, BIGSY = DTOP + 0.12;  // its front face z, its slot height
+const PLQ = Rp(-1.0, 1.8, -1.735);                   // the plaque on a cabinet
 
 // ---------------------------------------------------------------- textures
-const flameTex = canvasTex(128, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.78, 4, w / 2, h * 0.62, h * 0.6); gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(0.25, 'rgba(255,200,90,0.9)'); gr.addColorStop(0.6, 'rgba(255,110,30,0.45)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, 0); g.bezierCurveTo(w * 0.95, h * 0.45, w, h * 0.9, w / 2, h); g.bezierCurveTo(0, h * 0.9, w * 0.05, h * 0.45, w / 2, 0); g.fill(); }, { srgb: true });
 const softTex = (inner = 'rgba(255,255,255,1)', mid = 'rgba(255,255,255,0.35)') => canvasTex(128, 128, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, inner); gr.addColorStop(0.35, mid); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+const flameTex = canvasTex(128, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h * 0.78, 4, w / 2, h * 0.62, h * 0.6); gr.addColorStop(0, 'rgba(255,250,220,1)'); gr.addColorStop(0.25, 'rgba(255,200,90,0.9)'); gr.addColorStop(0.6, 'rgba(255,110,30,0.45)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, 0); g.bezierCurveTo(w * 0.95, h * 0.45, w, h * 0.9, w / 2, h); g.bezierCurveTo(0, h * 0.9, w * 0.05, h * 0.45, w / 2, 0); g.fill(); }, { srgb: true });
 const brickTex = (seed, base = [150, 78, 54]) => canvasTex(512, 512, (g, w, h) => { const r = mulberry(seed); g.fillStyle = '#8a7058'; g.fillRect(0, 0, w, h); const bh = 32, bw = 96; for (let y = 0; y < h; y += bh) for (let x = (y / bh) % 2 ? -bw / 2 : 0; x < w; x += bw) { const v = 0.8 + r() * 0.35; g.fillStyle = `rgb(${base[0] * v | 0},${base[1] * v | 0},${base[2] * v | 0})`; g.fillRect(x + 3, y + 3, bw - 6, bh - 6); } for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${0.08 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } }, { repeat: [2, 2] });
-const stoneTex = (seed) => canvasTex(512, 512, (g, w, h) => { const r = mulberry(seed); g.fillStyle = '#6a5e50'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 ? -40 : 0; x < w; x += 80 + r() * 30) { const v = 0.75 + r() * 0.35; g.fillStyle = `rgb(${150 * v | 0},${136 * v | 0},${116 * v | 0})`; g.beginPath(); g.roundRect(x + 4, y + 4, 76 + r() * 20, 56, 10); g.fill(); } for (let i = 0; i < 12000; i++) { g.fillStyle = `rgba(0,0,0,${0.08 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } }, { repeat: [3, 2] });
-const seedTex = () => canvasTex(512, 512, (g, w, h) => { const r = mulberry(41); g.fillStyle = '#b8935a'; g.fillRect(0, 0, w, h); const C = ['#e8d6a8', '#7a5a34', '#2a2420', '#d9b56a', '#f3ead2', '#9a7a48', '#c9a46a']; for (let i = 0; i < 9000; i++) { g.fillStyle = C[(r() * C.length) | 0]; g.save(); g.translate(r() * w, r() * h); g.rotate(r() * 6); g.beginPath(); g.ellipse(0, 0, 5 + r() * 3, 2.5 + r() * 1.5, 0, 0, 7); g.fill(); g.restore(); } }, { repeat: [3, 3] });
 const lawnTex = () => canvasTex(512, 512, (g, w, h) => { const r = mulberry(12); g.fillStyle = '#5f8a34'; g.fillRect(0, 0, w, h); for (let i = 0; i < 40000; i++) { g.fillStyle = `rgba(${70 + r() * 60},${110 + r() * 60},${30 + r() * 30},0.5)`; g.fillRect(r() * w, r() * h, 1, 3); } }, { repeat: [14, 14] });
-const concTex = () => canvasTex(256, 256, (g, w, h) => { const r = mulberry(3); g.fillStyle = '#b8b4aa'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${0.06 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } g.strokeStyle = 'rgba(60,60,60,0.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, h - 1); g.lineTo(w, h - 1); g.stroke(); }, { repeat: [2, 6] });
-const signTex2 = (lines, bg, fg, w = 512, h = 256) => canvasTex(w, h, (g) => { g.fillStyle = bg; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 28); g.fill(); g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.stroke(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((s, i) => { g.font = `900 ${i ? 52 : 78}px Inter`; g.fillText(s, w / 2, h / 2 + (i - (lines.length - 1) / 2) * 84); }); });
-// a window crammed with wheels and hamsters (the house from outside, n8)
-const packedTex = (seed) => canvasTex(256, 256, (g, w, h) => { const r = mulberry(seed); g.fillStyle = '#3a2e28'; g.fillRect(0, 0, w, h);
-  for (let y = h + 20; y > -30; y -= 34) for (let x = -20; x < w + 30; x += 36) { const cx = x + (r() - 0.5) * 10, cy = y + (r() - 0.5) * 8, R = 17 + r() * 5;
-    g.fillStyle = ['#ff9f8f', '#8fd6c0', '#ffd23f', '#9fc4ff'][(r() * 4) | 0]; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.fillStyle = '#4a3a30'; g.beginPath(); g.arc(cx, cy, R - 4, 0, 7); g.fill();
-    g.fillStyle = '#d99a4e'; g.beginPath(); g.ellipse(cx, cy + R - 11, 10, 6.5, 0, 0, 7); g.fill(); g.fillStyle = '#fbf1df'; g.beginPath(); g.ellipse(cx + 5, cy + R - 9, 5, 3.5, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(cx + 5, cy + R - 14, 2, 2); }
-  g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12); g.lineWidth = 8; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke(); });
-// the wall panel's screen: what one hamster makes vs what the house uses
-function drawPanel(g, W, H, k, led) {
-  g.fillStyle = '#0d1a16'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#8fd6c0'; g.font = '900 34px Inter'; g.textBaseline = 'middle'; g.fillText('POWER', 24, 34);
-  g.font = '900 30px Inter'; g.fillStyle = '#e8fff6'; g.fillText('HAMSTER', 24, 96); g.fillText('HOUSE', 24, 176);
-  g.fillStyle = '#1f3a32'; g.fillRect(200, 80, 290, 34); g.fillRect(200, 160, 290, 34);
-  g.fillStyle = led ? '#7fe0a0' : '#3a6a5a'; g.fillRect(200, 80, 3, 34);
-  g.fillStyle = '#ff5a5a'; g.fillRect(200, 160, 290 * k, 34);
-  g.fillStyle = '#e8fff6'; g.font = '900 26px Inter'; g.textAlign = 'right'; g.fillText('0.5 W', 490, 136); g.fillText(`${Math.round(1200 * k).toLocaleString('en-US')} W`, 490, 216); g.textAlign = 'left';
+const concTex = () => canvasTex(256, 256, (g, w, h) => { const r = mulberry(3); g.fillStyle = '#b8b4aa'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(0,0,0,${0.06 * r()})`; g.fillRect(r() * w, r() * h, 2, 2); } }, { repeat: [2, 6] });
+const signTex2 = (lines, bg, fg, w = 512, h = 256, border = '#ffffff') => canvasTex(w, h, (g) => { g.fillStyle = bg; g.beginPath(); g.roundRect(6, 6, w - 12, h - 12, 28); g.fill(); g.lineWidth = 10; g.strokeStyle = border; g.stroke(); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((s, i) => { g.font = `900 ${i ? 52 : 78}px Inter`; g.fillText(s, w / 2, h / 2 + (i - (lines.length - 1) / 2) * 84); }); });
+const FCOL = ['#2a7de1', '#e8453c', '#f5c400', '#2fb58a', '#8a55d8', '#ff8a3d', '#1e1e24', '#ff6fa8'];
+// a 3.5-inch floppy's label (hand-written in marker)
+const labelTex = (text) => canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#fbf8ef'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9d8f0'; g.lineWidth = 3; for (let y = 52; y < h; y += 30) { g.beginPath(); g.moveTo(10, y); g.lineTo(w - 10, y); g.stroke(); } g.fillStyle = '#1a2a6a'; g.font = '900 46px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.save(); g.translate(w / 2, h * 0.55); g.rotate(-0.04); g.fillText(text, 0, 0); g.restore(); });
+// a phone photo: a beach
+const beachTex = canvasTex(300, 400, (g, w, h) => { let gr = g.createLinearGradient(0, 0, 0, h * 0.55); gr.addColorStop(0, '#5fb4f0'); gr.addColorStop(1, '#bfe6ff'); g.fillStyle = gr; g.fillRect(0, 0, w, h * 0.55);
+  g.fillStyle = '#ffe07a'; g.beginPath(); g.arc(w * 0.74, h * 0.16, 34, 0, 7); g.fill(); g.fillStyle = '#ffffff'; for (const [x, y] of [[60, 70], [150, 110]]) { g.beginPath(); g.ellipse(x, y, 40, 14, 0, 0, 7); g.fill(); }
+  gr = g.createLinearGradient(0, h * 0.5, 0, h * 0.7); gr.addColorStop(0, '#1f8ac0'); gr.addColorStop(1, '#4fd0d0'); g.fillStyle = gr; g.fillRect(0, h * 0.5, w, h * 0.2);
+  g.fillStyle = '#f3dca2'; g.fillRect(0, h * 0.68, w, h); g.fillStyle = '#e8453c'; g.beginPath(); g.moveTo(w * 0.22, h * 0.62); g.lineTo(w * 0.52, h * 0.66); g.lineTo(w * 0.08, h * 0.72); g.fill(); g.fillStyle = '#5a4a3a'; g.fillRect(w * 0.29, h * 0.64, 4, h * 0.22);
+  g.strokeStyle = '#ffffff'; g.lineWidth = 14; g.strokeRect(7, 7, w - 14, h - 14); });
+// a generic photo thumbnail (tinted per instance)
+const thumbTex = canvasTex(64, 80, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#dfe8f5'; g.fillRect(4, 4, w - 8, h * 0.5); g.fillStyle = '#b8c8a0'; g.fillRect(4, h * 0.5, w - 8, h * 0.5 - 4); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(w * 0.7, h * 0.25, 8, 0, 7); g.fill(); g.fillStyle = '#8a9a70'; g.beginPath(); g.moveTo(4, h * 0.62); g.lineTo(w * 0.4, h * 0.38); g.lineTo(w - 4, h * 0.66); g.lineTo(w - 4, h - 4); g.lineTo(4, h - 4); g.fill(); });
+// the stack's side: thin stripes, one per disk (128 per tile)
+const stackTex = canvasTex(32, 512, (g, w, h) => { const r = mulberry(77); for (let i = 0; i < 128; i++) { g.fillStyle = FCOL[(r() * FCOL.length) | 0]; g.fillRect(0, i * 4, w, 3); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, i * 4 + 3, w, 1); } g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(0, 0, 6, h); }, { repeat: [1, 1] });
+// the cabinets' blinking lights (the texture slides, so the lights blink)
+const lightsTex = canvasTex(256, 256, (g, w, h) => { const r = mulberry(61); g.fillStyle = '#20242a'; g.fillRect(0, 0, w, h); for (let y = 8; y < h; y += 16) for (let x = 8; x < w; x += 16) { const on = r() < 0.45; const c = ['#ff5a4a', '#ffd23a', '#7fff9a', '#ffffff'][(r() * 4) | 0]; g.fillStyle = on ? c : '#3a3a40'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); } }, { repeat: [1, 1] });
+const tileTex = () => canvasTex(256, 256, (g, w, h) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = (x + y) % 2 ? '#cbb896' : '#e8dcc0'; g.fillRect(x * 64, y * 64, 64, 64); } g.strokeStyle = 'rgba(0,0,0,0.15)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } }, { repeat: [8, 8] });
+const panelTex = () => canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#d8ccb0'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(80,60,30,0.35)'; g.lineWidth = 3; for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }, { repeat: [6, 1] });
+
+// the phone's screen
+function drawPhone(g, W, H, st) {
+  g.fillStyle = '#0d0f14'; g.fillRect(0, 0, W, H);
+  if (st.mode === 'gallery') {
+    g.fillStyle = '#ffffff'; g.font = '900 30px Inter'; g.textBaseline = 'middle'; g.fillText('Photos', 18, 38);
+    g.fillStyle = '#9aa4b8'; g.font = '700 18px Inter'; g.fillText('2,795 items', 18, 66);
+    const r = mulberry(5 + Math.floor(st.scroll || 0)); const off = ((st.scroll || 0) % 1) * 62;
+    for (let y = 0; y < 8; y++) for (let x = 0; x < 4; x++) { g.fillStyle = `hsl(${(r() * 360) | 0},55%,${45 + r() * 25}%)`; g.fillRect(6 + x * 62, 90 + y * 62 - off, 58, 58); }
+  } else if (st.mode === 'photo') {
+    g.drawImage(beachTex.image, 0, 40, W, H - 80);
+  } else if (st.mode === 'progress') {
+    g.fillStyle = '#ffffff'; g.font = '900 28px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('READING DISK', W / 2, 150); g.font = '900 44px Inter'; g.fillStyle = '#ffd23a';
+    g.fillText(`${st.n.toLocaleString('en-US')}`, W / 2, 210); g.font = '700 24px Inter'; g.fillStyle = '#9aa4b8'; g.fillText('OF 5,800', W / 2, 256);
+    g.fillStyle = '#2a3040'; g.fillRect(28, 300, W - 56, 26); g.fillStyle = '#3ddc84'; g.fillRect(28, 300, (W - 56) * st.k, 26);
+    g.fillStyle = '#9aa4b8'; g.font = '700 20px Inter'; g.fillText(`${Math.round(st.k * 100)}%`, W / 2, 350); g.textAlign = 'left';
+  } else if (st.mode === 'save') {
+    g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, W, H); g.fillStyle = '#1a2a4a'; g.font = '900 28px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('My Photos', W / 2, 44);
+    const s = 120, x0 = W / 2 - s / 2, y0 = 170;   // the save icon: a floppy
+    g.fillStyle = '#2a5ad8'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + s * 0.82, y0); g.lineTo(x0 + s, y0 + s * 0.18); g.lineTo(x0 + s, y0 + s); g.lineTo(x0, y0 + s); g.closePath(); g.fill();
+    g.fillStyle = '#d8e0ee'; g.fillRect(x0 + s * 0.22, y0, s * 0.5, s * 0.34); g.fillStyle = '#2a5ad8'; g.fillRect(x0 + s * 0.52, y0 + s * 0.05, s * 0.12, s * 0.24);
+    g.fillStyle = '#ffffff'; g.fillRect(x0 + s * 0.14, y0 + s * 0.5, s * 0.72, s * 0.42);
+    g.fillStyle = '#1a2a4a'; g.font = '900 30px Inter'; g.fillText('SAVE', W / 2, 340); g.textAlign = 'left';
+  }
 }
 
-// ---------------------------------------------------------------- the animals (our own; feet at y=0, facing +x)
-function makeHamster(sc = 1) {
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); body.scale.setScalar(sc);
-  const fur = std('#d6964c', { roughness: 0.92 }), cream = std('#fbf1df', { roughness: 0.92 }), pink = std('#f2a7a0', { roughness: 0.7 }), ink = std('#0e0c0c', { roughness: 0.15 });
-  const torso = mesh(body, sph(1, 0.074, 0.05, 0.054), fur, [0, 0.055, 0]); torso.name = 'hamster';
-  mesh(body, sph(1, 0.062, 0.036, 0.046), cream, [0.008, 0.045, 0]);
-  const head = new THREE.Group(); head.position.set(0.06, 0.066, 0); body.add(head);
-  mesh(head, sph(1, 0.044, 0.04, 0.042), fur, [0, 0, 0]);
-  mesh(head, sph(1, 0.026, 0.02, 0.026), cream, [0.03, -0.012, 0]);
-  mesh(head, sph(0.0062), pink, [0.055, -0.003, 0]);
-  const EYES = []; for (const s of [-1, 1]) { const e = mesh(head, sph(0.0078), ink, [0.03, 0.013, s * 0.026], { cast: false }); EYES.push(e); mesh(e, sph(0.0022), new THREE.MeshBasicMaterial({ color: '#ffffff' }), [0.004, 0.003, 0], { cast: false }); }
-  for (const s of [-1, 1]) { const ear = mesh(head, sph(1, 0.012, 0.014, 0.005), fur, [-0.008, 0.038, s * 0.024]); ear.rotation.x = s * 0.4; mesh(ear, sph(1, 0.008, 0.01, 0.004), pink, [0.001, 0, s * 0.002]); }
-  const CHEEK = []; for (const s of [-1, 1]) CHEEK.push(mesh(head, sph(1, 0.02, 0.018, 0.018), fur, [0.018, -0.016, s * 0.028]));
-  const mouth = mesh(head, sph(1, 0.012, 0.014, 0.011), std('#5a1e26'), [0.05, -0.03, 0], { cast: false }); mouth.scale.setScalar(0.01);
-  { const pts = []; for (const s of [-1, 1]) for (const a of [-0.25, 0, 0.25]) { pts.push(0.05, -0.008, s * 0.012, 0.064, -0.006 + a * 0.02, s * (0.04 + Math.abs(a) * 0.01)); }
-    const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: '#f6f0e6', transparent: true, opacity: 0.8 })); head.add(wl); }
-  const LEGS = []; for (const [x, z] of [[0.038, 0.026], [0.038, -0.026], [-0.034, 0.03], [-0.034, -0.03]]) { const p = new THREE.Group(); p.position.set(x, 0.022, z); body.add(p); mesh(p, new THREE.CapsuleGeometry(0.0075, 0.007, 4, 8), pink, [0, -0.011, 0]); LEGS.push(p); }
-  mesh(body, sph(0.007), pink, [-0.073, 0.04, 0]);
-  // st: { ph (run phase), speed 0..1, sleep 0..1, yawn 0..1, pouch 0..1, look -1..1 }
-  function update(st) {
-    const sp = st.speed || 0, ph = st.ph || 0, sl = st.sleep || 0;
-    LEGS.forEach((L, i) => { L.rotation.z = Math.sin(ph + (i < 2 ? 0 : Math.PI) + (i % 2) * 0.5) * 0.9 * sp * (1 - sl); });
-    body.position.y = Math.abs(Math.sin(ph)) * 0.004 * sp * sc;
-    torso.scale.y = 1 - 0.1 * sl; body.scale.set(sc * (1 - 0.2 * sl), sc, sc);
-    head.rotation.z = -0.15 * sl + 0.25 * (st.yawn || 0); head.rotation.y = (st.look || 0) * 0.5;
-    head.position.y = 0.066 - 0.004 * sl;
-    for (const e of EYES) e.scale.y = Math.max(0.12, 1 - 0.9 * Math.max(sl, (st.yawn || 0) * 0.8));
-    const pu = st.pouch || 0; CHEEK.forEach((c) => c.scale.setScalar(1 + 1.1 * pu));
-    mouth.scale.setScalar(Math.max(0.01, st.yawn || 0));
+// ---------------------------------------------------------------- the floppies and the drive (our own; no brands)
+// a 3.5-inch floppy, lying flat; the edge with the metal shutter goes in first (toward -z)
+function makeFloppy(color, label, { xray = false } = {}) {
+  const g = new THREE.Group();
+  const caseM = new THREE.MeshStandardMaterial({ color, roughness: 0.45, transparent: xray, opacity: 1 });
+  mesh(g, new RoundedBoxGeometry(0.09, 0.0033, 0.094, 1, 0.0012), caseM, [0, 0.00165, 0]).name = 'floppy';
+  const metal = std('#c9ccd2', { metalness: 0.9, roughness: 0.25 });
+  mesh(g, new THREE.BoxGeometry(0.05, 0.0036, 0.032), metal, [0.004, 0.0017, -0.03]).name = 'floppy shutter';
+  const labM = std(0xffffff, { map: labelTex(label), roughness: 0.8, transparent: xray });
+  mesh(g, new THREE.PlaneGeometry(0.068, 0.045).rotateX(-Math.PI / 2), labM, [0, 0.0034, 0.022], { cast: false });
+  let disk = null;
+  if (xray) { disk = new THREE.Group(); g.add(disk); disk.position.y = 0.0016; disk.visible = false;
+    const dm = new THREE.MeshStandardMaterial({ color: '#9a6a3a', emissive: '#5a3418', emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.4, depthTest: false, transparent: true });
+    mesh(disk, new THREE.CylinderGeometry(0.042, 0.042, 0.0006, 48), dm, [0, 0, 0]).renderOrder = 5;
+    mesh(disk, new THREE.CylinderGeometry(0.012, 0.012, 0.001, 24), metal, [0, 0.0002, 0]);
+    for (let i = 0; i < 3; i++) { const sp = mesh(disk, new THREE.BoxGeometry(0.07, 0.0002, 0.003), new THREE.MeshStandardMaterial({ color: '#f0d8a8', depthTest: false, transparent: true }), [0, 0.0004, 0]); sp.rotation.y = i * 1.05; sp.renderOrder = 6; } }
+  return { g, caseM, labM, disk };
+}
+// the external drive: a dark case, a slot, a little cartoon face on top (eyes)
+function makeDrive() {
+  const g = new THREE.Group();
+  const caseM = new THREE.MeshStandardMaterial({ color: '#2c3036', roughness: 0.4, metalness: 0.3, transparent: true, opacity: 1 });
+  mesh(g, new RoundedBoxGeometry(DRW, DRH, DRD, 2, 0.006), caseM, [0, DRH / 2, 0]).name = 'floppy drive';
+  mesh(g, new THREE.BoxGeometry(0.098, 0.0055, 0.004), std('#08090b', { roughness: 0.9 }), [0, SLOTY - TOP, DRD / 2 - 0.0015], { cast: false });
+  const btn = mesh(g, new THREE.BoxGeometry(0.014, 0.006, 0.003), std('#5a5e66', { roughness: 0.5 }), [0.042, 0.007, DRD / 2 + 0.001]); void btn;
+  const ledM = new THREE.MeshStandardMaterial({ color: '#2a4a2a', emissive: '#7fff7a', emissiveIntensity: 0 });
+  mesh(g, new THREE.BoxGeometry(0.006, 0.003, 0.002), ledM, [-0.042, 0.007, DRD / 2 + 0.001], { cast: false });
+  const EYES = [], PUP = [];
+  for (const s of [-1, 1]) { const e = mesh(g, new THREE.SphereGeometry(0.011, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#ffffff', { roughness: 0.3 }), [s * 0.022, DRH - 0.001, DRD / 2 - 0.018], { cast: false }); EYES.push(e);
+    const p = mesh(e, new THREE.SphereGeometry(0.0052, 12, 8), std('#0e0e12', { roughness: 0.1 }), [0, 0.0075, 0.006], { cast: false }); PUP.push(p); }
+  const BROWS = []; for (const s of [-1, 1]) { const b = mesh(g, new THREE.BoxGeometry(0.016, 0.002, 0.003), std('#0e0e12'), [s * 0.022, DRH + 0.014, DRD / 2 - 0.02], { cast: false }); BROWS.push(b); }
+  // mood: { open 0..1.4 (eye size), worry 0..1 (brows), look x (-1..1), shake }
+  function face(m) {
+    EYES.forEach((e, i) => { e.visible = !m.hide; e.scale.set(1, Math.max(0.15, m.open ?? 1), 1); });
+    PUP.forEach((p) => { p.position.x = 0.004 * (m.look || 0); });
+    BROWS.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = s * 0.5 * (m.worry || 0); b.position.y = DRH + 0.014 + 0.004 * (m.worry || 0); b.visible = !m.hide && (m.worry || 0) > 0.05; });
   }
-  return { root, update };
-}
-function makeDog() {
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const brown = std('#8a5a32', { roughness: 0.9 }), white = std('#f4ece0', { roughness: 0.9 }), ink = std('#141010', { roughness: 0.2 }), pink = std('#e07a86', { roughness: 0.6 });
-  const torso = mesh(body, new THREE.CapsuleGeometry(0.085, 0.24, 8, 16), brown, [0, 0.175, 0]); torso.rotation.z = Math.PI / 2; torso.name = 'turnspit dog';
-  mesh(body, sph(1, 0.1, 0.07, 0.07), white, [0.1, 0.15, 0]);
-  const head = new THREE.Group(); head.position.set(0.21, 0.25, 0); body.add(head);
-  mesh(head, sph(1, 0.075, 0.068, 0.068), brown, [0, 0, 0]);
-  mesh(head, new THREE.CapsuleGeometry(0.035, 0.05, 6, 12), white, [0.07, -0.025, 0]).rotation.z = Math.PI / 2;
-  mesh(head, sph(0.016), ink, [0.125, -0.018, 0]);
-  const EYES = []; for (const s of [-1, 1]) { const e = mesh(head, sph(0.012), ink, [0.05, 0.022, s * 0.036], { cast: false }); EYES.push(e); mesh(e, sph(0.0035), new THREE.MeshBasicMaterial({ color: '#ffffff' }), [0.007, 0.004, 0], { cast: false }); }
-  const EARS = []; for (const s of [-1, 1]) { const p = new THREE.Group(); p.position.set(-0.01, 0.045, s * 0.055); head.add(p); const e = mesh(p, sph(1, 0.03, 0.055, 0.012), std('#5a3a20', { roughness: 0.9 }), [0, -0.045, s * 0.008]); e.rotation.x = s * 0.25; EARS.push(p); }
-  const tongue = mesh(head, sph(1, 0.02, 0.006, 0.016), pink, [0.08, -0.06, 0], { cast: false });
-  const LEGS = []; for (const [x, z] of [[0.13, 0.05], [0.13, -0.05], [-0.13, 0.05], [-0.13, -0.05]]) { const p = new THREE.Group(); p.position.set(x, 0.12, z); body.add(p); mesh(p, new THREE.CapsuleGeometry(0.026, 0.065, 4, 10), x > 0 ? white : brown, [0, -0.0585, 0]); LEGS.push(p); }
-  const tail = new THREE.Group(); tail.position.set(-0.2, 0.2, 0); body.add(tail); mesh(tail, new THREE.CapsuleGeometry(0.018, 0.12, 4, 8), brown, [-0.06, 0.04, 0]).rotation.z = 1.0;
-  // st: { ph, speed, curl 0..1, happy 0..1, tuck (legs in the air) 0..1 }
-  function update(st) {
-    const sp = st.speed || 0, ph = st.ph || 0, cu = st.curl || 0, tk = st.tuck || 0;
-    LEGS.forEach((L, i) => { const sw = Math.sin(ph + (i < 2 ? 0 : Math.PI) + (i % 2) * Math.PI / 2) * 0.75 * sp; L.rotation.z = lerp(sw + (i < 2 ? -0.9 : 0.9) * tk, (i < 2 ? -1.45 : 1.45), cu); L.position.y = 0.12 + 0.0 * cu; });
-    body.position.y = Math.abs(Math.sin(ph)) * 0.005 * sp - 0.075 * cu;
-    torso.rotation.y = 0; body.rotation.y = 0;
-    head.position.set(lerp(0.21, 0.2, cu), lerp(0.25, 0.17, cu), lerp(0, 0.07, cu)); head.rotation.z = -0.25 * cu + 0.1 * sp * Math.sin(ph * 2) * 0.3; head.rotation.y = 0.5 * cu;
-    tail.rotation.z = Math.sin(ph * 2) * 0.5 * sp + (st.happy || 0) * 0.4 * Math.sin(ph * 3) - 1.2 * cu; tail.rotation.y = 1.3 * cu;
-    EARS.forEach((e, i) => { e.rotation.z = Math.sin(ph + i) * 0.35 * sp; });
-    for (const e of EYES) e.scale.y = Math.max(0.15, 1 - 0.85 * Math.max(cu, st.happy || 0));
-    tongue.visible = sp > 0.3; tongue.position.y = -0.06 - Math.abs(Math.sin(ph)) * 0.006;
-  }
-  return { root, update };
-}
-// a running wheel (axis along z, the open side +z): rungs / slats, a back disc, two rims, an axle
-function makeWheel(R, W, n, { rung = 0.0025, slat = null, disc = '#ff9f8f', rim = '#ffffff', wood = false } = {}) {
-  const g = new THREE.Group(), spin = new THREE.Group(); g.add(spin);
-  const rimM = wood ? std('#7a5634', { roughness: 0.8 }) : std(rim, { roughness: 0.35, metalness: 0.4 });
-  const discM = wood ? std('#6a4a2c', { roughness: 0.85 }) : std(disc, { roughness: 0.4 });
-  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2;
-    const r = slat ? mesh(spin, new THREE.BoxGeometry(slat, 0.016, W), rimM, [Math.cos(a) * R, Math.sin(a) * R, 0]) : mesh(spin, new THREE.CylinderGeometry(rung, rung, W, 6).rotateX(Math.PI / 2), rimM, [Math.cos(a) * R, Math.sin(a) * R, 0]);
-    r.rotation.z = slat ? a + Math.PI / 2 : 0; r.name = wood ? 'dog wheel slat' : 'wheel rung'; }
-  for (const z of [-W / 2, W / 2]) mesh(spin, new THREE.TorusGeometry(R + 0.004, wood ? 0.02 : 0.006, 8, 64), rimM, [0, 0, z]).name = 'wheel rim';
-  const d = mesh(spin, new THREE.CylinderGeometry(R + 0.006, R + 0.006, wood ? 0.02 : 0.006, 48).rotateX(Math.PI / 2), discM, [0, 0, -W / 2 - (wood ? 0.02 : 0.006)]); d.name = 'wheel back';
-  if (!wood) for (let i = 0; i < 6; i++) { const s = mesh(spin, new THREE.BoxGeometry(0.008, R * 1.9, 0.003), std('#ffffff', { roughness: 0.4 }), [0, 0, -W / 2 - 0.0005]); s.rotation.z = i * Math.PI / 6; }
-  else for (let i = 0; i < 6; i++) { const s = mesh(spin, new THREE.BoxGeometry(0.05, R * 1.95, 0.03), rimM, [0, 0, -W / 2 - 0.045]); s.rotation.z = i * Math.PI / 6; }
-  mesh(g, new THREE.CylinderGeometry(wood ? 0.04 : 0.008, wood ? 0.04 : 0.008, wood ? 0.3 : 0.1, 12).rotateX(Math.PI / 2), std('#9a9a9a', { metalness: 0.8, roughness: 0.3 }), [0, 0, -W / 2 - (wood ? 0.17 : 0.05)]);
-  return { g, spin };
-}
-// a small wheel unit for the crowds (instanced): a base, a rim, a hamster
-function unitGeos() {
-  return { base: new THREE.BoxGeometry(0.3, 0.03, 0.2), rim: new THREE.TorusGeometry(0.12, 0.012, 6, 28), ham: sph(1, 0.06, 0.042, 0.045, 12, 8), back: new THREE.CylinderGeometry(0.125, 0.125, 0.006, 24).rotateX(Math.PI / 2) };
+  return { g, caseM, ledM, face };
 }
 
 // =====================================================================================================================
@@ -224,7 +208,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const mk = (k) => { const g = new THREE.Group(); g.position.copy(O[k]); scene.add(g); SETS[k] = g; return g; };
   const sTex = softTex();
 
-  // ---------------------------------------------------------------- sky + lights (always present; only intensities change)
+  // ---------------------------------------------------------------- sky + lights
   const SUN = v3(0.55, 0.6, -0.6).normalize();
   const sky = skyDome('#5d93d6', '#a9cdee', '#f1e6d2', SUN); sky.material.fog = false; noOcclude(sky); scene.add(sky); sky.frustumCulled = false;
   const SKYD = [new THREE.Color('#5d93d6'), new THREE.Color('#a9cdee'), new THREE.Color('#f1e6d2')], SKYN = [new THREE.Color('#01030c'), new THREE.Color('#060c22'), new THREE.Color('#121a3a')];
@@ -237,19 +221,17 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const fill = new THREE.DirectionalLight('#cfe0ff', 0.5); scene.add(fill, fill.target);
   const ceil = new THREE.PointLight('#ffe2b8', 0, 0, 1.6); scene.add(ceil);
   const fireL = new THREE.PointLight('#ff8a3a', 0, 0, 1.6); scene.add(fireL);
-  const ledL = new THREE.PointLight('#9fffc8', 0, 0, 2); scene.add(ledL);
+  const deskL = new THREE.PointLight('#fff2dc', 0, 0, 2); scene.add(deskL);
   const lampL = new THREE.PointLight('#ffd9a0', 0, 0, 1.8); scene.add(lampL);
   const placeDir = (L, pos, tgt) => { L.position.copy(pos); L.target.position.copy(tgt); L.target.updateMatrixWorld(); };
 
-  // a fire: logs, flame cones, glow sprites (returns an update)
   function makeFire(parent, pos, s = 1) {
     const g = new THREE.Group(); g.position.copy(pos); g.scale.setScalar(s); parent.add(g);
     const logM = std('#4a2e1a', { roughness: 0.9 }), emb = new THREE.MeshStandardMaterial({ color: '#2a1408', emissive: '#ff5a10', emissiveIntensity: 1.2, roughness: 0.9 });
     for (const [x, ry] of [[-0.05, 0.4], [0.06, -0.5], [0, 1.5]]) { const l = mesh(g, new THREE.CylinderGeometry(0.05, 0.055, 0.42, 10), x === 0 ? emb : logM, [x, 0.06 + (x === 0 ? 0.07 : 0), 0]); l.rotation.set(0, ry, Math.PI / 2); l.name = 'logs'; }
-    const FL = []; const fm = (c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const FL = [];
     for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ map: flameTex, color: i % 3 ? '#ffb040' : '#ffe08a', transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); f.position.set((i - 4) * 0.04, 0.06, ((i * 7) % 3 - 1) * 0.04); f.userData.noOcclude = true; f.userData.noDepth = true; g.add(f); FL.push(f); }
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: sTex, color: '#ff8a2a', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); glow.userData.noOcclude = true; glow.userData.noDepth = true; glow.position.set(0, 0.25, 0.05); g.add(glow);
-    return (w, cam, k = 1) => { const cp = cam.position.clone(); g.worldToLocal(cp); FL.forEach((f, i) => { const fl = 0.75 + 0.25 * Math.sin(w * (9 + i) + i * 2) + 0.12 * Math.sin(w * 23 + i * 3); f.scale.set((0.13 + 0.04 * (i % 3)) * (0.9 + 0.1 * Math.sin(w * 17 + i)), (0.26 + 0.1 * (i % 2)) * fl * k, 1); f.rotation.set(0, Math.atan2(cp.x - f.position.x, cp.z - f.position.z), 0); }); glow.lookAt(cam.position); glow.scale.setScalar(0.7 + 0.08 * Math.sin(w * 13)); glow.visible = glow.getWorldPosition(v3()).distanceTo(cam.position) > 1.0; g.visible = k > 0.01; };
+    return (w, cam) => { const cp = cam.position.clone(); g.worldToLocal(cp); FL.forEach((f, i) => { const fl = 0.75 + 0.25 * Math.sin(w * (9 + i) + i * 2) + 0.12 * Math.sin(w * 23 + i * 3); f.scale.set((0.13 + 0.04 * (i % 3)) * (0.9 + 0.1 * Math.sin(w * 17 + i)), (0.26 + 0.1 * (i % 2)) * fl, 1); f.rotation.set(0, Math.atan2(cp.x - f.position.x, cp.z - f.position.z), 0); }); };
   }
 
   // ================================================================ L: the living room
@@ -269,192 +251,140 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const SIDEW = []; for (const s of [-1, 1]) SIDEW.push(mesh(LG, new THREE.BoxGeometry(0.1, HT, 5.2), wallM, [s * (XW + 0.05), HT / 2, 0.6]));
   const ceilM = mesh(LG, new THREE.BoxGeometry(2 * XW + 0.2, 0.1, 5.2), std('#f6f2ea', { roughness: 0.95 }), [0, HT + 0.05, 0.6], { cast: false });
   mesh(LG, new THREE.BoxGeometry(2 * XW, 0.1, 0.02), std('#ffffff'), [0, 0.05, ZB + 0.01]);
-  // the pendant (off until the house "turns on")
   const pend = new THREE.Group(); pend.position.set(1.1, HT, 0.7); LG.add(pend);
   mesh(pend, new THREE.CylinderGeometry(0.004, 0.004, 0.55, 6), std('#333'), [0, -0.27, 0]);
   mesh(pend, new THREE.SphereGeometry(0.17, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), std('#ff9f8f', { roughness: 0.5, side: THREE.DoubleSide }), [0, -0.55, 0]);
   const pendB = mesh(pend, new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshStandardMaterial({ color: '#fff6e0', emissive: '#fff0d0', emissiveIntensity: 0 }), [0, -0.57, 0], { cast: false });
-  // the fireplace: a brick chimney breast, a firebox, a mantel
   const brickM = std(0xffffff, { map: brickTex(31), roughness: 0.95 });
   { const B = new THREE.Group(); B.position.set(FX, 0, 0); LG.add(B); const d = FZ - ZB, zc = (FZ + ZB) / 2;
     for (const s of [-1, 1]) mesh(B, new THREE.BoxGeometry(0.35, HT, d), brickM, [s * 0.575, HT / 2, zc]).name = 'fireplace';
     mesh(B, new THREE.BoxGeometry(0.8, HT - 0.85, d), brickM, [0, (HT + 0.85) / 2, zc]).name = 'fireplace';
     mesh(B, new THREE.BoxGeometry(0.8, 0.85, 0.06), std('#2a1a12', { roughness: 0.95 }), [0, 0.425, ZB + 0.03]);
-    for (const s of [-1, 1]) mesh(B, new THREE.BoxGeometry(0.02, 0.85, d - 0.06), std('#3a2418', { roughness: 0.95 }), [s * 0.39, 0.425, zc + 0.03]);
     mesh(B, new THREE.BoxGeometry(1.7, 0.06, d + 0.22), std('#f6f1e8', { roughness: 0.4 }), [0, 1.16, zc + 0.08]).name = 'mantel';
-    const hearth = mesh(B, new THREE.BoxGeometry(1.5, 0.04, 0.32), std('#5a5550', { roughness: 0.8 }), [0, 0.02, FZ + 0.16]); hearth.name = 'hearth';
-    for (const [x, c] of [[-0.5, '#ffd23f'], [0.45, '#2fb5a0']]) mesh(B, new RoundedBoxGeometry(0.12, 0.22, 0.12, 2, 0.03), std(c, { roughness: 0.5 }), [x, 1.3, zc + 0.05]);
-    { const fr = new THREE.Group(); fr.position.set(-0.05, 1.19, zc); B.add(fr); mesh(fr, new THREE.BoxGeometry(0.34, 0.26, 0.03), std('#ffffff', { roughness: 0.5 }), [0, 0.13, 0]); mesh(fr, new THREE.PlaneGeometry(0.28, 0.2), std(0xffffff, { map: canvasTex(128, 96, (g, w, h) => { g.fillStyle = '#9fd8ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#5f8a34'; g.fillRect(0, h * 0.65, w, h); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(w * 0.75, h * 0.3, 12, 0, 7); g.fill(); }) }), [0, 0.13, 0.016], { cast: false }); }
-  }
+    mesh(B, new THREE.BoxGeometry(1.5, 0.04, 0.32), std('#5a5550', { roughness: 0.8 }), [0, 0.02, FZ + 0.16]).name = 'hearth';
+    for (const [x, c] of [[-0.5, '#ffd23f'], [0.45, '#2fb5a0']]) mesh(B, new RoundedBoxGeometry(0.12, 0.22, 0.12, 2, 0.03), std(c, { roughness: 0.5 }), [x, 1.3, zc + 0.05]); }
   const fireLR = makeFire(LG, v3(FX, 0.0, ZB + 0.2), 0.95);
-  // the table, the wheel, the generator, the LED, the wire
+  // the table
   const tblM = std(0xffffff, { map: woodTex('#c08a5a', { planks: 4, seed: 9 }), roughness: 0.5 });
   mesh(LG, new RoundedBoxGeometry(1.0, 0.04, 0.62, 2, 0.01), tblM, [TBL.x, TOP - 0.02, TBL.z]).name = 'table';
   for (const [x, z] of [[-0.44, -0.25], [0.44, -0.25], [-0.44, 0.25], [0.44, 0.25]]) mesh(LG, new THREE.CylinderGeometry(0.022, 0.018, TOP - 0.04, 10), std('#8a5a3a', { roughness: 0.6 }), [TBL.x + x, (TOP - 0.04) / 2, TBL.z + z]).name = 'table leg';
-  mesh(LG, new RoundedBoxGeometry(0.34, 0.02, 0.24, 2, 0.006), std('#8fd6c0', { roughness: 0.5 }), [WC.x, TOP + 0.01, WC.z - 0.03]).name = 'wheel base';
-  for (const s of [-1, 1]) { const leg = mesh(LG, new THREE.BoxGeometry(0.014, WR + 0.03, 0.014), std('#8fd6c0', { roughness: 0.5 }), [WC.x + s * 0.06, TOP + 0.02 + (WR + 0.03) / 2 - 0.005, WC.z - WW / 2 - 0.045]); leg.rotation.z = -s * 0.36; }
-  const HW0 = makeWheel(WR, WW, 72, { rung: 0.0032 }); HW0.g.position.copy(WC); LG.add(HW0.g);
-  const genG = new THREE.Group(); genG.position.copy(GEN); LG.add(genG);
-  const genCase = new THREE.MeshStandardMaterial({ color: '#4a4f56', roughness: 0.4, metalness: 0.6, transparent: true, opacity: 1 });
-  mesh(genG, new THREE.CylinderGeometry(0.045, 0.045, 0.07, 24).rotateX(Math.PI / 2), genCase, [0, 0, 0]).name = 'generator';
-  mesh(genG, new THREE.BoxGeometry(0.07, WC.y - TOP - 0.03, 0.05), std('#8fd6c0', { roughness: 0.5 }), [0, -(WC.y - TOP) / 2 + 0.005, 0]);
-  const coilM = new THREE.MeshStandardMaterial({ color: '#c87533', metalness: 0.9, roughness: 0.3, emissive: '#ffb040', emissiveIntensity: 0 });
-  const genIn = new THREE.Group(); genG.add(genIn); genIn.visible = false;
-  for (const s of [-1, 1]) { const c = mesh(genIn, new THREE.TorusGeometry(0.016, 0.009, 8, 16), coilM, [s * 0.026, 0, 0]); c.rotation.y = Math.PI / 2; }
-  const rotor = new THREE.Group(); genIn.add(rotor);
-  mesh(rotor, new THREE.BoxGeometry(0.016, 0.03, 0.05), std('#e0483a', { roughness: 0.4 }), [0, 0.015, 0]); mesh(rotor, new THREE.BoxGeometry(0.016, 0.03, 0.05), std('#3a6ae0', { roughness: 0.4 }), [0, -0.015, 0]);
-  const ledG = new THREE.Group(); ledG.position.copy(LED); LG.add(ledG);
-  mesh(ledG, new THREE.CylinderGeometry(0.016, 0.018, 0.012, 16), std('#ffffff', { roughness: 0.4 }), [0, 0.006, 0]);
-  const ledM = new THREE.MeshStandardMaterial({ color: '#d8ffe8', emissive: '#7fffb0', emissiveIntensity: 0, roughness: 0.1, transparent: true, opacity: 0.9 });
-  mesh(ledG, new THREE.CapsuleGeometry(0.0065, 0.008, 4, 10), ledM, [0, 0.024, 0], { cast: false }).name = 'LED';
-  const ledGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: sTex, color: '#7fffb0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); ledGlow.userData.noOcclude = true; ledGlow.userData.noDepth = true; ledGlow.position.set(0, 0.026, 0); ledG.add(ledGlow);
-  LG.add(makeCable([GEN.clone().add(v3(0, -0.01, -0.035)), v3(GEN.x + 0.05, TOP + 0.012, GEN.z - 0.05), v3(TBL.x + 0.2, TOP + 0.012, TBL.z - 0.3), v3(TBL.x + 0.25, TOP - 0.02, TBL.z - 0.33), v3(0.35, 0.012, -0.75), v3(PNL.x - 0.05, 0.012, ZB + 0.06), v3(PNL.x, 0.3, ZB + 0.03), v3(PNL.x, PNL.y - 0.3, ZB + 0.03)], 0.007));
-  { const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([GEN.clone().add(v3(0.03, -0.02, 0)), v3(GEN.x + 0.12, TOP + 0.006, GEN.z + 0.02), v3(LED.x - 0.05, TOP + 0.006, LED.z - 0.04), LED.clone().add(v3(0, 0.004, -0.012))]), 40, 0.0028, 6), std('#e0483a', { roughness: 0.5 })); LG.add(wire); }
-  // the wall power panel
-  const panCan = document.createElement('canvas'); panCan.width = 512; panCan.height = 256; const panTex = new THREE.CanvasTexture(panCan); panTex.colorSpace = THREE.SRGBColorSpace;
-  { const P = new THREE.Group(); P.position.copy(PNL); LG.add(P); mesh(P, new RoundedBoxGeometry(0.42, 0.3, 0.05, 2, 0.015), std('#f2f2ee', { roughness: 0.45 }), [0, 0, 0]).name = 'power panel';
-    mesh(P, new THREE.PlaneGeometry(0.36, 0.18), new THREE.MeshBasicMaterial({ map: panTex, toneMapped: false }), [0, 0.0, 0.026], { cast: false }); }
-  let panKey = ''; const setPanel = (k, led) => { const s = `${k.toFixed(3)}${led}`; if (s === panKey) return; panKey = s; drawPanel(panCan.getContext('2d'), 512, 256, k, led); panTex.needsUpdate = true; };
-  // the appliances: a TV, a floor lamp, a fridge, an oven (they glow on when the house "uses" its 1,200 W)
-  const tvOn = canvasTex(256, 144, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#3a8ad8'); gr.addColorStop(1, '#8fd6c0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(w * 0.3, h * 0.55, 26, 0, 7); g.fill(); g.fillStyle = '#ff9f8f'; g.fillRect(w * 0.55, h * 0.35, 70, 50); });
+  // the drive, the hero floppy, the phone, the cable, the box of disks
+  const drive = makeDrive(); drive.g.position.copy(DRV); LG.add(drive.g);
+  const F0 = makeFloppy('#2a7de1', 'PHOTOS 1', { xray: true }); LG.add(F0.g);
+  const phone = makePhone(canvasTex(8, 8, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 8, 8); }));
+  const phCan = document.createElement('canvas'); phCan.width = 256; phCan.height = 512; const phTex = new THREE.CanvasTexture(phCan); phTex.colorSpace = THREE.SRGBColorSpace; phone.scr.material.map = phTex; phone.scr.material.needsUpdate = true;
+  const PHG = new THREE.Group(); PHG.position.copy(PHN); LG.add(PHG);
+  { const st = mesh(PHG, new THREE.BoxGeometry(0.07, 0.012, 0.06), std('#e8e4dc', { roughness: 0.5 }), [0, 0.006, 0.0]); st.name = 'phone stand';
+    const back = mesh(PHG, new THREE.BoxGeometry(0.05, 0.1, 0.008), std('#e8e4dc', { roughness: 0.5 }), [0, 0.055, -0.03]); back.rotation.x = -PTILT; back.name = 'phone stand'; }
+  phone.g.position.set(0, 0.088, 0.0); phone.g.rotation.x = -PTILT; PHG.add(phone.g); phone.g.children[0].name = 'phone';
+  let phKey = ''; const setPhone = (st) => { const k = JSON.stringify(st); if (k === phKey) return; phKey = k; drawPhone(phCan.getContext('2d'), 256, 512, st); phTex.needsUpdate = true; };
+  LG.add(makeCable([DRV.clone().add(v3(DRW / 2 - 0.01, 0.012, -0.05)), DRV.clone().add(v3(DRW / 2 + 0.04, 0.004, -0.06)), PHN.clone().add(v3(-0.05, 0.004, -0.06)), PHN.clone().add(v3(0, 0.01, -0.035))], 0.0035));
+  const BOX = new THREE.Group(); BOX.position.copy(BOXP); LG.add(BOX);
+  { const bm = std('#e8d6b0', { roughness: 0.8 });
+    mesh(BOX, new THREE.BoxGeometry(0.11, 0.06, 0.004), bm, [0, 0.03, 0.06]).name = 'disk box'; mesh(BOX, new THREE.BoxGeometry(0.11, 0.06, 0.004), bm, [0, 0.03, -0.06]); for (const s of [-1, 1]) mesh(BOX, new THREE.BoxGeometry(0.004, 0.06, 0.12), bm, [s * 0.055, 0.03, 0]); mesh(BOX, new THREE.BoxGeometry(0.11, 0.004, 0.12), bm, [0, 0.002, 0]);
+    mesh(BOX, new THREE.PlaneGeometry(0.09, 0.04), std(0xffffff, { map: labelTex('PHOTOS'), roughness: 0.8 }), [0, 0.03, 0.0625], { cast: false });
+    for (let i = 0; i < 9; i++) { const f = makeFloppy(FCOL[i % FCOL.length], `PHOTOS ${i + 2}`); f.g.rotation.x = Math.PI / 2 - 0.12; f.g.position.set(0, 0.05, -0.045 + i * 0.011); BOX.add(f.g); } }
+  // n1: the cloud (crossed out), the bill (torn), the padlock
+  const cloud = new THREE.Group(); cloud.position.copy(CLD); LG.add(cloud);
+  { const cm = std('#ffffff', { roughness: 0.9 }); for (const [x, y, r] of [[-0.09, 0, 0.07], [0, 0.03, 0.09], [0.09, 0, 0.07], [0.04, -0.03, 0.06], [-0.04, -0.03, 0.06]]) mesh(cloud, new THREE.SphereGeometry(r, 18, 12), cm, [x, y, 0], { cast: false });
+    for (const s of [-1, 1]) { const b = mesh(cloud, new THREE.BoxGeometry(0.3, 0.035, 0.02), new THREE.MeshStandardMaterial({ color: '#ff3b4e', emissive: '#ff3b4e', emissiveIntensity: 0.4 }), [0, 0, 0.1], { cast: false }); b.rotation.z = s * 0.75; b.userData.cross = true; } }
+  cloud.traverse((o) => { if (o.isMesh) o.userData.noOcclude = true; });
+  const billTex = canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a2a4a'; g.font = '900 30px Inter'; g.fillText('MONTHLY FEE', 16, 40); g.fillStyle = '#e8453c'; g.font = '900 52px Inter'; g.fillText('$ $ $', 16, 110); g.fillStyle = '#c0c8d8'; for (let y = 125; y < 150; y += 10) g.fillRect(16, y, 200, 4); });
+  const BILLS = []; for (const s of [0, 1]) { const m = new THREE.MeshStandardMaterial({ map: billTex, roughness: 0.8, side: THREE.DoubleSide }); const geo = new THREE.PlaneGeometry(0.08, 0.1).rotateX(-Math.PI / 2); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5 + s * 0.5); const p = new THREE.Group(); LG.add(p); mesh(p, geo, m, [s ? 0.04 : -0.04, 0, 0], { cast: false }); BILLS.push(p); }
+  const lock = new THREE.Group(); LG.add(lock);
+  { const gold = std('#e0b040', { metalness: 0.85, roughness: 0.3 }); mesh(lock, new RoundedBoxGeometry(0.05, 0.04, 0.02, 2, 0.006), gold, [0, 0, 0]).name = 'padlock'; const sh = mesh(lock, new THREE.TorusGeometry(0.016, 0.004, 8, 16, Math.PI), std('#c9ccd2', { metalness: 0.9, roughness: 0.25 }), [0, 0.02, 0]); void sh; mesh(lock, new THREE.CylinderGeometry(0.004, 0.004, 0.003, 10).rotateX(Math.PI / 2), std('#2a2a2a'), [0, -0.002, 0.011]); }
+  // n3-n4: the photo (two halves), the two floppies BEACH 1/2, BEACH 2/2, the drive's sweat
+  const PHOTO = []; for (const s of [0, 1]) { const geo = new THREE.PlaneGeometry(0.034, 0.09); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 0.5 + s * 0.5); const p = new THREE.Group(); LG.add(p); const m = mesh(p, geo, new THREE.MeshStandardMaterial({ map: beachTex, roughness: 0.6, side: THREE.DoubleSide }), [s ? 0.017 : -0.017, 0, 0], { cast: false }); m.userData.noOcclude = true; m.name = 'photo'; PHOTO.push(p); }
+  const FB = [makeFloppy('#f5c400', 'BEACH 1/2'), makeFloppy('#ff8a3d', 'BEACH 2/2')]; FB.forEach((f) => LG.add(f.g));
+  const F1 = makeFloppy('#e8453c', 'PHOTOS 99'); LG.add(F1.g);   // n10: the one that bonks off the phone
+  const DSWEAT = []; for (let i = 0; i < 3; i++) { const d = mesh(LG, new THREE.SphereGeometry(0.0035, 10, 8), new THREE.MeshStandardMaterial({ color: '#8fd4ff', roughness: 0.05, transparent: true, opacity: 0.85, emissive: '#6fc8ff', emissiveIntensity: 0.3 }), [0, -50, 0], { cast: false }); d.scale.set(1, 1.5, 1); d.userData.noOcclude = true; DSWEAT.push(d); }
+  // n5-n6: the gallery's thumbnails, then the floppies (instanced)
+  const NTH = 260, NF = 760;
+  const thumbs = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.03, 0.04), new THREE.MeshStandardMaterial({ map: thumbTex, roughness: 0.7, side: THREE.DoubleSide }), NTH);
+  thumbs.userData.noOcclude = true; thumbs.frustumCulled = false; LG.add(thumbs);
+  const TH = []; { const r = mulberry(23); for (let i = 0; i < NTH; i++) { const c = new THREE.Color().setHSL(r(), 0.55, 0.55 + r() * 0.2); thumbs.setColorAt(i, c); TH.push([-0.85 + r() * 1.75, 1.18 + r() * 1.05, -0.35 + r() * 0.6, r() * 0.4 - 0.2]); } thumbs.instanceColor.needsUpdate = true; }
+  const flopGeo = new RoundedBoxGeometry(0.09, 0.0033, 0.094, 1, 0.0012), labGeo = new THREE.PlaneGeometry(0.068, 0.045).rotateX(-Math.PI / 2).translate(0, 0.0034, 0.022);
+  const flops = new THREE.InstancedMesh(flopGeo, std('#ffffff', { roughness: 0.45 }), NF); flops.castShadow = true; flops.receiveShadow = true; flops.userData.noOcclude = true; flops.frustumCulled = false; LG.add(flops);
+  const flabs = new THREE.InstancedMesh(labGeo, std('#fbf8ef', { roughness: 0.8 }), NF); flabs.userData.noOcclude = true; flabs.frustumCulled = false; LG.add(flabs);
+  const FP = []; { const r = mulberry(31); const tops = {}; const cell = (x, z) => `${Math.round(x / 0.08)},${Math.round(z / 0.08)}`;
+    for (let i = 0; i < NF; i++) { flops.setColorAt(i, new THREE.Color(FCOL[(r() * FCOL.length) | 0]));
+      let x, z, base, tries = 0;
+      do { tries++; if (i < 220) { x = TBL.x - 0.46 + r() * 0.92; z = TBL.z - 0.28 + r() * 0.56; base = TOP; } else { const a = r() * Math.PI * 2, d = 0.65 + Math.sqrt(r()) * 1.6; x = TBL.x + Math.cos(a) * d; z = TBL.z + Math.sin(a) * d * 0.9 + 0.2; base = 0; } }
+      while (tries < 40 && ((base === 0 && (Math.hypot(x - HA.x, z - HA.z) < 0.55 || Math.hypot(x - COL.x, z - COL.z) < 0.25 || x < -XW + 0.9 || x > XW - 0.2 || z < ZB + 0.15 || z > 2.9 || (x < FX + 0.7 && z < FZ + 0.3))) || (base === TOP && (Math.abs(x - PHN.x) < 0.07 && Math.abs(z - PHN.z) < 0.06))));
+      const k = cell(x, z) + base; const n = tops[k] || 0; tops[k] = n + 1;
+      FP.push([x, base + n * 0.0034, z, r() * 6.28, r(), r() * 0.9 - 0.45]); }
+    flops.instanceColor.needsUpdate = true; }
+  // n7: the column of floppies (in the room; and outside, through the roof)
+  const colGeo = new THREE.BoxGeometry(0.09, 1, 0.094).translate(0, 0.5, 0);
+  const stackL = stackTex.clone(); stackL.needsUpdate = true; const stackX = stackTex.clone(); stackX.needsUpdate = true;
+  const colL = mesh(LG, colGeo, std(0xffffff, { map: stackL, roughness: 0.5 }), [COL.x, 0, COL.z]); colL.name = 'stack of floppies';
+  // n9: coffee mugs
+  const MUGS = []; for (const [x, z, c] of [[-0.3, -0.22, '#ffffff'], [0.02, -0.25, '#ff9f8f'], [0.15, -0.2, '#8fd6c0'], [0.4, -0.2, '#ffd23f'], [-0.44, 0.16, '#ffffff'], [0.42, 0.22, '#9fc4ff']]) { const m = new THREE.Group(); m.position.set(TBL.x + x, TOP, TBL.z + z); LG.add(m); mesh(m, new THREE.CylinderGeometry(0.036, 0.032, 0.09, 18), std(c, { roughness: 0.4 }), [0, 0.045, 0]).name = 'mug'; mesh(m, new THREE.TorusGeometry(0.022, 0.006, 6, 12), std(c, { roughness: 0.4 }), [0.04, 0.05, 0]); mesh(m, new THREE.CylinderGeometry(0.031, 0.031, 0.002, 16), std('#3a2014', { roughness: 0.2 }), [0, 0.082, 0], { cast: false }); MUGS.push(m); }
+  // the rest of the room: a TV, a lamp, a sofa, a rug
   const tvOff = canvasTex(16, 16, (g, w, h) => { g.fillStyle = '#0c0d10'; g.fillRect(0, 0, w, h); });
   const TV = makeFlatTV(tvOff); TV.g.position.set(-XW + 0.3, 0, -0.55); TV.g.rotation.y = Math.PI / 2; LG.add(TV.g);
   const lamp = makeLamp('#ffe6b0'); lamp.position.set(-XW + 0.35, 0, -1.55); LG.add(lamp);
   const lampShade = []; lamp.traverse((o) => { if (o.material && o.material.emissive && o.material.emissiveIntensity > 1) lampShade.push(o.material); });
   const sofa = makeSofa('#ff9f8f'); sofa.position.set(-XW + 0.55, 0, 1.25); sofa.rotation.y = Math.PI / 2; LG.add(sofa);
   const rug = makeRug(1.5, 1.0, '#ffd23f', '#e0785e'); rug.position.set(-1.45, 0.003, 0.35); rug.receiveShadow = true; LG.add(rug);
-  const APP = new THREE.Group(); LG.add(APP);
-  const frM = std('#f5f5f2', { roughness: 0.32 });
-  const fridge = new THREE.Group(); fridge.position.set(XW - 0.38, 0, -1.0); fridge.rotation.y = -Math.PI / 2; APP.add(fridge);
-  mesh(fridge, new RoundedBoxGeometry(0.72, 1.8, 0.68, 3, 0.03), frM, [0, 0.92, 0]).name = 'fridge';
-  mesh(fridge, new THREE.BoxGeometry(0.7, 0.008, 0.01), std('#cfd6da', { metalness: 0.6 }), [0, 1.3, 0.345]);
-  for (const y of [1.0, 1.55]) mesh(fridge, new THREE.BoxGeometry(0.025, 0.3, 0.03), std('#cfd6da', { metalness: 0.7, roughness: 0.25 }), [0.3, y, 0.36]);
-  const fridgeLed = new THREE.MeshStandardMaterial({ color: '#8fd6ff', emissive: '#8fd6ff', emissiveIntensity: 0 }); mesh(fridge, new THREE.BoxGeometry(0.1, 0.03, 0.005), fridgeLed, [-0.15, 1.45, 0.345], { cast: false });
-  const oven = new THREE.Group(); oven.position.set(XW - 0.33, 0, 0.1); oven.rotation.y = -Math.PI / 2; APP.add(oven);
-  mesh(oven, new THREE.BoxGeometry(0.62, 0.9, 0.6), std('#ff9f8f', { roughness: 0.55 }), [0, 0.45, 0]).name = 'oven';
-  mesh(oven, new THREE.BoxGeometry(0.66, 0.04, 0.64), std('#f6f1e8', { roughness: 0.35 }), [0, 0.92, 0]);
-  const ovenGl = new THREE.MeshStandardMaterial({ color: '#1a1414', emissive: '#ff7a2a', emissiveIntensity: 0, roughness: 0.1 }); mesh(oven, new THREE.BoxGeometry(0.44, 0.3, 0.01), ovenGl, [0, 0.42, 0.302], { cast: false });
-  mesh(oven, new THREE.BoxGeometry(0.42, 0.025, 0.03), std('#d8d8d8', { metalness: 0.8 }), [0, 0.66, 0.32]);
-  // outside the window: a lawn and trees (seen through the glass)
-  { const lawn = mesh(LG, new THREE.PlaneGeometry(40, 20).rotateX(-Math.PI / 2), std(0xffffff, { map: lawnTex(), roughness: 0.95 }), [0, -0.05, ZB - 10.2], { cast: false }); void lawn;
+  { mesh(LG, new THREE.PlaneGeometry(40, 20).rotateX(-Math.PI / 2), std(0xffffff, { map: lawnTex(), roughness: 0.95 }), [0, -0.05, ZB - 10.2], { cast: false });
     const q = mulberry(5); for (const [x, z, s] of [[5.2, -7.5, 1.0], [-1.5, -9, 1.1], [8, -11, 0.9]]) { const tr = makeLeafyTree(q, s); tr.position.set(x, 0, z); LG.add(tr); } }
   const moon = mesh(LG, new THREE.SphereGeometry(1.1, 24, 16), new THREE.MeshBasicMaterial({ color: '#fff3d0', transparent: true, toneMapped: false, fog: false }), [14, 6.2, -30], { cast: false }); noOcclude(moon);
-  // the crowd of wheels (n5-n7): instanced units on the floor, stacked
-  const UG = unitGeos();
-  const CELLS = []; { const r = mulberry(19);
-    for (let ix = 0; ix < 16; ix++) for (let iz = 0; iz < 13; iz++) { const x = -2.7 + ix * 0.36, z = -1.75 + iz * 0.36;
-      if (x > TBL.x - 0.68 && x < TBL.x + 0.68 && z > TBL.z - 0.5 && z < TBL.z + 0.5) continue;
-      if (x > HA.x - 0.42 && x < HA.x + 0.42 && z > HA.z - 0.4 && z < HA.z + 0.4) continue;
-      if (x < FX + 0.95 && z < FZ + 0.4) continue;
-      if (x > XW - 0.85 && z < 0.55) continue;
-      if (x < -XW + 0.75 && z < 0.4) continue;
-      if (x < -XW + 1.15 && z > 0.65) continue;
-      const lv = 1 + ((r() * 3.2) | 0);
-      for (let k = 0; k < lv; k++) CELLS.push([x + (r() - 0.5) * 0.03, z + (r() - 0.5) * 0.03, k, r(), Math.hypot(x - WC.x, z - WC.z)]); } }
-  const NU = CELLS.length;
-  const crowdM = { base: std('#8fd6c0', { roughness: 0.5 }), rim: std('#ffffff', { roughness: 0.4, metalness: 0.3 }), ham: std('#d6964c', { roughness: 0.9 }), back: std('#ff9f8f', { roughness: 0.5 }) };
-  const CROWD = {}; for (const k of ['base', 'rim', 'ham', 'back']) { const im = new THREE.InstancedMesh(UG[k], crowdM[k], NU); im.castShadow = true; im.receiveShadow = true; im.userData.noOcclude = true; im.frustumCulled = false; LG.add(im); CROWD[k] = im; }
-  const im4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler();
 
   // ================================================================ X: outside the house
   const XG = mk('X');
   const lawnX = mesh(XG, new THREE.PlaneGeometry(80, 60).rotateX(-Math.PI / 2), std(0xffffff, { map: lawnTex(), roughness: 0.95 }), [0, 0, 5], { cast: false }); lawnX.userData.ground = true; lawnX.name = 'lawn';
-  const drive = mesh(XG, new THREE.PlaneGeometry(3.2, 16).rotateX(-Math.PI / 2), std(0xffffff, { map: concTex(), roughness: 0.85 }), [6.0, 0.004, 9.5], { cast: false }); drive.userData.ground = true; drive.name = 'driveway';
+  mesh(XG, new THREE.PlaneGeometry(3.2, 16).rotateX(-Math.PI / 2), std(0xffffff, { map: concTex(), roughness: 0.85 }), [6.0, 0.004, 9.5], { cast: false });
   mesh(XG, new THREE.PlaneGeometry(80, 5).rotateX(-Math.PI / 2), std('#4a4a4e', { roughness: 0.9 }), [0, 0.006, 19.5], { cast: false });
   const HOUSE = new THREE.Group(); XG.add(HOUSE);
   const clapM = std(0xffffff, { map: clapTex('#8fd6c0', 77), roughness: 0.85 });
-  const WALLS = new THREE.Group(); HOUSE.add(WALLS);
-  mesh(WALLS, new THREE.BoxGeometry(7.0, 3.0, 6.0), clapM, [0, 1.9, 0]).name = 'house';
+  mesh(HOUSE, new THREE.BoxGeometry(7.0, 3.0, 6.0), clapM, [0, 1.9, 0]).name = 'house';
   mesh(HOUSE, new THREE.BoxGeometry(7.1, 0.4, 6.1), std('#8a7a6a', { roughness: 0.95 }), [0, 0.2, 0]).name = 'foundation';
-  for (const [x, w, h, y] of [[-2.2, 1.2, 1.1, 2.0], [2.2, 1.2, 1.1, 2.0]]) { mesh(WALLS, new THREE.PlaneGeometry(w, h), std(0xffffff, { map: packedTex(x > 0 ? 3 : 4), roughness: 0.6 }), [x, y, 3.011], { cast: false }); }
-  mesh(WALLS, new THREE.BoxGeometry(1.0, 2.1, 0.06), std('#e0785e', { roughness: 0.6 }), [0.5, 1.45, 3.02]).name = 'front door';
+  for (const x of [-2.2, 2.2]) { mesh(HOUSE, new THREE.BoxGeometry(1.2, 1.1, 0.06), std('#dff2ff', { roughness: 0.1, metalness: 0.2 }), [x, 2.0, 3.0]); mesh(HOUSE, new THREE.BoxGeometry(1.32, 1.22, 0.04), frameM, [x, 2.0, 2.99]); }
+  mesh(HOUSE, new THREE.BoxGeometry(1.0, 2.1, 0.06), std('#e0785e', { roughness: 0.6 }), [0.5, 1.45, 3.02]).name = 'front door';
   mesh(HOUSE, new THREE.BoxGeometry(1.6, 0.2, 0.7), std('#9a8a7a', { roughness: 0.95 }), [0.5, 0.1, 3.4]).name = 'step';
-  const ROOF = new THREE.Group(); ROOF.position.set(0, 3.4, 0); HOUSE.add(ROOF);
   { const sh = new THREE.Shape(); sh.moveTo(-3.5, 0); sh.lineTo(3.5, 0); sh.lineTo(0, 1.8); sh.closePath();
     const rg = new THREE.ExtrudeGeometry(sh, { depth: 7.6, bevelEnabled: false }); rg.translate(0, 0, -3.8); rg.rotateY(Math.PI / 2);
-    mesh(ROOF, rg, std(0xffffff, { map: shingleTex('#6a4e44', 9), roughness: 0.85 }), [0, 0, 0]).name = 'roof'; }
-  const chim = mesh(HOUSE, new THREE.BoxGeometry(0.7, 3.0, 0.7), std(0xffffff, { map: brickTex(32), roughness: 0.95 }), [CHIM.x - O.X.x, 4.5, CHIM.z - O.X.z]); chim.name = 'chimney';
-  // wheels spilling out of the door (n8)
-  const SPILL = []; for (let i = 0; i < 7; i++) { const u = new THREE.Group(); const w = mesh(u, UG.rim, crowdM.rim, [0, 0.13, 0]); w.rotation.y = 0; mesh(u, UG.back, crowdM.back, [0, 0.13, -0.01]); mesh(u, UG.ham, crowdM.ham, [0, 0.055, 0]); XG.add(u); SPILL.push(u); }
-  const popW = new THREE.Group(); { mesh(popW, UG.rim, crowdM.rim, [0, 0, 0]); mesh(popW, UG.back, crowdM.back, [0, 0, -0.01]); mesh(popW, UG.ham, crowdM.ham, [0, -0.08, 0]); } popW.scale.setScalar(2.6); XG.add(popW);
+    mesh(HOUSE, rg, std(0xffffff, { map: shingleTex('#6a4e44', 9), roughness: 0.85 }), [0, 3.4, 0]).name = 'roof'; }
+  mesh(HOUSE, new THREE.BoxGeometry(0.7, 3.0, 0.7), std(0xffffff, { map: brickTex(32), roughness: 0.95 }), [-1.1, 4.5, 1.0]).name = 'chimney';
+  const colX = new THREE.Group(); colX.position.copy(XCOL).sub(O.X); XG.add(colX);
+  const colXm = mesh(colX, colGeo, std(0xffffff, { map: stackX, roughness: 0.5 }), [0, 0, 0]); colXm.name = 'stack of floppies';
+  const SHARDS = []; for (let i = 0; i < 10; i++) { const s = mesh(XG, new THREE.BoxGeometry(0.12, 0.02, 0.18), std('#6a4e44', { roughness: 0.85 }), [0, -50, 0]); SHARDS.push(s); }   // roof shingles knocked off
   { const q = mulberry(8); for (const [x, z, s] of [[-6.5, -4, 1.2], [8.5, -5, 1.1], [-9, 6, 1.0], [11, 2, 1.2], [-11, -10, 1.0]]) { const tr = makeLeafyTree(q, s); tr.position.set(x, 0, z); XG.add(tr); }
-    for (const [x, z, c] of [[-13, -14, '#ffc98a'], [12, -15, '#c7b3f0'], [-2, -22, '#ffd6e0']]) { const b = makeBungalow(q, { color: c }); b.position.set(x, 0, z); XG.add(b); }
-    mesh(XG, new RoundedBoxGeometry(8, 0.9, 0.7, 3, 0.25), std('#3f7a34', { roughness: 0.9 }), [-6.5, 0.45, 14.5]); }
-  // the truck (our own; no logo): a cab, a chassis, a tipping bed
-  const truck = new THREE.Group(); truck.position.copy(TRK).sub(O.X); XG.add(truck);
-  const paint = std('#ff9f8f', { roughness: 0.35, metalness: 0.3 }), dark = std('#2a2a2e', { roughness: 0.6 });
-  mesh(truck, new THREE.BoxGeometry(2.0, 0.35, 4.6), dark, [0, 0.7, 0.4]);
-  mesh(truck, new RoundedBoxGeometry(2.1, 1.5, 1.6, 3, 0.12), paint, [0, 1.55, 1.9]).name = 'truck';
-  mesh(truck, new THREE.BoxGeometry(1.9, 0.6, 0.05), std('#1d2a38', { roughness: 0.05, metalness: 0.6 }), [0, 1.85, 2.71]);
-  for (const z of [-1.2, 0.1, 1.9]) for (const s of [-1, 1]) { const w = mesh(truck, new THREE.CylinderGeometry(0.42, 0.42, 0.32, 20), std('#1a1a1c', { roughness: 0.8 }), [s * 0.95, 0.42, z]); w.rotation.z = Math.PI / 2; w.name = 'truck wheel'; }
-  const bed = new THREE.Group(); bed.position.set(0, 0.9, -1.85); truck.add(bed);
-  { const bm = std('#ffd23f', { roughness: 0.5, metalness: 0.2 }); mesh(bed, new THREE.BoxGeometry(2.1, 0.08, 2.9), bm, [0, 0.04, 1.45]); for (const s of [-1, 1]) mesh(bed, new THREE.BoxGeometry(0.08, 0.8, 2.9), bm, [s * 1.01, 0.44, 1.45]); mesh(bed, new THREE.BoxGeometry(2.1, 0.8, 0.08), bm, [0, 0.44, 2.86]);
-    const load = mesh(bed, new THREE.BoxGeometry(1.94, 0.55, 2.7), std(0xffffff, { map: seedTex(), roughness: 0.95 }), [0, 0.35, 1.5]); load.name = 'seed load'; bed.userData.load = load; }
-  const mount = mesh(XG, new THREE.ConeGeometry(1, 1, 40, 4), std(0xffffff, { map: seedTex(), roughness: 0.95 }), [MNT.x - O.X.x, 0.5, MNT.z - O.X.z]); mount.name = 'seed mountain';
-  const POURN = 220; const pourG = new THREE.BufferGeometry(); pourG.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POURN * 3), 3));
-  const pour = new THREE.Points(pourG, new THREE.PointsMaterial({ color: '#c9a46a', size: 0.06, transparent: true, opacity: 1 })); pour.frustumCulled = false; noOcclude(pour); XG.add(pour);
-  // the balance scale: food on the left, electricity on the right
-  const scale = new THREE.Group(); scale.position.copy(SCL).sub(O.X); XG.add(scale);
-  const brassM = std('#c9a24a', { roughness: 0.3, metalness: 0.85 });
-  mesh(scale, new THREE.CylinderGeometry(0.7, 0.85, 0.2, 32), std('#5a4a3a', { roughness: 0.7 }), [0, 0.1, 0]).name = 'scale base';
-  mesh(scale, new THREE.CylinderGeometry(0.07, 0.09, 2.3, 16), brassM, [0, 1.35, 0]).name = 'scale post';
-  const beam = new THREE.Group(); beam.position.set(0, 2.5, 0); scale.add(beam);
-  mesh(beam, new THREE.BoxGeometry(2.8, 0.1, 0.1), brassM, [0, 0, 0]).name = 'scale beam'; mesh(beam, new THREE.SphereGeometry(0.12, 16, 12), brassM, [0, 0, 0]);
-  const PANS = []; for (const s of [-1, 1]) { const p = new THREE.Group(); scale.add(p); for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; const c = mesh(p, new THREE.CylinderGeometry(0.008, 0.008, 1.0, 6), brassM, [Math.cos(a) * 0.32, -0.5, Math.sin(a) * 0.32]); c.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3); }
-    mesh(p, new THREE.CylinderGeometry(0.62, 0.5, 0.08, 32), brassM, [0, -1.0, 0]).name = 'scale pan'; PANS.push(p); }
-  { const L0 = PANS[0], R0 = PANS[1]; const sackM = std('#d8c49a', { roughness: 0.95 });
-    for (const [x, y, z, r] of [[-0.18, -0.78, 0.05, 0.1], [0.2, -0.78, -0.05, -0.15], [0.0, -0.5, 0.0, 0.05]]) { const s = mesh(L0, new RoundedBoxGeometry(0.42, 0.3, 0.3, 3, 0.1), sackM, [x, y, z]); s.rotation.y = r; s.name = 'seed sack'; }
-    mesh(L0, new THREE.PlaneGeometry(0.9, 0.45), std(0xffffff, { map: signTex2(['FOOD'], '#e0785e', '#ffffff'), roughness: 0.6 }), [0, -0.05, 0.05], { cast: false });
-    const bulb = mesh(R0, new THREE.SphereGeometry(0.17, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#ffe07a', emissiveIntensity: 1.2, roughness: 0.1, transparent: true, opacity: 0.9 }), [0, -0.72, 0]); bulb.name = 'bulb';
-    mesh(R0, new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16), std('#b0b0b0', { metalness: 0.8 }), [0, -0.92, 0]);
-    mesh(R0, new THREE.PlaneGeometry(0.9, 0.45), std(0xffffff, { map: signTex2(['POWER'], '#3a6ae0', '#ffffff'), roughness: 0.6 }), [0, -0.05, 0.05], { cast: false }); }
+    for (const [x, z, c] of [[-13, -14, '#ffc98a'], [12, -15, '#c7b3f0'], [-2, -22, '#ffd6e0']]) { const b = makeBungalow(q, { color: c }); b.position.set(x, 0, z); XG.add(b); } }
 
-  // ================================================================ K: a kitchen in the 1700s (sepia)
-  const KG = mk('K');
-  const KFL = mesh(KG, new THREE.PlaneGeometry(9, 7).rotateX(-Math.PI / 2), std(0xffffff, { map: stoneTex(14), roughness: 0.9 }), [0, 0, 0.8], { cast: false }); KFL.userData.ground = true; KFL.name = 'kitchen floor';
-  const stoneM = std(0xffffff, { map: stoneTex(15), roughness: 0.95 });
-  mesh(KG, new THREE.BoxGeometry(9, 3.4, 0.2), stoneM, [0, 1.7, KZB - 0.1]);
-  mesh(KG, new THREE.BoxGeometry(0.2, 3.4, 7), stoneM, [-4.5, 1.7, 0.8]); mesh(KG, new THREE.BoxGeometry(0.2, 3.4, 7), stoneM, [4.5, 1.7, 0.8]);
-  for (const x of [-3, -1, 1, 3]) mesh(KG, new THREE.BoxGeometry(0.22, 0.25, 7), std('#3a2a1c', { roughness: 0.85 }), [x, 3.2, 0.8]);
-  mesh(KG, new THREE.BoxGeometry(9, 0.1, 7), std('#4a3828', { roughness: 0.9 }), [0, 3.4, 0.8], { cast: false });
-  { // the hearth: a stone breast, a big opening, an oak lintel, a mantel
-    const zc = (KZB - 1.6) / 2, d = -1.6 - KZB;
-    for (const s of [-1, 1]) mesh(KG, new THREE.BoxGeometry(0.45, 3.4, d), stoneM, [s * 1.175, 1.7, zc]).name = 'hearth';
-    mesh(KG, new THREE.BoxGeometry(1.9, 1.65, d), stoneM, [0, 2.575, zc]).name = 'hearth';
-    mesh(KG, new THREE.BoxGeometry(2.1, 0.22, 0.25), std('#4a3220', { roughness: 0.85 }), [0, 1.65, -1.55]).name = 'lintel';
-    mesh(KG, new THREE.BoxGeometry(2.9, 0.07, 0.3), std('#5a3c24', { roughness: 0.85 }), [0, 1.8, -1.5]).name = 'mantel';
-    mesh(KG, new THREE.BoxGeometry(1.9, 1.5, 0.05), std('#1a120c', { roughness: 0.95 }), [0, 0.75, KZB + 0.12]);
-    for (const [x, c] of [[-1.15, '#b06a3a'], [-0.7, '#8a8a8a'], [-0.35, '#b06a3a']]) { const p = mesh(KG, new THREE.CylinderGeometry(0.11, 0.09, 0.14, 16), std(c, { roughness: 0.4, metalness: 0.7 }), [x, 1.92, -1.5]); p.name = 'pot'; } }
-  const fireK = makeFire(KG, v3(0, 0, -2.05), 1.5);
-  // the spit, the firedogs, the roast, the pulley
-  const ironM = std('#2a2826', { roughness: 0.55, metalness: 0.6 });
-  for (const x of [-0.75, 0.75]) { mesh(KG, new THREE.BoxGeometry(0.04, 0.75, 0.04), ironM, [x, 0.375, SPIT.z - O.K.z]).name = 'firedog'; mesh(KG, new THREE.BoxGeometry(0.04, 0.04, 0.4), ironM, [x, 0.02, SPIT.z - O.K.z]); mesh(KG, new THREE.TorusGeometry(0.03, 0.01, 6, 12), ironM, [x, 0.77, SPIT.z - O.K.z]); }
-  const spitG = new THREE.Group(); spitG.position.copy(SPIT).sub(O.K); KG.add(spitG);
-  mesh(spitG, new THREE.CylinderGeometry(0.012, 0.012, 2.55, 8).rotateZ(Math.PI / 2), ironM, [0.17, 0, 0]).name = 'spit';
-  const roast = mesh(spitG, sph(1, 0.28, 0.17, 0.17), std('#8a4a22', { roughness: 0.55 }), [0, 0, 0]); roast.name = 'roast';
-  mesh(spitG, sph(1, 0.06, 0.05, 0.05), std('#f2e6d0', { roughness: 0.6 }), [0.29, 0, 0]);
-  const pulley = mesh(spitG, new THREE.CylinderGeometry(0.09, 0.09, 0.04, 20).rotateZ(Math.PI / 2), std('#6a4a2c', { roughness: 0.8 }), [PUL.x - SPIT.x, 0, 0]); pulley.name = 'pulley';
-  // the dog wheel on the wall, the belt
-  const DWH = makeWheel(DR, DW, 40, { slat: 0.079, wood: true }); DWH.g.position.copy(DWC).sub(O.K); KG.add(DWH.g);
-  const beltM = std('#3a2414', { roughness: 0.8 });
-  const BELT = new THREE.Group(); KG.add(BELT);
-  for (const s of [-1, 1]) { const a = DWC.clone().sub(O.K).add(v3(-DR - 0.02, s * 0.06, DW / 2 + 0.01)), b = PUL.clone().sub(O.K).add(v3(0, s * 0.09, 0)); const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 8, 0.009, 6), beltM); m.castShadow = true; m.name = 'belt'; BELT.add(m); }
-  // the clockwork roasting jack: a brass box of gears, a weight on a cord, a chain to the spit
-  const jack = new THREE.Group(); jack.position.copy(JACK).sub(O.K); KG.add(jack);
-  mesh(jack, new THREE.BoxGeometry(0.26, 0.2, 0.16), std('#2a2018', { roughness: 0.6, metalness: 0.4 }), [0, 0.1, 0]).name = 'roasting jack';
-  const GEARS = []; for (const [x, y, r] of [[-0.06, 0.1, 0.055], [0.06, 0.12, 0.04], [0.04, 0.05, 0.03]]) { const gr = new THREE.Group(); gr.position.set(x, y, 0.085); jack.add(gr); mesh(gr, new THREE.CylinderGeometry(r, r, 0.012, 16).rotateX(Math.PI / 2), std('#e0b860', { roughness: 0.25, metalness: 0.9 }), [0, 0, 0]); for (let i = 0; i < 10; i++) { const tth = mesh(gr, new THREE.BoxGeometry(0.012, 0.012, 0.012), std('#e0b860', { metalness: 0.9, roughness: 0.25 }), [Math.cos(i * 0.628) * r, Math.sin(i * 0.628) * r, 0]); tth.rotation.z = i * 0.628; } GEARS.push(gr); }
-  const fly = new THREE.Group(); fly.position.set(0, 0.24, 0); jack.add(fly); mesh(fly, new THREE.CylinderGeometry(0.005, 0.005, 0.08, 6), brassM, [0, 0, 0]); for (const s of [-1, 1]) mesh(fly, new THREE.BoxGeometry(0.1, 0.04, 0.004), brassM, [s * 0.05, 0.03, 0]);
-  const weight = new THREE.Group(); jack.add(weight); const cord = mesh(weight, new THREE.CylinderGeometry(0.003, 0.003, 1, 4), std('#3a2a1a'), [-0.14, -0.5, 0]); const wgt = mesh(weight, new THREE.CylinderGeometry(0.045, 0.045, 0.14, 12), ironM, [-0.14, -1.0, 0]); wgt.name = 'jack weight';
-  const chain = new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(JACK.clone().sub(O.K).add(v3(0.1, 0.02, 0)), PUL.clone().sub(O.K).add(v3(0, 0.09, 0))), 8, 0.006, 6), std('#5a5550', { metalness: 0.8, roughness: 0.35 })); KG.add(chain);
-  // a table with bread and a jug, hanging pans, a window glow
-  { const tb = new THREE.Group(); tb.position.set(-2.6, 0, -0.6); KG.add(tb); mesh(tb, new THREE.BoxGeometry(1.4, 0.07, 0.75), std(0xffffff, { map: woodTex('#7a5534', { planks: 4, seed: 3 }), roughness: 0.8 }), [0, 0.8, 0]).name = 'kitchen table'; for (const [x, z] of [[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]]) mesh(tb, new THREE.BoxGeometry(0.07, 0.77, 0.07), std('#5a3c24'), [x, 0.385, z]);
-    mesh(tb, sph(1, 0.16, 0.08, 0.1), std('#c08a4a', { roughness: 0.7 }), [-0.2, 0.9, 0]); mesh(tb, new THREE.CylinderGeometry(0.07, 0.09, 0.24, 16), std('#d8c8a8', { roughness: 0.5 }), [0.3, 0.955, 0.05]);
-    mesh(KG, new THREE.PlaneGeometry(1.0, 1.4), new THREE.MeshBasicMaterial({ color: '#fff2d0' }), [-4.38, 1.9, -0.2]).rotation.y = Math.PI / 2; }
-  const KDUST = []; for (let i = 0; i < 30; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: sTex, color: '#fff2d0', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); m.userData.noDepth = true; m.userData.noOcclude = true; KG.add(m); KDUST.push(m); }
-
-  // ================================================================ the animals
-  const ham = makeHamster(0.85); LG.add(ham.root);
-  const dog = makeDog(); KG.add(dog.root);
+  // ================================================================ R: a 1970s computer room (generic; no people, no weapons, no flags)
+  const RG = mk('R');
+  const RFL = mesh(RG, new THREE.PlaneGeometry(8, 7).rotateX(-Math.PI / 2), std(0xffffff, { map: tileTex(), roughness: 0.6 }), [0, 0, 0.8], { cast: false }); RFL.userData.ground = true; RFL.name = 'computer-room floor';
+  const rWallM = std(0xffffff, { map: panelTex(), roughness: 0.85 });
+  mesh(RG, new THREE.BoxGeometry(8, 3.0, 0.2), rWallM, [0, 1.5, RZB - 0.1]);
+  for (const s of [-1, 1]) mesh(RG, new THREE.BoxGeometry(0.2, 3.0, 7), rWallM, [s * 4.0, 1.5, 0.8]);
+  mesh(RG, new THREE.BoxGeometry(8, 0.1, 7), std('#efe8d8', { roughness: 0.9 }), [0, 3.05, 0.8], { cast: false });
+  const tubeM = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6e0', emissiveIntensity: 1.6 });
+  for (const x of [-2, 0, 2]) for (const z of [-1.2, 0.8]) mesh(RG, new THREE.BoxGeometry(1.2, 0.03, 0.22), tubeM, [x, 2.98, z], { cast: false });
+  const LIGHTMATS = [];
+  const CAB = []; for (let i = 0; i < 7; i++) { const x = -3.0 + i * 1.0, c = new THREE.Group(); c.position.set(x, 0, -2.05); RG.add(c); CAB.push(c);
+    mesh(c, new THREE.BoxGeometry(0.8, 1.95, 0.6), std('#c8bea8', { roughness: 0.6 }), [0, 0.975, 0]).name = 'computer cabinet';
+    const lt = lightsTex.clone(); lt.needsUpdate = true; lt.wrapS = lt.wrapT = THREE.RepeatWrapping; lt.repeat.set(0.5, 0.5); lt.offset.set((i * 0.37) % 1, (i * 0.21) % 1);
+    const lm = new THREE.MeshStandardMaterial({ map: lt, emissive: '#ffffff', emissiveMap: lt, emissiveIntensity: 0.9, roughness: 0.4 }); LIGHTMATS.push(lt);
+    mesh(c, new THREE.PlaneGeometry(0.6, 0.5), lm, [0, 1.35, 0.301], { cast: false });
+    if (i % 2 === 0) for (const s of [-1, 1]) { const reel = new THREE.Group(); reel.position.set(s * 0.17, 0.72, 0.305); c.add(reel); mesh(reel, new THREE.CylinderGeometry(0.13, 0.13, 0.01, 28).rotateX(Math.PI / 2), std('#3a3a40', { roughness: 0.5 }), [0, 0, 0]); mesh(reel, new THREE.CylinderGeometry(0.06, 0.06, 0.012, 20).rotateX(Math.PI / 2), std('#8a6a4a', { roughness: 0.6 }), [0, 0, 0.002]); for (let k = 0; k < 3; k++) mesh(reel, new THREE.BoxGeometry(0.02, 0.1, 0.014), std('#c8c8c8', { metalness: 0.7 }), [0, 0, 0.004]).rotation.z = k * 1.05; c.userData.reels = (c.userData.reels || []).concat(reel); }
+    else mesh(c, new THREE.BoxGeometry(0.6, 0.3, 0.02), std('#8a8070', { roughness: 0.6 }), [0, 0.6, 0.305]); }
+  const desk = new THREE.Group(); desk.position.copy(DESK).sub(O.R); RG.add(desk);
+  { const dm = std('#7a6a52', { roughness: 0.6 }); mesh(desk, new THREE.BoxGeometry(1.6, 0.05, 0.8), dm, [0, DTOP - 0.025, 0]).name = 'console desk'; for (const s of [-1, 1]) mesh(desk, new THREE.BoxGeometry(0.05, DTOP - 0.05, 0.75), std('#5a4c3a', { roughness: 0.6 }), [s * 0.77, (DTOP - 0.05) / 2, 0]); }
+  const big = new THREE.Group(); big.position.copy(BIGD).sub(O.R); RG.add(big);
+  { mesh(big, new RoundedBoxGeometry(0.5, 0.22, 0.45, 2, 0.02), std('#e6dcc4', { roughness: 0.55 }), [0, 0.11, 0]).name = '8-inch drive';
+    mesh(big, new THREE.BoxGeometry(0.24, 0.012, 0.006), std('#0a0a0c'), [0, BIGSY - DTOP, 0.225], { cast: false });
+    mesh(big, new THREE.BoxGeometry(0.06, 0.03, 0.006), std('#8a3a2a'), [0.17, 0.06, 0.226], { cast: false }); }
+  const bigLed = new THREE.MeshStandardMaterial({ color: '#3a1a1a', emissive: '#ff4a2a', emissiveIntensity: 0 }); mesh(big, new THREE.BoxGeometry(0.012, 0.012, 0.004), bigLed, [-0.18, 0.06, 0.227], { cast: false });
+  // the 8-inch floppy (a black jacket, a white label, the centre hole)
+  const F8 = new THREE.Group(); RG.add(F8);
+  { mesh(F8, new THREE.BoxGeometry(0.2, 0.002, 0.2), std('#141416', { roughness: 0.6 }), [0, 0.001, 0]).name = '8-inch floppy';
+    mesh(F8, new THREE.PlaneGeometry(0.11, 0.05).rotateX(-Math.PI / 2), std(0xffffff, { map: canvasTex(220, 100, (g, w, h) => { g.fillStyle = '#f6f0dc'; g.fillRect(0, 0, w, h); g.fillStyle = '#3a3a3a'; g.font = '700 22px Inter'; g.fillText('SYSTEM DISK', 12, 38); g.fillRect(12, 60, 160, 3); g.fillRect(12, 76, 120, 3); }) }), [0, 0.0021, 0.06], { cast: false });
+    mesh(F8, new THREE.RingGeometry(0.018, 0.03, 24).rotateX(-Math.PI / 2), std('#6a5a4a', { roughness: 0.4 }), [0, 0.0022, -0.01], { cast: false }); }
+  const F35 = makeFloppy('#2a7de1', 'PHOTOS 1'); F35.g.position.copy(Rp(-0.32, DTOP, -0.25)).sub(O.R); F35.g.rotation.y = 0.2; RG.add(F35.g);
+  const chair = makeChair('#6a5a4a'); chair.position.set(0.1, 0, 0.35); chair.rotation.y = Math.PI; RG.add(chair);
+  const plaque = mesh(RG, new THREE.PlaneGeometry(0.56, 0.28), std(0xffffff, { map: signTex2(['IT STILL WORKS'], '#5a4030', '#f6e6c8', 768, 384, '#e0c890'), roughness: 0.5 }), [PLQ.x - O.R.x, PLQ.y, PLQ.z], { cast: false }); plaque.name = 'plaque';
 
   // ================================================================ the host
   const host = makeHuman(PRESETS.host, 7); scene.add(host.root);
@@ -469,10 +399,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const headW = () => host.head.getWorldPosition(v3());
   const VO = EVENTS.vo;
   const talkAt = (t) => { for (const k in VO) { const L = LINES[k]; if (!L || !L.env) continue; const s = VO[k]; if (t >= s && t < s + L.duration) return clamp(L.env[Math.min(L.env.length - 1, Math.floor((t - s) * 60))] * 1.1, 0, 1); } return 0; };
-  // expressions: one readable face per line, the one big reaction on "a hundred and fifty kilos"
-  const EXL = [[0, 'smug'], [1.2, 'proud'], [3.4, 'smug'], [4.82, 'proudChin'], [5.3, 'proud'], [8.6, 'excited'], [10.74, 'deadpan'], [14.62, 'worried'], [17.86, 'sly'], [19.45, 'excited'],
-    [20.72, 'nervous'], [23.95, 'worried'], [28.86, 'worried'], [31.2, 'nervous'], [32.36, 'ohno'], [33.1, 'nervous'], [34.5, 'deadpan'], [36.62, 'shock'], [37.2, 'excited'], [37.7, 'sly'],
-    [39.72, 'proud'], [47.92, 'proudChin'], [49.54, 'sly']];
+  // expressions: one readable face per line, the one big reaction on "six-storey building"
+  const EXL = [[0, 'smug'], [1.2, 'proud'], [2.5, 'smug'], [4.2, 'proudChin'], [4.71, 'proud'], [7.0, 'smug'], [7.74, 'proud'], [11.27, 'deadpan'],
+    [16.45, 'proud'], [18.9, 'nervous'], [20.99, 'worried'], [23.55, 'ohno'], [24.45, 'deadpan'], [27.78, 'worried'], [30.39, 'deadpan'],
+    [32.27, 'shock'], [32.6, 'excited'], [33.2, 'sly'], [42.18, 'proudChin'], [43.41, 'sly']];
   const LOOPEX = [[-9, 'smug']];
   const REST = [0.06, 0.12, 0.3, 0];
   const FKP = {
@@ -493,39 +423,26 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // where you are, per moment (pos = feet, before SOLE); returns null when you are not in the shot's place
   function hostState(t, ht, cam, set) {
-    const talk = talkAt(t);
-    if (set === 'L' && (ht < J.IN || t >= J.L2)) {   // ---- frame 1 / the loop / "Still genius."
-      const pos = HA.clone().add(v3(0, SOLE, 0)), end = t >= J.L2 && ht >= 0;
-      let arms = fkAt([[0, 'hips'], [2.95, 'present'], [4.7, 'hips']], ht), look = cam.position.clone(), turn = 0, nod = 0.02;
-      if (ht >= 3.0 && ht < 4.5) { look = WC.clone(); turn = 0.35 * smooth(ramp(ht, 3.0, 3.25)); }
-      if (end) { arms = fkAt([[0, 'hips']], t); if (t >= 49.54) { look = WC.clone(); turn = 0.45 * smooth(ramp(t, 49.54, 49.8)); } nod = t >= 48.3 && t < 48.9 ? -0.16 : 0.02; }
-      pose(t, { pos, yaw: 0, expr: exprAt(ht < 0 ? LOOPEX : EXL, ht), look, talk, nod, turn, arms });
-      return { pos, yaw: 0 };
-    }
-    if (set === 'L' && t < J.W && !(t >= J.FD && t < J.TR)) {   // ---- n1-n9 in the living room: behind the table, watching the hamster
-      const pos = HA.clone().add(v3(0, SOLE, 0)), yaw = 0;
-      let arms = fkAt([[0, 'hips'], [J.CR, 'rest'], [18.5, 'pointUp'], [19.45, 'spread'], [20.6, 'rest']], t), look = WC.clone(), nod = 0.1, turn = 0.3;
-      if (t >= J.CR && t < J.P2) { look = cam.position.clone(); turn = 0; nod = 0.02; }
-      if (t >= J.P2) arms = crossed(pos, yaw);
-      if (t >= J.FD) look = EAT.clone();
-      pose(t, { pos, yaw, expr: exprAt(EXL, t), look, talk: t >= J.CR && t < J.P2 ? talk : 0, nod, turn, arms });
+    if (set !== 'L') return null;
+    const talk = talkAt(t), pos = HA.clone().add(v3(0, SOLE, 0)), yaw = 0;
+    const DRVL = DRV.clone().add(v3(0, 0.02, 0.05));
+    if (ht < J.IN || t >= J.L2) {   // ---- frame 1 / the loop / "Still genius."
+      const end = t >= J.L2 && ht >= 0;
+      let arms = fkAt([[0, 'hips'], [2.2, 'present'], [3.7, 'hips']], ht), look = cam.position.clone(), turn = 0, nod = 0.02;
+      if (ht >= 2.3 && ht < 3.5) { look = DRVL; turn = 0.3 * smooth(ramp(ht, 2.3, 2.55)); }
+      if (end) { arms = fkAt([[0, 'hips']], t); if (t >= 43.41) { look = DRVL; turn = 0.4 * smooth(ramp(t, 43.41, 43.65)); } nod = t >= 42.4 && t < 43.0 ? -0.16 : 0.02; }
+      pose(t, { pos, yaw, expr: exprAt(ht < 0 ? LOOPEX : EXL, ht), look, talk, nod, turn, arms });
       return { pos, yaw };
     }
-    if (set === 'X' && t >= J.TR && t < J.SC) {   // ---- n10: on the lawn by the seed mountain
-      const pos = HX.clone().add(v3(0, SOLE, 0)), yaw = HXY;
-      let arms = fkAt([[0, 'rest']], t), look = MNT.clone().add(v3(0, 0.5, 0)), turn = 0.5, lean = 0;
-      if (t >= J.RX && t < J.RO + 0.1) { const up = smooth(ramp(t, J.RX, J.RX + 0.18)) * (1 - smooth(ramp(t, J.RO - 0.1, J.RO + 0.1))); arms = cheeks(pos, yaw, up); look = cam.position.clone(); turn = 0; lean = -0.08 * up; }
-      pose(t, { pos, yaw, expr: exprAt(EXL, t), look, talk: t >= J.RX && t < J.RO ? talk : 0, nod: 0.02, turn, lean, arms });
-      return { pos, yaw };
-    }
-    if (set === 'L' && t >= J.W && t < J.K) {   // ---- n12: at the fireplace
-      const pos = HW.clone().add(v3(0, SOLE, 0)), yaw = 0.15;
-      const arms = fkAt([[0, 'rest'], [37.2, 'pointUp'], [37.9, 'rest']], t);
-      const look = t < 37.7 ? cam.position.clone() : v3(FX, 0.45, ZB + 0.2);
-      pose(t, { pos, yaw, expr: exprAt(EXL, t), look, talk, nod: t < 37.2 ? 0.12 : 0.02, turn: t < 37.7 ? 0 : -0.75 * smooth(ramp(t, 37.7, 38.0)), tilt: t >= 37.2 && t < 37.8 ? -0.08 : 0, arms });
-      return { pos, yaw };
-    }
-    return null;
+    let arms = fkAt([[0, 'hips'], [J.GA, 'rest'], [17.2, 'spread'], [18.9, 'rest']], t), look = DRVL, nod = 0.1, turn = 0.3, lean = 0, talk2 = 0;
+    if (t >= J.GA && t < J.CR) { look = v3(0.05, 1.6, -0.0); turn = 0.15; }
+    if (t >= J.CR && t < J.P2) { look = v3(COL.x, 2.6, COL.z); turn = 0.4; arms = fkAt([[0, 'rest']], t); }
+    if (t >= J.RX && t < J.P2) { const up = smooth(ramp(t, J.RX, J.RX + 0.18)); arms = cheeks(pos, yaw, up); look = cam.position.clone(); turn = 0; lean = -0.06 * up; talk2 = talk; }
+    if (t >= J.TL && t < J.SL) { const ph = Math.floor((t - J.TL) / 0.26) % 2; arms = FKP[ph ? 'present' : 'rest']; look = DRVL; nod = 0.25; turn = 0.3; }
+    if (t >= J.SL && t < J.WT) { look = PSC.clone(); turn = 0.25; }
+    if (t >= J.WT) { arms = fkAt([[0, 'rest'], [32.6, 'pointUp'], [33.3, 'rest']], t); look = t < 33.15 ? cam.position.clone() : PSC.clone(); turn = t < 33.15 ? 0 : 0.3 * smooth(ramp(t, 33.15, 33.4)); nod = t < 33.15 ? 0.05 : 0.3; talk2 = talk; }
+    pose(t, { pos, yaw, expr: exprAt(EXL, t), look, talk: talk2, nod, turn, lean, arms });
+    return { pos, yaw };
   }
 
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)]
@@ -533,87 +450,84 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const K0 = [0.0, s3(0.0, 1.22, 1.6), s3(0.12, 1.3, -0.6), 50, 0];
   const K1 = [1.9, s3(-0.02, 1.23, 1.42), s3(0.1, 1.31, -0.6), 49, 0];
   const faceL = (d, yaw = 0, dy = 0) => HEADA.clone().addScaledVector(feetDir(yaw), d).add(v3(0, dy, 0));
-  const HEADW = v3(HW.x, 1.6, HW.z), HEADX = HX.clone().add(v3(0, 1.6, 0));
+  const DRVF = DRV.clone().add(v3(0, 0.015, 0.02));
   const KEYS = [
-    // ---- frame 1; "Genius."
+    // ---- frame 1: the floppy goes in; "Genius."
     K0, K1,
-    [3.0, s3(-0.04, 1.24, 1.05), s3(-0.05, 1.28, -0.4), 46, 0],
-    [3.6, s3(-0.06, 1.25, 0.72), WC.clone().add(v3(0.04, 0.02, 0)), 40, 0],
-    [4.82, faceL(1.45, 0, -0.03), HEADA, 34, 0],
-    [5.28, faceL(1.38, 0, -0.03), HEADA, 33, 1],
-    // ---- the wheel up close; the LED; the dark room
-    [5.32, s3(0.02, 1.22, 0.5), WC.clone().add(v3(0, -0.11, 0)), 42, 0],
-    [6.5, s3(-0.04, 1.2, 0.44), WC.clone().add(v3(0, -0.12, 0)), 40, -1],
-    [7.9, s3(0.08, 1.18, 0.46), WC.clone().add(v3(0.05, -0.12, 0)), 40, 0],
-    [8.8, s3(0.36, 1.12, 0.5), LED.clone().add(v3(0, 0.03, 0)), 34, 0],
-    [9.85, s3(0.38, 1.12, 0.47), LED.clone().add(v3(0, 0.03, 0)), 32, 0],
-    [10.7, s3(0.55, 1.65, 2.6), s3(0.1, 1.15, -0.6), 52, 0],
-    // ---- the generator, x-ray
-    [10.76, s3(0.42, 1.44, -0.62), GEN, 40, 0],
-    [12.3, s3(0.36, 1.4, -0.55), GEN, 38, 0],
-    [13.4, s3(0.27, 1.35, -0.46), GEN, 34, 0],
-    [14.6, s3(0.24, 1.33, -0.43), GEN, 32, 0],
-    // ---- the wall panel; the appliances
-    [14.64, s3(1.25, 1.42, -0.75), PNL, 40, 0],
-    [15.2, s3(1.2, 1.45, -0.6), PNL, 42, 0],
-    [15.9, s3(0.6, 1.6, 0.9), s3(-1.9, 1.0, -0.9), 54, 0],
-    [16.6, s3(0.3, 1.65, 1.2), s3(2.2, 1.0, -0.4), 54, 0],
-    [17.84, s3(0.5, 1.6, 1.0), s3(2.6, 1.05, -0.5), 46, 0],
-    // ---- your face; the crane up: wheels everywhere
-    [17.88, faceL(1.05, 0.05, 0.02), HEADA, 36, 0],
-    [19.3, faceL(1.15, 0.05, 0.03), HEADA, 36, 0],
-    [20.0, s3(0.2, 3.2, 3.0), s3(0.0, 0.6, -0.4), 52, 0],
-    [20.7, s3(0.1, 4.6, 3.6), s3(0.0, 0.3, -0.5), 56, 2],
-    // ---- the hamster slows, yawns; pull back: time-lapse to day
-    [20.74, s3(0.05, 1.23, 0.5), WC.clone().add(v3(0.03, -0.07, 0)), 34, 0],
-    [22.3, s3(0.06, 1.18, 0.4), WC.clone().add(v3(0.05, -0.09, 0)), 30, 0],
-    [23.9, s3(0.06, 1.18, 0.38), WC.clone().add(v3(0.05, -0.09, 0)), 30, 0],
-    [24.8, s3(0.1, 1.6, 1.9), s3(1.1, 1.2, -1.6), 50, 0],
-    [26.5, s3(0.0, 1.85, 2.5), s3(0.9, 0.9, -1.4), 54, 0],
-    // ---- outside: the house, stuffed; the chimney
-    [26.54, Xp(1.2, 2.0, 19.0), Xp(0.0, 2.9, 0), 46, 0],
-    [27.6, Xp(0.9, 2.2, 17.5), Xp(0.0, 3.1, 0), 46, 0],
-    [28.3, Xp(0.5, 2.5, 16.5), Xp(-0.6, 4.2, -0.5), 48, 0],
-    [28.84, Xp(0.3, 2.9, 16.0), Xp(-1.0, 6.4, 0.5), 50, 0],
-    // ---- the hamster stuffs its cheeks
-    [28.88, s3(0.12, TOP + 0.12, 0.42), EAT.clone().add(v3(-0.06, 0.045, 0)), 36, 0],
-    [30.1, s3(0.08, TOP + 0.1, 0.36), EAT.clone().add(v3(-0.1, 0.045, 0)), 36, 0],
-    [31.18, s3(0.08, TOP + 0.095, 0.32), EAT.clone().add(v3(-0.09, 0.045, 0)), 34, 0],
-    // ---- the driveway: the truck, the seeds; your face; the mountain
-    [31.22, Xp(1.0, 3.4, 9.6), Xp(5.6, 0.7, 5.6), 50, 0],
-    [32.34, Xp(1.3, 3.2, 9.3), Xp(5.6, 0.7, 5.5), 48, 0],
-    [32.38, HEADX.clone().addScaledVector(feetDir(HXY), 0.9).add(v3(0, 0.02, 0)), HEADX, 32, 0],
-    [33.03, HEADX.clone().addScaledVector(feetDir(HXY), 1.0).add(v3(0, 0.03, 0)), HEADX, 33, 0],
-    [33.07, Xp(0.5, 3.6, 10.6), Xp(5.6, 0.8, 5.4), 54, 0],
-    [34.48, Xp(0.8, 4.0, 10.2), Xp(5.7, 1.0, 5.3), 52, 0],
-    // ---- the balance scale
-    [34.52, SCL.clone().add(v3(0.5, 1.9, 8.4)), SCL.clone().add(v3(0, 1.6, 0)), 44, 0],
-    [35.4, SCL.clone().add(v3(0.3, 1.85, 8.0)), SCL.clone().add(v3(0, 1.55, 0)), 44, 0],
-    [36.6, SCL.clone().add(v3(-0.2, 1.8, 7.4)), SCL.clone().add(v3(0, 1.5, 0)), 42, 0],
-    // ---- "Wait." you at the fireplace; into the fire
-    [36.64, HEADW.clone().addScaledVector(feetDir(0.15), 1.1), HEADW, 36, 0],
-    [37.6, HEADW.clone().addScaledVector(feetDir(0.15), 1.25).add(v3(0, 0.02, 0)), HEADW, 38, 0],
-    [38.35, s3(-0.45, 1.3, 1.0), s3(-1.05, 0.85, -1.6), 46, 0],
-    [39.2, s3(-1.3, 0.75, -0.55), s3(FX, 0.42, ZB), 48, 0],
-    [39.7, s3(FX, 0.48, FZ + 0.05), s3(FX, 0.4, ZB), 54, 0],
-    // ---- 1700s: out of the hearth; the dog; the belt; the roast; the jack; the dog by the fire
-    [39.74, Kp(0, 1.3, -1.8), Kp(0, 1.1, 1.0), 56, 0],
-    [40.6, Kp(0.15, 1.35, -0.45), Kp(0, 0.75, -1.6), 48, 0],
-    [41.25, Kp(0.3, 1.45, 1.6), Kp(0.5, 1.0, -1.8), 50, 0],
-    [41.9, Kp(1.15, 1.45, 0.9), DWC.clone().add(v3(0, -0.1, 0)), 44, 0],
-    [42.64, Kp(1.25, 1.4, 0.7), DWC.clone().add(v3(0, -0.12, 0)), 42, 0],
-    [42.7, Kp(1.75, 1.3, -0.25), DWC.clone().add(v3(0, -0.28, 0)), 42, 0],
-    [43.9, Kp(1.95, 1.2, -0.1), Kp(1.6, 0.95, -1.8), 46, 0],
-    [44.9, Kp(0.7, 1.0, -0.5), SPIT.clone().add(v3(0.1, 0, 0)), 40, 0],
-    [45.8, Kp(0.6, 1.1, -0.4), SPIT.clone().add(v3(0.2, 0.1, 0)), 40, 0],
-    [46.35, Kp(0.75, 1.72, -0.35), JACK.clone().add(v3(0, 0.06, 0)), 36, 0],
-    [46.75, Kp(0.9, 1.35, 1.0), Kp(1.85, 0.6, -1.4), 50, 0],
-    [47.3, Kp(1.05, 0.72, 0.1), CURL.clone().add(v3(0.1, 0.12, 0.08)), 42, 0],
-    [47.9, Kp(1.1, 0.68, 0.0), CURL.clone().add(v3(0.1, 0.12, 0.08)), 40, 0],
+    [2.55, s3(-0.1, 1.24, 0.78), DRVF, 40, 0],
+    [3.5, s3(-0.09, 1.23, 0.66), DRVF, 38, 0],
+    [4.2, faceL(1.45, 0, -0.03), HEADA, 34, 0],
+    [4.69, faceL(1.38, 0, -0.03), HEADA, 33, 1],
+    // ---- no cloud, no fee, nobody can hack it
+    [4.73, s3(0.05, 1.5, 1.2), CLD, 44, 0],
+    [5.45, s3(0.1, 1.42, 0.98), BILL.clone().add(v3(0, 0.06, 0)), 42, 0],
+    [6.35, s3(0.12, 1.3, 0.74), BILL.clone().add(v3(0, 0.02, 0)), 38, 0],
+    [6.75, s3(-0.25, 1.32, 0.58), BOXP.clone().add(v3(0, 0.06, 0.05)), 38, 0],
+    [7.72, s3(-0.28, 1.3, 0.5), BOXP.clone().add(v3(0, 0.06, 0.05)), 36, 0],
+    // ---- x-ray of the drive
+    [7.76, DRV.clone().add(v3(0.08, 0.28, 0.42)), DRV.clone().add(v3(0, 0.012, -0.005)), 36, 0],
+    [9.2, DRV.clone().add(v3(0.04, 0.25, 0.38)), DRV.clone().add(v3(0, 0.01, -0.01)), 35, 0],
+    [11.25, DRV.clone().add(v3(-0.03, 0.23, 0.34)), DRV.clone().add(v3(0, 0.01, -0.01)), 34, 0],
+    // ---- the photo: out of the phone, far too big, SQUASH
+    [11.29, s3(0.3, 1.2, 0.52), PSC, 40, 0],
+    [12.3, s3(0.18, 1.24, 0.78), s3(0.16, 1.13, 0.14), 44, 0],
+    [12.75, s3(0.08, 1.25, 0.78), s3(0.02, 1.12, 0.14), 46, 0],
+    [13.0, s3(-0.04, 1.24, 0.74), s3(-0.1, 1.1, 0.12), 44, 0],
+    [13.64, s3(-0.06, 1.23, 0.7), s3(-0.1, 1.08, 0.1), 42, 0],
+    // ---- cut in half: two floppies; the drive sweats
+    [13.68, s3(DRV.x + 0.03, 1.13, 0.5), s3(DRV.x, 1.04, 0.14), 40, 0],
+    [15.0, s3(DRV.x + 0.0, 1.12, 0.46), s3(DRV.x, 1.035, 0.16), 38, 0],
+    [16.43, s3(DRV.x - 0.02, 1.11, 0.43), s3(DRV.x, 1.035, 0.15), 36, 0],
+    // ---- the gallery streams out; ~6,000 floppies rain down
+    [16.47, s3(0.32, 1.3, 0.75), PSC, 40, 0],
+    [17.3, s3(0.36, 1.42, 1.25), s3(0.1, 1.35, 0.0), 46, 0],
+    [18.4, s3(0.4, 1.6, 1.9), s3(0.0, 1.5, -0.2), 52, 0],
+    [19.4, s3(0.5, 1.9, 2.4), s3(0.0, 1.0, -0.2), 54, 0],
+    [20.97, s3(0.7, 2.3, 2.8), s3(0.1, 0.7, -0.3), 58, 0],
+    // ---- the column: low, looking up; it hits the ceiling
+    [21.01, s3(0.35, 0.55, 1.95), s3(0.9, 0.22, 0.45), 56, 0],
+    [21.3, s3(0.38, 0.62, 1.86), s3(0.92, 0.55, 0.45), 57, 0],
+    [21.7, s3(0.42, 0.75, 1.75), s3(0.95, 1.9, 0.45), 60, 0],
+    [22.18, s3(0.48, 0.9, 1.6), s3(0.95, 2.6, 0.45), 62, 0],
+    // ---- outside: the stack out of the roof, up to ~19 m
+    [22.22, Xp(4.8, 1.6, 17.5), Xp(1.2, 6.0, 0.6), 50, 0],
+    [22.8, Xp(2.6, 6.2, 3.8), Xp(1.2, 9.5, 0.6), 56, 0],
+    [23.15, Xp(2.2, 13.5, 3.0), Xp(1.2, 17.6, 0.6), 54, 0],
+    [23.53, Xp(1.9, 18.0, 2.4), Xp(1.2, 18.9, 0.6), 50, 0],
+    // ---- your one big reaction
+    [23.57, HEADA.clone().add(v3(0.0, -0.22, 0.95)), HEADA.clone().add(v3(0, 0.02, 0)), 34, 0],
+    [24.43, HEADA.clone().add(v3(0.02, -0.2, 1.05)), HEADA.clone().add(v3(0, 0.02, 0)), 35, 0],
+    // ---- problem two: the drive grinds, the progress bar crawls
+    [24.47, DRV.clone().add(v3(0.03, 0.2, 0.38)), DRV.clone().add(v3(0, 0.012, 0)), 38, 0],
+    [25.0, DRV.clone().add(v3(0.06, 0.19, 0.36)), DRV.clone().add(v3(0.02, 0.012, 0)), 37, 0],
+    [25.6, s3(0.21, 1.2, 0.44), PSC, 38, 0],
+    [27.76, s3(0.22, 1.17, 0.34), PSC, 33, 0],
+    // ---- time-lapse: you swapping disks, the window day / night
+    [27.8, s3(-0.95, 1.45, 1.65), s3(0.6, 1.35, -1.3), 46, 0],
+    [30.37, s3(-0.85, 1.45, 1.45), s3(0.6, 1.35, -1.3), 44, 0],
+    // ---- the phone: no floppy slot
+    [30.41, s3(0.36, 1.17, 0.42), PSC.clone().add(v3(0.02, -0.01, 0)), 36, 0],
+    [32.25, s3(0.34, 1.16, 0.38), PSC.clone().add(v3(0.02, -0.01, 0)), 34, 0],
+    // ---- "Wait." your face; the save icon; into it
+    [32.29, faceL(1.0, 0, 0.02), HEADA, 36, 0],
+    [33.15, faceL(1.08, 0, 0.02), HEADA, 36, 0],
+    [33.55, PSC.clone().addScaledVector(PNRM, 0.3).add(v3(0.03, 0.02, 0)), PSC, 34, 0],
+    [34.46, PSC.clone().addScaledVector(PNRM, 0.17).add(v3(0, 0.012, 0)), PSC.clone().add(v3(0, 0.012, 0)), 16, 0],
+    // ---- the 1970s room
+    [34.5, Rp(0, 1.6, 2.6), Rp(0, 1.2, -1.8), 54, 0],
+    [35.6, Rp(-0.6, 1.5, 1.9), Rp(-0.2, 1.15, -1.8), 50, 0],
+    [36.9, Rp(0.8, 1.42, 1.5), Rp(0.2, 1.0, -1.7), 48, 0],
+    [37.9, Rp(0.45, 1.25, 0.55), BIGD.clone().add(v3(0, 0.1, 0.1)), 44, 0],
+    [38.9, Rp(0.22, 1.18, 0.35), Rp(0.04, 0.84, -0.4), 42, 0],
+    [39.5, Rp(0.17, 1.17, 0.32), Rp(-0.08, 0.8, -0.35), 42, 0],
+    [40.0, Rp(0.1, 1.15, 0.28), Rp(-0.14, 0.78, -0.3), 42, 0],
+    [40.62, Rp(-0.3, 1.45, 0.7), PLQ.clone().add(v3(0, -0.05, 0)), 46, 0],
+    [41.5, Rp(-0.6, 1.5, 0.5), PLQ, 44, 0],
+    [42.16, Rp(-0.7, 1.5, 0.3), PLQ, 42, 0],
     // ---- the living room: "Still genius. So tomorrow..."
-    [47.94, s3(0.35, 1.45, 1.6), s3(0.15, 1.38, -0.5), 40, 0],
-    [49.5, s3(0.3, 1.42, 1.45), s3(0.12, 1.36, -0.5), 39, 0],
-    [50.55, s3(0.25, 1.4, 1.35), s3(0.18, 1.32, -0.5), 41, 0],
+    [42.2, s3(0.35, 1.45, 1.6), s3(0.15, 1.38, -0.5), 40, 0],
+    [43.4, s3(0.3, 1.42, 1.45), s3(0.12, 1.36, -0.5), 39, 0],
+    [44.15, s3(0.25, 1.4, 1.35), s3(0.18, 1.32, -0.5), 41, 0],
   ];
   const LK = [[J.LP + 0.01 - DUR, s3(-0.6, 1.4, 1.7), s3(0.0, 1.2, -0.5), 48, 0], K0, K1];
   function herm(keys, t, idx) {
@@ -642,9 +556,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: fr.x, roll: fr.y * D2R };
   }
   function segKeys(t) { let lo = -1e9, hi = 1e9; for (const j of SJ) { if (t < j.t) hi = Math.min(hi, j.t); else lo = Math.max(lo, j.t); } return KEYS.filter((k) => k[0] >= lo && k[0] < hi); }
-  const HITS = [4.82, 6.16, 8.79, 10.05, 10.98, 12.41, 13.87, 15.88, 17.42, 18.6, 19.66, 20.78, 22.4, 25.61, 27.23, 28.29, 29.92, 32.15, 32.4, 33.75, 35.45, 36.68, 38.35, 39.13, 41.76, 43.06, 44.96, 46.29, 47.57, 48.34];
+  const HITS = [4.2, 4.97, 6.04, 7.09, 9.03, 11.42, 13.0, 13.24, 15.41, 17.26, 19.46, 21.7, 22.78, 23.62, 24.51, 26.37, 29.47, 31.86, 32.34, 34.67, 35.97, 38.13, 39.68, 41.57, 42.47];
   const punch = (x, hits) => hits.reduce((m, h) => { const u = x - h; return Math.max(m, u < 0 ? Math.exp(-((u / 0.07) ** 2)) : Math.exp(-u / 0.32)); }, 0);
-  const SHAKE = [[27.23, 0.4, 0.02], [28.29, 0.3, 0.025], [31.55, 0.6, 0.01], [32.4, 0.3, 0.008], [35.3, 0.35, 0.03], [46.29, 0.2, 0.006]];
+  const SHAKE = [[13.0, 0.2, 0.004], [21.7, 0.3, 0.015], [22.5, 0.4, 0.05], [23.6, 0.3, 0.008], [25.3, 2.0, 0.0012], [31.86, 0.2, 0.004]];
   const shake = (t) => { const v = v3(); for (const [a, d, amp] of SHAKE) { const k = t > a && t < a + d * 4 ? Math.exp(-(t - a) / d) * amp : 0; v.add(v3(Math.sin(t * 91) * k, Math.sin(t * 77 + 1) * k * 0.8, Math.sin(t * 63 + 2) * k * 0.5)); } return v; };
   function camRaw(t) {
     if (t < J.LP) { const c = camKeys(segKeys(t), t); c.fov *= 1 - 0.07 * punch(t, HITS); c.pos.add(shake(t)); return c; }
@@ -652,17 +566,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
 
   // ================================================================ per-frame updates
-  let HUD = { cam: null, t: 0, zzz: [] };
-  const dayAt = (t) => (t >= J.L2 || t < 24.6 ? 0 : t < J.X ? smooth(ramp(t, 24.6, 26.1)) : 1);
-  // the hamster's state: running, slowing, yawning, asleep, eating, side-eye
-  function hamState(t, ht) {
-    if (ht < J.P2 || t >= J.L2) { const run = t >= 49.9 && t < J.LP ? 1 - smooth(ramp(t, 49.9, 50.15)) : 1; return { where: 'wheel', speed: run, ph: ht * 26, look: t >= 49.9 && t < J.LP ? 0.8 : 0 }; }
-    if (t < J.X) { const sp = 1 - smooth(ramp(t, 21.6, 23.2)); const yawn = t >= 22.35 && t < 23.2 ? Math.sin(ramp(t, 22.35, 23.2) * Math.PI) : 0;
-      let ph = 21.6 * 26; for (let x = 21.6; x < t; x += 0.02) ph += 26 * 0.02 * (1 - smooth(ramp(x, 21.6, 23.2)));
-      return { where: 'wheel', speed: sp, ph: t < 21.6 ? t * 26 : ph, yawn, sleep: smooth(ramp(t, 25.4, 25.9)) }; }
-    if (t >= J.FD && t < J.TR) return { where: 'eat', speed: 0, ph: 0, pouch: smooth(ramp(t, 29.6, 30.6)), look: Math.sin(t * 3) * 0.1 };
-    return { where: 'wheel', speed: 0, sleep: 1, ph: 0 };
-  }
+  let HUD = { cam: null, t: 0 };
+  const dayAt = (t) => (t >= J.TL + 0.15 && t < J.SL - 0.05 ? 0.5 + 0.5 * Math.cos(2 * Math.PI * (t - J.TL - 0.15) / 0.8 + Math.PI) * -1 : 1);
+  const im4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler();
   function lightsL(t, cam, day) {
     sky.visible = true; scene.background = null; sky.position.copy(cam.position); setSky(day);
     scene.fog.density = 0; scene.environmentIntensity = lerp(0.18, 0.7, day);
@@ -671,156 +577,141 @@ export function buildWorld(renderer, EVENTS, LINES) {
     key.intensity = lerp(0.12, 2.8, day); key.color.set(day > 0.5 ? '#fff0d8' : '#a8c0ff');
     Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 60 }); key.shadow.camera.updateProjectionMatrix();
     placeDir(fill, v3(2, 3, 4), v3(0, 0.8, -1)); fill.intensity = lerp(0.35, 0.5, day); fill.color.set(day > 0.5 ? '#cfe0ff' : '#ffd8b0');
-    ceil.position.set(1.1, HT - 0.6, 0.7);
-    fireL.position.set(FX, 0.55, FZ + 0.25);
+    ceil.position.set(1.1, HT - 0.6, 0.7); ceil.intensity = 0.8 + 1.6 * (1 - day); pendB.material.emissiveIntensity = 3 * (1 - day);
+    fireL.position.set(FX, 0.55, FZ + 0.25); fireL.intensity = (1.6 + 0.3 * Math.sin(t * 11)) * lerp(1.4, 0.6, day);
+    lampL.position.set(-XW + 0.35, 1.45, -1.55); lampL.intensity = 1.2 * (1 - day); for (const m of lampShade) m.emissiveIntensity = 1.4 * (1 - day) + 0.05;
+    deskL.position.copy(DRV).add(v3(0.1, 0.35, 0.35)); deskL.intensity = 0.25;
   }
+  const flopAt = (g, x, y, z, ry = 0) => { g.position.set(x, y, z); g.rotation.set(0, ry, 0); g.visible = true; };
   function updL(t, cam) {
     const loop = t >= J.LP, ht = loop ? t - DUR : t, w = loop ? t - DUR : t, day = dayAt(t);
-    lightsL(t, cam, day); moon.material.opacity = 1 - smooth(ramp(day, 0, 0.4)); moon.visible = day < 0.4;
-    // cutaways: the ceiling lifts for the crane; a side wall goes when the camera is beyond it
+    const fresh = ht < J.IN || t >= J.L2;   // frame 1 and the end: the table as it starts
+    lightsL(t, cam, day); moon.visible = day < 0.4; moon.material.opacity = 1 - smooth(ramp(day, 0, 0.4));
     ceilM.visible = cam.position.y < HT; pend.visible = cam.position.y < HT;
     SIDEW[0].visible = cam.position.x > -XW; SIDEW[1].visible = cam.position.x < XW; BACK.visible = cam.position.z > ZB;
-    // the fire (always lit), the LED, the generator
-    fireLR(w, cam, 1); fireL.intensity = (2.2 + 0.4 * Math.sin(w * 11) + 0.2 * Math.sin(w * 27)) * lerp(1, 0.6, day);
-    const hs = hamState(t, ht);
-    const ledOn = (ht < 8.79 && ht >= 0 && t < J.L2 && !loop) ? (ht < J.IN ? 1 : 0) : 1;
-    let led = ledOn * (hs.where === 'wheel' ? clamp(0.25 + 0.75 * (hs.speed || 0), 0, 1) * (1 - (hs.sleep || 0)) : 0);
-    if (t >= 13.87 && t < 14.4) led *= 0.35 + 0.65 * Math.abs(Math.sin((t - 13.87) * 40));
-    if (t >= 8.79 && t < 8.95) led *= ramp(t, 8.79, 8.95);
-    ledM.emissiveIntensity = 1.4 * led; ledGlow.material.opacity = 0.45 * led; ledGlow.lookAt(cam.position); ledGlow.scale.setScalar(0.035 + 0.01 * led);
-    ledL.position.copy(LED).add(v3(0, 0.12, 0.05)); ledL.intensity = 0.015 * led;
-    const xr = t >= J.XR && t < J.PM ? smooth(ramp(t, 11.3, 11.7)) : 0;
-    genCase.opacity = 1 - 0.85 * xr; genCase.depthWrite = xr < 0.5; genIn.visible = xr > 0.05; coilM.emissiveIntensity = 0.6 * xr * (0.6 + 0.4 * Math.sin(w * 30));
-    // the wheel spins with the hamster
-    const spinW = hs.where === 'wheel' ? hs.ph / 26 * 4.2 : 0;
-    HW0.spin.rotation.z = -spinW; rotor.rotation.z = -spinW;
-    // the hamster
-    ham.update(hs); ham.root.visible = true;
-    if (hs.where === 'wheel') { const th = 0.08 * (hs.speed || 0); const Rin = WR - 0.0032 - 0.004; ham.root.position.set(WC.x + Math.sin(th) * Rin, WC.y - Math.cos(th) * Rin, WC.z); ham.root.rotation.set(0, 0, th); }
-    else { ham.root.position.copy(EAT); ham.root.rotation.set(0, Math.PI, 0); }
-    // the spoon of seeds (n9)
-    // (drawn as part of the table props below)
-    spoon.visible = t >= J.FD && t < J.TR; if (spoon.visible) { const k = smooth(ramp(t, 29.4, 30.5)); SEEDS.forEach((s, i) => { s.visible = i / SEEDS.length >= k; }); }
-    // the panel
-    const demand = t >= J.PM && t < J.CR ? smooth(ramp(t, 15.0, 16.9)) : t >= J.CR && t < J.W ? 1 : 0;
-    setPanel(demand, led > 0.2);
-    // the appliances switch on (n4) and stay on until the hamsters sleep
-    const on = (a) => (t >= a && t < 25.6 ? 1 : 0);
-    TV.scr.material.map = on(15.45) ? tvOn : tvOff; TV.scr.material.needsUpdate = true;
-    for (const m of lampShade) m.emissiveIntensity = 1.4 * on(15.75) + 0.05;
-    lampL.position.set(-XW + 0.35, 1.45, -1.55); lampL.intensity = 1.6 * on(15.75);
-    fridgeLed.emissiveIntensity = 2.5 * on(16.2); ovenGl.emissiveIntensity = 2.2 * on(16.55);
-    pendB.material.emissiveIntensity = 3 * on(16.05); ceil.intensity = lerp(0.35, 0.8, day) + 2.2 * on(16.05);
-    // the crowd of wheels: pops in on "a few thousand", sleeps on "sleep all day"
-    const crowd = t >= 19.4 && t < J.W && setOf(t) === 'L';
-    for (const k in CROWD) CROWD[k].visible = crowd;
-    HUD.zzz = [];
-    if (crowd) {
-      const sl = smooth(ramp(t, 25.4, 26.0));
-      for (let i = 0; i < NU; i++) { const [x, z, lv, r, d] = CELLS[i]; const s = Math.max(0.0001, pop(t, 19.45 + d * 0.22 + lv * 0.06 + r * 0.1, 0.22)); const y = lv * 0.3;
-        const run = 1 - sl, bob = Math.abs(Math.sin(t * 22 + r * 9)) * 0.006 * run;
-        im4.compose(v3(x, y + 0.015 * s, z), q4.identity(), v3(s, s, s)); CROWD.base.setMatrixAt(i, im4);
-        im4.compose(v3(x, y + 0.03 + 0.135 * s, z), q4.identity(), v3(s, s, s)); CROWD.rim.setMatrixAt(i, im4);
-        im4.compose(v3(x, y + 0.03 + 0.135 * s, z - 0.06 * s), q4.identity(), v3(s, s, s)); CROWD.back.setMatrixAt(i, im4);
-        im4.compose(v3(x + 0.01 * run * s, y + 0.03 + (0.042 + bob - 0.012 * sl) * s, z), q4.setFromEuler(e4.set(0, 0, 0.15 * run)), v3(s, s * (1 - 0.25 * sl), s)); CROWD.ham.setMatrixAt(i, im4);
-        if (sl > 0.5 && i % 23 === 0 && lv === 0) HUD.zzz.push(v3(x, y + 0.3, z)); }
-      for (const k in CROWD) CROWD[k].instanceMatrix.needsUpdate = true;
+    fireLR(w, cam);
+    // the hero floppy: slides into the drive on "floppy disks" (frame 1); inside the drive after that; x-ray in n2
+    const ins = ht < 0 ? 0 : t >= J.L2 ? 0 : smooth(ramp(ht, 2.45, 2.95));
+    const zOut = DFZ + 0.05, zIn = DRV.z - 0.005;
+    flopAt(F0.g, DRV.x, ins > 0.02 ? SLOTY - 0.0017 : TOP, lerp(zOut, zIn, ins)); if (ins > 0.02 && ins < 0.3) F0.g.position.y = lerp(TOP, SLOTY - 0.0017, ins / 0.3);
+    const xr = t >= J.XR && t < J.PH ? smooth(ramp(t, 8.1, 8.5)) : 0;
+    drive.caseM.opacity = 1 - 0.82 * xr; drive.caseM.depthWrite = xr < 0.5; F0.caseM.opacity = 1 - 0.75 * xr; F0.caseM.depthWrite = xr < 0.5; F0.labM.opacity = 1 - 0.85 * xr; F0.disk.visible = xr > 0.05; F0.disk.rotation.y = -t * 31;
+    const spinning = (ht >= 2.9 && ht < J.IN) || (t >= J.XR && t < J.PH) || (t >= J.P2 && t < J.SL);
+    drive.ledM.emissiveIntensity = spinning ? 2.2 : 0.2;
+    // the drive's face
+    let mood = { open: 1, worry: 0, look: 0 };
+    if (t >= 12.6 && t < J.GA) mood = { open: lerp(1, 1.4, smooth(ramp(t, 12.6, 12.9))), worry: smooth(ramp(t, 13.0, 13.3)), look: t < 14.5 ? 0.6 : 0 };
+    if (t >= J.P2 && t < J.SL) mood = { open: 0.55 + 0.1 * Math.sin(t * 20), worry: 1, look: 0 };
+    if (t >= 43.6 && t < J.LP) mood = { open: 1.25, worry: 0.6, look: 0.8 };
+    if (xr > 0.5) mood.hide = true;
+    drive.face(mood);
+    const grind = t >= 25.2 && t < J.SL ? 1 : 0; drive.g.position.set(DRV.x + Math.sin(t * 83) * 0.0006 * grind, DRV.y, DRV.z);
+    const sweat = (t >= 15.4 && t < J.GA) || (t >= 25.6 && t < J.TL);
+    DSWEAT.forEach((d, i) => { d.visible = sweat; if (!sweat) return; const f = ((t * (0.9 + i * 0.25)) + i * 0.33) % 1; d.position.set(DRV.x + (i - 1) * 0.035, TOP + DRH + 0.006 - f * 0.03, DFZ - 0.004 + f * 0.012); });
+    // the phone's screen
+    let ps = { mode: 'gallery', scroll: 0 };
+    if (t >= 11.9 && t < 12.25) ps = { mode: 'photo' };
+    if (t >= J.GA && t < J.CR) ps = { mode: 'gallery', scroll: Math.floor((t - J.GA) * 12) / 2 };
+    if (t >= J.P2 && t < J.SL) { const n = t < J.TL ? 1 : Math.min(5800, 1 + Math.floor(5799 * smooth(ramp(t, J.TL, J.SL - 0.1)))); const k = t < J.TL ? Math.round(60 * clamp((t - 25.0) / 40, 0, 1)) / 100 : Math.round(((t * 7) % 1) * 20) / 20; ps = { mode: 'progress', n, k }; }
+    if (t >= 32.9 && t < J.R) ps = { mode: 'save' };
+    setPhone(ps);
+    // n1: the cloud, the bill, the padlock
+    cloud.visible = t >= J.IN && t < J.XR; if (cloud.visible) { cloud.scale.setScalar(Math.max(0.001, pop(t, 4.75, 0.3))); cloud.position.y = CLD.y + Math.sin(t * 2) * 0.01; cloud.children.forEach((c) => { if (c.userData.cross) c.scale.set(Math.max(0.001, pop(t, 4.97, 0.2)), 1, 1); }); }
+    const tear = t >= 6.04 ? smooth(ramp(t, 6.04, 6.4)) : 0;
+    BILLS.forEach((p, i) => { p.visible = t >= J.IN && t < J.XR; const s = i ? 1 : -1; p.position.set(BILL.x + s * 0.03 * tear, TOP + 0.0015 + 0.03 * Math.sin(tear * Math.PI), BILL.z); p.rotation.set(0, s * 0.35 * tear, s * 0.25 * Math.sin(tear * Math.PI)); });
+    lock.visible = t >= 7.09 && t < J.R; lock.position.copy(BOXP).add(v3(0, 0.035, 0.074)); lock.scale.setScalar(Math.max(0.001, pop(t, 7.09, 0.2)));
+    // n3-n4: the photo
+    const showPh = t >= 11.98 && t < 15.3;
+    PHOTO.forEach((p) => { p.visible = showPh; });
+    if (showPh) {
+      const grow = smooth(ramp(t, 11.98, 12.5)), fly = smooth(ramp(t, 12.55, 13.0));
+      const a = PSC.clone().addScaledVector(PNRM, 0.006), b = PSC.clone().add(v3(-0.02, 0.06, 0.13)), c = v3(DRV.x, SLOTY + 0.09, DFZ + 0.012);
+      const p = t < 12.55 ? a.clone().lerp(b, grow) : b.clone().lerp(c, fly);
+      if (t >= 12.55 && t < 13.0) p.y += Math.sin(fly * Math.PI) * 0.04;
+      const sc = lerp(1, 2.2, grow); const sq = t >= 13.0 ? Math.exp(-(t - 13.0) * 4) * Math.sin((t - 13.0) * 26) * 0.12 : 0;
+      const split = smooth(ramp(t, 14.6, 14.95)), shrink = 1 - smooth(ramp(t, 15.0, 15.25));
+      PHOTO.forEach((h, i) => { const s = i ? 1 : -1; h.position.copy(p).add(v3(s * 0.05 * split, -0.05 * split, 0.03 * split)); h.rotation.set(t < 12.55 ? -PTILT * (1 - grow) : -0.05 * fly, 0, s * 0.3 * split); h.scale.set(sc * (1 + 0.2 * (t >= 13.0 ? 1 : 0) * (1 - split) + sq), sc * (1 - 0.15 * (t >= 13.0 ? 1 : 0) * (1 - split) - sq), 1); h.scale.multiplyScalar(Math.max(0.001, shrink)); });
     }
+    FB.forEach((f, i) => { const on = t >= 15.05 && t < J.GA; f.g.visible = on; if (on) { const s = i ? 1 : -1; flopAt(f.g, DRV.x + s * 0.05, TOP, DFZ + 0.062, s * 0.12); f.g.scale.setScalar(Math.max(0.001, pop(t, 15.05 + i * 0.1, 0.22))); } });
+    // n5-n6: thumbnails stream out of the phone, then turn into floppies that rain down
+    const thOn = t >= 16.9 && t < 19.6; thumbs.visible = thOn;
+    if (thOn) { for (let i = 0; i < NTH; i++) { const [x, y, z, rz] = TH[i]; const t0 = 16.9 + i * 0.0065, u = smooth(ramp(t, t0, t0 + 0.5)); const tf = 18.95 + (2.3 - y) * 0.25, gone = smooth(ramp(t, tf, tf + 0.12));
+      const p = PSC.clone().lerp(v3(x, y, z), u); p.y += Math.sin(u * Math.PI) * 0.15; const s = Math.max(0.0001, (u > 0 ? lerp(0.5, 1, u) : 0) * (1 - gone));
+      im4.compose(p, q4.setFromEuler(e4.set(0, 0, rz * u)), v3(s, s, s)); thumbs.setMatrixAt(i, im4); } thumbs.instanceMatrix.needsUpdate = true; }
+    const flOn = t >= 18.95 && t < 21.9; flops.visible = flOn; flabs.visible = flOn;
+    if (flOn) { for (let i = 0; i < NF; i++) { const [x, y, z, ry, r, dx] = FP[i]; const src = i < NTH ? TH[i] : [x + dx * 0.5, 2.3 + r * 0.3, z]; const t0 = i < NTH ? 18.95 + (2.3 - src[1]) * 0.25 : 19.0 + r * 1.3;
+      const u = clamp((t - t0) / 0.45, 0, 1), fall = u * u; let p = v3(lerp(src[0], x, u), lerp(src[1], y, fall), lerp(src[2], z, u)); let s = u > 0 ? 1 : 0.0001;
+      // n7: everything flies into the column's base, in order
+      const tg = 21.0 + (i / NF) * 0.75, g2 = smooth(ramp(t, tg, tg + 0.22)); if (g2 > 0) { p = p.lerp(v3(COL.x, 0.05, COL.z), g2); s = Math.max(0.0001, 1 - g2); }
+      im4.compose(p, q4.setFromEuler(e4.set(u < 1 ? (1 - u) * 2 * r : 0, ry, u < 1 ? (1 - u) * 3 * dx : 0)), v3(s, s, s)); flops.setMatrixAt(i, im4); flabs.setMatrixAt(i, im4); }
+      flops.instanceMatrix.needsUpdate = true; flabs.instanceMatrix.needsUpdate = true; }
+    // n7: the column grows to the ceiling, and stays until the time-lapse ends
+    const hL = t >= J.CR && t < J.WT ? 0.05 + (HT - 0.05) * smooth(ramp(t, 21.05, 21.75)) : 0; colL.visible = hL > 0.01; colL.scale.y = Math.max(0.001, hL); stackL.repeat.set(1, hL / (128 * 0.0033));
+    // n9: the mugs pile up; n10: a floppy bonks off the phone
+    MUGS.forEach((m, i) => { const t0 = 28.15 + i * 0.36; m.visible = t >= t0 && t < J.R && !fresh; m.scale.setScalar(Math.max(0.001, pop(t, t0, 0.2))); });
+    const bonk = t >= 31.2 && t < J.WT + 0.5; F1.g.visible = bonk;
+    if (bonk) { const a = v3(PHN.x + 0.42, TOP + 0.2, PHN.z + 0.05), b = v3(PHN.x + 0.045, TOP + 0.088, PHN.z + 0.01), c = v3(PHN.x + 0.11, TOP, PHN.z + 0.06);
+      if (t < 31.86) { const u = ramp(t, 31.2, 31.86); const p = a.clone().lerp(b, u); p.y += Math.sin(u * Math.PI) * 0.05; F1.g.position.copy(p); F1.g.rotation.set(0, Math.PI / 2, Math.PI / 2 * u); }
+      else { const u = smooth(ramp(t, 31.86, 32.1)); const p = b.clone().lerp(c, u); p.y += Math.sin(u * Math.PI) * 0.03; F1.g.position.copy(p); F1.g.rotation.set(0, Math.PI / 2 + 0.6 * u, Math.PI / 2 * (1 - u)); } }
+    const wob = t >= 31.86 && t < 32.4 ? Math.sin((t - 31.86) * 40) * 0.05 * Math.exp(-(t - 31.86) * 8) : 0; PHG.rotation.z = wob;
     // you
     const st = hostState(t, ht, cam, 'L');
-    // focus: what the frame must hold
-    const focus = []; let fd = 2.5; const hw = ham.root.getWorldPosition(v3()).add(v3(hs.where === 'eat' ? -0.05 : 0, 0.05, 0));
-    if (st && ((ht >= 0 && ht < 2.8) || (ht >= 4.6 && ht < J.IN) || (t >= 17.9 && t < 19.3) || (t >= 36.7 && t < 38.0) || (t >= 48.0 && t < 50.4))) { const hd = headW(); focus.push(['you', hd, host.root]); fd = cam.position.distanceTo(hd); }
-    else if ((t > 5.4 && t < 7.9) || (t > 20.8 && t < 23.9) || (t > 28.9 && t < 31.1)) { focus.push(['hamster', hw, ham.root]); fd = cam.position.distanceTo(hw); }
-    else if (t > 8.9 && t < 9.9) { focus.push(['LED', LED.clone().add(v3(0, 0.024, 0)), ledG]); fd = cam.position.distanceTo(LED); }
-    else if (t > 10.8 && t < 14.6) { fd = cam.position.distanceTo(GEN); }
-    else if (t > 14.7 && t < 15.3) { focus.push(['power panel', PNL.clone(), LG]); fd = cam.position.distanceTo(PNL); }
-    else if (t > 24.8 && t < 26.4) fd = cam.position.distanceTo(v3(0.6, 0.6, -0.8));
-    else if (t > 38.4 && t < 39.7) fd = cam.position.distanceTo(v3(FX, 0.4, ZB + 0.2));
-    else if (st) fd = cam.position.distanceTo(headW());
-    if (t >= J.W && t < J.K) { const hd = headW(); fd = t < 38.3 ? cam.position.distanceTo(hd) : fd; }
-    return { focus, fd, st, actors: [['hamster', ham.root, {}]] };
+    // what the frame must hold
+    const focus = []; let fd = 2.5;
+    const hd = st ? headW() : null;
+    if (st && ((ht >= 0 && ht < 2.2) || (ht >= 4.0 && ht < J.IN) || (t >= J.RX && t < J.P2) || (t >= J.TL + 0.1 && t < J.SL) || (t >= J.WT && t < 33.15) || (t >= J.L2 + 0.05 && t < J.LP - 0.1))) { focus.push(['you', hd, host.root]); fd = cam.position.distanceTo(hd); }
+    else if ((ht >= 2.6 && ht < 3.6) || (t >= J.XR && t < J.PH) || (t >= J.HF && t < J.GA) || (t >= J.P2 && t < 25.05)) { const c = DRV.clone().add(v3(0, 0.015, 0)); focus.push(['floppy drive', c, drive.g]); fd = cam.position.distanceTo(c); }
+    else if (t >= 4.8 && t < 5.2) { focus.push(['cloud', CLD.clone(), cloud]); fd = cam.position.distanceTo(CLD); }
+    else if (t >= 5.6 && t < 6.4) { focus.push(['bill', BILL.clone(), LG]); fd = cam.position.distanceTo(BILL); }
+    else if (t >= 6.9 && t < J.XR) { const c = BOXP.clone().add(v3(0, 0.04, 0)); focus.push(['disk box', c, BOX]); fd = cam.position.distanceTo(c); }
+    else if ((t >= J.PH && t < 12.0) || (t >= J.GA && t < 16.9) || (t >= 25.55 && t < J.TL) || (t >= J.SL && t < J.WT) || (t >= 33.6 && t < 34.2)) { focus.push(['phone', PSC.clone(), PHG]); fd = cam.position.distanceTo(PSC); }
+    else if (t >= 12.0 && t < J.HF) { const c = PHOTO[0].getWorldPosition(v3()); focus.push(['photo', c, PHOTO[0]]); fd = cam.position.distanceTo(c); }
+    else if (t >= 17.4 && t < J.CR) { fd = cam.position.distanceTo(v3(0, 1.3, 0)); }
+    else if (t >= J.CR && t < J.X) { const c = v3(COL.x, Math.max(0.25, hL - 0.3), COL.z); focus.push(['stack', c, colL]); fd = cam.position.distanceTo(c); }
+    else if (st) fd = cam.position.distanceTo(hd);
+    if (t >= 33.15 && t < J.R) fd = cam.position.distanceTo(PSC);
+    return { focus, fd, st, actors: [] };
   }
-  // the spoon of seeds on the table (n9)
-  const spoon = new THREE.Group(); spoon.position.copy(EAT).add(v3(-0.135, 0, 0.0)); LG.add(spoon);
-  { mesh(spoon, new THREE.BoxGeometry(0.12, 0.004, 0.014), std('#d8d8d8', { metalness: 0.9, roughness: 0.2 }), [-0.08, 0.004, 0.0]).rotation.z = 0.08;
-    const bowl = mesh(spoon, new THREE.SphereGeometry(0.024, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), std('#e0e0e0', { metalness: 0.9, roughness: 0.2, side: THREE.DoubleSide }), [0, 0.024, 0]); bowl.scale.set(1.3, 0.75, 1); bowl.name = 'spoon'; }
-  const SEEDS = []; { const r = mulberry(55); const C = ['#e8d6a8', '#7a5a34', '#2a2420', '#d9b56a']; for (let i = 0; i < 26; i++) { const s = mesh(spoon, sph(1, 0.006, 0.003, 0.004, 6, 4), std(C[i % 4], { roughness: 0.7 }), [(r() - 0.5) * 0.034, 0.018 + r() * 0.012, (r() - 0.5) * 0.026], { cast: false }); s.rotation.set(r() * 3, r() * 3, 0); SEEDS.push(s); } }
-
   function updX(t, cam) {
     sky.visible = true; scene.background = null; sky.position.copy(cam.position); setSky(1);
     scene.fog.color.set('#cfe0ee'); scene.fog.density = 0.006; scene.environmentIntensity = 0.8;
     hemi.color.set('#e8f2ff'); hemi.groundColor.set('#7a8a5a'); hemi.intensity = 0.75;
     placeDir(key, O.X.clone().add(SUN.clone().multiplyScalar(40)), O.X.clone().add(v3(1, 0, 4))); key.intensity = 2.9; key.color.set('#fff0d8');
-    Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 90 }); key.shadow.camera.updateProjectionMatrix();
+    Object.assign(key.shadow.camera, { left: -14, right: 14, top: 22, bottom: -6, near: 1, far: 90 }); key.shadow.camera.updateProjectionMatrix();
     placeDir(fill, O.X.clone().add(v3(-6, 4, 10)), O.X.clone().add(v3(0, 1, 3))); fill.intensity = 0.5; fill.color.set('#cfe0ff');
-    ceil.intensity = 0; fireL.intensity = 0; ledL.intensity = 0; lampL.intensity = 0;
-    // the house, stuffed: the roof bulges, the walls creak
-    const bu = t >= J.X && t < J.FD ? smooth(ramp(t, 27.2, 27.75)) : 1, wob = t >= 27.2 && t < 28.6 ? Math.sin((t - 27.2) * 18) * 0.04 * Math.exp(-(t - 27.2) * 2) : 0;
-    ROOF.scale.set(1 + 0.07 * bu + wob, 1 + 0.45 * bu + wob * 3, 1 + 0.07 * bu); WALLS.scale.set(1 + 0.05 * bu + wob * 0.6, 1 + 0.03 * bu, 1 + 0.05 * bu); WALLS.position.y = -0.03 * bu;
-    scale.visible = t >= J.SC; truck.visible = t >= J.TR; mount.visible = t >= J.TR;
-    chim.position.y = 4.5 + 0.45 * bu;
-    // wheels roll out of the door
-    SPILL.forEach((u, i) => { const t0 = 27.75 + i * 0.12, k = t >= t0 ? smooth(ramp(t, t0, t0 + 0.55)) : 0; u.visible = k > 0; const a = (i - 3) * 0.42; u.position.set(0.5 + Math.sin(a) * (0.4 + 2.2 * k), 0, 3.9 + Math.cos(a) * (0.1 + 2.0 * k)); u.rotation.y = a * 0.4; u.scale.setScalar(2.2); u.children[0].rotation.x = 0; });
-    // one wheel pops out of the chimney
-    const pk = t >= 28.29 && t < J.FD + 0.1 ? t - 28.29 : -1; popW.visible = pk >= 0;
-    if (pk >= 0) { popW.position.set(CHIM.x - O.X.x + pk * 0.8, CHIM.y + pk * 4.5 - 2.0 * pk * pk, CHIM.z - O.X.z + pk * 1.5); popW.rotation.set(pk * 6, pk * 3, pk * 9); }
-    // the truck tips its bed; seeds pour; the mountain grows (twice: "Every day.")
-    const inTR = t >= J.TR && t < J.SC;
-    const tip = inTR ? Math.max(smooth(ramp(t, 31.25, 31.6)) * (1 - smooth(ramp(t, 32.7, 33.0))), smooth(ramp(t, 33.1, 33.35)) * (1 - smooth(ramp(t, 34.2, 34.45)))) : 0;
-    bed.rotation.x = -0.75 * tip; bed.userData.load.scale.y = Math.max(0.05, 1 - 0.85 * (inTR ? smooth(ramp(t, 31.5, 32.6)) * (t < 33.1 ? 1 : 0) + (t >= 33.1 ? smooth(ramp(t, 33.3, 34.1)) : 0) : 0));
-    bed.userData.load.position.y = 0.35 * bed.userData.load.scale.y;
-    const m1 = inTR ? smooth(ramp(t, 31.5, 32.55)) : t >= J.SC ? 1 : 0, m2 = inTR ? smooth(ramp(t, 33.25, 34.2)) : t >= J.SC ? 1 : 0;
-    const mr = 0.05 + 0.85 * m1 + 0.75 * m2, mh = 0.03 + 0.6 * m1 + 0.55 * m2;
-    mount.scale.set(mr, mh, mr); mount.position.y = 0.004 + mh / 2;
-    const pouring = inTR && ((t >= 31.45 && t < 32.65) || (t >= 33.2 && t < 34.2)); pour.visible = pouring;
-    if (pouring) { const pa = pourG.attributes.position; const lip = TRK.clone().sub(O.X).add(v3(0, 0.9 + Math.sin(0.75) * 2.9 * 0.2, -1.85)); for (let i = 0; i < POURN; i++) { const u = ((i / POURN) + t * 1.7) % 1, sx = Math.sin(i * 12.9) * 0.8; const p = lip.clone().add(v3(sx, -u * (lip.y - mh * 0.7), -u * (TRK.z - MNT.z - 1.85) * 0.9)); pa.setXYZ(i, p.x, p.y, p.z); } pa.needsUpdate = true; }
-    // the scale: the food side slams down on "costs more"
-    const sl = t >= J.SC && t < J.W ? smooth(ramp(t, 35.25, 35.45)) : 0, bounce = t >= 35.45 && t < 36.3 ? Math.sin((t - 35.45) * 20) * 0.05 * Math.exp(-(t - 35.45) * 5) : 0;
-    const ang = 0.05 * Math.sin(t * 2) * (1 - sl) + 0.38 * sl + bounce;
-    beam.rotation.z = ang; PANS.forEach((p, i) => { const s = i ? 1 : -1; p.position.set(s * 1.3 * Math.cos(ang), 2.5 + s * 1.3 * Math.sin(ang), 0); });
-    // you (n10)
-    const st = hostState(t, t, cam, 'X');
-    const sw = t >= J.RX && t < J.RO ? smooth(ramp(t, J.RX, J.RX + 0.12)) : 0;
-    SWEAT.forEach((d, i) => { if (sw < 0.01 || !st) { d.visible = false; return; } d.visible = true; const hp = headW(); const f = feetDir(HXY), sd = v3(f.z, 0, -f.x); const fall = ((t - J.RX) * (0.35 + i * 0.1)) % 0.25; d.position.copy(hp).addScaledVector(f, 0.105 - fall * 0.05).add(v3(0, 0.085 - fall, 0)).addScaledVector(sd, (i - 1.5) * 0.045); });
-    const focus = []; let fd = 8;
-    if (t >= J.X && t < J.FD) { const c = t < 28.1 ? O.X.clone().add(v3(0, 3, 3)) : CHIM.clone(); focus.push([t < 28.1 ? 'house' : 'chimney', c, HOUSE]); fd = cam.position.distanceTo(c); }
-    else if (t >= J.RX && t < J.RO && st) { const hd = headW(); focus.push(['you', hd, host.root]); fd = cam.position.distanceTo(hd); }
-    else if (inTR) { focus.push(['seed mountain', MNT.clone().add(v3(0, 0.3, 0)), mount]); fd = cam.position.distanceTo(MNT); }
-    else if (t >= J.SC && t < J.W) { const c = SCL.clone().add(v3(0, 1.5, 0)); focus.push(['scale', c, scale]); fd = cam.position.distanceTo(c); }
-    return { focus, fd, st, actors: [] };
+    ceil.intensity = 0; fireL.intensity = 0; deskL.intensity = 0; lampL.intensity = 0;
+    const g = smooth(ramp(t, J.X, 23.3)), h = lerp(6.2, XTOP, g);
+    const wob = Math.sin(t * 5.5) * 0.012 * g + Math.sin(t * 8.3) * 0.004;
+    colX.rotation.set(0, 0, wob); colXm.scale.y = h; stackX.repeat.set(1, h / (128 * 0.0033));
+    SHARDS.forEach((s, i) => { const u = t - 22.25; if (u < 0) { s.visible = false; return; } s.visible = true; const a = i * 0.63; s.position.set(XCOL.x - O.X.x + Math.cos(a) * u * 1.6, 5.0 + u * 3.5 - 4.9 * u * u, XCOL.z - O.X.z + Math.sin(a) * u * 1.6); s.rotation.set(u * 9 + i, u * 5, u * 7); });
+    const focus = []; const top = XCOL.clone().add(v3(0, h - 0.4, 0));
+    focus.push(['top of the stack', top, colX]);
+    return { focus, fd: cam.position.distanceTo(top), st: null, actors: [] };
   }
-  function updK(t, cam) {
-    sky.visible = false; scene.background = new THREE.Color('#1a120c');
-    scene.fog.color.set('#5a4430'); scene.fog.density = 0.035; scene.environmentIntensity = 0.3;
-    hemi.color.set('#ffe6c0'); hemi.groundColor.set('#5a4230'); hemi.intensity = 0.85;
-    placeDir(key, Kp(-12, 6, 3), Kp(1, 0.8, -1.5)); key.intensity = 2.6; key.color.set('#ffe2b0');
+  function updR(t, cam) {
+    sky.visible = false; scene.background = new THREE.Color('#2a241c');
+    scene.fog.color.set('#6a5a44'); scene.fog.density = 0.02; scene.environmentIntensity = 0.35;
+    hemi.color.set('#fff0d8'); hemi.groundColor.set('#6a5a44'); hemi.intensity = 0.9;
+    placeDir(key, Rp(-3, 6, 4), Rp(0, 0.8, -1.2)); key.intensity = 1.8; key.color.set('#fff0dc');
     Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 40 }); key.shadow.camera.updateProjectionMatrix();
-    placeDir(fill, Kp(3, 3, 6), Kp(0, 1, -1)); fill.intensity = 0.35; fill.color.set('#ffd8b0');
-    ceil.position.copy(Kp(1.5, 2.4, 0.2)); ceil.intensity = 3.2; ledL.intensity = 0; lampL.intensity = 0;
-    fireK(t, cam, 1); fireL.position.copy(Kp(0, 0.7, -1.7)); fireL.intensity = 5 + 0.8 * Math.sin(t * 11) + 0.4 * Math.sin(t * 27);
-    // the dog: runs in the wheel, hops out when the jack takes over, curls up by the fire
-    const HOP0 = 46.62, HOP1 = 47.08;
-    const jackIn = t >= 46.29 ? pop(t, 46.29, 0.3) : 0;
-    jack.scale.setScalar(Math.max(0.001, jackIn)); jack.visible = jackIn > 0.001; chain.visible = t >= 46.45; BELT.visible = t < 46.45;
-    const dogSpin = t < HOP0 ? (t - J.K) * 4.5 : (HOP0 - J.K) * 4.5;
-    const jackSpin = t >= 46.45 ? (t - 46.45) * 3.2 : 0;
-    DWH.spin.rotation.z = -dogSpin * 0.55;
-    spitG.rotation.x = t < 46.45 ? -dogSpin * 0.55 * DR / 0.09 * 0.25 : -(HOP0 - J.K) * 4.5 * 0.55 * DR / 0.09 * 0.25 - jackSpin;
-    GEARS.forEach((g, i) => { g.rotation.z = (i % 2 ? -1 : 1) * jackSpin * (2 + i); }); fly.rotation.y = jackSpin * 12;
-    weight.position.y = -0.15 * smooth(ramp(t, 46.45, 48));
-    const air = t >= HOP0 && t < HOP1;
-    if (t < HOP0) { const th = 0.06; const Rin = DR - 0.008 - 0.004; dog.root.position.set(DWC.x - O.K.x + Math.sin(th) * Rin, DWC.y - Math.cos(th) * Rin, DWC.z - O.K.z); dog.root.rotation.set(0, 0, th); dog.update({ ph: t * 16, speed: 1 }); }
-    else if (air) { const u = ramp(t, HOP0, HOP1); const a = DWC.clone().sub(O.K).add(v3(0, -(DR - 0.008), 0.05)), b = CURL.clone().sub(O.K); const p = a.clone().lerp(b, u); p.y += Math.sin(u * Math.PI) * 0.32; dog.root.position.copy(p); dog.root.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x) * smooth(ramp(u, 0, 0.3)), 0); dog.update({ ph: 0, speed: 0, tuck: Math.sin(u * Math.PI) }); }
-    else { const a = DWC.clone().sub(O.K), b = CURL.clone().sub(O.K); dog.root.position.copy(b); const y0 = Math.atan2(-(b.z - a.z), b.x - a.x); dog.root.rotation.set(0, lerp(y0, -0.72, smooth(ramp(t, HOP1, HOP1 + 0.4))), 0); dog.update({ ph: t * 6, speed: 0, curl: smooth(ramp(t, HOP1 + 0.05, HOP1 + 0.4)), happy: smooth(ramp(t, 47.4, 47.6)) }); }
-    KDUST.forEach((m, i) => { const r = mulberry(i + 3); const x = -3.5 + r() * 7, y = 0.6 + r() * 2.4, z = -2 + r() * 4.5; m.position.copy(Kp(x + Math.sin(t * 0.3 + i) * 0.2, y + Math.sin(t * 0.5 + i * 2) * 0.1, z)); m.lookAt(cam.position); m.scale.setScalar(0.03 + r() * 0.03); m.material.opacity = 0.45; m.visible = true; });
-    const focus = []; let fd = 3; const dw = dog.root.getWorldPosition(v3()).add(v3(0.1, 0.2, 0));
-    if (t > 41.9 && t < 43.4) { focus.push(['dog', dw, dog.root]); fd = cam.position.distanceTo(dw); }
-    else if (t > 44.9 && t < 45.8) { focus.push(['roast', SPIT.clone(), spitG]); fd = cam.position.distanceTo(SPIT); }
-    else if (t > 46.32 && t < 46.45) { focus.push(['roasting jack', JACK.clone().add(v3(0, 0.1, 0)), jack]); fd = cam.position.distanceTo(JACK); }
-    else if (t > 47.35) { focus.push(['dog', dw, dog.root]); fd = cam.position.distanceTo(dw); }
-    else fd = cam.position.distanceTo(t < 41 ? SPIT : DWC);
-    return { focus, fd, st: null, actors: [['dog', dog.root, { air }]] };
+    placeDir(fill, Rp(3, 3, 6), Rp(0, 1, -1)); fill.intensity = 0.4; fill.color.set('#ffe8c8');
+    ceil.position.copy(Rp(0, 2.6, 0.3)); ceil.intensity = 3.0; fireL.intensity = 0; lampL.intensity = 0;
+    deskL.position.copy(BIGD).add(v3(0, 0.6, 0.6)); deskL.intensity = 0.8;
+    // the lights blink (the texture steps); faster and in step once the plaque is up ("proudly")
+    const proud = t >= 41.5;
+    LIGHTMATS.forEach((lt, i) => { const step = Math.floor(t * (proud ? 8 : 4)); lt.offset.set(((i * 0.37) + (proud ? (step % 2) * 0.5 : step * 0.0625)) % 1, (i * 0.21) % 1); });
+    CAB.forEach((c, i) => { (c.userData.reels || []).forEach((r, k) => { r.rotation.z = t * (1.5 + 0.4 * k) * (i % 2 ? -1 : 1); }); });
+    // the 8-inch floppy slides in on "eight-inch floppies"
+    const lift = smooth(ramp(t, 37.95, 38.2)), slide = smooth(ramp(t, 38.2, 38.75));
+    F8.position.set(BIGD.x - O.R.x, lerp(DTOP + 0.001, BIGSY - 0.001, lift), lerp(BIGFZ + 0.16, BIGD.z - O.R.z + 0.0, slide)); F8.visible = slide < 0.98 || t < 38.75;
+    bigLed.emissiveIntensity = t >= 38.75 ? 2.5 * (0.6 + 0.4 * Math.sin(t * 20)) : 0.2;
+    plaque.visible = t >= 41.45; plaque.scale.setScalar(Math.max(0.001, pop(t, 41.45, 0.25)));
+    const focus = []; let fd = 3;
+    if (t >= 34.6 && t < 37.7) { const c = Rp(0, 1.3, -1.75); focus.push(['cabinets', c, RG]); fd = cam.position.distanceTo(c); }
+    else if (t >= 39.5 && t < 40.02) { const c = Rp(-0.12, 0.78, -0.32); focus.push(['two floppies', c, RG]); fd = cam.position.distanceTo(c); }
+    else if (t >= 38.0 && t < 39.3) { const c = BIGD.clone().add(v3(0, 0.12, 0.2)); focus.push(['8-inch drive', c, big]); fd = cam.position.distanceTo(c); }
+    else if (t >= 41.5) { focus.push(['plaque', PLQ.clone(), plaque]); fd = cam.position.distanceTo(PLQ); }
+    return { focus, fd, st: null, actors: [] };
   }
 
   function update(t, camera) {
@@ -829,13 +720,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
     host.root.visible = false; SWEAT.forEach((d) => { d.visible = false; });
     camera.updateMatrixWorld(true);
     HUD.cam = camera; HUD.t = t;
-    const r = set === 'L' ? updL(t, camera) : set === 'X' ? updX(t, camera) : updK(t, camera);
+    const r = set === 'L' ? updL(t, camera) : set === 'X' ? updX(t, camera) : updR(t, camera);
+    // your sweat (the one big reaction)
+    const sw = t >= J.RX && t < J.P2 ? smooth(ramp(t, J.RX, J.RX + 0.12)) : 0;
+    SWEAT.forEach((d, i) => { if (sw < 0.01 || !r.st) { d.visible = false; return; } d.visible = true; const hp = headW(); const f = feetDir(0), sd = v3(1, 0, 0); const fall = ((t - J.RX) * (0.35 + i * 0.1)) % 0.25; d.position.copy(hp).addScaledVector(f, 0.105 - fall * 0.05).add(v3(0, 0.085 - fall, 0)).addScaledVector(sd, (i - 1.5) * 0.045); });
     const actors = [...r.actors];
     if (host.root.visible) actors.push(['you', host.root, {}]);
     return { subjects: [], focus: r.focus, focusDist: r.fd, actors };
   }
 
-  // ================================================================ the 2D overlay (tags, Zzz)
+  // ================================================================ the 2D overlay (tags)
   const FONT = (px) => `900 ${px}px Inter`;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const STY = { fact: ['#14213d', '#ffd23a'], bad: ['#ff3b4e', '#ffffff'], ok: ['#1fbf6a', '#ffffff'], night: ['#2b2f7a', '#ffffff'], old: ['#5a4030', '#f6e6c8'] };
@@ -856,63 +750,50 @@ export function buildWorld(renderer, EVENTS, LINES) {
     g.fillText(text, x0, -(sub ? px * 0.31 : 0) + px * 0.04);
     if (sub) { g.font = FONT(Math.round(px * 0.42)); g.textAlign = 'center'; g.globalAlpha = 0.9; g.fillText(sub, 0, px * 0.52); }
     g.restore();
-  }
-  const TAGS = [
-    [5.55, 6.95, 'UP TO ~9 KM A NIGHT', 'night', { sub: 'HOW FAR A PET HAMSTER CAN RUN ON ITS WHEEL' }],
-    [7.0, 7.95, 'FREE ELECTRICITY?', 'fact', { px: 64 }],
-    [9.95, 10.7, 'HALF RIGHT', 'ok', { check: true, sub: 'ENOUGH FOR ONE TINY LED' }],
-    [10.98, 12.15, 'PROBLEM 1', 'bad', { px: 72 }],
-    [12.3, 14.5, '1 HAMSTER ≈ 0.5 W', 'fact', { sub: 'AT BEST · LESS THAN ONE WATT' }],
-    [15.85, 17.3, 'AVERAGE HOME ≈ 1,200 W', 'fact', { sub: 'ABOUT 28 kWh A DAY (US AVERAGE)' }],
-    [17.42, 17.85, 'NONSTOP', 'bad', { px: 72 }],
-    [19.66, 20.65, '≈ 2,400 HAMSTERS', 'fact', { sub: 'IF EVERY ONE RAN NONSTOP' }],
-    [20.78, 22.2, 'PROBLEM 2', 'bad', { px: 72 }],
-    [24.1, 25.45, 'MOSTLY ACTIVE AT NIGHT', 'night', { sub: 'THEY RUN IN BURSTS' }],
-    [25.61, 26.45, 'ASLEEP MOST OF THE DAY', 'night'],
-    [27.23, 28.8, '≈ 15,000 HAMSTERS', 'bad', { sub: 'ROUGH ESTIMATE · ~4 HOURS OF RUNNING A DAY' }],
-    [30.0, 31.15, '≈ 10 g OF FOOD A DAY', 'fact', { sub: 'ABOUT A SPOONFUL, PER HAMSTER' }],
-    [32.15, 32.95, '150 KG OF FOOD', 'bad', { sub: '15,000 × 10 g' }],
-    [33.14, 34.45, 'EVERY. SINGLE. DAY.', 'bad'],
-    [35.5, 36.55, 'FOOD BILL ≫ POWER BILL', 'bad', { sub: '≈ $300 OF FOOD vs ≈ $5 OF POWER A DAY (ESTIMATES)' }],
-    [39.13, 40.6, 'PLOT TWIST', 'old', { px: 72 }],
-    [42.75, 44.3, 'THE TURNSPIT DOG', 'old', { sub: '1500s–1800s · BRED TO RUN IN KITCHEN WHEELS' }],
-    [44.96, 45.8, 'WHEEL → BELT → SPIT', 'old'],
-    [46.35, 47.5, 'REPLACED BY A MACHINE', 'old', { sub: 'THE CLOCKWORK ROASTING JACK' }],
+  }  const TAGS = [
+    [7.2, 7.72, 'HALF RIGHT', 'ok', { check: true, sub: 'OFFLINE = NO ONLINE HACKING' }],
+    [9.0, 11.15, '1 FLOPPY = 1.44 MB', 'fact', { sub: 'A HIGH-DENSITY 3.5-INCH DISK' }],
+    [11.42, 12.2, 'PROBLEM 1', 'bad', { px: 72 }],
+    [13.04, 13.62, '1 PHONE PHOTO ≈ 2–5 MB', 'fact', { sub: 'WE USE ~3 MB' }],
+    [15.9, 16.4, '1 PHOTO > 1 FLOPPY', 'bad'],
+    [17.3, 18.85, '≈ 2,800 PHOTOS', 'fact', { sub: 'AVERAGE US CAMERA ROLL (2023 SURVEY)' }],
+    [19.6, 20.9, '≈ 6,000 FLOPPIES', 'bad', { sub: '2,800 × ~3 MB ÷ 1.44 MB (ESTIMATE)' }],
+    [22.7, 23.5, '≈ 19 m TALL', 'bad', { sub: '5,800 × 3.3 mm · ABOUT A 6-STOREY BUILDING' }],
+    [24.51, 25.4, 'PROBLEM 2', 'bad', { px: 72 }],
+    [26.37, 27.7, '≈ 40 s PER DISK', 'fact', { sub: 'A FULL DISK READS IN ~30–50 s' }],
+    [29.3, 30.35, '6,000 × 40 s ≈ 3 DAYS', 'night', { sub: 'WORST CASE: SEARCHING EVERY DISK' }],
+    [34.67, 35.5, 'PLOT TWIST', 'old', { px: 72 }],
+    [35.97, 37.75, 'TRUE: US NUCLEAR COMMAND SYSTEM', 'old', { sub: 'SACCS · SENDS EMERGENCY MESSAGES TO US NUCLEAR FORCES' }],
+    [39.25, 40.55, '8-INCH FLOPPIES UNTIL 2019', 'old', { sub: 'THEN SOLID-STATE STORAGE (JUNE 2019)' }],
+    [41.6, 42.1, '"IT STILL WORKS."', 'old', { sub: 'A PENTAGON SPOKESPERSON, 2016' }],
   ];
   function overlay(g, t, W, H) {
     const Y = H * 0.265;
     if (t < 3.0) {   // the cartoon label
-      const a = 1 - smooth(ramp(t, 2.7, 3.0)); g.save(); g.globalAlpha = a; g.font = FONT(30); const s = 'CARTOON HOUSE. REAL HAMSTER MATH.'; const tw = g.measureText(s).width;
+      const a = 1 - smooth(ramp(t, 2.7, 3.0)); g.save(); g.globalAlpha = a; g.font = FONT(30); const s = 'CARTOON HOUSE. REAL STORAGE MATH.'; const tw = g.measureText(s).width;
       rr(g, 36, 1500, tw + 44, 56, 28); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ffd23a'; g.textBaseline = 'middle'; g.fillText(s, 58, 1529); g.restore();
     }
     for (const [t0, t1, text, sty, o] of TAGS) {
       if (t < t0 || t > t1 + 0.2) continue;
       pillTag(g, W, W / 2, o && o.y ? H * o.y : Y, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {});
     }
-    // Zzz over the sleeping hamsters
-    if (HUD.cam && t >= 25.6 && t < J.X) {
-      const P = (p) => { const q = p.clone().project(HUD.cam); return q.z < 1 ? { x: (q.x * 0.5 + 0.5) * W, y: (-q.y * 0.5 + 0.5) * H } : null; };
-      const pts = [WC.clone().add(v3(0.05, 0.05, 0)), ...HUD.zzz];
-      g.save(); g.font = FONT(44); g.textAlign = 'center'; g.lineWidth = 9; g.strokeStyle = '#2b2f7a'; g.fillStyle = '#ffffff';
-      pts.forEach((p, i) => { const s = P(p); if (!s) return; const a = smooth(ramp(t, 25.7 + (i % 5) * 0.08, 25.95 + (i % 5) * 0.08)); for (let k = 0; k < 3; k++) { const u = ((t * 0.7 + k / 3 + i * 0.13) % 1); g.globalAlpha = a * Math.sin(u * Math.PI); g.font = FONT(28 + k * 10); g.strokeText('z', s.x + u * 40 + k * 8, s.y - u * 90); g.fillText('z', s.x + u * 40 + k * 8, s.y - u * 90); } });
-      g.restore();
-    }
   }
 
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const s = setOf(t); if (s === 'K') return 1.3; if (s === 'X') return 1.0; const d = dayAt(t); return lerp(1.1, 1.0, d); },
-    bloom: (t) => { const s = setOf(t); return s === 'K' ? [1.0, 0.5, 0.6] : s === 'X' ? [1.5, 0.3, 0.5] : [lerp(0.85, 1.4, dayAt(t)), 0.45, 0.55]; },
+    exposure: (t) => { const s = setOf(t); if (s === 'R') return 1.15; if (s === 'X') return 1.0; return lerp(1.1, 1.0, dayAt(t)); },
+    bloom: (t) => { const s = setOf(t); return s === 'R' ? [1.0, 0.45, 0.6] : s === 'X' ? [1.5, 0.3, 0.5] : [lerp(0.85, 1.4, dayAt(t)), 0.45, 0.55]; },
     post: (t) => {
-      const s = setOf(t), sepia = s === 'K';
-      const xr = t >= J.XR && t < J.PM ? smooth(ramp(t, 11.3, 11.7)) : 0;
-      const ap = sepia ? 0.0012 : (t > 5.3 && t < 10.0) || (t > 20.72 && t < 24.0) || (t > J.FD && t < J.TR) ? 0.0022 : xr > 0 ? 0.0025 : 0.0012;
-      return { thermal: 0, warp: 0, glare: 0, sat: sepia ? 0.22 : 1.0, aperture: ap, tint: sepia ? [1.12, 0.98, 0.78] : xr > 0.01 ? [lerp(1, 0.85, xr), lerp(1, 0.95, xr), lerp(1, 1.18, xr)] : null };
+      const s = setOf(t), old = s === 'R';
+      const xr = t >= J.XR && t < J.PH ? smooth(ramp(t, 8.1, 8.5)) : 0;
+      const close = (t > J.XR && t < J.GA) || (t > J.P2 && t < J.TL) || (t > J.SL && t < J.WT) || (t > 33.5 && t < J.R);
+      const ap = old ? 0.0012 : close ? 0.0024 : 0.0012;
+      return { thermal: 0, warp: 0, glare: 0, sat: old ? 0.55 : 1.0, aperture: ap, tint: old ? [1.08, 1.0, 0.84] : xr > 0.01 ? [lerp(1, 0.85, xr), lerp(1, 0.95, xr), lerp(1, 1.18, xr)] : null };
     },
     vignette: 0.22,
-    title: { lines: ['WHAT IF YOU POWERED', 'YOUR HOUSE WITH A', 'HAMSTER WHEEL?'], hi: ['POWERED', 'HAMSTER', 'WHEEL?'], hold: 2.2, out: 0.4 },
-    cta: { lines: ['WHAT SHOULD I', 'TRY NEXT? 👇'], t0: 48.7, t1: DUR - 0.3 },
-    hilite: new Set(['HAMSTER', 'HAMSTERS', 'WHEEL', 'GENIUS', 'ELECTRICITY', 'WORKS', 'PROBLEM', 'WATT', 'TWELVE', 'HUNDRED', 'NONSTOP', 'THOUSAND', 'SLEEP', 'FIFTEEN', 'SPOONFUL', 'FIFTY', 'KILOS', 'FOOD', 'WAIT', 'BIGGER', 'PLOT', 'TWIST', 'DOGS', 'TURNSPIT', 'ROAST', 'GADGET', 'RELATABLE', 'STILL']),
+    title: { lines: ['WHAT IF YOU SAVED', 'ALL YOUR PHOTOS ON', 'FLOPPY DISKS?'], hi: ['SAVED', 'PHOTOS', 'FLOPPY', 'DISKS?'], hold: 2.2, out: 0.4 },
+    cta: { lines: ['WHAT SHOULD I', 'TRY NEXT? 👇'], t0: 42.75, t1: DUR - 0.3 },
+    hilite: new Set(['FLOPPY', 'FLOPPIES', 'DISKS', 'DISK', 'GENIUS', 'PHOTOS', 'PHOTO', 'HACK', 'PROBLEM', 'MEGABYTES', 'THREE', 'THOUSAND', 'SIX', 'SIX-STOREY', 'BUILDING', 'FORTY', 'SECONDS', 'DAYS', 'SLOT', 'WAIT', 'PLOT', 'TWIST', 'NUCLEAR', 'EIGHT-INCH', '2019', 'WORKS', 'STILL']),
   };
 }

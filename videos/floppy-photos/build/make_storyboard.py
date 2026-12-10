@@ -3,42 +3,36 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.3, 'FRAME 1 (already doing it)', 'The title over you, behind a tall table: a hamster sprints in a wheel, a tiny generator, a wire runs to the wall power panel. Night; the fire is lit. Corner label: "CARTOON HOUSE. REAL HAMSTER MATH."'),
-(3.7, '"...with a hamster wheel."', 'Snap in to the wheel: the hamster running flat out, the wheel spinning.'),
-(4.9, '"Genius."', 'Punch zoom to your smug face.'),
-(6.3, '"Hamsters run all night."', 'Whip to the wheel up close. Night-blue tag: "UP TO ~9 KM A NIGHT".'),
-(7.4, '"Free electricity."', 'Tag: "FREE ELECTRICITY?"'),
-(9.1, '"And look, it works!"', 'Pan to a tiny LED on the table: it glows green.'),
-(10.4, '"The light\'s on."', 'Pull back fast: one tiny LED in a big room. Green tag: "HALF RIGHT ✔ / enough for one tiny LED".'),
-(11.4, '"Problem one..."', 'Whip to the generator; it turns x-ray: magnet spinning, copper coils glowing. Red tag: "PROBLEM 1".'),
-(13.0, '"...less than one watt."', 'Tag: "1 HAMSTER ≈ 0.5 W / at best · less than one watt". The LED flickers on "watt".'),
-(15.0, '"My house uses..."', 'Whip to the wall panel: HAMSTER 0.5 W vs HOUSE, the red bar climbing.'),
-(16.3, '"...about twelve hundred."', 'Pan the room: the TV, the lamp, the fridge and the oven switch on. Tag: "AVERAGE HOME ≈ 1,200 W / about 28 kWh a day (US average)".'),
-(17.6, '"Nonstop."', 'Red tag: "NONSTOP".'),
-(18.9, '"So I just need..."', 'Whip to your face: scheming, finger up.'),
-(20.4, '"...a few thousand hamsters."', 'Crane up through the ceiling: wheels pop up everywhere, stacked on the floor. Tag: "≈ 2,400 HAMSTERS / if every one ran nonstop".'),
-(21.3, '"Problem two..."', 'Whip down to the hamster. Red tag: "PROBLEM 2".'),
-(22.7, '"...hamsters don\'t run nonstop."', 'It slows down and yawns.'),
-(24.5, '"They sprint a few hours..."', 'Pull back to the room and the window. Tag: "MOSTLY ACTIVE AT NIGHT".'),
-(26.2, '"...then sleep all day."', 'Time-lapse: the moon goes, the sun comes up; every hamster curls up asleep, Zzz. The appliances go dark. Tag: "ASLEEP MOST OF THE DAY".'),
-(27.7, '"So make that fifteen thousand..."', 'Whip outside: the house stuffed with wheels, the roof bulges, wheels roll out of the door. Red tag: "≈ 15,000 HAMSTERS / rough estimate · ~4 hours of running a day".'),
-(28.7, '"...hamsters."', 'A wheel (with hamster) pops out of the chimney.'),
-(30.6, '"Each one eats a spoonful of food a day."', 'Whip to the hamster at a spoon of seeds: it stuffs its cheeks huge. Tag: "≈ 10 g OF FOOD A DAY".'),
-(32.2, '"That\'s a hundred and fifty kilos."', 'Whip to the driveway: a truck tips its bed and seeds pour into a mountain. Red tag: "150 KG OF FOOD / 15,000 × 10 g".'),
-(32.7, '(THE big reaction)', 'Whip to your face: mouth wide, hands to your cheeks, sweat drops.'),
-(34.1, '"Every day."', 'Whip out: the truck tips again, the mountain doubles. Tag: "EVERY. SINGLE. DAY."'),
-(35.9, '"The hamster food costs more than the electricity."', 'Whip to a giant balance scale on the lawn: FOOD slams down, the POWER bulb flies up. Tag: "FOOD BILL ≫ POWER BILL / ≈ $300 of food vs ≈ $5 of power a day (estimates)".'),
-(36.9, '"Wait."', 'Whip to you at the fireplace: shock.'),
-(37.5, '"What if the animal..."', 'Eureka finger.'),
-(38.6, '"...was bigger?"', 'You look at the fire; the camera pushes in. Tag: "PLOT TWIST".'),
-(40.9, '"...people already tried that..."', 'Dark join THROUGH the flames into a 1700s kitchen, in sepia: a roast turning on a spit in front of a big hearth.'),
-(42.2, '"...with dogs."', 'Pan to the wall: a short-legged dog running in a big wooden wheel.'),
-(43.2, '"Turnspit dogs ran in kitchen wheels..."', 'The dog up close. Tag: "THE TURNSPIT DOG / 1500s–1800s · bred to run in kitchen wheels".'),
-(45.2, '"...turning the roast."', 'Down the belt to the spit: the roast turns. Tag: "WHEEL → BELT → SPIT".'),
-(46.4, '"Then a gadget took their job."', 'A brass clockwork roasting jack pops onto the mantel; a chain now turns the spit. Tag: "REPLACED BY A MACHINE / the clockwork roasting jack".'),
-(47.7, '"Relatable."', 'The dog hops out of the wheel and curls up happy by the fire.'),
-(48.5, '"Still genius."', 'White flash back to the living room (night): proud chin, the hamster running. Comment prompt: "WHAT SHOULD I TRY NEXT?"'),
-(50.1, '"So tomorrow..." LOOP', 'A sly look at the hamster; it stops and side-eyes you. Whip back to frame 1.'),
+(0.3, 'FRAME 1 (already doing it)', 'The title over you, behind a tall table: a floppy drive with cartoon eyes, your phone on a stand, a box of floppies labelled PHOTOS. Corner label: "CARTOON HOUSE. REAL STORAGE MATH."'),
+(2.8, '"...on floppy disks."', 'Snap in to the drive: the floppy "PHOTOS 1" slides into the slot; the light goes green.'),
+(4.3, '"Genius."', 'Punch zoom to your proud chin.'),
+(5.1, '"No cloud."', 'Whip to a cloud over the table; a red X slams across it.'),
+(6.2, '"No monthly fee."', 'Pan down to a bill, MONTHLY FEE $$$: it tears in half.'),
+(7.3, '"Nobody can hack it."', 'Pan to the box of disks: a gold padlock snaps on. Green tag: "HALF RIGHT ✔ / offline = no online hacking".'),
+(9.6, '"Each disk holds 1.44 megabytes."', 'Whip to the drive: it turns x-ray, the thin magnetic disk spinning inside. Tag: "1 FLOPPY = 1.44 MB".'),
+(11.5, '"Problem one."', 'Whip to the phone. Red tag: "PROBLEM 1".'),
+(12.4, '"One phone photo..."', 'A beach photo pops out of the phone and grows far too big.'),
+(13.2, '"...is three megabytes."', 'It flies at the slot and SQUASHES against it. Tag: "1 PHONE PHOTO ≈ 2–5 MB / we use ~3 MB".'),
+(15.1, '"One photo doesn\'t even fit on one disk."', 'Whip to the drive: the photo splits in two, BEACH 1/2 and BEACH 2/2 floppies pop out. The drive sweats.'),
+(17.4, '"I have three thousand photos."', 'Whip to the phone gallery: hundreds of photos stream out into the room. Tag: "≈ 2,800 PHOTOS / average US camera roll (2023 survey)".'),
+(19.9, '"That\'s six thousand floppies."', 'Every photo turns into floppies that rain onto the table and floor. Red tag: "≈ 6,000 FLOPPIES / estimate".'),
+(21.6, '"Stacked up..."', 'Whip low: every disk flies into one stack that shoots up to the ceiling.'),
+(22.4, '"...that\'s as tall as..."', 'Whip outside: the stack punches out of the roof.'),
+(23.2, '"...a six-storey building."', 'Crane up the stack to ~19 m. Red tag: "≈ 19 m TALL / 5,800 × 3.3 mm · about a 6-storey building".'),
+(24.0, '(THE big reaction)', 'Whip to your face: mouth open, hands up to your cheeks, sweat drops.'),
+(24.7, '"Problem two:"', 'Whip to the drive, grinding, worried eyebrows. Red tag: "PROBLEM 2".'),
+(26.8, '"...each disk takes forty seconds to read."', 'Pan to the phone: READING DISK 1 OF 5,800, the bar crawls. Tag: "≈ 40 s PER DISK".'),
+(29.4, '"Finding one selfie could take three days."', 'Whip wide: time-lapse, the window flips day/night, you swap disks over and over, coffee mugs pile up. Tag: "6,000 × 40 s ≈ 3 DAYS / worst case".'),
+(31.9, '"My phone doesn\'t even have a floppy slot."', 'Whip to the phone: a floppy flies in and BONKS off its side.'),
+(32.6, '"Wait."', 'Whip to your face: shock, then finger up.'),
+(34.0, '"Who still uses floppies anyway?"', 'You look down: the phone shows the SAVE icon, a floppy disk. Dive into it.'),
+(35.0, '"Plot twist..."', 'White flash into a 1970s computer room (warm vintage tint): cabinets of blinking lights, tape reels. Tag: "PLOT TWIST".'),
+(36.6, '"...America\'s nuclear command system did."', 'Pan along the cabinets. Tag: "TRUE: US NUCLEAR COMMAND SYSTEM / SACCS · sends emergency messages to US nuclear forces".'),
+(38.35, '"On eight-inch floppies..."', 'Push to the console: a big 8-inch floppy slides into a beige drive, next to your little 3.5-inch one.'),
+(39.8, '"...until 2019."', 'The two floppies side by side. Tag: "8-INCH FLOPPIES UNTIL 2019 / then solid-state storage (June 2019)".'),
+(41.9, '"Their reason? \\"It still works.\\""', 'Pan to a cabinet: a plaque pops on, IT STILL WORKS. Tag: "\\"IT STILL WORKS.\\" / a Pentagon spokesperson, 2016".'),
+(42.9, '"Still genius."', 'White flash back to the living room: proud chin. Comment prompt: "WHAT SHOULD I TRY NEXT?"'),
+(43.8, '"So tomorrow..." LOOP', 'A sly look at the drive; its eyes go wide. Whip back to frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -49,12 +43,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 9
-fr_of = lambda t: min(round(t * 30), 1524)
+fr_of = lambda t: min(round(t * 30), 1332)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF YOU POWERED YOUR HOUSE WITH A HAMSTER WHEEL?  Stage 3 storyboard: realistic 3D world, whips + one dark join + one white flash (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF YOU SAVED ALL YOUR PHOTOS ON FLOPPY DISKS?  Stage 3 storyboard: realistic 3D world, whips + two white flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
