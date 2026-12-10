@@ -4,7 +4,7 @@ This is episode 12, the fifth in the "Big-Brain What If?" style (`videos/_style/
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md`: 114 words (about 42–46 s), first person as the confident "big brain", catchphrase "Still genius.", sourced facts, labelled estimates and cartoon parts, two alternative stories | Ready, waiting for your approval |
-| 2 | Voice-over | `voice.md` and `voice/full.mp3`: your ElevenLabs recording, cut and cleaned, never pitch-shifted | — |
+| 1 | Script | `script.md`: 114 words (about 42–46 s), first person as the confident "big brain", catchphrase "Still genius.", sourced facts, labelled estimates and cartoon parts, two alternative stories | Approved (you sent the recording) |
+| 2 | Voice-over | `voice.md` and `voice/full.mp3`: your ElevenLabs recording, cut and cleaned, never pitch-shifted | Your 1:00 PM take, cut from 62.3 s, three extra sounds removed (a laugh, a "huh", the spoken tag "Amazed."): **A** natural speed 44.5 s (`voice/full.mp3`) or **B** even speed 40.8 s (`voice/full-even-speed.mp3`). Ready, waiting for your pick |
 | 3 | Storyboard | `storyboard.jpg` and `camera-path.md` | — |
 | 4 | Video | `floppy-photos.mp4`, `publish.md` and `thumbnail.jpg` | — |
