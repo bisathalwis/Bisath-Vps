@@ -54,7 +54,7 @@ def loudness(mp4):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
-    ap.add_argument("--workers", type=int, default=max(1, min(6, (os.cpu_count() or 4) // 2)))
+    ap.add_argument("--workers", type=int, default=max(1, min(6, os.cpu_count() or 4)))  # one worker per core: each browser draws on one core
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--skip-render", action="store_true")
     ap.add_argument("--gain", type=float)

@@ -144,6 +144,8 @@ export async function setup() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // speed: draw the shadow map once per render, not again inside the AO and depth-of-field passes (same pixels)
+  renderer.shadowMap.autoUpdate = false;
   camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
   W0 = buildWorld(renderer, EVENTS, LINES);
   // the realistic film finish (episode 9 on): AgX, GTAO, depth of field, bloom, grain / heat vision / glare
@@ -199,6 +201,7 @@ function renderAt(t) {
   U.uSeed.value = (t * 37.13) % 10; U.uTime.value = t;
   U.uThermal.value = P.thermal || 0; U.uWarp.value = P.warp || 0; U.uGlare.value = P.glare || 0; U.uSat.value = P.sat ?? 1.0; if (P.tint) U.uTint.value.set(P.tint[0], P.tint[1], P.tint[2]); else U.uTint.value.set(0.98, 1.0, 1.04);
   if (grade.bokeh) { grade.bokeh.uniforms.focus.value = info.focusDist || 4; grade.bokeh.uniforms.aperture.value = P.aperture ?? 0.0012; }
+  renderer.shadowMap.needsUpdate = true;
   composer.render();
 }
 
