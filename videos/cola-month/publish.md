@@ -93,6 +93,6 @@ What should I eat only for a month? 👇
 I only drank cola for a month. Genius. 🥤🦷 What should I eat only for a month? 👇 #whatif #science #health #cola #fyp
 ```
 
-**Thumbnail / cover:** `thumbnail.jpg` (THE reaction on the pirate ship, "COLA ONLY?!", "PIRATE DISEASE").
+**Thumbnail / cover:** `thumbnail.jpg` (THE reaction on the pirate ship, "COLA ONLY 30 DAYS?!", pill "PIRATE DISEASE" with an arrow to your open mouth).
 
 **Sources:** Wikipedia: Cola, pH, Stephan curve, Acid erosion, Protein, Scurvy; WHO guideline on sugars intake (2015); Snopes (tooth dissolving overnight in cola).
