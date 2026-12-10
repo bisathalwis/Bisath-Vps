@@ -69,6 +69,10 @@ The workflows in `.agents/workflows/` are the step-by-step recipes for each stag
 - **Don't spend money without asking:** ElevenLabs credits, paid APIs, any generation service.
   - Never clone a real person's or a commercial voice, even when asked. Explain, and offer the ElevenLabs voice library instead.
   - The creator once asked to clone a well-known Shorts narrator. The answer was no.
+- **Rendering speed (approved by the creator, Dec 2026):** render with one worker per CPU core (4 on the 4-core cloud machine; `make_video.py`'s default).
+  - Each headless browser draws on exactly one core, so a 4th worker adds about 33 % with no per-frame slowdown.
+  - Speedups must keep the same pixels. Check them against already-rendered frames (SSIM ≥ 0.997) before using them.
+  - Applying the post effects once per frame instead of per motion-blur sub-frame was tested and rejected: it changes the blur's look.
 - **Privacy.**
   - Never upload the creator's photo or voice files to any outside service.
   - Never commit the reference photo. Only the stylised 3D preset is stored.
