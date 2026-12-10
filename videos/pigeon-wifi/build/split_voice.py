@@ -121,7 +121,7 @@ def stretch(y, sr, f):
 
 
 # caption times read off the audio where speech-to-text bunched two words onto one instant (times in the cut line)
-WORD_AT = {}
+WORD_AT = {("n7", "Problem"): (0.02, 0.3), ("n7", "three:"): (0.38, 0.54), ("n12", "sent"): (1.24, 1.56), ("n12", "four"): (1.9, 2.15), ("n12", "percent."): (2.18, 2.5)}
 # the hook is the most energetic part: it sits a little louder than the other lines (gain only)
 LOUD = {"n0": 1.5}
 
