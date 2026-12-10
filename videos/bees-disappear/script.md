@@ -166,7 +166,7 @@ Still genius. So tomorrow...
 | Cacao (chocolate) is pollinated by tiny midges (flies) | True | [Wikipedia: Forcipomyia](https://en.wikipedia.org/wiki/Forcipomyia) |
 | Over 20,000 bee species | True | Wikipedia: Bee ("over 20,000 known species") |
 | Over 90 % of bee species are solitary | True | Wikipedia: Bee |
-| Male bees can't sting (the sting is a modified egg-laying tube, which only females have) | True | Standard entomology; I'll add a direct source link at Stage 2 |
+| Male bees can't sting (the sting is a modified egg-laying tube, which only females have) | True | [Wikipedia: Stinger](https://en.wikipedia.org/wiki/Stinger) ("In all stinging Hymenoptera the sting is a modified ovipositor."), [Wikipedia: Drone (bee)](https://en.wikipedia.org/wiki/Drone_(bee)) ("a drone has no stinger") |
 
 **Labelled, not hidden (cartoon parts):**
 - **The delete button is a cartoon.** Nothing can delete a species with a click.
