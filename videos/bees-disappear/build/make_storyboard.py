@@ -3,35 +3,43 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1 (already doing it)', 'You lie on the pavement hugging your briefcase on a carpet of ants. Title on frame 1. Corner tag: "CARTOON MATHS. REAL ANT FACTS."'),
-(2.4, '"...carry me to work."', 'You point down the street, the swarm seething around you.'),
-(3.1, '"Genius."', 'Snap zoom over your smug face.'),
-(4.2, '(whip down to ant size)', 'Whip into the ant world: one ant on giant concrete under a wall of grass.'),
-(4.9, '"Some ants lift 50 times their weight."', 'It hoists a leaf like a sail. Green tag: "UP TO 50× ITS WEIGHT (SOME ANT SPECIES)".'),
-(6.8, '"One ant: three milligrams."', 'An ant on a jeweller\'s scale: the screen ticks 0.000 g to 0.003 g. Tag: "1 ANT ≈ 3 mg".'),
-(8.4, '"Me: about 70 kilos."', 'Whip to you on a bathroom scale: "70.0 kg". Tag: "ME ≈ 70 kg".'),
-(10.4, '"Simple maths: half a million ants."', 'Sum card: 70 kg ÷ 150 mg (1 ant lifts 3 mg × 50). A counter rolls to 466,667.'),
-(11.8, '"Easy."', 'Arms crossed, smug. Card: "HALF A MILLION · BEST CASE".'),
-(13.4, '"Okay, two million."', 'Whip back to ant size: a tiny weightlifter ant under a barbell. Red tag: "AT 10×: ≈ 2,300,000 ANTS".'),
-(14.8, '"Not every ant\'s a weightlifter."', 'It strains and wobbles. Sub-line: "MOST ANTS LIFT 10–50× THEIR WEIGHT".'),
-(15.7, '"Lift-off!" (slow-mo)', 'Back on the street in slow motion: you rise one whole centimetre, both fists up. Tag: "+1 cm".'),
-(17.6, '"Problem one: most ants pull different ways."', 'Top-down: six gangs of ants pull outwards, arrows on each. Tag: "TUG OF WAR".'),
-(19.4, '"I\'m not going to work. I\'m spinning."', 'You spin round and round on the carpet. A counter: "SPINS: 3".'),
-(21.3, '"Problem two: they don\'t read maps."', 'You hold up your phone: a map with a "WORK" pin. The ants ignore it.'),
-(23.0, '"They follow smells."', 'Smell vision: the street darkens and a glowing green scent trail lights up. Tag: "ANTS FOLLOW SCENT TRAILS".'),
-(24.6, '"And this smell trail goes..."', 'The camera rides low along the trail, ants marching both ways.'),
-(26.3, '"...to their nest."', 'It ends at an anthill. Tag: "THEIR NEST".'),
-(27.7, '"Wait."', 'Whip to your face: worried.'),
-(28.9, '"Ants carry food to the nest."', 'Whip into a cross-section of the nest: tunnels, chambers, a pantry full of seeds. Tag: "ANTS CARRY FOOD HOME".'),
-(30.4, '"I\'m not the passenger."', 'The whole swarm marches you feet first towards the anthill.'),
-(31.4, '"I\'m the lunch."', 'THE big reaction: hands on cheeks, eyes wide. Red tag: "YOU = FOOD?"'),
-(33.2, '"Good news: 20 quadrillion ants live on Earth."', 'White flash to the whole planet, glittering with ants. Tag: "≈ 20,000,000,000,000,000 ANTS (20 QUADRILLION · PNAS 2022)".'),
-(34.9, '"That\'s two and a half million..."', 'White flash: you stand in the road. Ants swarm over your shoes.'),
-(35.9, '"...for every human."', 'Crane up: the whole street is carpeted with ants. Tag: "≈ 2.5 MILLION ANTS PER PERSON". You present yourself.'),
-(37.4, '"So my ants already exist."', 'Whip: you sit outside the anthill, the briefcase beside you, ants streaming in behind.'),
-(38.6, '(the tag)', 'Proud chin. Red tag: "(THEY\'RE NOT YOURS)".'),
-(39.4, '"Still genius."', 'Smug. Comment prompt: "WHAT SHOULD I TRY NEXT?"'),
-(40.2, '"So tomorrow..." LOOP', 'You lie back down; whip to frame 1 and "I\'m getting ants to carry me to work" starts again.'),
+(0.0, 'FRAME 1 (already doing it)', 'Golden-hour orchard. Your finger hovers over a big red DELETE: BEES button, bees buzzing round you. Title on frame 1. Corner tag: "CARTOON BUTTON. REAL BEE FACTS."'),
+(1.5, '"...every bee" (slow-mo press)', 'Slow motion: your finger presses the dome. Camera shake.'),
+(2.0, '"...on Earth."', 'Still slow-mo: the bees pop one by one into sparkles.'),
+(3.3, '"No more stings."', 'Back to full speed: the orchard is empty. You look smug.'),
+(4.63, '"Genius."', 'Snap zoom onto your face.'),
+(5.4, '"Bread? Fine."', 'Whip to a loaf on a fence post in a wheat field.'),
+(6.5, '"Wheat, rice and corn..."', 'Rise over the wheat. Green tag: "WHEAT · RICE · CORN, NO BEES NEEDED (WIND / SELF-POLLINATED)".'),
+(7.4, '"...don\'t need bees."', 'Pan to the row of corn, the field moving in the wind.'),
+(8.4, '"Most of our food..."', 'Whip into a market barn: a giant brass balance, grain against fruit.'),
+(9.3, '"...by weight: safe."', 'The grain pan slams down. Green tag: "≈ 60 % OF FOOD BY WEIGHT".'),
+(10.0, '"Easy."', 'Snap in on the heavy grain pan.'),
+(10.7, '"Problem one:"', 'Whip to a shelf of four crates: wheat, apples, blueberries, almonds.'),
+(11.85, '"three in four..."', 'A bee badge pops on 3 of the 4 crates. Counter: "3 IN 4".'),
+(13.0, '"...do better with pollinators."', 'Red tag: "87 OF 115 TOP FOOD CROPS DO BETTER WITH ANIMAL POLLINATORS · KLEIN 2007".'),
+(15.2, '"Apples..."', 'Push in: the apple crate shrinks to a few apples.'),
+(16.4, '"...blueberries, almonds..."', 'The blueberries and almonds shrink too.'),
+(16.95, '"...crash."', 'Pull back: three near-empty crates. Red tag: "HARVESTS DROP 40–90 %".'),
+(18.2, '"My breakfast is now..."', 'Whip down onto your breakfast: fruit bowl, jam, smoothie.'),
+(18.9, '"...beige."', 'All the colour drains out. Everything is beige.'),
+(19.6, '"Worth it."', 'You bite your plain toast...'),
+(20.3, '"No more stings."', '...and punch the air.'),
+(21.2, '"Problem two:"', 'Dark dip to an x-ray family tree. At the root: a hunting wasp.'),
+(22.9, '"Bees evolved from..."', 'The tree grows. Wasp branches; one glowing gold branch.'),
+(23.5, '"...hunting wasps."', 'The gold branch turns into a bee. Green tag: "BEES EVOLVED FROM HUNTING WASPS".'),
+(25.8, '"Basically wasps that went vegetarian."', 'The bee gets a tiny salad. Tag: "WASPS THAT SWITCHED TO POLLEN".'),
+(26.8, '"I deleted the vegetarians."', 'Whip back to you at the table, proud, toast in hand.'),
+(28.6, '(a buzz)', 'A wasp flies in towards your toast.'),
+(29.5, '"The wasps are still here."', 'THE reaction: it hovers at your toast, staring at you. Red tag: "WASPS: NOT DELETED".'),
+(30.9, '"Good news:"', 'Whip to a cacao tree. Pods grow straight off the trunk.'),
+(31.7, '"...chocolate\'s safe."', 'Push in to the tiny flowers on the bark.'),
+(32.9, '"Tiny flies pollinate it."', 'Macro: a midge lands on a flower. Green tag: "CACAO: POLLINATED BY TINY MIDGES".'),
+(34.2, '"Twist:"', 'White flash: one bee.'),
+(36.0, '"...over 20,000 kinds of bee."', 'Pull back: hundreds of different bees. Tag: "20,000+ BEE SPECIES".'),
+(38.3, '"Most live alone."', 'Whip to a bee hotel: one mason bee peeks out. Green tag: "90 %+ OF BEE SPECIES LIVE ALONE".'),
+(39.6, '"Male bees can\'t even sting."', 'A male bee hovers in. X-ray circle: "NO STINGER". Tag: "MALE BEES: NO STINGER".'),
+(40.9, '"Still genius."', 'Whip back to you at the button. Smug. Comment prompt: "WHAT SHOULD I DELETE NEXT?" (pointing down)'),
+(42.1, '"So tomorrow..." LOOP', 'Your finger goes back over the button; whip to frame 1 and "I\'m deleting every bee on Earth" starts again.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -42,12 +50,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1227)
+fr_of = lambda t: min(round(t * 30), 1284)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "HOW MANY ANTS WOULD IT TAKE TO CARRY YOU?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF EVERY BEE DISAPPEARED?  Stage 3 storyboard: realistic 3D world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():

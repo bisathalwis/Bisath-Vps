@@ -36,7 +36,8 @@ async function worker(port, frames, fn) {
   await page.waitForFunction(() => window.__ready === true);
   await page.evaluate(() => window.setup());
   if (process.env.CLEAN) await page.evaluate(() => { window.__clean = true; });
-  if (process.env.STILL) await page.evaluate(() => { window.__still = true; });  // storyboard stills: one sample per frame, no motion blur
+  if (process.env.STILL) await page.evaluate(() => { window.__still = true; });
+  if (process.env.PP) await page.evaluate((j) => { window.__P = JSON.parse(j); }, process.env.PP);  // look-dev parameters (world.js PP())  // storyboard stills: one sample per frame, no motion blur
   if (process.env.CAMMOD) await page.evaluate((src) => { window.__still = true; window.__camMod = eval(src); }, process.env.CAMMOD);
   for (const f of frames) await fn(page, f);
   await browser.close();
