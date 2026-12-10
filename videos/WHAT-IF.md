@@ -38,7 +38,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | Video ready (`lightning-charger.mp4`, sped up 1.2× at your request: 41.7 s). Approved, ready to upload (you upload it in YouTube Studio) | — | — | — |
 | 10 | What If Every Bee Disappeared? (`bees-disappear`) | Video ready (`bees-disappear.mp4`, 42.8 s), waiting for your approval | — | — | — |
 | 11 | What If I Jumped Into a Black Hole? (`black-hole-jump`) | Video ready (`black-hole-jump.mp4`, 47.5 s), waiting for your approval | — | — | — |
-| 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Storyboard waiting for your approval | — | — | — |
+| 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Video done, waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 

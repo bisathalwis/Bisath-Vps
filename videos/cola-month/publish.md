@@ -1,6 +1,6 @@
 # Publish pack: What If I Only Drank Cola for a Month? (43.7 s, loops)
 
-**The file:** `cola-month.mp4`, 1080×1920, 30 fps, FILESTATS.
+**The file:** `cola-month.mp4`, 1080×1920, 30 fps, 43.7 s, 20.9 MB, −15.8 LUFS, true peak −2.5 dBFS.
 
 **The format:** episode 12 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. You stand at a fridge packed with nothing but cola, can in hand: "I'm only drinking cola for a month. Genius."
