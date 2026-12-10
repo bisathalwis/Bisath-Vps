@@ -1,23 +1,20 @@
-"""Music + SFX (numpy) mixed with your ElevenLabs narration, for "How Many Ants Would It Take to Carry You?" (40.93 s, loops).
+"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If Every Bee Disappeared?" (42.84 s, loops).
 
-The ending (you lie back down, the whip into frame 1; loop time c = -0.48 .. 0) and the hook ("I'm getting ants to carry me to
-work. Genius."; c = 0 .. 3.7) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
+The ending (the whip into frame 1; loop time c = -0.34 .. 0) and the hook ("I'm deleting every bee on Earth. No more
+stings. Genius."; c = 0 .. 5.2) are ONE continuous cue split across the end and the start of the video, so the loop is seamless.
 Story cues are in video time.
 
-Our own theme (new for this episode): a cheeky tiptoe march, G - Em - C - D at 112 BPM on a soft felt piano.
+Our own theme (new for this episode): a sunny, sauntering garden tune, G - Em - C - D at 104 BPM on a soft felt piano.
 A colour per world:
-- the street: the pedalled theme, birds far away, the ant carpet rustling;
-- ant size: high tiptoe staccato and tiny footsteps;
-- the scales: the theme, a counter that rolls;
-- the weightlifter: low staccato and a strain;
-- lift-off (slow-mo): a rising swell and a big hopeful chord;
-- the tug of war: a dizzy staccato and a whoosh for every spin;
-- smell vision: a low pad and a faint shimmer;
-- the nest: a dark, earthy pad;
-- the march: the theme as a march, with soft kicks;
-- the planet: a soft music box;
-- the flooded street: the theme with a big swarm rustle;
-- outside the anthill: the theme, warm and smug.
+- the orchard: the pedalled theme, a breeze and birds far away, soft cartoon bee hums;
+- the press (slow-mo): the bees' hum sinks with the world clock, a big chord, the bees pop one by one;
+- the field: the theme and the wind; the market: light staccato, the grain pan clanks down;
+- the crates: staccato with soft kicks, falling notes as the crates shrink, a low thud for "crash";
+- the breakfast: the colour drains (a falling slide and a flat chord), a toast crunch, the fist chord;
+- the family tree: a low pad and a soft music box; the gold branch sparkles;
+- the wasp: a lower, wobblier buzz that grows as it arrives; the "oh no" falls into a sour chord;
+- the cacao tree: the music box and a tiny high midge hum; the bee wall: a swell and more and more hums;
+- the bee hotel and the button: the theme again, smug.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz, and chimes sit an octave lower.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted:
@@ -37,10 +34,10 @@ EVENTS = json.loads((HERE / "events.json").read_text())
 DUR = float(EVENTS["scene_end"])              # the whole video
 N = int(round(SR * DUR))
 V = EVENTS["vo"]
-rng = np.random.default_rng(66)
+rng = np.random.default_rng(1010)
 t = np.arange(N) / SR
-M1, W1, M2, L1, WT, X1, X2, PL, CR, SI, LP = 3.7, 7.4, 12.75, 15.4, 27.5, 28.0, 29.7, 32.15, 34.55, 37.05, 40.45   # joins, mirror lib/world.js J
-J1 = M1   # the first whip: the end of the loop cue
+F, K, SH, TB, T, TB2, C, G, H, E, LP = 5.2, 7.98, 10.48, 17.5, 20.8, 26.43, 30.45, 33.93, 37.88, 40.55, 42.5   # joins, mirror lib/world.js J
+J1 = F   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.5}   # dB: the hook is the loudest line
 
 # ----------------------------------------------------------------- helpers
@@ -183,12 +180,12 @@ def S(*xs):
     return out
 
 
-# ----------------------------------------------------------------- music: our own cheeky theme on a soft piano
-BPM = 112
+# ----------------------------------------------------------------- music: our own garden theme on a soft piano
+BPM = 104
 B = 60 / BPM
 CH = [[55, 59, 62, 67], [52, 55, 59, 64], [52, 55, 60, 64], [54, 57, 62, 66]]   # G, Em, C, D
 ROOT = [43, 40, 48, 50]
-MOTIF = [74, None, 71, None, 74, 76, 74, None, 71, None, 67, None, 69, None, None, None]  # 16 eighths: a tiptoe march
+MOTIF = [71, None, None, 74, 76, None, 74, None, 79, None, 76, 74, 71, None, None, None]  # 16 eighths: a sunny saunter
 _PIANO = {}
 GM = [43, 55, 59, 62, 67]
 EMm = [40, 52, 55, 59, 64]
@@ -490,166 +487,194 @@ def whip(at, buf, g=0.24):
     place(buf, whoosh(0.5, 0.55, 300, 2600), at - 0.3, g)
 
 
+# ================================================================= sound helpers for the bees
+def buzz(d, f=190, g=1.0, seed=1, glide=None, wob=6.0):
+    """a soft cartoon buzz: a rounded wing hum with a little wobble, low-passed (no harsh edge)"""
+    q = np.random.default_rng(seed)
+    n = int(d * SR)
+    ff = np.full(n, float(f)) if glide is None else np.geomspace(f, glide, n)
+    ff = ff * (1 + 0.03 * np.sin(2 * np.pi * wob * np.arange(n) / SR + q.uniform(0, 6)))
+    ph = 2 * np.pi * np.cumsum(ff) / SR
+    x = np.tanh(1.6 * np.sin(ph)) + 0.3 * np.sin(2 * ph)
+    x = fft_filter(x, lo=90, hi=1400) * (0.8 + 0.2 * np.sin(2 * np.pi * 3.1 * np.arange(n) / SR))
+    return x / max(1e-9, np.abs(x).max()) * env(n, 0.06, min(0.25, d * 0.4)) * g
+
+
+def crunch(at, buf, g=0.08):
+    """a bite of dry toast"""
+    for k in range(4):
+        place(buf, noiseband(0.05, 700, 3600, 0.002, 0.045), at + k * 0.035, g * (1 - k * 0.2))
+
+
+def click(at, buf, g=0.16):
+    """the big button goes down: a chunky plastic clunk"""
+    place(buf, S(thump(95, 50, 22), noiseband(0.03, 500, 2500, 0.001, 0.025) * 0.5), at, g)
+
+
+def drain(at, buf, d=0.5, g=0.05):
+    """the colour drains away: a soft falling slide"""
+    n = int(d * SR)
+    place(buf, tone(np.geomspace(620, 180, n), d) * env(n, 0.02, 0.3), at, g)
+
+
 # ================================================================= the story (video time J1 .. LP)
 music = np.zeros(N)
 sfx = np.zeros(N)
-swarm = rustle(DUR, 1.0, 1.0, 11)          # one long swarm bed (an FFT filter is circular: seamless at the loop)
 
-# ---- M1. ant size: one ant lifts a leaf; the jeweller's scale
-whip(M1, sfx)
-music += groove(M1 + 0.05, W1 - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=0, transpose=12) * win(M1, W1, 0.08)
-patter(3.8, 7.3, sfx, 0.022, 9, 7)                                                   # tiny footsteps on the concrete
-place(sfx, noiseband(0.4, 300, 1500, 0.1, 0.25), 4.41, 0.05)                         # the leaf lifts (a papery swish)
-place(music, chord(GM + [74, 79], 1.6, 0.6), 4.72, 0.3)                              # 50 times!
-tagpop(4.72, sfx, 79)                                                                # UP TO 50x
-place(sfx, whoosh(0.35, 0.45, 400, 3000), 6.1, 0.15)                                 # over to the jeweller's scale
-for i in range(3):
-    place(sfx, tick(2000, 0.015), 6.45 + i * 0.09, 0.03)                             # the display flickers
-place(sfx, blip(84, 0.07), 6.73, 0.05)                                               # 0.003 g
-tagpop(6.75, sfx, 76)                                                                # 1 ANT = 3 mg
-place(music, chord(EMm + [71], 1.2, 0.5), 6.73, 0.24)
+# ---- F. the wheat field
+whip(F, sfx)
+music += groove(F + 0.05, K - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(F, K, 0.08)
+place(sfx, noiseband(K - F, 150, 900, 0.4, 0.4), F, 0.035)                          # wind over the field
+place(music, chord(GM + [74], 1.2, 0.5), 5.26, 0.24)                                 # Bread? Fine.
+tagpop(6.34, sfx, 79)                                                                # WHEAT · RICE · CORN
+place(music, chord(CMj + [72, 76], 1.4, 0.56), 6.32, 0.28)
+place(sfx, whoosh(0.6, 0.5, 250, 1500), 6.7, 0.09)                                   # the pan to the corn
+place(music, chord(DM + [74], 1.2, 0.5), 7.55, 0.24)                                 # ...don't need bees
 
-# ---- W1. the bathroom scale and the sum
-whip(W1, sfx)
-music += groove(W1 + 0.05, M2 - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(W1, M2, 0.1)
-place(sfx, S(thump(90, 40, 20), noiseband(0.05, 200, 900, 0.002, 0.04) * 0.3), 7.6, 0.1)   # you step on
-boing(7.75, sfx, 0.04)                                                               # the needle swings
-place(sfx, blip(79, 0.07), 8.14, 0.04)                                               # 70.0 kg
-tagpop(8.3, sfx, 76)                                                                 # ME = 70 kg
-place(music, chord(CMj + [72], 1.4, 0.56), 8.14, 0.28)
-place(sfx, tick(2000, 0.02), 9.6, 0.05)                                              # the sum card
-place(sfx, tick(1800, 0.02), 9.9, 0.04)
-for i in range(16):
-    place(sfx, tick(2400 if i % 2 else 1700, 0.015), 10.2 + i * 0.055, 0.025)        # the counter rolls
-place(music, chord(DM + [74, 78], 1.4, 0.6), 10.77, 0.3)                             # half a million
-place(music, chord(GM + [71, 74, 79], 1.8, 0.62), 11.72, 0.34)                       # Easy.
-place(sfx, ding(79, 0.8, 1.0), 11.74, 0.06)
+# ---- K. the scale
+whip(K, sfx)
+music += groove(K + 0.05, SH - 0.05, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=8) * win(K, SH, 0.08)
+boing(8.46, sfx, 0.035, up=True)                                                     # the fruit pan swings
+clank(9.02, sfx, 0.22)                                                               # the grain pan slams down
+place(music, chord(GLOW + [62, 67, 71], 1.8, 0.62), 9.02, 0.32)                      # by weight: safe
+tagpop(9.04, sfx, 79)                                                                # 60 % BY WEIGHT
+place(music, chord(GM + [71, 74, 79], 1.6, 0.6), 9.99, 0.32)                         # Easy.
+place(sfx, ding(79, 0.8, 1.0), 10.01, 0.05)
 
-# ---- M2. the weightlifter
-place(music, piano(64, 0.6, 0.45), 12.21, 0.16)                                      # okay...
-whip(M2, sfx)
-music += groove(M2 + 0.05, L1 - 0.05, "stacc", 0.7, drums=False, mel=False, step=1.0, k0=8, transpose=-12) * win(M2, L1, 0.08)
-place(music, chord(EMm + [67], 1.4, 0.56), 13.0, 0.28)                               # two million
-tagpop(13.24, sfx, 72)                                                               # AT 10x
-music += swell(13.6, 14.8, [40, 47, 52, 55], 0.035)                                  # the strain
-place(sfx, tone(np.geomspace(140, 90, int(1.1 * SR)), 1.1) * env(int(1.1 * SR), 0.2, 0.3), 13.7, 0.02)   # a groaning bar
-place(sfx, S(thump(60, 30, 12), noiseband(0.08, 400, 2000, 0.002, 0.07) * 0.4), 14.95, 0.12)     # the wobble
-boing(14.85, sfx, 0.04, up=False)
+# ---- SH. the crates
+whip(SH, sfx)
+music += groove(SH + 0.05, TB - 0.05, "stacc", 0.75, drums=True, mel=False, step=0.5, k0=16) * win(SH, TB, 0.08)
+place(music, chord(AMm + [72], 1.4, 0.54), 10.55, 0.26)                              # problem one
+for i, c in enumerate([11.19, 11.54, 11.78]):
+    place(sfx, S(blip(76 + 3 * i, 0.07), thump(200, 70, 40) * 0.3), c, 0.05)         # a bee badge pops on
+place(music, chord(EMm + [67, 71], 1.6, 0.56), 12.42, 0.28)                          # main food crops
+tagpop(12.44, sfx, 70)                                                               # 87 OF 115
+for c in (14.98, 15.56, 16.22):
+    boing(c, sfx, 0.04, up=False)                                                    # the crate shrinks
+    place(music, piano({14.98: 67, 15.56: 64, 16.22: 60}[c], 0.7, 0.45), c, 0.18)
+place(sfx, S(thump(60, 35, 10), rumble(0.5, 40, 200) * env(int(0.5 * SR), 0.005, 0.4) * 0.4), 16.83, 0.14)   # crash
+place(music, chord(ELOWm + [52, 58], 1.8, 0.62), 16.83, 0.34)
+tagpop(16.86, sfx, 70)                                                               # HARVESTS DROP 40-90 %
 
-# ---- L1. lift-off (slow-mo), the tug of war, the spinning, the phone
-whip(L1, sfx)
-music += swell(15.42, 15.58, [43, 55, 62, 67], 0.05)
-place(music, chord(GLOW + [62, 67, 71, 74], 2.6, 0.7), 15.58, 0.42)                  # LIFT-OFF!
-place(sfx, rustle(0.9, 1.0, 0.5, 21) * env(int(0.9 * SR), 0.05, 0.5), 15.55, 0.05)  # every ant heaves (slowed)
-place(sfx, thump(55, 30, 9), 15.6, 0.12)
-tagpop(15.9, sfx, 81)                                                                # +1 cm
-place(sfx, thump(110, 40, 30), 16.55, 0.06)                                          # ...and down again
-place(music, piano(67, 0.5, 0.45), 16.45, 0.16)                                      # a deflated note
-place(music, piano(62, 0.9, 0.4), 16.62, 0.16)
-music += groove(16.9, 20.5, "stacc", 0.8, drums=False, mel=True, step=0.5, k0=16) * win(16.9, 20.5, 0.08)
-place(music, chord(AMm + [72], 1.4, 0.54), 16.95, 0.26)                              # problem one
-tagpop(17.25, sfx, 72)                                                               # TUG OF WAR
-for i, c in enumerate([18.0, 18.5, 19.0, 19.5, 20.0]):
-    place(sfx, whoosh(0.45, 0.5, 250 + 40 * i, 1500 + 150 * i), c, 0.11)             # a whoosh for every spin
-    place(sfx, blip(76 + i, 0.05), c + 0.2, 0.025)                                   # SPINS: n
-run([79, 76, 72, 69, 67, 64], 20.01, 0.06, 0.45, 0.13, music)                        # spinning (dizzy)
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 20.4, 0.14)                                 # snap to the phone
-place(music, chord(DM + [69], 1.2, 0.5), 20.57, 0.24)                                # problem two
-place(sfx, blip(84, 0.05), 20.95, 0.03)                                              # the phone lights
-place(sfx, blip(79, 0.05), 21.5, 0.025)                                              # the map pin drops
+# ---- TB. breakfast goes beige; worth it
+whip(TB, sfx)
+music += groove(TB + 0.05, 18.5, "piano", 0.7, drums=False, mel=True, step=0.5, k0=0) * win(TB, 18.5, 0.08)
+drain(18.55, sfx, 0.6, 0.05)                                                         # beige
+run([74, 71, 67, 64, 62, 59], 18.55, 0.07, 0.42, 0.15, music)
+place(music, chord([40, 52, 55, 59], 1.4, 0.45), 18.95, 0.22)                        # a flat, beige chord
+crunch(19.62, sfx, 0.08)                                                             # the toast
+place(sfx, whoosh(0.25, 0.4, 300, 2000), 19.92, 0.1)                                 # the fist goes up
+place(music, chord(GM + [74, 79], 1.6, 0.62), 19.95, 0.34)                           # Worth it! No more stings.
+music += groove(19.95, T - 0.1, "stacc", 0.7, drums=True, mel=True, step=0.5, k0=0) * win(19.95, T, 0.06)
 
-# ---- smell vision: the trail to the nest
-music += pad(22.5, 26.4, 0.9, transpose=-12) * win(22.5, 26.5, 0.3)
-place(sfx, tone(np.linspace(60, 120, 40), 1.0) * env(int(1.0 * SR), 0.2, 0.5), 22.54, 0.035)   # smell vision switches on
-place(sfx, sparkle(0.6, 84), 22.91, 0.05)                                            # smells
-tagpop(22.95, sfx, 79)                                                               # ANTS FOLLOW SCENT TRAILS
-music += groove(23.4, 26.0, "music_box", 0.75, drums=False, mel=True, step=1.0, k0=0) * win(23.4, 26.05, 0.15)
-place(sfx, whoosh(1.4, 0.5, 300, 1400), 24.0, 0.09)                                  # gliding along the trail
-place(music, chord(CMj + [72, 76], 1.8, 0.6), 26.14, 0.32)                           # ...to their nest
-tagpop(26.16, sfx, 76)                                                               # THEIR NEST
+# ---- T. the family tree (dark dip)
+place(sfx, whoosh(0.6, 0.7, 200, 1400), T - 0.45, 0.16)                              # into the dark
+music += pad(T + 0.05, TB2 - 0.05, 0.9, transpose=-12) * win(T, TB2, 0.25)
+place(music, chord(AMm, 1.4, 0.5), 20.9, 0.24)                                       # problem two
+place(sfx, buzz(1.2, 150, 1.0, 3), 20.95, 0.012)                                     # the hunting wasp
+for i, c in enumerate([21.3, 21.9, 22.05, 22.2, 22.35, 22.5, 22.6]):
+    place(sfx, blip(72 + 2 * i, 0.06), c, 0.025)                                     # the branches grow
+music += groove(21.3, 23.1, "music_box", 0.7, drums=False, mel=True, step=1.0, k0=0) * win(21.3, 23.15, 0.15)
+place(music, chord(CMj + [72, 76, 79], 1.8, 0.62), 23.18, 0.32)                      # hunting wasps -> the bee
+place(sfx, sparkle(0.6, 84), 23.18, 0.05)
+tagpop(23.2, sfx, 79)
+place(sfx, buzz(2.2, 210, 1.0, 4), 23.3, 0.012)                                      # the little bee
+music += groove(23.4, TB2 - 0.05, "music_box", 0.75, drums=False, mel=True, step=1.0, k0=8) * win(23.4, TB2, 0.1)
+poof(25.57, sfx, 0.1)                                                                # the salad pops in
+tagpop(25.6, sfx, 76)                                                                # WASPS THAT SWITCHED TO POLLEN
+place(music, chord(DM + [74, 78], 1.4, 0.56), 25.57, 0.28)
 
-# ---- WT. wait; the nest cross-section
-place(sfx, whoosh(0.3, 0.45, 400, 3000), WT - 0.2, 0.18)
-place(music, chord(BMm, 1.0, 0.5), 27.57, 0.26)                                      # Wait.
-place(sfx, thump(80, 30, 20), 27.57, 0.08)
-whip(X1, sfx)
-music += pad(X1 + 0.05, X2 - 0.05, 0.9, transpose=-24) * win(X1, X2, 0.1)
-place(sfx, rumble(1.6, 30, 140) * env(int(1.6 * SR), 0.2, 0.5), X1, 0.05)           # underground
-place(music, chord(ELOWm + [59, 64], 1.6, 0.6), 28.51, 0.3)                          # food
-tagpop(28.53, sfx, 76)                                                               # ANTS CARRY FOOD HOME
-patter(28.2, 29.6, sfx, 0.018, 10, 9)
-
-# ---- X2. the march; the lunch
-whip(X2, sfx)
-music += groove(X2 + 0.05, 30.95, "stacc", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(X2, 30.95, 0.06)
-place(music, chord(GM + [74], 1.2, 0.54), 30.36, 0.26)                               # passenger
-place(sfx, whoosh(0.3, 0.45, 400, 3000), 30.8, 0.16)                                 # snap to your face
+# ---- TB2. proud; the wasp; THE reaction
+whip(TB2, sfx)
+music += groove(TB2 + 0.05, 28.9, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(TB2, 28.95, 0.08)
+place(music, chord(GM + [71, 74], 1.4, 0.56), 27.22, 0.28)                           # vegetarians (proud)
+wb = buzz(C - 28.0, 240, 1.0, 9, wob=4.0)                                            # the wasp: flies in, then hovers
+wb *= np.clip(np.linspace(0.25, 1.6, len(wb)), 0, 1)
+place(sfx, wb, 28.0, 0.03)
 for i, m in enumerate([74, 71, 67, 62]):
-    place(music, piano(m, 0.8, 0.5), 30.97 + i * 0.07, 0.2)                          # oh no (falling)
-place(sfx, thump(85, 45, 16), 30.97, 0.1)
-place(music, chord(ELOWm + [52, 58], 2.0, 0.66), 31.27, 0.38)                        # LUNCH (a sour flat fifth)
-tagpop(31.29, sfx, 70)                                                               # YOU = FOOD?
-place(sfx, whoosh(0.7, 0.8, 400, 3000), PL - 0.6, 0.3)                               # into the white flash
+    place(music, piano(m, 0.8, 0.5), 29.21 + i * 0.07, 0.2)                          # oh no (falling)
+place(sfx, thump(85, 45, 16), 29.21, 0.1)
+place(music, chord(ELOWm + [52, 58], 2.0, 0.66), 29.5, 0.36)                         # still here (a sour flat fifth)
+tagpop(29.62, sfx, 70)                                                               # WASPS: NOT DELETED
 
-# ---- PL. the planet
-music += groove(PL + 0.05, CR - 0.1, "music_box", 0.85, drums=False, mel=True, step=1.0, k0=8) * win(PL, CR, 0.1)
-place(music, chord(GLOW + [62, 67, 71], 2.4, 0.6), 32.2, 0.32)                       # good news
-place(music, chord(CMj + [72, 76, 79], 1.8, 0.6), 33.01, 0.3)                        # 20 quadrillion
-tagpop(33.03, sfx, 79)
-place(sfx, sparkle(0.9, 86), 33.62, 0.05)                                            # the glitter wave
-place(sfx, whoosh(0.7, 0.8, 400, 3000), CR - 0.6, 0.3)                               # into the white flash
+# ---- C. the cacao tree
+whip(C, sfx)
+music += groove(C + 0.05, G - 0.3, "music_box", 0.85, drums=False, mel=True, step=1.0, k0=0) * win(C, G, 0.1)
+place(music, chord(CMj + [72, 76], 1.6, 0.6), 30.52, 0.3)                            # good news
+place(music, chord(GM + [74, 79], 1.6, 0.6), 31.75, 0.3)                             # chocolate's safe
+for c in (30.9, 31.6, 32.3):
+    bird(c, sfx, 0.008)
+place(sfx, buzz(1.5, 420, 1.0, 12, wob=9.0), 31.9, 0.008)                            # the tiny midge
+tagpop(32.46, sfx, 79)                                                               # CACAO: TINY MIDGES
+place(sfx, whoosh(0.7, 0.8, 400, 3000), G - 0.6, 0.3)                                # into the white flash
 
-# ---- CR. the flooded street
-music += groove(CR + 0.05, SI - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(CR, SI, 0.08)
-patter(34.6, 35.2, sfx, 0.03, 22, 13)                                                # ants over your shoes
-place(sfx, whoosh(1.0, 0.5, 250, 1500), 35.0, 0.1)                                   # the crane up
-place(music, chord(DM + [74, 78], 1.6, 0.6), 35.59, 0.3)                             # half a million... per person
-tagpop(35.61, sfx, 79)
-place(music, chord(GM + [74, 79], 1.6, 0.6), 36.58, 0.3)                             # human
-place(sfx, whoosh(0.5, 0.55, 300, 2600), SI - 0.3, 0.24)
+# ---- G. the bee wall
+music += swell(G, 35.45, [43, 55, 62, 67], 0.035)
+place(music, chord(AMm + [72], 1.2, 0.5), 34.0, 0.24)                                # Twist:
+place(sfx, buzz(1.0, 200, 1.0, 14), 34.0, 0.012)                                     # one bee
+for i in range(8):
+    place(sfx, buzz(3.4 - i * 0.3, 170 + 23 * i, 1.0, 20 + i), 34.4 + i * 0.3, 0.004 + 0.001 * i)   # more and more bees
+place(music, chord(GLOW + [62, 67, 71, 74], 2.6, 0.68), 35.49, 0.38)                 # twenty thousand
+tagpop(35.52, sfx, 79)
+place(sfx, sparkle(0.9, 86), 35.49, 0.05)
+music += groove(35.6, H - 0.05, "piano", 0.8, drums=False, mel=True, step=0.5, k0=8) * win(35.6, H, 0.1)
 
-# ---- SI. outside the anthill: smug
-music += groove(SI + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=8) * win(SI, LP, 0.08)
-for i in range(6):
-    place(sfx, noiseband(0.07, 600, 2600, 0.005, 0.06), 37.2 + i * 0.2, 0.03)       # dusting the briefcase
-place(music, chord(CMj + [72, 76], 1.4, 0.58), 38.31, 0.3)                           # exist
-tagpop(38.42, sfx, 70)                                                               # (THEY'RE NOT YOURS)
-place(music, chord(GM + [71, 74, 79], 1.6, 0.62), 39.26, 0.34)                       # Still genius.
-place(sfx, ding(79, 0.8, 1.0), 39.28, 0.05)
-place(music, piano(74, 0.5, 0.45), 40.13, 0.18)                                      # so tomorrow... (sly)
-place(music, piano(76, 0.6, 0.45), 40.27, 0.18)
-place(sfx, S(thump(70, 30, 12) * 0.5, noiseband(0.2, 200, 900, 0.02, 0.15) * 0.3), 40.4, 0.07)   # you lie back down
+# ---- H. the bee hotel
+whip(H, sfx)
+music += groove(H + 0.05, E - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=16) * win(H, E, 0.08)
+place(sfx, blip(79, 0.06), 38.1, 0.03)                                               # the mason bee peeks out
+place(music, chord(EMm + [71], 1.3, 0.5), 38.37, 0.24)                               # alone
+tagpop(38.2, sfx, 76)                                                                # 90 %+ LIVE ALONE
+place(sfx, buzz(1.4, 230, 1.0, 31), 38.7, 0.014)                                     # the male bee flies in
+tagpop(39.17, sfx, 79)                                                               # MALE BEES: NO STINGER
+place(sfx, S(blip(84, 0.06), blip(79, 0.08)), 39.2, 0.03)                            # x-ray circle
+place(music, chord(DM + [74, 78], 1.4, 0.56), 40.05, 0.28)                           # sting
+
+# ---- E. back at the button: still genius
+whip(E, sfx)
+music += groove(E + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=8) * win(E, LP, 0.08)
+place(music, chord(GM + [71, 74, 79], 1.6, 0.62), 40.63, 0.34)                       # Still genius.
+place(sfx, ding(79, 0.8, 1.0), 40.95, 0.05)
+place(music, piano(74, 0.5, 0.45), 41.85, 0.18)                                      # so tomorrow... (sly)
+place(music, piano(76, 0.6, 0.45), 41.99, 0.18)
 
 # ================================================================= the loop cue: the whip + the hook
 # loop time c = u + C0 (u >= 0 is this cue's own clock). c < 0 plays at the end of the video, c >= 0 at the start.
-C0 = LP - DUR                                  # -0.48: the ending starts at the whip into frame 1
+C0 = LP - DUR                                  # -0.34: the ending starts at the whip into frame 1
 U = lambda c: c - C0
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
 place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # the whip into frame 1
 lmus += swell(U(C0), U(0.0), [43, 55, 62, 67], 0.03)
-# the hook: lying on the ant carpet, "Genius."
-lmus += np.roll(groove(0.0, J1 - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, J1, 0.08), int(round(U(0.0) * SR)))
-place(lmus, chord(GM + [74, 79], 2.0, 0.64), U(0.0), 0.34)                          # I'm getting ants...
-place(lsfx, rustle(0.8, 1.0, 0.8, 31) * env(int(0.8 * SR), 0.02, 0.5), U(0.5), 0.05)   # ants (the carpet stirs)
-place(lmus, chord(DM + [74], 1.4, 0.56), U(2.25), 0.26)                             # ...to work (the point)
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(2.85), 0.15)                            # snap zoom
-place(lmus, chord(CMj + [76, 79], 1.6, 0.62), U(3.02), 0.34)                        # Genius.
-place(lsfx, ding(79, 0.8, 1.0), U(3.04), 0.06)
+# the hook: the button, the bees, the slow-mo press, "Genius."
+lmus += np.roll(groove(0.0, 1.45, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, 1.45, 0.06), int(round(U(0.0) * SR)))
+place(lmus, chord(GM + [74, 79], 2.0, 0.64), U(0.0), 0.34)                          # I'm deleting every bee...
+for i in range(5):                                                                   # the orchard bees (full speed)
+    place(lsfx, buzz(1.6, 185 + 19 * i, 1.0, 40 + i), U(-0.1 + i * 0.05), 0.012)
+for i in range(4):                                                                   # slow-mo: their hum sinks with the world clock
+    place(lsfx, buzz(1.1, 190 + 20 * i, 1.0, 50 + i, glide=60 + 6 * i), U(1.45), 0.012)
+lmus += swell(U(1.2), U(1.5), [43, 55, 62], 0.04)
+click(U(1.5), lsfx, 0.18)                                                            # the press
+place(lmus, chord(GLOW + [62, 67, 71, 74], 2.8, 0.7), U(1.5), 0.42)                  # DELETE (slow-mo)
+for i, c in enumerate([1.57, 1.69, 1.8, 1.92, 2.04, 2.15, 2.27, 2.39, 2.5]):
+    poof(U(c), lsfx, 0.07 * (1 - i * 0.05))                                          # the bees pop, one by one
+place(lmus, chord(CMj + [72], 1.4, 0.5), U(2.85), 0.24)                             # No more stings.
+lmus += np.roll(groove(2.85, J1 - 0.05, "stacc", 0.75, drums=False, mel=True, step=0.5, k0=8) * win(2.85, J1, 0.06), int(round(U(0.0) * SR)))
+place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(4.45), 0.15)                            # snap zoom
+place(lmus, chord(CMj + [76, 79], 1.6, 0.62), U(4.63), 0.34)                        # Genius.
+place(lsfx, ding(79, 0.8, 1.0), U(4.65), 0.06)
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
     fo = int(0.15 * SR); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0   # story tails fade in the whip
     buf[N - iU:] += loop[: iU]                                                          # c < 0: the end of the video
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)                                       # c >= 0 (+ its ringing tails): the start
 
-# ---- the street bed (after the loop merge: it runs straight through the seam): the ant carpet, birds far away
-street = np.clip(win(-1, M1, 0.1) + win(W1, M2, 0.1) + win(L1, WT, 0.1) + win(X2, PL, 0.1) + win(CR, DUR + 1, 0.1), 0, 1)
-carpet = np.clip(win(-1, M1, 0.1) + win(L1, 22.54, 0.1) + win(X2, PL, 0.1) + 1.8 * win(CR, SI, 0.15) + 0.5 * win(SI, LP, 0.2) + win(LP, DUR + 1, 0.05), 0, 2)
-sfx += swarm * 0.014 * carpet * (1 - 0.6 * win(15.45, 16.3, 0.1))
-for c in [1.2, 5.0, 9.0, 19.0, 25.0, 35.9, 38.6]:
-    if street[min(N - 1, int(c * SR))] > 0.5:
-        place(sfx, S(note(93, 0.08, "sine", hi=4000) * 0.6, np.pad(note(96, 0.07, "sine", hi=4000), (int(0.1 * SR), 0)) * 0.5), c, 0.006)   # a bird, far off
+# ---- the orchard bed (after the loop merge: it runs straight through the seam): a light breeze, birds far away
+orchard = np.clip(win(-1, F, 0.1) + win(TB, T, 0.1) + win(TB2, C, 0.1) + win(H, DUR + 1, 0.1), 0, 1)
+sfx += fft_filter(rng.normal(0, 1, N), lo=150, hi=900) * 0.012 * orchard
+for c in [0.8, 3.4, 18.1, 20.2, 27.0, 38.5, 41.2]:
+    place(sfx, S(note(93, 0.08, "sine", hi=4000) * 0.6, np.pad(note(96, 0.07, "sine", hi=4000), (int(0.1 * SR), 0)) * 0.5), c, 0.006)   # a bird, far off
 
 
 def box_same(x, n):
