@@ -315,6 +315,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     wave: { L: { fk: REST, grip: 0.35 }, R: { fk: [2.4, 0.5, 0.6, 0], grip: 0.1, spread: 1 } },
     face: { L: { fk: [1.2, 0.2, 2.2, 0], grip: 0.2, spread: 1 }, R: { fk: [1.2, 0.2, 2.2, 0], grip: 0.2, spread: 1 } },
     hips: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 } },
+    waveHip: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [2.4, 0.5, 0.6, 0], grip: 0.1, spread: 1 } },   // day three: the free hand goes to the hip (never down through the desk)
   };
   const blendArms = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) o[s] = { fk: a[s].fk.map((x, i) => lerp(x, b[s].fk[i], k)), grip: lerp(a[s].grip, b[s].grip, k), spread: lerp(a[s].spread || 0, b[s].spread || 0, k) }; return o; };
   const HD = v3(DESK.x, 0, DESK.z - 0.55), YD = 0.0, HD3 = v3(DESK.x, 0, DESK.z - 0.8);          // behind the standing desk, facing the room
@@ -511,8 +512,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
       hip = HDR; yaw = YDR; arms = ARMS.mug; nod = 0.05;
     } else if (ht < J.F) {
       hip = HD3;
-      arms = ht < 31.75 ? (ht > 30.0 ? blendArms(ARMS.rest, ARMS.face, smooth(ramp(ht, 30.0, 30.25))) : ARMS.rest) : blendArms(ARMS.face, ARMS.wave, smooth(ramp(ht, 31.75, 31.95)));
-      if (ht > 32.4) arms = blendArms(ARMS.wave, ARMS.hips, smooth(ramp(ht, 32.4, 32.7)));
+      arms = ht < 31.75 ? (ht > 30.0 ? blendArms(ARMS.rest, ARMS.face, smooth(ramp(ht, 30.0, 30.25))) : ARMS.rest) : blendArms(ARMS.face, ARMS.waveHip, smooth(ramp(ht, 31.75, 31.95)));
+      if (ht > 32.4) arms = blendArms(ARMS.waveHip, ARMS.hips, smooth(ramp(ht, 32.4, 32.7)));
       if (ht < 31.75 && ht > 29.0) turn = -0.55 * smooth(ramp(ht, 29.1, 29.5));
       else if (ht >= 31.75) turn = -0.3;
     } else { arms = ARMS.plug; }

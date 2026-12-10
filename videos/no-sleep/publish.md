@@ -1,6 +1,6 @@
 # Publish pack: What If I Stopped Sleeping to Get More Done? (43.2 s, loops)
 
-**The file:** `no-sleep.mp4`, 1080×1920, 30 fps, FILESTATS.
+**The file:** `no-sleep.mp4`, 1080×1920, 30 fps, 43.2 s, 25.2 MB, −15.8 LUFS, true peak −2.6 dBFS.
 
 **The format:** episode 13 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. The lamp clicks off and your bed slides out of shot: "I'm never sleeping again. Genius."
@@ -96,6 +96,6 @@ What would you do with 8 extra hours? 👇
 I stopped sleeping to get more done. Genius. 😴🧠 What would you do with 8 extra hours? 👇 #whatif #science #sleep #brain #fyp
 ```
 
-**Thumbnail / cover:** `thumbnail.jpg` (THUMBDESC).
+**Thumbnail / cover:** `thumbnail.jpg` (THE reaction to the waving wallpaper: both hands up, "NO SLEEP 3 DAYS?!", pill "HALLUCINATING" with an arrow to the smiling flower).
 
 **Sources:** Dawson & Reid, *Nature* 1997; Wikipedia: Microsleep, Sleep and memory, Glymphatic system; Waters et al., *Frontiers in Psychiatry* 2018; NPR (2024) on the 264-hour record.

@@ -39,7 +39,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 10 | What If Every Bee Disappeared? (`bees-disappear`) | Video ready (`bees-disappear.mp4`, 42.8 s), waiting for your approval | — | — | — |
 | 11 | What If I Jumped Into a Black Hole? (`black-hole-jump`) | Video ready (`black-hole-jump.mp4`, 47.5 s), waiting for your approval | — | — | — |
 | 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Approved, ready to upload (`cola-month.mp4`, 43.7 s) | — | — | — |
-| 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Storyboard approved, rendering | — | — | — |
+| 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Video waiting for your approval (`no-sleep.mp4`, 43.2 s) | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
