@@ -3,38 +3,30 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1 (already doing it)', 'You on a diving board in space, goggles up, a glowing black hole far below. Title on frame 1. Corner tag: "CARTOON PHYSICS. REAL SPACE FACTS."'),
-(2.0, '"...a black hole."', 'Crane up and tilt down: the black hole and its orange disk below the board.'),
-(3.6, '"Free time travel."', 'Slow-mo: a confident backward dive off the board, arms up.'),
-(4.3, '"Genius."', 'Snap zoom onto your face, mid-air.'),
-(6.4, '"Near a black hole..."', 'Whip to a giant floating wristwatch.'),
-(8.4, '"...time really slows down."', 'The second hand crawls. Green tag: "GRAVITY SLOWS TIME".'),
-(10.5, '"One hour for me..."', 'Pull back: the watch turns one hour. Tag "ME: 1 HOUR".'),
-(12.0, '"...years for everyone else."', 'A calendar beside it flies through the years. Red tag + sub-line: "ONLY IF YOU HOVER VERY CLOSE... AND GET BACK OUT".'),
-(13.4, '"Problem one:"', 'Whip to a small black hole. You fall in, feet first.'),
-(14.6, '"...a small black hole."', 'Tag: "SMALL BLACK HOLE, A FEW TIMES THE SUN\'S MASS".'),
-(16.5, '"It pulls my feet..."', 'A big red arrow on your feet.'),
-(17.6, '"...harder than my head."', 'A small yellow arrow on your head. Red tag: "TIDAL FORCE".'),
-(19.6, '"...spaghettification."', 'You stretch long and thin like taffy. Tag: "SPAGHETTIFICATION (A REAL SCIENCE WORD)".'),
-(21.0, '(the stretch settles)', 'Pull back: the whole noodle, still talking.'),
-(22.4, '"I\'m a noodle."', 'THE reaction: your long noodle face, eyes wide.'),
-(23.9, '"A genius noodle."', 'Proud: a fist up from a very long arm.'),
-(25.3, '"Problem two:"', 'Whip to a space station. Two friends at the round window.'),
-(26.8, '"...I never get in."', 'Push in on your friends watching.'),
-(28.4, '"My friends see me freeze..."', 'Whip into their telescope view: you hang at the edge, stopped. Tag: "FROM OUTSIDE, YOU SEEM TO STOP".'),
-(30.8, '"Slowly going red."', 'You turn red. Tag: "YOUR LIGHT STRETCHES TO RED".'),
-(32.5, '"Then gone." (the photo)', 'You fade out. A friend snaps a photo: it\'s just red. "MY FRIEND. PROBABLY."'),
-(33.6, '"Good news:"', 'Whip to a giant black hole. You drift down above its edge.'),
-(34.6, '"...won\'t stretch me there."', 'Still in one piece. Green tag: "GIANT BLACK HOLE, GENTLE STRETCH AT THE EDGE".'),
-(36.2, '"Bad news:"', 'You switch on a torch.'),
-(37.6, '"Not even light."', 'The beam goes up, bends over and falls back in. Red tag: "NOT EVEN LIGHT ESCAPES".'),
-(39.5, '"Twist:"', 'White flash: the Sun, with Earth on its orbit.'),
-(40.6, '"If the Sun became..."', 'Tag: "IF... (THE SUN IS TOO SMALL TO EVER DO THIS)".'),
-(41.5, '"...a black hole..."', 'The Sun shrinks into a tiny black hole.'),
-(43.2, '"Earth would keep orbiting."', 'Earth keeps circling on the same path. Green tag: "SAME MASS = SAME ORBIT".'),
-(44.9, '"Just dark."', 'No sunlight. Earth goes on round, in the dark.'),
-(45.9, '"Still genius."', 'Whip back to you on the diving board. Smug. Comment prompt: "WHERE SHOULD I JUMP NEXT?"'),
-(47.0, '"So tomorrow..." LOOP', 'Push in; whip to frame 1, and "I\'m jumping into a black hole" starts again.'),
+(0.1, 'FRAME 1 (already doing it)', 'You at an open fridge packed with plain red "COLA" cans, one in your hand. Title on frame 1. Corner tag: "CARTOON KITCHEN. REAL BODY FACTS."'),
+(1.0, '"...drinking cola..."', 'Slow-mo: the can cracks open and fizz sprays up.'),
+(3.4, '"Genius."', 'Snap zoom onto your smug face.'),
+(6.4, '"Look: energy!"', 'Pull back: you flex, and a battery fills on your chest.'),
+(9.0, '"...thirty-five grams of sugar."', 'Whip to the counter: 9 sugar cubes stack up next to a can. Green tag: "≈ 35 g SUGAR PER CAN".'),
+(11.8, '"...a whole day\'s ideal limit."', 'A day meter shoots past the line. Red tag: "WHO IDEAL LIMIT: ≈ 25 g A DAY".'),
+(14.5, '"Cola is acidic."', 'Whip to a giant pH scale: the can drops onto pH 2.5. Tag: "COLA: pH ≈ 2.5".'),
+(15.8, '"Like lemon juice."', 'A lemon drops right next to it.'),
+(18.0, '"...twenty-minute acid attack."', 'Whip to a giant tooth: acid bubbles fizz on it; a 20-minute timer. Tag: "ABOUT 20–30 MIN AFTER EVERY SIP".'),
+(21.0, '"My teeth: sad."', 'The tooth gets a sad little face.'),
+(23.9, '"Zero protein. Zero vitamins."', 'Whip to a giant nutrition label: red rings stamp PROTEIN 0 and VITAMINS 0.'),
+(25.5, '"...eating my muscles."', 'Whip back to you in x-ray blue, flexing. Tag: "NO PROTEIN → BODY BREAKS DOWN MUSCLE". A muscle bar.'),
+(26.9, '"...muscles."', 'The flex goes floppy; the muscle bar drops into the red.'),
+(28.0, '"Week four:"', 'Whip: a "COLA ONLY" calendar flips to WEEK 4, over an old sailing ship.'),
+(29.9, '"Hello, pirate disease."', 'You on deck in a pirate hat, waving. Tag: "SCURVY: NO VITAMIN C".'),
+(31.9, '"My gums bleed."', 'THE reaction: snap to your face, mouth wide; pink cartoon marks at your gums (no gore).'),
+(33.0, '"Genius."', 'Fist up, proud anyway.'),
+(35.0, '"Twist: diet cola..."', 'White flash: back to the pH scale. A silver "DIET COLA" can drops in.'),
+(37.0, '"No sugar, but still acidic."', 'It lands right beside the regular can. Tag: "DIET COLA: pH ≈ 3, STILL ERODES ENAMEL".'),
+(39.2, '"Teeth don\'t melt overnight."', 'Whip to a night table: a tooth in a glass of cola. Tag: "✘ TOOTH MELTS OVERNIGHT".'),
+(40.0, '(the clock spins)', 'Tilt up: the wall clock spins through the night; the window turns to morning.'),
+(40.8, '"That\'s a myth."', 'Morning: the tooth is still there. Sub-line: "DAMAGE IS SLOW, FROM SIPPING ALL DAY".'),
+(42.0, '"Still genius."', 'Whip back to you at the fridge. Smug. Comment prompt: "WHAT SHOULD I EAT ONLY FOR A MONTH?"'),
+(43.2, '"So tomorrow..." LOOP', 'Push out; whip to frame 1, and "I\'m only drinking cola for a month" starts again.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -45,12 +37,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1424)
+fr_of = lambda t: min(round(t * 30), 1311)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF I JUMPED INTO A BLACK HOLE?  Stage 3 storyboard: 3D space world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF I ONLY DRANK COLA FOR A MONTH?  Stage 3 storyboard: 3D cartoon world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
