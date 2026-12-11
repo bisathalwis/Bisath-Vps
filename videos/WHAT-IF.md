@@ -42,6 +42,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 13 | What If You Replaced Your WiFi With a Pigeon? (`pigeon-wifi`) | Script approved; voice approved (A, 41.1 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 14 | What If You Mailed Yourself Instead of Flying? (`mail-yourself`) | Approved: ready to post | — | — | — |
 | 15 | What If You Could Move Rock With Your Mind? (`rock-powers`), from your "what if I can earthbend?" | Script approved; voice approved (A, 48.8 s); storyboard approved; video ready for approval (48.8 s) | — | — | — |
+| 16 | What If You Tickled Yourself? (`tickle-yourself`), the first "funnier" episode | Script ready for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -53,7 +54,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
 **Funnier topics first** (the creator's note, 11 Dec 2026). Each is your genius plan, then a true twist; the facts are re-checked at the script stage.
-1. **What if you tickled yourself?** "I built a tickle machine so I can tickle myself. Genius." You try your hands, a feather, a robot arm; nothing works.
+1. ~~**What if you tickled yourself?**~~ (now episode 16) "I built a tickle machine so I can tickle myself. Genius." You try your hands, a feather, a robot arm; nothing works.
    - Twist: your brain predicts your own touch and turns it down, which is why you can't tickle yourself. In a lab study, adding a delay to a self-controlled tickle robot made it feel more tickly.
 2. **What if you replaced your alarm clock with a rooster?** "No more phone alarm. I've hired a rooster. Genius." It crows at 3 a.m., at noon, at the TV.
    - Twist: roosters do have an inner clock and crow just before dawn even in the dark, but a crow can reach about 130 dB, as loud as standing near a jet.
