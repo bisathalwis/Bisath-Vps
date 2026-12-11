@@ -40,7 +40,7 @@ The story and characters are our own and don't copy any reference.
 - **Frame 1 label:** "CARTOON. RESULTS MAY TICKLE."
 - **No logos, brands or flags. No real people.**
 
-**Length:** 117 words. Episode 14's 125 words came to 44.3 s and episode 15's 128 came to 48.8 s, so this should land about 42–46 s, inside the 40–50 s target. If it runs long, I'll cut words, never speed up the voice.
+**Length:** 110 words. Episode 13’s 110 words came to 41.0 s, and this script has more pauses for the jokes, so it should land about 41–45 s, inside the 40–50 s target. If it runs long, I'll cut words, never speed up the voice.
 
 **Voice:** your own ElevenLabs recording, as the character, in the first person. Confident and deadpan, as if every idea is obviously brilliant. The opening line is the most energetic part of the video. In the twist, the machine finally works: this is the one place you're allowed to break and laugh.
 
