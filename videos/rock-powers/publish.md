@@ -79,7 +79,7 @@ The facts 🪨
 - Granite weighs about 2.6–2.7 tonnes per cubic metre, so a 1 m cube is about 2.7 t, roughly two small cars.
 - Newton's third law: every push gets an equal push back. Shove 2.7 tonnes while standing on grass and you're the one who moves.
 - Earth tides: the Moon (and Sun) stretch the solid Earth too. The ground rises and falls twice a day, by up to about 30 cm in some places. It's too slow and too wide to feel; GPS and lab instruments measure it.
-- Humans move more soil and rock each year (mining, building, farming) than rivers carry to the sea. The exact numbers vary by study.
+- Humans move roughly 30–45 billion tonnes of soil and rock a year (mining, building, farming), more than rivers carry to the sea. The exact numbers vary by study.
 - Stone is strong when squeezed (compression), which is why stone pyramids and castles still stand.
 Which "What if" should I try next? 👇
 ```
