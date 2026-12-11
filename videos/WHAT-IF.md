@@ -41,6 +41,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Approved, ready to upload (`cola-month.mp4`, 43.7 s) | — | — | — |
 | 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Approved, ready to upload (`no-sleep.mp4`, 43.2 s) | — | — | — |
 | 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
+| 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script waiting for approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -62,7 +63,7 @@ Each idea below is pitched in the Big-Brain style: your genius plan, then the tr
 **Funny ideas (from episode 15, ranked by how funny the plan is; facts re-checked at the script stage):**
 - **F1. What if I tried to tickle myself to stay awake in class?** You can't tickle yourself: your brain predicts your own touch and turns it down. Twist: in experiments, a robot that adds a tiny delay to your own touch makes it tickle again.
 - **F2. What if I ate 100 bananas to get radioactive superpowers?** Bananas really are a little radioactive (potassium-40). Very wrong: you'd need millions at once to get sick. Twist: you are radioactive too, about as much as a few hundred bananas.
-- **F3. What if I hired a goldfish as my alarm clock?** The "3-second memory" is a myth: goldfish can be trained and remember for months. Twist: fish can learn to push a lever at feeding time.
+- **F3. (picked for episode 15)** **What if I hired a goldfish as my alarm clock?** The "3-second memory" is a myth: goldfish can be trained and remember for months. Twist: fish can learn to push a lever at feeding time.
 - **F4. What if I ate a ghost pepper instead of coffee?** Half right: the pain wakes you up. Wrong: nothing is burning; capsaicin tricks your heat sensors, and water spreads it (milk helps). Twist: birds can't feel chilli heat at all.
 - **F5. What if I trained my cat to do my chores?** Cats can be clicker-trained. Wrong: they sleep 12–16 hours a day. Twist: cats probably domesticated themselves, moving in to hunt mice in early farm stores.
 - **F6. What if I swallowed my gum to save a trip to the bin?** The "stays 7 years" myth is false: it passes in days. Twist: gum used to be made from tree sap (chicle).
