@@ -6,7 +6,7 @@
 - **The science proves you** half right and very wrong.
 - **A true twist,** then your catchphrase loops straight back into the plan.
 
-**Your idea: "what if I can earthbend?"** "Earthbending" is the trademark word and power from a famous cartoon series, and our rules say no recreating existing shows. So this is our own version: **rock powers**. You move rock with your mind, using our own look and moves. There are no martial-arts stances, no elements, no arrows and no names from the show, and the word isn't used anywhere (script, title, tags).
+**Your idea: "what if I can earthbend?"** "Earthbending" is the trademark word and power from a famous cartoon series, and our rules say no recreating existing shows. So this is our own version: **rock powers**. You move rock with your mind, using our own look and moves. There are no martial-arts stances, no elements, no arrows and no names from the show, and the word isn't used anywhere (script, title, tags). **Update (Stage 3, your note "use real bending movements"):** you now move the rock with real martial-arts moves (stomps, low stances, punches, palm pushes; kung-fu basics, the same real-world style the show drew on). The show's name, terms, signature poses and visuals are still not used.
 
 **The plan:** on the empty plot next to the mint-and-coral house, you announce you can move rock with your mind, so you'll build your whole house in five seconds.
 

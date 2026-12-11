@@ -393,8 +393,24 @@ export function buildWorld(renderer, EVENTS, LINES) {
     point: { L: { fk: REST, grip: 0.35 }, R: { fk: [1.5, 0.25, 0.05, 0], point: 1, grip: 0.8 } },
     pointUp: { L: { fk: REST, grip: 0.35 }, R: { fk: [2.7, 0.3, 0.1, 0], point: 1, grip: 0.8 } },
     hips: { L: { fk: [0.1, 0.55, 1.5, 0], grip: 0.6 }, R: { fk: [0.1, 0.55, 1.5, 0], grip: 0.6 } },
+    // the rock moves (grounded kung-fu style: fists chambered at the hips, rising fists, straight punches, palm pushes)
+    fistsHip: { L: { fk: [-0.35, 0.18, 1.65, 0], grip: 1 }, R: { fk: [-0.35, 0.18, 1.65, 0], grip: 1 } },
+    fistsUp: { L: { fk: [1.15, 0.22, 1.35, 0], grip: 1 }, R: { fk: [1.15, 0.22, 1.35, 0], grip: 1 } },
+    palmsUp: { L: { fk: [0.45, 0.3, 0.55, 0], spread: 1, grip: 0 }, R: { fk: [0.45, 0.3, 0.55, 0], spread: 1, grip: 0 } },
+    palmsDown: { L: { fk: [0.95, 0.2, 0.25, 0], spread: 1, grip: 0, wrist: -0.9 }, R: { fk: [0.95, 0.2, 0.25, 0], spread: 1, grip: 0, wrist: -0.9 } },
+    punchR: { L: { fk: [-0.35, 0.18, 1.65, 0], grip: 1 }, R: { fk: [1.5, 0.04, 0.04, 0], grip: 1 } },
+    punchL: { L: { fk: [1.5, 0.04, 0.04, 0], grip: 1 }, R: { fk: [-0.35, 0.18, 1.65, 0], grip: 1 } },
   };
-  const blendFK = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) { const x = a[s], y = b[s]; o[s] = { fk: x.fk.map((v, i) => lerp(v, y.fk[i], k)), grip: lerp(x.grip ?? 0.2, y.grip ?? 0.2, k), spread: lerp(x.spread || 0, y.spread || 0, k), point: lerp(x.point || 0, y.point || 0, k) }; } return o; };
+  const LGP = {
+    stand: { L: [0, 0.025, 0.03], R: [0, 0.025, 0.03] },
+    horse: { L: [0.75, 0.38, 1.25], R: [0.75, 0.38, 1.25] },          // wide, low stance
+    kneeUpR: { L: [0.15, 0.06, 0.25], R: [1.45, 0.12, 1.75] },       // right knee up, ready to stomp
+    front: { L: [0.55, 0.12, 0.85], R: [-0.42, 0.12, 0.05] },        // front stance: left leg bent forward, right leg straight back
+  };
+  // [t, pose, fade]: a stomp lands fast, a lift rises slowly
+  const legAt = (list, t) => { let o = LGP[list[0][1]]; for (let i = 1; i < list.length; i++) { if (t < list[i][0]) break; const k = smooth((t - list[i][0]) / (list[i][2] || 0.2)), b = LGP[list[i][1]]; o = { L: o.L.map((v, j) => lerp(v, b.L[j], k)), R: o.R.map((v, j) => lerp(v, b.R[j], k)) }; } return o; };
+  const fkAtF = (list, t) => { let o = FKP[list[0][1]]; for (let i = 1; i < list.length; i++) { if (t < list[i][0]) break; const k = smooth((t - list[i][0]) / (list[i][2] || 0.22)); o = blendFK(o, FKP[list[i][1]], k); } return o; };
+  const blendFK = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) { const x = a[s], y = b[s]; o[s] = { fk: x.fk.map((v, i) => lerp(v, y.fk[i], k)), grip: lerp(x.grip ?? 0.2, y.grip ?? 0.2, k), spread: lerp(x.spread || 0, y.spread || 0, k), point: lerp(x.point || 0, y.point || 0, k), wrist: lerp(x.wrist || 0, y.wrist || 0, k) }; } return o; };
   const fkAt = (list, t, f = 0.22) => { let o = FKP[list[0][1]]; for (let i = 1; i < list.length; i++) { if (t < list[i][0]) break; const k = smooth((t - list[i][0]) / f); o = blendFK(o, FKP[list[i][1]], k); } return o; };
 
   // ---------------------------------------------------------------- the boulder, per moment (world centre, mood)
@@ -419,7 +435,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const B = boulderAt(t, ht);
     if (set === 'P' && ht < J.WL) {   // frame 1
       pos = at('P', HP.x, SOLE + 0.008, HP.z);
-      arms = fkAt([[0, 'raiseR'], [3.4, 'bothUp'], [5.5, 'hips']], Math.max(0, ht)); if (ht < 0) arms = FKP.raiseR;
+      const h0 = Math.max(0, ht);
+      arms = fkAtF([[0, 'fistsHip'], [0.55, 'fistsUp', 0.9], [3.45, 'punchR', 0.1], [3.8, 'punchL', 0.1], [4.15, 'punchR', 0.1], [4.5, 'punchL', 0.1], [4.85, 'punchR', 0.1], [5.15, 'palmsDown', 0.15], [5.75, 'hips', 0.3]], h0);
+      extra.legs = legAt([[0, 'kneeUpR'], [0.33, 'horse', 0.13], [5.65, 'stand', 0.35]], h0);
+      if (ht < 0) { arms = FKP.fistsHip; extra.legs = LGP.kneeUpR; }
       if (ht < 1.6 && B) { look = B.p.clone(); turn = 0.45; }
       if (ht >= 3.5 && ht < 5.4) { look = at('P', 12.8, 1.6, 1.0); turn = 0.25; }
     } else if (set === 'P' && t >= J.WL && t < J.G) return null;
@@ -429,24 +448,28 @@ export function buildWorld(renderer, EVENTS, LINES) {
       if ((t > 11.7 && t < 12.0) || (t > 12.7 && t < 13.0) || (t > 13.75 && t < 14.0)) { look = PROPAT.clone(); turn = 0.3; }
     } else if (set === 'P' && t >= J.P1 && t < J.PU) {
       pos = at('P', SEE_YOU.x, SOLE + 0.002, SEE_YOU.z); yaw = 0.25;
-      arms = fkAt([[0, 'rest'], [14.8, 'raiseR'], [15.5, 'rest'], [17.4, 'spread']], t);
+      arms = fkAtF([[0, 'rest'], [14.7, 'fistsHip', 0.15], [14.9, 'fistsUp', 0.35], [15.25, 'palmsDown', 0.12], [15.8, 'rest', 0.3], [17.4, 'spread']], t);
+      extra.legs = legAt([[0, 'stand'], [14.7, 'horse', 0.2], [16.0, 'stand', 0.35]], t);
       if (t >= 14.8 && t < 16.4) { look = at('P', SS.x - 2.6, 3.0, SS.z); turn = 0.55; }
     } else if (set === 'P' && t >= J.PU && t < J.P2) {
       const fly = smooth(ramp(t, 19.3, 19.95));
       const p0 = v3(PUSHP.x, SOLE + 0.008, PUSHP.z), p1 = v3(HEDGE.x - 0.3, 0.92, PUSHP.z + 0.1);
       pos = at('P', lerp(p0.x, p1.x, fly), lerp(p0.y, p1.y, fly) + Math.sin(fly * Math.PI) * 0.55, lerp(p0.z, p1.z, fly)); yaw = -Math.PI / 2;
-      arms = fkAt([[0, 'rest'], [18.75, 'push'], [19.3, 'flail'], [20.0, 'spread']], t);
+      arms = fkAtF([[0, 'rest'], [18.6, 'fistsHip', 0.15], [18.85, 'push', 0.08], [19.3, 'flail'], [20.0, 'spread']], t);
+      if (t < 19.3) extra.legs = legAt([[0, 'stand'], [18.6, 'front', 0.2]], t);
       if (t >= 19.3) { extra.lean = -0.25 * fly; air = true; }
       if (t >= 19.95) { extra.sit = 0.5; extra.spread = 0.35; extra.lean = -0.3; }
       look = t < 19.3 ? CUBEP.clone().add(O.P) : cam.position.clone(); turn = t < 19.3 ? 0 : 0.5;
     } else if (set === 'P' && t >= J.P2 && t < J.P3) {
       pos = at('P', 9.55, SOLE + 0.008, 5.6); yaw = -0.35;
-      arms = fkAt([[0, 'raiseL'], [22.4, 'rest'], [25.3, 'spread']], t);
+      arms = fkAtF([[0, 'palmsUp'], [20.75, 'fistsUp', 0.15], [21.05, 'palmsUp', 0.15], [21.2, 'fistsUp', 0.15], [21.55, 'palmsUp', 0.15], [21.7, 'fistsUp', 0.15], [22.45, 'rest', 0.3], [25.3, 'spread']], t);
+      extra.legs = legAt([[0, 'horse'], [22.4, 'stand', 0.35]], t);
       if (t < 22.4) { look = at('P', HC.x, 1.5, HC.z); turn = 0.3; }
       if (t >= 24.4 && t < 25.6) { look = at('P', 1.0, 2.5, 1.0); turn = 0.5; }
     } else if (set === 'P' && t >= J.P3 && t < J.SP) {
       pos = at('P', HP.x, pilH(t) + SOLE + 0.017, HP.z); air = t >= 27.3 && t < 28.85;
-      arms = fkAt([[0, 'hips'], [27.3, 'point'], [29.3, 'rest'], [29.85, 'pointUp']], t);
+      arms = fkAtF([[0, 'hips'], [26.9, 'fistsHip', 0.2], [27.38, 'fistsUp', 0.3], [28.3, 'point', 0.3], [29.3, 'rest'], [29.85, 'pointUp']], t);
+      extra.legs = legAt([[0, 'stand'], [26.9, 'kneeUpR', 0.22], [27.2, 'horse', 0.12], [28.9, 'stand', 0.35]], t);
       if (t >= 29.85) { look = at('P', HP.x, 40, HP.z - 4); turn = 0; nod = -0.25; }
     } else if (set === 'P' && t >= J.RU && t < J.QU) {
       pos = at('P', HP.x, pilH(t) + SOLE + 0.017, HP.z);
@@ -458,7 +481,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
       if (t > 45.0) { look = at('Q', 4, -0.5, 49); }
     } else if (set === 'P' && t >= J.END) {
       pos = at('P', 11.15, SOLE + 0.008, HP.z); yaw = 0.15;
-      arms = fkAt([[0, 'hips'], [47.3, 'raiseR']], t);
+      arms = fkAtF([[0, 'hips'], [47.3, 'fistsHip', 0.3]], t);
+      extra.legs = legAt([[0, 'stand'], [47.95, 'kneeUpR', 0.45]], t);
       if (t >= 47.3 && B) { look = B.p.clone(); turn = 0.45; }
     } else return null;
     poseH(host, t, { pos, yaw, expr: exprAt(ht < 0 ? LOOPEX : EXL, ht < 0 ? ht : t), look, talk, nod, turn, arms, ...extra });
@@ -468,8 +492,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)]
   const P = (x, y, z) => at('P', x, y, z), Gg = (x, y, z) => at('G', x, y, z), Ss = (x, y, z) => at('S', x, y, z), Qq = (x, y, z) => at('Q', x, y, z);
   const HEAD = (y = 1.66) => P(HP.x, y, HP.z);
-  const K0 = [0.0, P(11.35, 1.5, 12.3), P(11.35, 1.42, 6.0), 50, 0];
-  const K1 = [2.2, P(11.4, 1.6, 12.0), P(11.4, 1.6, 6.0), 50, 0];
+  const K0 = [0.0, P(11.15, 1.45, 12.3), P(11.15, 1.35, 6.0), 50, 0];
+  const K1 = [2.2, P(11.25, 1.55, 12.0), P(11.3, 1.5, 6.0), 50, 0];
   const KEYS = [
     // ---- frame 1: the boulder cracks out; the house builds itself; "Genius."
     K0, K1,
@@ -542,7 +566,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     [48.06, P(11.95, 1.75, 11.4), P(12.0, 1.6, 5.2), 47, 0],
     [48.48, P(11.9, 1.7, 10.9), P(11.95, 1.6, 5.4), 46, 0],
   ];
-  const LK = [[J.LP + 0.01 - DUR, P(11.3, 1.45, 12.7), P(11.3, 1.4, 6.0), 51, 0], K0, K1];
+  const LK = [[J.LP + 0.01 - DUR, P(11.1, 1.42, 12.7), P(11.1, 1.33, 6.0), 51, 0], K0, K1];
   function herm(keys, t, idx) {
     const n = keys.length, V3 = (a) => v3(a[0], a[1], a[2]);
     if (t <= keys[0][0]) return V3(keys[0][idx]);

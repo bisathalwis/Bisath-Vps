@@ -27,10 +27,16 @@
 
 **The look:** daylight, realistic (the episode 9–14 pipeline). Grey granite, brown soil, cracks and dust. Space is black with stars and one warm sun.
 
-**The rock power (our own look):** no beams, no glow and no stances. Rock just obeys:
-- it cracks out of the ground with flying chips and a dust puff;
-- it floats with a slow bob;
-- blocks fly in arcs from the hole into the walls.
+**The rock power: real moves, our own look** (your note: "use real bending movements"):
+- **Your whole body drives the rock,** with grounded kung-fu-style moves: wide low stances, stomps, fists chambered at the hips, straight punches and palm pushes. They're all real martial-arts basics. No show's name, terms or signature poses are used, and the visuals are unchanged: no beams or glow, the rock just obeys, cracking free with chips and dust, then hovering.
+- **Frame 1:** knee up, then STOMP into a horse stance (0.33 s), and the boulder cracks free at 0.48 s. Your fists rise slowly and the boulder rises with them.
+- **Building (3.45–5.15 s):** punch right, left, right, left, right, and each punch sends blocks flying into the walls. At 5.15 s both palms press down and the roof slams on (5.35 s). You stand up proud at 5.65 s.
+- **The seesaw (14.7–16.0 s):** a low stance, fists up to lift the cube, then palms down as it drops (15.41 s).
+- **The push (18.6 s):** a front stance (left leg bent forward, right leg straight back), fists at the hips, then a double palm push at 18.85 s. Then you fly backwards.
+- **Problem 2 (20.55–22.4 s):** a low stance, palms up, then fists up, three times. Each lift rips a slab out of the ground.
+- **The pillar (26.9 s):** knee up, STOMP at 27.2 s, fists up, and the pillar rises. Then you point.
+- **The loop:** at "watch this" your fists go back to your hips and your knee comes up for the next stomp. Frame 1 starts in that exact pose.
+- **The rig:** a new leg control (hip, spread and knee per leg) for these stances. The hips drop so that the planted foot stays on the ground. Your character's look is unchanged.
 
 **The co-stars:**
 - **The boulder** (a rough granite rock with a drawn face):
@@ -91,7 +97,7 @@
 - **the gnome:** on the lawn, the cars, its column, the rim and the door frame.
 
 **Checks (the every-frame contact and framing test):**
-- **Every frame (1,464), in 3 offset passes: 0 problem frames.** That covers sinking, floating, missing key subjects, clipping and the caption area.
+- **Every frame (1,464), in 3 offset passes, re-run with the new stances: 0 problem frames.** That covers sinking, floating, missing key subjects, clipping and the caption area.
 - **The deliberate negative test:** with you lowered 5 cm on the plot (11.5–14.3 s), 86 of 86 frames were flagged. Then the file was restored.
 - **Pace:** 85 visible changes in 48.8 s = 1.74 per second, and the longest still moment is 1.29 s (the rule is at most 1.5 s).
 
@@ -99,7 +105,7 @@
 
 | Time | Line | You | The boulder |
 |---|---|---|---|
-| 0 | "I can move rock with my mind. I'm building my house in five seconds. Genius." | smug, hand raised → excited, both hands up → proud chin | grumpy → worried |
+| 0 | "I can move rock with my mind. I'm building my house in five seconds. Genius." | smug, stomp, fists rise → excited, punching → palms down → proud chin | grumpy → worried |
 | 6.7 | "Stacked stone is super strong." | — | — |
 | 9.2 | "Pyramids, castles... still standing." | — | — |
 | 11.5 | "No bricks. No builders. No bill." | smug, presenting each prop → proud chin | grumpy → smug |

@@ -789,12 +789,16 @@ export function makeHuman(preset, seed = 1) {
         const Lg = legs[side], s = side === 'L' ? 1 : -1;
         const sw = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 0.42 * w;
         if (o.sit) { const sp = o.spread ?? 0.1; Lg.hp.rotation.set(-1.5, 0, -s * sp); Lg.kn.rotation.set(1.5 + (o.tuck || 0) * (s > 0 ? 1 : 0.6), 0, 0); Lg.an.rotation.set(0, 0, s * sp); continue; }
+        if (o.legs && !w) { const [f, ab, k] = o.legs[side]; Lg.hp.rotation.set(-f, 0, -s * ab); Lg.kn.rotation.set(k, 0, 0); Lg.an.rotation.set(f - k, 0, s * ab); continue; }
         Lg.hp.rotation.set(-sw, 0, -s * 0.025);
         Lg.kn.rotation.set(Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 0.7 * w + 0.03, 0, 0);
         Lg.an.rotation.set(sw * 0.3 - Lg.kn.rotation.x * 0.3, 0, s * 0.025);
       }
       // o.sit = seat height (m): thighs forward on the seat, shins down
-      hips.position.y = o.sit ? o.sit + 0.03 + 0.04 : legL - (w ? Math.abs(Math.sin(ph)) * 0.02 : 0);
+      // o.legs = {L:[hipFlex, abduct, knee], R:[...]} (stances, stomps): drop the hips so the lower foot stays where a standing foot is
+      const vert = (q) => (Lu * Math.cos(q[0]) + Lf * Math.cos(q[0] - q[2])) * Math.cos(q[1]);
+      const legDrop = o.legs && !o.sit && !w ? (Lu + Lf) * Math.cos(0.025) * Math.cos(0) - Math.max(vert(o.legs.L), vert(o.legs.R)) - 0.13 * Math.max(o.legs.L[1], o.legs.R[1]) ** 2 : 0;   // wide stances: the tilted feet reach a little lower
+      hips.position.y = o.sit ? o.sit + 0.03 + 0.04 : legL - legDrop - (w ? Math.abs(Math.sin(ph)) * 0.02 : 0);
     },
   };
   H.update(0);
