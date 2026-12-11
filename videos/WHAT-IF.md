@@ -40,6 +40,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 11 | What If I Jumped Into a Black Hole? (`black-hole-jump`) | Video ready (`black-hole-jump.mp4`, 47.5 s), waiting for your approval | — | — | — |
 | 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Approved, ready to upload (`cola-month.mp4`, 43.7 s) | — | — | — |
 | 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Approved, ready to upload (`no-sleep.mp4`, 43.2 s) | — | — | — |
+| 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Script waiting for your approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
