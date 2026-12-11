@@ -5,6 +5,6 @@ This is episode 15, the eighth in the "Big-Brain What If?" style (`videos/_style
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md`: 128 words (about 45–47 s), first person as the confident "big brain", catchphrase "Still genius.", sourced facts, labelled cartoon parts, a boulder co-star and a running gnome gag | **Approved** ("ok approved") |
-| 2 | Voice-over | `voice.md` and `voice/full.mp3`: your ElevenLabs recording, cut and cleaned, never pitch-shifted | Your 7:18 AM take (60.1 s), every word there: **A** natural speed 48.8 s (`voice/full.mp3`) or **B** even speed 43.7 s (`voice/full-even-speed.mp3`). **Waiting for your pick** (I recommend B). The build currently uses B |
-| 3 | Storyboard | `storyboard.jpg` and `camera-path.md` | Not started |
+| 2 | Voice-over | `voice.md` and `voice/full.mp3`: your ElevenLabs recording, cut and cleaned, never pitch-shifted | Your 7:18 AM take (60.1 s), every word there: **A** natural speed 48.8 s (`voice/full.mp3`) or **B** even speed 43.7 s (`voice/full-even-speed.mp3`). **Approved: A** ("Use A"). The build uses A |
+| 3 | Storyboard | `storyboard.jpg` and `camera-path.md` | In progress |
 | 4 | Video | `rock-powers.mp4`, `publish.md` and `thumbnail.jpg` | Not started |
