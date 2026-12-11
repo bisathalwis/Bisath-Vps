@@ -3,31 +3,31 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.1, 'FRAME 1 (already doing it)', 'You at your standing desk at night, holding up the bed-lamp plug. Title on frame 1. Corner tag: "CARTOON HOUSE. REAL BRAIN FACTS."'),
-(1.2, '"...never sleeping again."', 'You yank the plug: the desk lamp goes out, and the bed slides away out of shot.'),
-(3.2, '"Genius."', 'Snap zoom onto your smug face.'),
-(5.6, '"Eight extra hours a day."', 'Pull back: an "AWAKE A DAY" dial climbs from 16 h to 24 h.'),
-(6.6, '"Look: productive!"', 'You type at blur speed.'),
-(8.2, '"Night one:"', 'The camera drifts to the window: the moon crosses. Chip: "NIGHT 1".'),
-(9.6, '"...coffee, to-do list..."', 'Mug 1 lands; push to your "24-HOUR DAY" list on the wall.'),
-(10.9, '"...unstoppable."', 'Back to you: fist up.'),
-(12.2, '"Next morning:"', 'Whip: morning by the window. A ruler hangs over your open hand. Chip: "NEXT MORNING".'),
-(13.3, '"...my reactions..."', 'Slow-mo: the ruler drops straight through your hand.'),
-(14.6, '"...are slower. Like I\'m..."', 'The ruler is already on the floor; you close your hand on... air.'),
-(15.6, '"...over the drink-drive limit."', 'A REACTIONS meter swings into the red. Tag: "≈ 24 h AWAKE = REACTIONS LIKE 0.10 % ALCOHOL".'),
-(17.9, '"...my brain takes naps..."', 'Whip into your head: a cartoon brain office. The switchboard worker nods off; ZZZ.'),
-(19.6, '"Microsleeps."', 'Dark blink: back at the desk, eyes shut; the list now says ZZZZZ. Tag: "MICROSLEEP: A FEW SECONDS".'),
-(20.9, '"Eyes open."', 'A second quick blink to black while your eyes stay wide open.'),
-(22.9, '"Day two: why did I walk in here?"', 'Whip: you in a doorway with a mug, blank. Chip: "DAY 2".'),
-(25.4, '"...saves memories while I sleep."', 'Whip into the brain: the "TODAY" filing cabinet overflows with papers. Tag: "SLEEP HELPS STORE MEMORIES".'),
-(26.8, '"No sleep, no saving."', 'The big SAVE button greys out...'),
-(27.8, '(papers fly)', '...and the papers blow away.'),
-(30.4, '"...the wallpaper is waving at me."', 'Whip: day three. The wallpaper ripples; one flower waves at you. THE reaction. Chip: "DAY 3".'),
-(32.2, '"...Genius."', 'You wave back. The mug tower now reaches the ceiling. Tag: "HALLUCINATIONS: COMMON AFTER ~2-3 DAYS AWAKE".'),
-(34.6, '"Twist: the record is about eleven days."', 'White flash: a 1964 science-fair board, "264 HOURS AWAKE". Tag: "264 HOURS ≈ 11 DAYS (1964)".'),
-(37.8, '"Set by a teenager. For a science fair."', 'A first-place ribbon spins; a trophy pops up. (No person shown.)'),
-(40.6, '"...It\'s maintenance."', 'Whip into the brain: a little cleaning crew sweeps up as the lights dim. Tag: "SLEEP CLEARS BRAIN WASTE (SEEN IN MICE)".'),
-(42.6, '"Still genius. So tonight..." LOOP', 'Whip back to you at the desk at night, plug in hand. Comment prompt; whip to frame 1.'),
+(0.1, 'FRAME 1 (already doing it)', 'You at the CLONE-O-MATIC console, cheek swab over the funnel. Title on frame 1. Corner tag: "CARTOON LAB. REAL CLONE FACTS."'),
+(1.0, '"I\'m cloning myself..."', 'The swab drops into the funnel and lands: the pod lights up.'),
+(3.6, '"Genius."', 'Snap zoom onto your smug face.'),
+(4.6, '"Two of me."', 'Whip: a see-through second you fades in beside you.'),
+(5.7, '"Half the work."', 'Whip: the homework tower splits neatly in half.'),
+(6.7, '"Simple maths."', 'Whip: you, smug. Chip: "2 × ME = ½ WORK".'),
+(8.2, '"Sheep did it in 1996."', 'Whip to a farm: a fluffy sheep with a "1996" ear tag. Tag: "1996: A CLONED SHEEP, FROM AN ADULT CELL".'),
+(9.0, '"Easy."', 'The sheep does a happy hop.'),
+(9.8, '"Pod\'s ready."', 'Whip: the console. The CLONE PROGRESS bar fills...'),
+(10.5, '"Ding!"', '...Ding! The light goes green. Stamp: "+9 MONTHS".'),
+(12.3, '"My clone is..."', 'Whip to the pod. Slow-mo: the glass door slides up, a little steam.'),
+(13.5, '"...a baby."', 'Baby you: tiny beard, tiny glasses, tiny black polo, nappy. It waves.'),
+(14.0, '(THE reaction)', 'Whip to you: jaw drop, hands to your head. Your one big reaction.'),
+(15.9, '"Clones start as embryos."', 'Whip inside: one cell divides 1 → 2 → 4 → 8. Tag: "A CLONE STARTS AS AN EMBRYO".'),
+(17.8, '"Nine months, then a baby."', 'The bubble pops: baby you floats there.'),
+(19.6, '"...always younger than me."', 'Whip: the height chart, you and baby you. Age bars: ME / BABY ME, "AGE GAP: FOREVER".'),
+(22.0, '"I\'ll just teach it my maths."', 'Whip: the desk. Baby you stands on the desk by the maths book; you point at it.'),
+(24.6, '"Nope. Memories aren\'t in DNA."', 'Whip inside: the DNA helix and a MEMORIES box. The lid flips open: "EMPTY". Tag: "DNA ≠ MEMORIES".'),
+(27.2, '"And baby me eats the homework."', 'Whip: baby you chews a homework page.'),
+(29.0, '"...Genius."', 'You, deadpan, chin up: "...Genius."'),
+(31.5, '"Twist: a clone doesn\'t even look exactly like you."', 'White flash: a garden, two cats side by side.'),
+(34.2, '"...had a different coat."', 'Signs pop: "ORIGINAL / CALICO" and "CLONE / NOT CALICO". The clone cat looks smug. Tag: "2001: THE FIRST CLONED CAT".'),
+(36.2, '"Even its fingerprints..."', 'Whip: the FINGERPRINT SCAN monitor, ME ≠ BABY ME, "NO MATCH". Tag: "LIKE IDENTICAL TWINS: SIMILAR, NOT IDENTICAL".'),
+(38.7, '"It\'s a twin, born late."', 'Whip: you and baby you side by side in matching glasses, both shrugging. Chip: "TWIN (DELAYED)".'),
+(41.3, '"Still genius. So, round two..." LOOP', 'Whip back to the console with a fresh swab. Comment prompt; whip to frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -38,12 +38,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1294)
+fr_of = lambda t: min(round(t * 30), 1260)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF I STOPPED SLEEPING TO GET MORE DONE?  Stage 3 storyboard: 3D cartoon world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "WHAT IF I CLONED MYSELF TO DO MY HOMEWORK?  Stage 3 storyboard: 3D cartoon world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
