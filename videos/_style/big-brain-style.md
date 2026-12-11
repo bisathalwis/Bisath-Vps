@@ -61,6 +61,21 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 | 36–44 s | **The true twist** | The real fact nobody expects. It must be true and sourced. |
 | 44–50 s | **Catchphrase and loop** | You shrug the disaster off with our catchphrase. Your last words run straight into the first line, and the last frame is frame 1. A comment prompt pill (drawn in the render) appears during the last line. |
 
+## 2b. Funnier (the creator's standing note, 11 Dec 2026: "make videos funnier, choose funnier topics")
+
+- **Pick topics for the laugh first, the fact second.** The best ones are a silly everyday plan ("I'm replacing my alarm clock with a rooster"), animals behaving badly, harmless gross-out (poop, snot, sneezes; family-friendly), and slapstick you can see without sound. A good topic makes people smile at the title alone. Skip topics that are mostly engineering or numbers.
+- **A joke every ~4 s,** not just 3 per video. At least 8 in a 45 s script, mixing:
+  - the confident claim the picture instantly contradicts;
+  - deadpan understatement after a disaster ("My house noticed.");
+  - escalation (each problem bigger than the last);
+  - a comic co-star with a face (an animal or object) reacting to you;
+  - a running gag that pays off in the last 5 s;
+  - a visual punchline just before "Still genius."
+- **Slapstick beats:** at least 2 big physical gags (you get knocked over, chased, splatted, stuck), always harmless and cartoon.
+- **Timing:** leave a beat of silence before each punchline, and let the co-star's reaction land on it.
+- **Sound for comedy (still within the sound rules):** timed SFX on every gag (thuds, boings made from soft low tones, squeaks, a sad tiny "toot"), never louder than the voice.
+- **Still true:** the twist stays a real, sourced fact. Funnier never means made-up.
+
 ## 3. Writing rules (Stage 1)
 - **First person, present tense.** You *are* the character: "I", "my". No narrator.
 - **Short lines:** 9 words or fewer. One idea per line, one visual per line.

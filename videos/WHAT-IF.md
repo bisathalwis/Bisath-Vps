@@ -52,13 +52,22 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
-Each idea below is pitched in the Big-Brain style: your genius plan, then the true twist. The facts were checked on 9 Dec 2026; each is re-checked at its script stage.
-1. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2. "I'm spooning my way to the other side of the planet. Genius."
-   - The deepest hole ever dug (12.26 km) took about 20 years; Earth is about 12,742 km across.
-   - Twist: from most land, the other side of the planet is ocean (only about 15 % of land has land opposite it).
-2. **What if you sneezed in space?** "I'm sneezing my way to the space station. Genius."
+**Funnier topics first** (the creator's note, 11 Dec 2026). Each is your genius plan, then a true twist; the facts are re-checked at the script stage.
+1. **What if you tickled yourself?** "I built a tickle machine so I can tickle myself. Genius." You try your hands, a feather, a robot arm; nothing works.
+   - Twist: your brain predicts your own touch and turns it down, which is why you can't tickle yourself. In a lab study, adding a delay to a self-controlled tickle robot made it feel more tickly.
+2. **What if you replaced your alarm clock with a rooster?** "No more phone alarm. I've hired a rooster. Genius." It crows at 3 a.m., at noon, at the TV.
+   - Twist: roosters do have an inner clock and crow just before dawn even in the dark, but a crow can reach about 130 dB, as loud as standing near a jet.
+3. **What if you used goats as your lawnmower?** "Zero petrol. Eco-genius." The goats eat the lawn, the hedge, the washing line and your homework.
+   - Twist: towns really do rent goat herds to clear weeds and brush, and goats happily eat plants that are poisonous to us, such as poison ivy.
+4. **What if a sloth delivered your pizza?** "Cheapest delivery driver in town. Genius." The pizza arrives cold, then next week.
+   - Twist: sloths come down from the tree only about once a week, to poop, and can hold their breath for up to about 40 minutes underwater.
+5. **What if you sneezed in space?** "I'm sneezing my way to the space station. Genius."
    - Half right: every action has a reaction, but a sneeze gives you only a tiny push.
-   - Twist: spacewalkers can't wipe their nose, so they aim their sneezes. A foam block in the helmet doubles as a nose-scratcher.
-3. **What if everyone on Earth jumped at the same time?** Avoid copying any well-known "what if" book's take; only do it with our own angle.
+   - Twist: spacewalkers can't wipe their nose, so they aim their sneezes; a foam pad in the helmet doubles as a nose-scratcher.
+6. **What if you paid for everything in pennies?** "Exact change, every time. Genius." A wheelbarrow of coins at the coffee shop.
+   - Twist: a US penny cost more than 1 cent to make, and the US Mint stopped making new pennies in 2025.
+7. **What if you tried to dig to the other side of the planet with a spoon?** A follow-up to episode 2.
+   - The deepest hole ever dug (12.26 km) took about 20 years; Earth is about 12,742 km across.
+   - Twist: from most land, the other side of the planet is ocean.
 
 Viewer ideas from the pinned comments go to the top of this list.
