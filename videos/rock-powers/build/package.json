@@ -1,0 +1,17 @@
+{
+  "name": "flow-short",
+  "version": "1.0.0",
+  "description": "Flow explainer short: Three.js scenes rendered headless",
+  "main": "index.js",
+  "scripts": {
+    "check": "node render.js check /tmp/check.json 0-1799:3 4",
+    "render": "node render.js render /tmp/frames all 4"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright": "1.49.1",
+    "three": "^0.169.0"
+  }
+}
