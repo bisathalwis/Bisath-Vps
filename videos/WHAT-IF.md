@@ -41,6 +41,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 12 | What If You Saved All Your Photos on Floppy Disks? (`floppy-photos`) | Script approved; voice approved (A, 44.5 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 13 | What If You Replaced Your WiFi With a Pigeon? (`pigeon-wifi`) | Script approved; voice approved (A, 41.1 s); storyboard approved; video **approved**, ready to post | — | — | — |
 | 14 | What If You Mailed Yourself Instead of Flying? (`mail-yourself`) | Approved: ready to post | — | — | — |
+| 15 | What If You Could Move Rock With Your Mind? (`rock-powers`), from your "what if I can earthbend?" | Script waiting for your OK | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
