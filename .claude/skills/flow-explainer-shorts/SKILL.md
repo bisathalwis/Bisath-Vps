@@ -223,6 +223,14 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 
 **From episode 8, the host *is* the joke's engine:** a confident, half-right "big brain" who speaks in the first person (see Big-Brain What If? above). The science stays smart and the plan is the funny part. The host is never fully stupid, never mean, and never swears.
 
+**Funnier topics first (the user's standing ask, from episode 15).** Pick the topic for the laugh, then check the science.
+- **The plan must be silly on its face:** a lazy, greedy or petty everyday shortcut (homework, chores, school, food, pets, sleep, the bus), said with total confidence. If the premise alone doesn't make someone smile, pick another.
+- **The consequence is a visual punchline,** not just a fact: baby you eating the homework beats a chart. Plan at least one big "THE reaction" moment and one running gag per episode.
+- **Relatable beats epic:** a kid's bedroom, a kitchen or a classroom is funnier than space or the deep sea, unless the plan is absurd (sneezing to the space station).
+- **Comic characters:** pets, babies, a smug animal, an object with a face. Silly but true facts (radioactive bananas, you can't tickle yourself) beat scary ones.
+- **Aim for 5+ jokes per script** (about one every 8 s), not 3. Still family-friendly: no gross-out for its own sake, nothing mean, no swearing.
+- When offering ideas, rank them by how funny they are and say why each one is funny.
+
 Every episode must be funny in a clever way: the joke lands *because* the fact is true. Never silly for its own sake, and never mean.
 - **Script (Stage 1):**
   - At least 3 smart jokes per script, about one every 12–15 s.

@@ -132,6 +132,7 @@ Each rule has the creator's own words in quotes. They were said after something 
     - generic funny print on props;
     - a frame-1 Easter egg that pays off on the loop.
   - **Limits:** at most one gag per beat. Gags never change a number. List them in `camera-path.md` under "Comedy pass".
+  - **Funnier topics first (from episode 15):** choose topics for the laugh. The plan is a silly, lazy everyday shortcut said with total confidence; the consequence is a visual punchline; relatable settings (bedroom, kitchen, classroom) and comic characters (pets, babies, smug animals) beat epic ones; aim for 5+ jokes per script. Family-friendly, never mean.
   - **Where to look:** the full guide is in the skill's "Humour" section, and episode 7 (`mariana-trench`) is the worked example.
 
 ## 7. Music and sound

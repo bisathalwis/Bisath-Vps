@@ -56,7 +56,19 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
+**From episode 15: funnier topics first.** Rank ideas by how funny the plan is (a silly, lazy everyday shortcut with a visual punchline), then check the science.
+
 Each idea below is pitched in the Big-Brain style: your genius plan, then the true twist. The facts were checked on 9 Dec 2026; each is re-checked at its script stage.
+**Funny ideas (from episode 15, ranked by how funny the plan is; facts re-checked at the script stage):**
+- **F1. What if I tried to tickle myself to stay awake in class?** You can't tickle yourself: your brain predicts your own touch and turns it down. Twist: in experiments, a robot that adds a tiny delay to your own touch makes it tickle again.
+- **F2. What if I ate 100 bananas to get radioactive superpowers?** Bananas really are a little radioactive (potassium-40). Very wrong: you'd need millions at once to get sick. Twist: you are radioactive too, about as much as a few hundred bananas.
+- **F3. What if I hired a goldfish as my alarm clock?** The "3-second memory" is a myth: goldfish can be trained and remember for months. Twist: fish can learn to push a lever at feeding time.
+- **F4. What if I ate a ghost pepper instead of coffee?** Half right: the pain wakes you up. Wrong: nothing is burning; capsaicin tricks your heat sensors, and water spreads it (milk helps). Twist: birds can't feel chilli heat at all.
+- **F5. What if I trained my cat to do my chores?** Cats can be clicker-trained. Wrong: they sleep 12–16 hours a day. Twist: cats probably domesticated themselves, moving in to hunt mice in early farm stores.
+- **F6. What if I swallowed my gum to save a trip to the bin?** The "stays 7 years" myth is false: it passes in days. Twist: gum used to be made from tree sap (chicle).
+- **F7. What if I stuck to the ceiling like a gecko to hide from chores?** Geckos stick with van der Waals forces from millions of tiny hairs. Twist: engineers built gecko-style pads that let a person climb glass.
+- **F8. What if I yawned my way out of a boring lesson?** Yawns are contagious, so the whole class yawns. Twist: dogs can catch human yawns too.
+
 1. **What if you cooled your house by leaving the fridge open?** "Free air-con. Genius."
    - Half right: the air in front of the door goes cold.
    - Very wrong: the fridge dumps that heat out of its back, plus its motor's, so the kitchen gets warmer.
