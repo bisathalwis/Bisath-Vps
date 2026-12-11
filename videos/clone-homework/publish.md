@@ -1,6 +1,6 @@
 # Publish pack: What If I Cloned Myself to Do My Homework? (42.0 s, loops)
 
-**The file:** `clone-homework.mp4`, 1080×1920, 30 fps, 42.0 s, SIZE_MB MB, LUFS_I LUFS, true peak TP_DB dBFS.
+**The file:** `clone-homework.mp4`, 1080×1920, 30 fps, 42.0 s, 22.6 MB, −15.8 LUFS, true peak −2.5 dBFS.
 
 **The format:** episode 14 of the "What if?" series, in the **"Big-Brain What If?"** style. You play a confident, half-right "big brain", speaking in the first person.
 - **The hook:** frame 1 is already moving. You drop a cheek swab into the CLONE-O-MATIC and the pod lights up: "I'm cloning myself to do my homework. Genius."
@@ -94,6 +94,6 @@ What would your clone do for you? 👇
 I cloned myself to do my homework. Genius. 🧬👶 What would your clone do for you? 👇 #whatif #science #cloning #dna #fyp
 ```
 
-**Thumbnail / cover:** `thumbnail.jpg`.
+**Thumbnail / cover:** `thumbnail.jpg` (baby you waving in the pod, "MY CLONE IS A BABY?!", pill "BABY ME" with an arrow to the tiny beard).
 
 **Sources:** Wikipedia: Dolly (sheep), CC (cat), Fingerprint, Memory, Cloning.
