@@ -55,6 +55,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
+| 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Script waiting for approval (about 58–64 s) | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -77,7 +78,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
 |---|---|---|---|---|
-| L1 | Robert Goddard's rockets | "He said a rocket could fly where there's no air at all." | A 1920 newspaper editorial mocked him; a 1929 launch got a local headline about missing the Moon; the army lost interest | The same newspaper printed a correction in July 1969, as Apollo 11 flew to the Moon |
+| L1 (picked: episode 17) | Robert Goddard's rockets | "He said a rocket could fly where there's no air at all." | A 1920 newspaper editorial mocked him; a 1929 launch got a local headline about missing the Moon; the army lost interest | The same newspaper printed a correction in July 1969, as Apollo 11 flew to the Moon |
 | L2 | Edward Jenner and cowpox (1796) | "He scratched a boy's arm with gunk from a milkmaid's hand." | His paper was turned down; a famous 1802 cartoon showed people growing cow heads | Smallpox was declared wiped out in 1980 |
 | L3 | John Snow and the water pump (1854) | "To stop a deadly disease, he asked the town to remove one pump handle." | Officials believed in "bad air"; his map was doubted; the inquiry rejected him | Today, "find the source" is how every outbreak is tracked |
 | L4 | Ernst Chladni and meteorites (1794) | "He told scientists that rocks fall out of the sky." | Mocked by academies; "peasant tales" | In 1803 about 3,000 stones fell on a French town in one afternoon |
