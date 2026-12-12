@@ -38,7 +38,7 @@
 ## YouTube Shorts
 
 **Title (pick one):**
-1. `What If I Cloned Myself to Do My Homework? 🧬` ← recommended. It matches the on-screen title on frame 1.
+1. `What If I Cloned Myself to Do My Homework? 🧬` ← recommended. Frame 1 has no title, so the YouTube title does that job.
 2. `I Cloned Myself… It's a Baby 👶`
 3. `My Clone Ate My Homework 🧬`
 
