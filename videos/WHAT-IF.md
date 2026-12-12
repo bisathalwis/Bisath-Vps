@@ -31,7 +31,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Uploaded | 1.2K | **72 %** | 12 (1.0 % of views) |
 | 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
 | 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
-| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Uploaded | 6.9K | **73.8 %** | 68 (1.0 % of views) |
+| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Uploaded | 7.5K | **74 %** | 70 (0.9 % of views) |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
 | 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Video ready (`ant-taxi.mp4`, 40.9 s), waiting for your approval | — | — | — |
@@ -54,6 +54,12 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - *Every Man Disappeared* reached 6.9K views (about 6× episode 2), and 73.8 % stayed to watch, the best so far. Two episodes now hold over 70 %, so the frame-1 hook works.
 - Likes are still about 1 % of views (68), the same as episode 2. That's the weak spot. Fix it in the script, not with a card: a stronger last-5-second payoff, and a direct question in the ending.
 - Add episode 4's numbers when it's up, to see whether paired topics (part 1 and part 2) pull each other up.
+
+**Update (12 Dec 2026):**
+- *Every Man Disappeared* is at 7.5K views, 74 % stayed to watch and 70 likes (0.9 % of views). Still our best, and still slowly climbing (+600 views in 3 days).
+- The hook keeps working (74 %). The like rate is still the weak spot at about 1 %; the funnier topics (from episode 15) and a stronger last-5-second payoff are the fix.
+- Its sibling, *Every Woman Disappeared* (episode 4), is finished but not uploaded. Uploading it now, with each video linked to the other (YouTube's "related video" link on the Short), could ride the traffic this one still gets.
+- Four approved videos are waiting to upload (episodes 6, 9, 12, 13). Posting regularly gives the channel more chances at a hit like this one.
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
