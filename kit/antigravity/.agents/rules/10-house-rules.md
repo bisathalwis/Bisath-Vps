@@ -134,6 +134,7 @@ Each rule has the creator's own words in quotes. They were said after something 
   - **Limits:** at most one gag per beat. Gags never change a number. List them in `camera-path.md` under "Comedy pass".
   - **Funnier topics first (from episode 15):** choose topics for the laugh. The plan is a silly, lazy everyday shortcut said with total confidence; the consequence is a visual punchline; relatable settings (bedroom, kitchen, classroom) and comic characters (pets, babies, smug animals) beat epic ones; aim for 5+ jokes per script. Family-friendly, never mean.
   - **Growth rules (from episode 15):** 33–38 s; the funniest image on frame 1 plus a hidden Easter egg; the twist in the last ~10 s; end on the biggest laugh, then the catchphrase and loop; an A-or-B comment question, spoken as the very last line after the catchphrase and worded so frame 1 answers it on the loop (pinned too); no like or subscribe cards; an upload checklist at the end of `publish.md`. Full list: the skill's "Growth rules".
+  - **No title text on frame 1 (from episode 14).** **Story format test (from episode 16):** a true "they laughed at him, he was right" story, our host as the one laughing, up to about 60 s; the visual style never changes. Full text: the skill's "Story format".
   - **Where to look:** the full guide is in the skill's "Humour" section, and episode 7 (`mariana-trench`) is the worked example.
 
 ## 7. Music and sound

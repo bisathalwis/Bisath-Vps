@@ -7,7 +7,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 | Beat | What happens |
 |---|---|
-| 0–2 s | **Cold open, mid-action:** you state your plan with total confidence ("...Genius."), with the title on frame 1 and the camera already moving |
+| 0–2 s | **Cold open, mid-action:** you state your plan with total confidence ("...Genius."), camera already moving, no title text on screen (since episode 14) |
 | 2–6 s | **Your genius logic**, half true, in 2–3 quick visuals |
 | 6–36 s | **The consequence chain:** one cause and its visible effect per line, something new every 1–1.5 s, the science shown (x-ray, cross-section, slow-mo), 2–3 half-right beats |
 | 36–44 s | **A true twist** nobody expects, sourced |

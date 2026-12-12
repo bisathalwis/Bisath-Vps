@@ -33,7 +33,7 @@ The workflows in `.agents/workflows/` are the step-by-step recipes for each stag
 2. **Never synthesise, clone, stretch or pitch-shift the voice.**
    - The creator records it.
    - You only cut silences, trim, set gain, limit and fade.
-3. **The start is the most energetic moment of the video:** the voice, the camera, the hook and the title are all on frame 1.
+3. **The start is the most energetic moment of the video:** the voice, the camera and the hook are all on frame 1. No title text on screen (since episode 14: it distracts viewers).
 4. **One continuous, butter-smooth camera.** No hard cuts: joins hide inside a white flash or a dark dip while the camera keeps moving.
 5. **Soft piano only:**
    - no guitar, plucks, square or saw leads, snares, hats or claps;

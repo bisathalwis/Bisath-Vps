@@ -55,7 +55,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 
 | Time | Beat | Rules |
 |---|---|---|
-| 0–2 s | **Cold open, mid-action** | You're already doing the plan and say it with total confidence, ending on a one-word brag ("...Genius."). The title is on frame 1 and the camera is already moving. This is the most energetic line. |
+| 0–2 s | **Cold open, mid-action** | You're already doing the plan and say it with total confidence, ending on a one-word brag ("...Genius."). No title text on screen (the user's rule from episode 14: it distracts viewers). The camera is already moving. This is the most energetic line. |
 | 2–6 s | **Your genius logic** | 1–2 lines of confident reasoning that is *half true*, shown as 2–3 quick visuals. |
 | 6–36 s | **The consequence chain** | Each line is one cause and its visible effect. Something new on screen every 1–1.5 s. Show the science (a cross-section, x-ray, inside view, or slow-mo on the key moment). Include 2–3 **half-right** beats: right about one thing, wrong about the next. You stay confident while the picture proves you wrong. |
 | 36–44 s | **The true twist** | The real fact nobody expects. It must be true and sourced. |

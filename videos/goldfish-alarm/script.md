@@ -54,7 +54,7 @@ It's our own story and doesn't copy any reference.
 
 | ~Start (s) | Key | Line | On screen |
 |---|---|---|---|
-| 0.0 | n0 | I'm hiring my goldfish as my alarm clock. Genius. | **Frame 1 is already funny:** the fish is pressed against the glass, staring at you, as you set the bowl on your bedside table and toss the old alarm clock over your shoulder. **Easter egg:** a tiny "BREAKFAST 5:00" note on the bowl. Title "WHAT IF I HIRED A GOLDFISH AS MY ALARM CLOCK?". Snap zoom on "Genius." Corner tag: "CARTOON BEDROOM. REAL FISH FACTS." |
+| 0.0 | n0 | I'm hiring my goldfish as my alarm clock. Genius. | **Frame 1 is already funny:** the fish is pressed against the glass, staring at you, as you set the bowl on your bedside table and toss the old alarm clock over your shoulder. **Easter egg:** a tiny "BREAKFAST 5:00" note on the bowl. No title text on screen. Snap zoom on "Genius." Corner tag: "CARTOON BEDROOM. REAL FISH FACTS." |
 | 2.9 | n1 | Goldfish only remember three seconds. | A thought bubble over the fish counts "3... 2... 1..." and goes blank. |
 | 5.0 | n2 | So it'll forget every time I hit snooze. | You slap an imaginary snooze button; a chip pops: "SNOOZE FOREVER ✔". |
 | 7.3 | n3 | Day one: tap the glass. Breakfast. | "DAY 1". You tap the bowl gently; flakes drift down; the fish gobbles them. |

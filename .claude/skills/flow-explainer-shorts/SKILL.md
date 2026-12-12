@@ -145,7 +145,7 @@ Hide every scene seam inside the move: motion blur on whips, a solid/dark object
 
 | Time | Beat |
 |---|---|
-| 0–2 s | Cold open mid-action: you state the plan with total confidence, ending "...Genius." The title is on frame 1. |
+| 0–2 s | Cold open mid-action: you state the plan with total confidence, ending "...Genius." No title text on screen (the user's rule from episode 14: it distracts viewers). |
 | 2–6 s | Your half-true "genius" logic, in 2–3 quick visuals. |
 | 6–36 s | The consequence chain: one cause and its visible effect per line; something new every 1–1.5 s; cross-sections, x-ray and slow-mo; 2–3 half-right beats. |
 | 36–44 s | The true twist (sourced). |
@@ -269,6 +269,14 @@ Our numbers: stay-to-watch is strong (72–74 %); likes and comments are weak (a
   - reply to the first comments within an hour;
   - post the same file to TikTok and Reels with the caption given.
 
+**Story format (from episode 16, a test alongside Big-Brain): "They laughed at him. He was right."**
+- **A true story** from history or science: someone did something that looked crazy, people mocked it, and the twist proves them right. The science comes last.
+- **Our own spin:** our host plays the one doing the laughing, a confident, half-right "big brain" who ends up wrong. Same look, same host, same visual style. No copied characters, titles or stories from any other channel.
+- **The hook** names the strange action and hides the reason.
+- **The end** is a line that starts a debate, plus the spoken A-or-B question.
+- **Length:** up to about 60 s; a strong story holds attention longer.
+- **Facts rule as always:** real names, dates and quotes only if verified; nothing invented.
+
 ## Retention: stayed-to-watch and average view percentage
 
 Viewers decide to stay or swipe within about the first second (that's stayed-to-watch). Average view percentage is lost to dead air and to an ending that signals "over". Plan for both in the script, before anything is built.
@@ -309,11 +317,11 @@ For reference, the Ships Cat video scored first word 0.30 s, 2.35 words/s, 66 % 
 
 The user said: "Lets lock in to what if." Every new video is a **"What if?" episode** unless the user explicitly asks for something else. No more war animals, master plans or company stories by default: a single lane lets YouTube find one audience.
 - **Series file:** `videos/WHAT-IF.md` holds the format, the episode list (with stayed-to-watch once known) and the topic backlog. Update it with every episode.
-- **The animation style does NOT change** (user: "without harming the animation style"): 3D look-alike characters, vibrant high-detail worlds, one butter-smooth camera with no hard cuts, word-by-word captions, title card on frame 1, soft piano. The fixes below are about the hook, the voice and engagement, never the look.
+- **The animation style does NOT change** (user: "without harming the animation style"): 3D look-alike characters, vibrant high-detail worlds, one butter-smooth camera with no hard cuts, word-by-word captions, soft piano. (No title card on frame 1 since episode 14: the user found it distracting.) The fixes below are about the hook, the voice and engagement, never the look.
 - **Never re-render or re-encode a finished, delivered video** to retrofit a fix (user: "Do not rerender the balloon video"). Fixes go into the next episode.
 
 **Episode format (33–38 s from episode 15):**
-1. **Answer-first cold open at 0.0 s:** the shocking number plus "you", with the title "WHAT IF ...?" or "HOW MANY ...?" on frame 1. The camera is already moving. The voice is at its MOST energetic here (`adopt_steady.py` enforces at least 6.5 dB of punch on the opening line).
+1. **Answer-first cold open at 0.0 s:** the shocking number plus "you". No title text on screen (since episode 14); the YouTube title carries the question. The camera is already moving. The voice is at its MOST energetic here (`adopt_steady.py` enforces at least 6.5 dB of punch on the opening line).
 2. **Then a question that opens the curiosity loop:** "So why hasn't anyone done it?" or "But here's the catch."
 3. **Work it out with real numbers.** A new "wait, what?" number every 4–5 s, each with an on-screen tag.
 4. **A true twist at about 70 %:** the real-world thing that actually happened.
