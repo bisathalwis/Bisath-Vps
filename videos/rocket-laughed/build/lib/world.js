@@ -554,14 +554,14 @@ export function buildWorld(renderer, EVENTS, LINES) {
     DUSK.visible = dusk; DAY.visible = !dusk; MOON.visible = dusk; TRAIL.visible = TRAILDOT.visible = dusk && ht < J.N;
     scene.background = null;
     if (dusk) {
-      scene.environment = ENV.dusk; scene.environmentIntensity = 0.5; scene.fog = FOG.dusk;
-      hemi.intensity = 0.0;
+      scene.environment = ENV.dusk; scene.environmentIntensity = 0.95; scene.fog = FOG.dusk;
+      hemi.color.set('#ffd8c0'); hemi.groundColor.set('#6a5a48'); hemi.intensity = 0.55;
       const sp = sunPos('dusk', 30); sp.y = Math.max(sp.y, 3.0);
       placeDir(key, Fw(sp.x, sp.y, sp.z), Fw(0, 0.8, -0.8), 7); key.intensity = 3.4; key.color.set('#ffb070');
       placeDir(fill, Fw(-3, 3, 5), Fw(0, 1, 0)); fill.intensity = 0.25; fill.color.set('#8aa0d8');
     } else {
-      scene.environment = ENV.day; scene.environmentIntensity = 0.6; scene.fog = FOG.day;
-      hemi.intensity = 0.0;
+      scene.environment = ENV.day; scene.environmentIntensity = 1.05; scene.fog = FOG.day;
+      hemi.color.set('#e8f0ff'); hemi.groundColor.set('#8a7a5a'); hemi.intensity = 0.5;
       placeDir(key, Fw(...sunPos('day', 30).toArray()), Fw(-1, 0.8, -2), 8); key.intensity = 3.8; key.color.copy(sunColour(34));
       placeDir(fill, Fw(-3, 2, 5), Fw(0, 1, 0)); fill.intensity = 0.15; fill.color.set('#b9d0ff');
     }
@@ -670,10 +670,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return nearest(C, cam);
   }
   function updRoom(t, cam) {
-    scene.background = new THREE.Color('#2a2622'); scene.environment = ENV.day; scene.environmentIntensity = 0.55; scene.fog = null;
-    hemi.color.set('#fff4e4'); hemi.groundColor.set('#4a3a2a'); hemi.intensity = 0.25;
-    placeDir(key, Bw(7.5, 3.4, 1.5), Bw(0, 1, 0), 5); key.intensity = 2.6; key.color.set('#fff4e6');   // daylight through the window
-    placeDir(fill, Bw(-3, 2.5, 4), Bw(0, 1.2, 0)); fill.intensity = 0.35; fill.color.set('#ffe0c0'); glow.intensity = 0;
+    scene.background = new THREE.Color('#2a2622'); scene.environment = ENV.day; scene.environmentIntensity = 1.0; scene.fog = null;
+    hemi.color.set('#fff4e4'); hemi.groundColor.set('#8a6a4a'); hemi.intensity = 0.7;
+    placeDir(key, Bw(7.5, 3.4, 1.5), Bw(0, 1, 0), 5); key.intensity = 3.6; key.color.set('#fff4e6');   // daylight through the window
+    placeDir(fill, Bw(-3, 2.5, 4), Bw(0, 1.2, 0)); fill.intensity = 0.7; fill.color.set('#ffe0c0'); glow.intensity = 0;
     const go = 18.95, w = wt(t), w0 = wt(go);
     const arms = t < go ? ARMS.bal : blendArms(ARMS.bal, ARMS.balgo, smooth(ramp(t, go, go + 0.15)));
     placeH(t, { hip: HB, yaw: YHB, expr: exprAt(EXL, t), look: t < 20.0 ? cam.position.clone() : BAL.position.clone(), arms: t < go ? filterArms(() => ARMS.bal, t, J.B) : arms, nod: 0.02, energy: t < go ? 1 : 0.6 });
@@ -693,8 +693,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return nearest(t < 20.0 ? [['you', headW(), host.root], ['the balloon', BAL.position.clone(), BAL]] : [['the balloon', BAL.position.clone(), BAL]], cam);
   }
   function updSpace(t, cam) {
-    scene.background = new THREE.Color('#000000'); scene.environment = ENV.dusk; scene.environmentIntensity = 0.08; scene.fog = null;
-    hemi.color.set('#9ab0ff'); hemi.groundColor.set('#1a2a4a'); hemi.intensity = 0.12;   // a little blue earthshine from below
+    scene.background = new THREE.Color('#000000'); scene.environment = ENV.dusk; scene.environmentIntensity = 0.3; scene.fog = null;
+    hemi.color.set('#9ab0ff'); hemi.groundColor.set('#3a5a8a'); hemi.intensity = 0.35;   // a little blue earthshine from below
     placeDir(key, Sw(SRX(t) + 5, 4.5, 6), Sw(SRX(t), 0, 0), 6); key.intensity = 4.0; key.color.set('#fffaf0');   // hard sunlight
     placeDir(fill, Sw(SRX(t) - 3, -6, 3), Sw(SRX(t), 0, 0)); fill.intensity = 0.2; fill.color.set('#6a90d8'); glow.intensity = 0;
     if (PLANET.userData.clouds) PLANET.userData.clouds.rotation.y = t * 0.012;
@@ -708,8 +708,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return nearest([['the rocket', Sw(x + 1.0, 0, 0), SROCK.g]], cam);
   }
   function updDesert(t, cam) {
-    scene.background = null; scene.environment = ENV.desert; scene.environmentIntensity = 0.9; scene.fog = FOG.desert;
-    hemi.intensity = 0.0;
+    scene.background = null; scene.environment = ENV.desert; scene.environmentIntensity = 1.1; scene.fog = FOG.desert;
+    hemi.color.set('#e8f0ff'); hemi.groundColor.set('#c8a070'); hemi.intensity = 0.45;
     placeDir(key, Dw(...sunPos('desert', 30).toArray()).add(v3(0, 0, -6)), Dw(0, 2, -6), 12); key.intensity = 3.6; key.color.copy(sunColour(48));
     placeDir(fill, Dw(-4, 3, 6), Dw(0, 2, -6)); fill.intensity = 0.12; glow.intensity = 0;
     const L0 = [45.15, 45.99, 46.93], TOP = [7, 13, 24];
@@ -724,8 +724,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return nearest(C.length ? C : [['the tower', Dw(0, 3, -6), TOWER]], cam);
   }
   function updPad(t, cam) {
-    scene.background = null; scene.environment = ENV.pad; scene.environmentIntensity = 0.9; scene.fog = FOG.pad;
-    hemi.intensity = 0.0;
+    scene.background = null; scene.environment = ENV.pad; scene.environmentIntensity = 1.1; scene.fog = FOG.pad;
+    hemi.color.set('#e8f0ff'); hemi.groundColor.set('#8a8a6a'); hemi.intensity = 0.45;
     placeDir(key, Aw(...sunPos('pad', 60).toArray()).add(v3(0, 0, -10)), Aw(0, 12, -10), 30); key.intensity = 3.4; key.color.copy(sunColour(28));
     placeDir(fill, Aw(-10, 10, 20), Aw(0, 12, -10)); fill.intensity = 0.12;
     const w = wt(t), w0 = wt(50.21), dw = Math.max(0, w - w0);
@@ -809,7 +809,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const st = setOf(ht); return st === 'F' && (ht < J.N + 6.2 || ht >= J.E) ? 1.2 : st === 'S' ? 1.05 : 1.0; },
+    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const st = setOf(ht); return st === 'F' && (ht < J.N + 6.2 || ht >= J.E) ? 1.55 : st === 'S' ? 1.25 : st === 'B' ? 1.35 : 1.3; },   // brighter (user, 12 Dec 2026)
     bloom: () => [1.3, 0.3, 0.5],
     post: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: s === 'A' || s === 'D' ? 0.0004 : s === 'S' ? 0.0008 : 0.0014 }; },
     vignette: 0.2,

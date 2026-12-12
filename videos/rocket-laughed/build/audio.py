@@ -1,13 +1,15 @@
-"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If I Cloned Myself to Do My Homework?" (42.04 s, loops).
+"""Music + SFX (numpy) mixed with your AI Studio narration, for "They Laughed at His Rocket" (63.54 s, loops).
 
-The ending (the whip into frame 1) and the hook (0 .. 4.40) are ONE continuous cue split across the end and the
+The ending (the whip into frame 1) and the hook (0 .. 5.55) are ONE continuous cue split across the end and the
 start of the video, so the loop is seamless. Story cues are in video time.
 
-Our own theme (new for this episode): a bouncy "big plan" tune, G - Em - C - D at 104 BPM on a soft felt piano.
-A colour per world: the lab (console beeps, the swab drop, the pod hum, the Ding!); the farm (a soft baa-like
-slide, the hop); the slow-mo pod door (air, steam); THE reaction; inside (cells dividing as soft pops, the bubble);
-the height chart; the desk; the MEMORIES box (lid creak, a sad two-note); the homework munch; the garden cats
-(a soft meow-like slide, sign pops); the fingerprint scan (scan sweep, the NO MATCH buzz kept soft); the twins.
+Our own theme: a wistful-then-hopeful soft felt piano tune, G - Em - C - D at 104 BPM.
+A colour per place: the dusk field (wind, a few birds, laughter is the voice only); the newspaper (paper rustle);
+the ladle (wooden blocks clacking into soup); the classroom (room tone, the balloon's air rushing out); space
+(near silence, a soft low hum, the flame as a muffled roar); 1926 (ignition hiss, a 2.5 s soft roar, the thud in
+the cabbages); 1929 (a bigger roar and a low BOOM), the neighbours (a police bell, kept low); BANNED (a stamp);
+the desert (wind, three launches climbing in pitch); July 1969 (a long deep rumble, slow-mo); the slip (paper
+flutter), the stack tipping over (a soft paper slide and thump).
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted.
@@ -28,9 +30,10 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(1010)
 t = np.arange(N) / SR
-A, S_, P, R, C1, H, D1, C2, D2, G, M, T, E, LP = 4.40, 7.20, 9.50, 13.62, 14.18, 18.55, 20.95, 23.50, 25.75, 29.65, 34.93, 36.68, 39.62, 41.90   # joins, mirror lib/world.js J
-J1 = A   # the first whip: the end of the loop cue
-LOUD = {"n0": 1.5, "n4": 1.0}   # dB: the hook is the loudest line
+J = dict(Y=5.55, N=9.62, K=12.45, B=15.75, S=22.89, F26=26.50, CB=33.72, F29=36.76, HS=38.84, BN=40.22, TY=42.16, D=43.73, A=47.94, E=53.55, LP=63.38)   # joins, mirror lib/world.js J
+LP = J["LP"]
+J1 = J["Y"]   # the first whip: the end of the loop cue
+LOUD = {"n0": 1.5, "n10": 1.0}   # dB: as in split_voice.py
 
 # ----------------------------------------------------------------- helpers
 def load_vo(name):
@@ -556,125 +559,177 @@ def slide(at, buf, f0, f1, d=0.35, g=0.04, wob=0.0):
     place(buf, tone(f, d) * env(n, 0.02, d * 0.5), at, g)
 
 
-# ---- A .. P: two of me, the tower splits, simple maths, the sheep
-whip(A, sfx)
-music += groove(A + 0.05, P - 0.05, "stacc", 0.8, drums=True, mel=True, step=0.5, k0=8) * win(A, P, 0.08)
-place(sfx, sparkle(0.5, 84), 4.47, 0.05)                                             # the see-through clone fades in
-whip(5.32, sfx, 0.2)
-place(sfx, S(noiseband(0.25, 300, 1600, 0.01, 0.2) * 0.6, thump(140, 50, 26) * 0.4), 5.45, 0.09)   # the tower splits in half
-place(music, chord([55, 59, 62, 67], 1.0, 0.5), 5.4, 0.22)                           # Half the work.
-whip(6.26, sfx, 0.2)
-tagpop(6.32, sfx, 79)                                                                # 2 x ME = 1/2 WORK
-place(music, chord([48, 60, 64, 67, 72], 1.2, 0.55), 6.32, 0.26)                     # Simple maths.
-whip(S_, sfx)
-for i in range(3):
-    bird(7.4 + i * 0.25, sfx, 0.012)                                                 # the farm
-tagpop(7.94, sfx, 77)                                                                # 1996 tag
-slide(8.2, sfx, 330, 260, 0.45, 0.03, wob=0.04)                                      # a soft baa-like slide
-slide(8.97, sfx, 260, 520, 0.25, 0.04)                                               # Easy. (the hop)
-place(sfx, thump(110, 40, 30), 9.3, 0.06)                                            # ...and lands
+# ================================================================= sound helpers for the rocket
+def roar(d, g=1.0, lo=60, hi=900, seed=2, grit=0.25):
+    """a rocket motor, muffled: low filtered noise with a slow flutter (no harsh top)"""
+    q = np.random.default_rng(seed)
+    n = int(d * SR)
+    x = fft_filter(q.normal(0, 1, n), lo=lo, hi=hi)
+    x += grit * fft_filter(q.normal(0, 1, n), lo=hi, hi=hi * 2.4)
+    x *= 0.8 + 0.2 * np.abs(fft_filter(q.normal(0, 1, n), hi=9))
+    return x / max(1e-9, np.abs(x).max()) * env(n, 0.08, min(0.4, d * 0.4)) * g
 
-# ---- P .. R: the console, Ding!, the pod in slow-mo, baby you
-whip(P, sfx)
-for i in range(6):
-    beep(9.62 + i * 0.13, sfx, 72 + 2 * i, 0.03)                                     # the progress bar fills
-place(sfx, ding(84, 1.0, 1.0), 10.44, 0.1)                                           # Ding!
-place(music, chord([50, 62, 66, 69, 74], 1.0, 0.6), 10.44, 0.26)
-place(sfx, thump(90, 50, 16), 10.46, 0.08)                                           # +9 MONTHS stamp
-whip(10.75, sfx, 0.2)
-place(sfx, fft_filter(tone(110 * np.array([1, 1.003]), 2.4) , hi=400) * env(int(2.4 * SR), 0.3, 0.6), 10.9, 0.02)   # the pod hums
-music += swell(11.2, 12.9, [43, 55, 59, 62], 0.03)                                   # My clone is...
-place(sfx, noiseband(1.3, 150, 900, 0.3, 0.4), 11.9, 0.04)                           # slow-mo air
-place(sfx, tone(np.geomspace(500, 160, int(1.3 * SR)), 1.3) * env(int(1.3 * SR), 0.05, 0.4), 11.9, 0.025)   # the world slows down
-hiss(12.0, sfx, 1.2, 0.04, 600, 3000)                                                # the door slides up: steam
-place(music, chord([55, 59, 62, 67, 71], 1.6, 0.5), 13.45, 0.28)                     # ...a baby. (it waves)
-place(sfx, sparkle(0.5, 86), 13.47, 0.05)
-whip(R, sfx)
-for i, m in enumerate([79, 76, 72, 67, 62]):
-    place(music, piano(m, 0.7, 0.55), 13.64 + i * 0.07, 0.22)                        # THE reaction
-place(sfx, thump(85, 45, 16), 13.64, 0.08)
 
-# ---- C1 .. H: inside: one cell divides, the bubble, baby you
-whip(C1, sfx)
-music += pad(C1 + 0.05, H - 0.05, 0.8) * win(C1, H, 0.15)
+def wind(t0, t1, g=0.02, seed=4):
+    q = np.random.default_rng(seed)
+    x = fft_filter(q.normal(0, 1, N), lo=120, hi=900)
+    x /= np.abs(x).max()
+    m = 0.6 + 0.4 * np.abs(fft_filter(q.normal(0, 1, N), hi=0.4)) / 0.02
+    return x * np.clip(m, 0.3, 1.4) * win(t0, t1, 0.3) * g
+
+
+def bell(at, buf, n=4, g=0.05):
+    """an old police bell, low and soft (a few strikes)"""
+    for k in range(n):
+        place(buf, ding(79, 0.5, 1.0), at + k * 0.16, g * (1 - 0.12 * k))
+
+
+def stamp(at, buf, g=0.2):
+    place(buf, S(thump(70, 50, 14), noiseband(0.05, 300, 1600, 0.001, 0.04) * 0.5), at, g)
+
+
+def boom(at, buf, g=0.3):
+    """a big low BOOM, rounded (no crack)"""
+    place(buf, S(thump(45, 40, 6) * 1.0, rumble(1.6, 30, 180) * env(int(1.6 * SR), 0.005, 1.2) * 0.6), at, g)
+
+
+def blocks(at, buf, g=0.04):
+    """a wooden block lands: a dry tock, then a little splash"""
+    place(buf, S(tone(np.geomspace(900, 700, int(0.05 * SR)), 0.05) * env(int(0.05 * SR), 0.001, 0.04), thump(260, 90, 60) * 0.3), at, g)
+    place(buf, noiseband(0.12, 500, 2400, 0.005, 0.1), at + 0.02, g * 0.4)
+
+
+def balloon_air(at, d, buf, g=0.08):
+    """air rushing out of a balloon neck: a soft flutter with a falling pitch"""
+    n = int(d * SR)
+    f = np.geomspace(420, 180, n)
+    fl = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * np.cumsum(np.geomspace(38, 22, n)) / SR))
+    x = (fft_filter(rng.normal(0, 1, n), lo=200, hi=2200) * 0.6 + tone(f, d, "tri") * 0.3) * fl
+    place(buf, fft_filter(x, hi=2600) * env(n, 0.02, d * 0.3), at, g)
+
+
+music = np.zeros(N)
+sfx = np.zeros(N)
+
+# ---- Y .. K: you laughing loudest; "No air?"; the newspaper
+whip(J["Y"], sfx)
+music += groove(J["Y"] + 0.05, J["K"] - 0.05, "stacc", 0.75, drums=True, mel=True, step=0.5, k0=8) * win(J["Y"], J["K"], 0.08)
+place(sfx, noiseband(0.25, 400, 2200, 0.01, 0.2), 5.9, 0.05)                          # the stack grows
+place(sfx, thump(150, 50, 30), 5.95, 0.05)
+place(music, chord([55, 59, 62, 67], 0.9, 0.45), 7.15, 0.2)                           # No air?
+place(sfx, noiseband(0.35, 250, 1400, 0.02, 0.3), 7.3, 0.04)                          # you push on nothing
+place(music, piano(62, 0.6, 0.45), 8.69, 0.2)                                         # push
+whip(J["N"], sfx)
+flap(9.7, sfx, 0.06)                                                                  # the newspaper snaps open
+tagpop(10.08, sfx, 77)                                                                # 1920 tag
+place(sfx, noiseband(0.4, 500, 2600, 0.05, 0.3), 11.4, 0.025)                         # a paper rustle
+# ---- K .. B: the ladle
+whip(J["K"], sfx)
+music += groove(J["K"] + 0.05, J["B"] - 0.25, "music_box", 0.8, drums=False, mel=True, step=0.5, k0=0) * win(J["K"], J["B"], 0.08)
 for i in range(10):
-    bubble(14.4 + i * 0.35, sfx, 0.01)
-for at, m in ((15.06, 72), (15.56, 76), (15.9, 79)):
-    pop_(at, sfx, m, 0.06)                                                           # 1 -> 2 -> 4 -> 8
-    place(music, piano(m, 0.9, 0.5), at, 0.2)
-tagpop(15.92, sfx, 77)                                                               # embryo tag
-place(sfx, tone(np.geomspace(700, 350, int(0.6 * SR)), 0.6) * env(int(0.6 * SR), 0.02, 0.4), 16.95, 0.02)   # nine months (it shrinks)
-poof(17.25, sfx, 0.12)                                                               # the bubble pops
-place(music, chord([48, 55, 60, 64, 67], 1.6, 0.5), 17.25, 0.26)                     # ...then a baby.
+    blocks(12.6 + i * 0.27 + 0.5, sfx, 0.035)                                         # H-I-G-H-S-C-H-O-O-L lands in the soup
+place(music, chord([48, 60, 64, 67], 1.2, 0.5), 14.69, 0.22)                          # schools.
+place(sfx, whoosh(0.7, 0.8, 400, 3000), J["B"] - 0.6, 0.3)                            # into the white flash
 
-# ---- H .. D1: the height chart, the age bars
-whip(H, sfx)
-music += groove(H + 0.05, D1 - 0.05, "stacc", 0.7, drums=False, mel=True, step=0.5, k0=16) * win(H, D1, 0.08)
-tagpop(18.63, sfx, 76)                                                               # the age bars
-slide(19.57, sfx, 300, 600, 0.6, 0.025)                                              # they grow together
-place(music, chord([40, 52, 55, 59, 64], 1.4, 0.5), 20.31, 0.24)                     # the gap stays
+# ---- B .. S: the classroom: the balloon
+music += swell(J["B"], 16.4, [43, 55, 59, 62], 0.03)
+place(music, chord([43, 55, 59, 62, 67, 74], 1.6, 0.5), 15.8, 0.26)                   # But you see,
+music += pad(16.4, J["S"] - 0.05, 0.8) * win(16.4, J["S"], 0.15)
+tagpop(17.0, sfx, 76)                                                                 # ROCKETS DON'T PUSH ON AIR
+place(sfx, tone(np.geomspace(500, 160, int(1.6 * SR)), 1.6) * env(int(1.6 * SR), 0.05, 0.5), 18.95, 0.02)   # the world slows down
+balloon_air(18.95, 3.6, sfx, 0.07)                                                    # the air rushes out
+tagpop(19.95, sfx, 72)                                                                # AIR
+place(music, piano(67, 0.8, 0.5), 19.95, 0.2)
+tagpop(21.83, sfx, 79)                                                                # BALLOON
+place(music, piano(74, 0.8, 0.5), 21.83, 0.2)
+place(sfx, whoosh(0.6, 0.5, 300, 2400), 21.9, 0.12)                                   # it shoots off
 
-# ---- D1 .. C2: the desk, teach it my maths
-whip(D1, sfx)
-music += groove(D1 + 0.05, C2 - 0.05, "stacc", 0.75, drums=True, mel=True, step=0.5, k0=0) * win(D1, C2, 0.08)
-place(sfx, thump(200, 60, 40), 21.6, 0.04)                                           # you tap the book
-place(sfx, blip(84, 0.06), 22.27, 0.03)                                              # baby you blinks
+# ---- S .. F26: space
+whip(J["S"], sfx)
+place(sfx, fft_filter(tone(55 * np.array([1, 1.004]), 3.6), hi=300) * env(int(3.6 * SR), 0.4, 0.6), J["S"], 0.03)   # deep space hum
+place(sfx, roar(3.4, 1.0, 50, 500, seed=5, grit=0.1), 23.1, 0.06)                    # the flame, muffled (no air to carry it)
+tagpop(24.33, sfx, 74)                                                                # FIRE
+tagpop(25.15, sfx, 79)                                                                # ROCKET
+place(music, chord([50, 62, 66, 69, 74], 1.4, 0.5), 25.47, 0.24)                      # WORKS IN SPACE
 
-# ---- C2 .. D2: DNA and the MEMORIES box: EMPTY
-whip(C2, sfx)
-music += pad(C2 + 0.05, D2 - 0.05, 0.7, transpose=-12) * win(C2, D2, 0.15)
-place(music, piano(67, 0.6, 0.5), 23.59, 0.22)                                       # Nope.
-creak(24.16, sfx, 0.35, 0.05)                                                        # the lid flips open
-tagpop(24.3, sfx, 70)                                                                # EMPTY rises out
+# ---- F26 .. CB: 16 March 1926
+whip(J["F26"], sfx)
+tagpop(26.68, sfx, 77)                                                                # 16 MARCH 1926
+music += pad(26.6, 30.4, 0.7) * win(26.6, 30.6, 0.2)
+hiss(28.0, sfx, 2.6, 0.05, 500, 3500)                                                 # ignition: a growing hiss
+place(sfx, roar(2.6, 1.0, 60, 700, seed=7), 28.05, 0.05)
+FL0 = 30.62
+place(sfx, roar(2.6, 1.0, 50, 900, seed=8), FL0, 0.12)                       # lift-off: 2.5 seconds
+place(sfx, whoosh(2.5, 0.5, 200, 1600), FL0, 0.08)
+for k in range(6):
+    place(sfx, tick(1500, 0.02), FL0 + k * 0.5, 0.03)                                 # the timer
+place(sfx, S(thump(70, 40, 12), noiseband(0.3, 300, 1800, 0.005, 0.25) * 0.4), 33.12, 0.18)   # into the cabbages
+place(music, chord([43, 55, 59, 62, 67], 1.0, 0.5), 33.15, 0.22)
+
+# ---- CB .. F29: "A cabbage rocket!"
+whip(J["CB"], sfx)
+music += groove(J["CB"] + 0.05, J["F29"] - 0.05, "stacc", 0.8, drums=True, mel=True, step=0.5, k0=16) * win(J["CB"], J["F29"], 0.08)
+place(sfx, noiseband(0.25, 400, 2200, 0.01, 0.2), 35.36, 0.05)                        # the stack grows
+place(sfx, thump(150, 50, 30), 35.4, 0.05)
+
+# ---- F29 .. HS: 1929, BOOM
+whip(J["F29"], sfx)
+tagpop(37.24, sfx, 76)
+place(sfx, roar(1.0, 1.0, 60, 800, seed=9), 37.6, 0.08)                               # the motor builds
+boom(38.26, sfx, 0.28)                                                                # BOOM
+place(sfx, roar(0.8, 1.0, 50, 900, seed=10), 38.26, 0.14)
+# ---- HS .. BN: the neighbours, the police
+whip(J["HS"], sfx)
+place(music, chord([40, 52, 55, 59, 64], 1.4, 0.45), 38.98, 0.2)                      # the windows light up
+place(sfx, S(noiseband(0.8, 80, 400, 0.2, 0.4)), 39.2, 0.04)                          # the car rolls in (low engine)
+place(sfx, fft_filter(tone(np.full(int(0.9 * SR), 45.0), 0.9, "tri"), hi=300) * env(int(0.9 * SR), 0.2, 0.3), 39.2, 0.04)
+bell(39.64, sfx, 4, 0.045)                                                            # the bell
+# ---- BN .. TY: BANNED
+whip(J["BN"], sfx)
+stamp(40.81, sfx, 0.22)
+place(music, chord([40, 52, 55, 59], 1.2, 0.5), 40.83, 0.24)
+# ---- TY .. D: "Banned! Told you!"
+whip(J["TY"], sfx)
+music += groove(J["TY"] + 0.05, J["D"] - 0.25, "stacc", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(J["TY"], J["D"], 0.08)
+place(sfx, noiseband(0.25, 400, 2200, 0.01, 0.2), 42.34, 0.06)                        # the stack jumps again
+place(sfx, thump(150, 50, 30), 42.38, 0.06)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), J["D"] - 0.6, 0.3)                            # into the white flash
+
+# ---- D .. A: the desert, higher and higher
+sfx += wind(J["D"], J["A"], 0.02, seed=11)
+music += swell(J["D"], 44.6, [50, 57, 62, 66], 0.03)
+tagpop(44.3, sfx, 77)
+music += groove(44.6, J["A"] - 0.25, "piano", 0.8, drums=False, mel=True, step=0.5, k0=0, transpose=2) * win(44.6, J["A"], 0.1)
+for i, at in enumerate((45.15, 45.99, 46.93)):
+    place(sfx, roar(1.4, 1.0, 60 + 20 * i, 800 + 150 * i, seed=20 + i), at, 0.09)     # each launch a little higher in pitch
+    place(sfx, whoosh(1.2, 0.4, 250 + 80 * i, 2000), at + 0.1, 0.06)
+    place(music, piano([69, 74, 78][i], 0.9, 0.5), at, 0.2)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), J["A"] - 0.6, 0.3)                            # into the white flash
+
+# ---- A .. E: July 1969
+music += swell(J["A"], 50.2, [43, 55, 62, 67, 71], 0.035)
+tagpop(48.39, sfx, 79)
+place(sfx, roar(1.2, 1.0, 40, 400, seed=30), 49.6, 0.08)                              # ignition
+place(sfx, rumble(4.0, 25, 160) * env(int(4.0 * SR), 0.3, 1.5), 50.21, 0.3)           # the long deep rumble (slow-mo)
+place(sfx, roar(3.4, 1.0, 40, 600, seed=31), 50.21, 0.1)
+place(music, chord([43, 55, 59, 62, 67, 74], 2.6, 0.6), 50.21, 0.3)                   # lift-off
+place(music, chord([48, 60, 64, 67, 72, 76], 2.2, 0.6), 52.88, 0.3)                   # toward the Moon
+
+# ---- E .. LP: the correction
+whip(J["E"], sfx)
+sfx += wind(J["E"], LP, 0.012, seed=12)
+music += pad(J["E"] + 0.05, LP - 0.05, 0.7, transpose=-12) * win(J["E"], LP, 0.15)
+for k in range(5):
+    flap(53.9 + k * 0.38, sfx, 0.035)                                                 # the slip flutters down
+place(sfx, noiseband(0.06, 600, 2600, 0.002, 0.05), 55.64, 0.05)                      # it lands
+tagpop(55.7, sfx, 72)
+place(music, piano(67, 1.0, 0.45), 55.64, 0.2)                                        # A correction.
 for i, m in enumerate([67, 62]):
-    place(music, piano(m, 0.9, 0.5), 24.32 + i * 0.3, 0.22)                          # a sad two-note
-tagpop(24.61, sfx, 72)                                                               # DNA != MEMORIES
-
-# ---- D2 .. G: baby you eats the homework; ...Genius.
-whip(D2, sfx)
-music += groove(D2 + 0.05, 28.7, "stacc", 0.7, drums=False, mel=True, step=0.5, k0=8) * win(D2, 28.7, 0.08)
-flap(26.4, sfx, 0.05)                                                                # baby you grabs the page
-munch(27.09, sfx, 0.06)
-munch(27.75, sfx, 0.05)
-place(music, chord([55, 59, 62, 67], 1.8, 0.5), 28.94, 0.28)                         # ...Genius. (deadpan)
-place(sfx, ding(79, 0.8, 1.0), 28.96, 0.04)
-place(sfx, whoosh(0.7, 0.8, 400, 3000), G - 0.6, 0.3)                                # into the white flash
-
-# ---- G .. M: the garden cats
-music += swell(G, 30.4, [48, 60, 64, 67], 0.035)
-place(music, chord([43, 55, 59, 62, 67, 74], 1.4, 0.5), 29.7, 0.26)                  # Twist:
-for i in range(3):
-    bird(30.2 + i * 0.3, sfx, 0.012)
-music += groove(30.4, M - 0.05, "music_box", 0.85, drums=False, mel=True, bass=True, step=0.5, k0=0) * win(30.4, M, 0.1)
-slide(32.12, sfx, 600, 420, 0.4, 0.025, wob=0.03)                                    # the clone cat turns (a soft mew-like slide)
-tagpop(33.69, sfx, 79)                                                               # ORIGINAL sign + 2001 tag
-tagpop(33.85, sfx, 74)                                                               # CLONE / NOT CALICO
-place(music, chord([48, 60, 64, 67, 71], 1.2, 0.5), 34.29, 0.22)                     # the smug clone cat
-
-# ---- M .. T: the fingerprint scan: NO MATCH
-whip(M, sfx)
-place(sfx, tone(np.linspace(400, 900, int(0.5 * SR)), 0.5) * env(int(0.5 * SR), 0.05, 0.3), 35.0, 0.02)   # the scan sweep
-tagpop(35.33, sfx, 76)                                                               # the not-equal sign
-place(sfx, S(tone(150, 0.3), 0.4 * tone(225, 0.3)) * env(int(0.3 * SR), 0.01, 0.15), 35.83, 0.04)   # NO MATCH (a soft low buzz)
-place(music, chord([40, 52, 55, 59], 1.0, 0.5), 35.83, 0.22)
-tagpop(36.0, sfx, 72)                                                                # twins tag
-
-# ---- T .. E: the twins
-whip(T, sfx)
-music += groove(T + 0.05, E - 0.05, "stacc", 0.7, drums=False, mel=True, step=0.5, k0=16) * win(T, E, 0.08)
-place(sfx, noiseband(0.2, 300, 1400, 0.02, 0.15), 38.3, 0.04)                        # both shrug
-tagpop(38.42, sfx, 77)                                                               # TWIN (DELAYED)
-for i, m in enumerate([71, 67]):
-    place(music, piano(m, 0.6, 0.45), 38.95 + i * 0.25, 0.2)                         # born late
-
-# ---- E: back at the console: still genius, round two
-whip(E, sfx)
-music += groove(E + 0.05, LP - 0.05, "piano", 0.9, drums=True, mel=True, step=0.5, k0=8) * win(E, LP, 0.08)
-place(music, chord([48, 60, 64, 67, 72], 1.6, 0.6), 39.95, 0.3)                      # Still genius.
-place(sfx, ding(79, 0.8, 1.0), 39.97, 0.05)
-tagpop(40.1, sfx, 76)                                                                # comment prompt
-place(music, piano(74, 0.5, 0.45), 41.36, 0.18)                                      # round two... (sly)
-place(music, piano(79, 0.6, 0.45), 41.5, 0.18)
+    place(music, piano(m, 1.0, 0.45), 59.36 + i * 0.35, 0.2)                          # ...no longer in error
+tagpop(60.52, sfx, 76)                                                                # 49 YEARS
+place(sfx, S(noiseband(0.6, 300, 1800, 0.02, 0.5) * 0.6, thump(90, 40, 14) * 0.5), 60.7, 0.12)   # the stack tips over
+place(sfx, thump(80, 40, 14), 61.2, 0.12)
+place(music, chord([40, 52, 55, 59, 64], 1.6, 0.5), 62.04, 0.24)                      # Would you have laughed too?
 
 # ================================================================= the loop cue: the whip + the hook
 C0 = LP - DUR
@@ -684,24 +739,21 @@ lmus = np.zeros(N)
 lsfx = np.zeros(N)
 place(lsfx, whoosh(0.5, 0.3, 300, 2600), U(C0), 0.26)                               # the whip into frame 1
 lmus += swell(U(C0), U(0.0), [43, 55, 59, 62], 0.03)
-lmus += np.roll(groove(0.0, J1 - 0.05, "piano", 0.85, drums=True, mel=True, step=0.5, k0=0) * win(0.0, J1, 0.06), int(round(U(0.0) * SR)))
-place(lmus, chord([43, 55, 59, 62, 67, 71], 2.0, 0.62), U(0.0), 0.34)              # I'm cloning myself...
-place(lsfx, noiseband(0.25, 400, 2000, 0.01, 0.2), U(0.55), 0.05)                   # the swab drops
-place(lsfx, S(thump(260, 90, 45) * 0.4, noiseband(0.03, 800, 3000, 0.001, 0.025) * 0.5), U(0.95), 0.08)   # ...and lands
-place(lsfx, S(tone(np.geomspace(200, 600, int(0.5 * SR)), 0.5) * env(int(0.5 * SR), 0.02, 0.3)), U(0.97), 0.03)   # the pod powers up
-place(lsfx, sparkle(0.5, 84), U(1.0), 0.04)
-place(lsfx, whoosh(0.3, 0.45, 400, 3000), U(3.4), 0.15)                             # snap zoom
-place(lmus, chord([48, 60, 64, 67, 72, 76], 1.6, 0.62), U(3.6), 0.36)              # Genius.
-place(lsfx, ding(79, 0.8, 1.0), U(3.62), 0.06)
+lmus += np.roll(groove(0.0, J1 - 0.05, "piano", 0.85, drums=False, mel=True, step=0.5, k0=0) * win(0.0, J1, 0.06), int(round(U(0.0) * SR)))
+place(lmus, chord([43, 55, 59, 62, 67, 71], 2.0, 0.6), U(0.0), 0.32)               # They laughed...
+for i in range(3):
+    bird(U(0.6 + i * 0.35), lsfx, 0.01)
+place(lmus, chord([48, 60, 64, 67, 72], 1.4, 0.55), U(3.62), 0.28)                 # no air
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
     fo = min(int(0.15 * SR), iU); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0
     buf[N - iU:] += loop[: iU]
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)
 
-# ---- the lab room tone (runs through the seam): a soft low hum
-room = np.clip(win(-1, S_, 0.1) + win(P, C1, 0.1) + win(H, C2, 0.1) + win(D2, G, 0.1) + win(M, DUR + 1, 0.1), 0, 1)
-sfx += fft_filter(rng.normal(0, 1, N), lo=50, hi=180) * 0.016 * room
+# ---- room tones: the field's wind (through the seam), the classroom hum
+field = np.clip(win(-1, J["B"], 0.2) + win(J["F26"], J["D"], 0.2) + win(J["E"], DUR + 1, 0.2), 0, 1)
+sfx += wind(-1, DUR + 1, 0.018, seed=13) * field
+sfx += fft_filter(rng.normal(0, 1, N), lo=50, hi=180) * 0.014 * win(J["B"], J["S"], 0.1)
 
 def box_same(x, n):
     """np.convolve(x, np.ones(n) / n, "same"), computed with a running sum (same numbers, much faster)"""

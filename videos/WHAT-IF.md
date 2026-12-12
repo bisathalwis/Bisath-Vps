@@ -55,7 +55,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
-| 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Storyboard waiting for approval (ultra-realistic world, captions on top, alive acting) | — | — | — |
+| 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Storyboard approved; final video rendering (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
