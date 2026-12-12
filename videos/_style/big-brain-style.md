@@ -64,7 +64,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 ## 3. Writing rules (Stage 1)
 - **First person, present tense.** You *are* the character: "I", "my". No narrator.
 - **Short lines:** 9 words or fewer. One idea per line, one visual per line.
-- **Growth rules (from episode 15):** end on the biggest laugh, an A-or-B comment question, a frame-1 Easter egg, the twist in the last ~10 s. See "Growth rules" in the skill.
+- **Growth rules (from episode 15):** end on the biggest laugh, then the catchphrase, then the A-or-B comment question spoken as the last line (frame 1 answers it on the loop), a frame-1 Easter egg, the twist in the last ~10 s. See "Growth rules" in the skill.
 - **Funnier topics first (from episode 15):** the plan must be silly on its face (a lazy, everyday shortcut), the consequence must be a visual punchline, and the script aims for 5+ jokes (about one every 8 s). See "Funnier topics first" in the skill.
 - **At least 3 smart jokes:** deadpan understatement, a true fact landed like a punchline, and the confident claim the picture contradicts. Follow the "Humour" rules in the skill.
 - **Half right, never fully stupid.** The science part is smart; the plan is the funny part. The viewer should leave knowing a real fact.

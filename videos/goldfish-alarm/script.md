@@ -9,11 +9,11 @@
 It's our own story and doesn't copy any reference.
 
 **v2 changes (growth rules):**
-- **About 36 s instead of about 44 s:** 95 words instead of 111.
+- **About 37 s instead of about 44 s:** 103 words instead of 111.
 - **Frame 1 is already funny:** the fish is already pressed against the glass, staring at you.
 - **Frame-1 Easter egg:** a tiny "BREAKFAST 5:00" sticky note is already on the bowl. Nobody mentions it until the end, when it fills the screen. The pinned comment asks "Did you spot it on frame 1?"
 - **The twist lands in the last ~10 s,** then the biggest laugh ("At five. For breakfast."), then "Still genius." and the loop.
-- **An A-or-B comment question:** "Would you trust a fish to wake you up? YES or NO 👇".
+- **The comment question is spoken as the last line:** "Would you trust a fish to wake you up?" with "YES or NO 👇" on screen. Frame 1 answers it on the loop.
 
 **The plan:** you hate fighting your alarm clock, so you hire your goldfish instead. Your "genius" logic: goldfish only remember three seconds, so it will forget every time you hit snooze.
 
@@ -31,11 +31,11 @@ It's our own story and doesn't copy any reference.
 - **THE reaction (the last laugh):** dawn, the clock flips to 5:00, the fish taps the glass, the "BREAKFAST 5:00" note fills the screen, and you sit bolt upright in your pyjamas.
 - **You stay confident the whole time,** even holding the fish food at 5 a.m.
 
-**The loop:** "...Still genius." runs straight into "I'm hiring my goldfish as my alarm clock." The last frame is you setting the bowl back on your bedside table, which is frame 1.
+**The loop:** "...Still genius. Would you trust a fish to wake you up?" runs straight into the answer: "I'm hiring my goldfish as my alarm clock." The last frame is you setting the bowl back on your bedside table, which is frame 1.
 
 **Tone:** silly, smart and friendly. The fish is cute and well cared for (a roomy bowl with a plant), never in danger.
 
-**Length:** 95 words, about 34–38 s at your usual pace plus short beats. If it runs long, I cut words; I never speed up the voice unless you ask.
+**Length:** 103 words, about 36–39 s at your usual pace plus short beats. If it runs long, I cut words; I never speed up the voice unless you ask.
 
 **Voice:** your usual AI Studio voice (Gemini TTS, **Rasalgethi**), **as the character, in the first person.** Confident and deadpan. The opening line is the most energetic one.
 
@@ -67,7 +67,7 @@ It's our own story and doesn't copy any reference.
 | 23.8 | n10 | Scientists made a food lever work one hour a day. | The wall clock spins; a "LEVER WORKS: 1 HOUR A DAY" sign lights up. |
 | 27.0 | n11 | The fish learned to press it right on time. | The fish waits by the lever and presses it exactly as the hour starts. Tag: "FISH LEARNED THE FEEDING HOUR". |
 | 30.0 | n12 | So now it wakes me up. At five. For breakfast. | Whip back to the bedroom at dawn: the clock flips to 5:00; the fish taps the glass; **the "BREAKFAST 5:00" note from frame 1 fills the screen.** **THE reaction:** you sit bolt upright in pyjamas. |
-| 34.0 | n13 | ...Still genius. | You, holding the fish food, deadpan, set the bowl back on the bedside table, which is **frame 1**. The video loops into "I'm hiring my goldfish as my alarm clock." Comment prompt: "WOULD YOU TRUST A FISH TO WAKE YOU UP? YES OR NO 👇". |
+| 34.0 | n13 | ...Still genius. Would you trust a fish to wake you up? | You, holding the fish food, deadpan, set the bowl back on the bedside table, which is **frame 1**. On the question you look straight into the camera; "YES or NO 👇" pops up. The question loops straight into the answer on frame 1: "I'm hiring my goldfish as my alarm clock." |
 
 **The jokes (6):**
 1. "So it'll forget every time I hit snooze." (the plan, proudly wrong)
@@ -77,11 +77,11 @@ It's our own story and doesn't copy any reference.
 5. "So now it wakes me up. At five. For breakfast." (role reversal, **the biggest laugh, last**)
 6. The "BREAKFAST 5:00" note was there from frame 1 (the Easter egg pays off on the rewatch)
 
-**Catchphrase:** "...Still genius." ends the episode, as always.
+**Catchphrase:** "...Still genius." comes just before the closing question.
 
 **Likes and comments:**
 - **The last 5 seconds are the biggest laugh,** which is what earns the like.
-- **The comment prompt is an A-or-B question,** on screen and in the pinned comment: "Would you trust a fish to wake you up? YES or NO 👇".
+- **The comment question is spoken as the very last line** ("Would you trust a fish to wake you up?") with "YES or NO 👇" on screen, and the pinned comment repeats it. On the loop, frame 1 answers it ("I'm hiring my goldfish..."), so the question doesn't break the loop.
 - **The pinned comment also asks:** "Did you spot the note on frame 1?"
 
 **Why it should hold viewers:**
@@ -89,7 +89,7 @@ It's our own story and doesn't copy any reference.
 2. **Something new every 1–1.5 s:** thought bubble, snooze chip, day counter, stare, memory shelf, the science tank, the wall clock, the 5:00 note.
 3. **Relatable:** everyone fights their alarm clock, and everyone has heard the "3-second memory" line.
 4. **The twist and the biggest laugh are in the last 10 s,** so viewers stay to the end.
-5. **The loop:** "...Still genius." flows straight into "I'm hiring my goldfish as my alarm clock."
+5. **The loop:** the question "Would you trust a fish to wake you up?" is answered by frame 1: "I'm hiring my goldfish as my alarm clock."
 
 **Title ideas** (checked in publish.md at Stage 4):
 - "What If I Hired a Goldfish as My Alarm Clock? 🐟"
@@ -130,7 +130,7 @@ The fish learned to press it right on time.
 
 So now it wakes me up. At five. For breakfast.
 
-...Still genius.
+...Still genius. Would you trust a fish to wake you up?
 ```
 
 **With expression tags** (suggestions; delete any tag AI Studio doesn't accept):
@@ -161,7 +161,7 @@ The fish learned to press it right on time.
 
 <sigh> So now it wakes me up. At five. For breakfast.
 
-... Still genius.
+... Still genius. Would you trust a fish to wake you up?
 ```
 
 **Tips:**
@@ -171,7 +171,8 @@ The fish learned to press it right on time.
 - **"Including the snooze button."** is suspicious, like the fish is holding a grudge.
 - **"Fish don't have eyelids."** is quieter, almost a whisper: creepy-funny.
 - **"At five. For breakfast."** is tired and flat: you've lost, but you won't admit it. This is the biggest laugh, so give it room.
-- **"...Still genius."** is quiet and deadpan, after a beat, so it runs into the opening line when the video loops.
+- **"...Still genius."** is quiet and deadpan, after a beat.
+- **"Would you trust a fish to wake you up?"** is asked straight to the viewer, curious and a little challenging, with the voice rising at the end. It runs straight into the opening line when the video loops, which answers it.
 
 ---
 

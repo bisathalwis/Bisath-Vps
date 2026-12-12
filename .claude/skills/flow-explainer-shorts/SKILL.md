@@ -258,7 +258,8 @@ Our numbers: stay-to-watch is strong (72–74 %); likes and comments are weak (a
 - **Hide a frame-1 Easter egg** that pays off at the end (a tiny "BREAKFAST 5:00" note on the bowl). The pinned comment asks "Did you spot it?"
 - **The twist lands in the last ~10 s,** so viewers stay for it.
 - **End on the biggest laugh,** then the catchphrase, then the loop. The last 5 seconds decide the like. Never end on a dry fact.
-- **The comment prompt is an A-or-B question** ("Would you trust a fish to wake you? YES or NO 👇"), never open-ended. The pinned comment repeats it.
+- **The comment prompt is an A-or-B question** ("Would you trust a fish to wake you up? YES or NO 👇"), never open-ended. The pinned comment repeats it.
+- **Speak the question as the very last line, after the catchphrase** (the user's idea, from episode 15): "...Still genius. Would you trust a fish to wake you up?" Word it so frame 1 answers it on the loop ("I'm hiring my goldfish..."). A question asked out loud gets more comments than one only on screen, and it doesn't break the loop.
 - **No like or subscribe cards and no spoken "like and subscribe":** they break the loop.
 - **Topics:** prefer big, simple questions everyone has an opinion on, made funny (see "Funnier topics first"). Sequels to hits get paired with a related-video link.
 - **`publish.md` ends with an upload checklist:**
