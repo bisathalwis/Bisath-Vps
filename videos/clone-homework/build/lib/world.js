@@ -52,7 +52,7 @@ const SJ = [
 ];
 export const JOINS = [];
 export const BEATS = [
-  [0.0, 'frame 1: swab over the funnel, title'], [0.55, 'the swab drops'], [0.95, 'it lands: the pod lights up'], [1.9, 'push in'], [2.6, 'push in close'], [3.6, 'snap zoom: Genius.'],
+  [0.0, 'frame 1: swab over the funnel'], [0.55, 'the swab drops'], [0.95, 'it lands: the pod lights up'], [1.9, 'push in'], [2.6, 'push in close'], [3.6, 'snap zoom: Genius.'],
   [4.40, 'whip: two-shot'], [4.47, 'the see-through clone fades in'], [5.32, 'whip: the homework tower'], [5.45, 'it splits in half'],
   [6.26, 'whip: you smug'], [6.4, '2 x ME = ½ WORK'],
   [7.20, 'whip: the sheep'], [7.94, '1996 tag'], [8.97, 'the sheep hops'],
@@ -718,7 +718,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     bloom: () => [1.3, 0.3, 0.5],
     post: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: s === 'C' ? 0.0010 : 0.0014 }; },
     vignette: 0.2,
-    title: { lines: ['WHAT IF I', 'CLONED MYSELF', 'TO DO MY HOMEWORK?'], hi: ['CLONED', 'MYSELF'], hold: 2.2, out: 0.4 },
+    title: null,   // no title text on frame 1 (the user's rule from episode 14: it distracts viewers; the YouTube title does that job)
     cta: { lines: ['WHAT WOULD YOUR', 'CLONE DO FOR YOU? 👇'], t0: 40.1, t1: DUR - 0.3 },
     hilite: new Set(['CLONING', 'MYSELF', 'HOMEWORK', 'GENIUS', 'TWO', 'HALF', 'SIMPLE', 'MATHS', 'SHEEP', '1996', 'EASY', 'DING', 'CLONE', 'BABY', 'EMBRYOS', 'NINE', 'MONTHS', 'ALWAYS', 'YOUNGER', 'TEACH', 'NOPE', 'MEMORIES', 'DNA', 'EATS', 'TWIST', 'LOOK', 'EXACTLY', 'CAT', 'COAT', 'FINGERPRINTS', 'DIFFERENT', 'COPY', 'TWIN', 'LATE', 'STILL', 'ROUND']),
   };
