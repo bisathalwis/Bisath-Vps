@@ -749,9 +749,14 @@ export function makeHuman(preset, seed = 1) {
       const e = o.expr || EXPR.neutral, talk = o.talk || 0;
       const br = Math.sin(t * 1.6 + seed) * 0.5 + 0.5;
       chest.scale.set(1 + br * 0.012, 1 + br * 0.008, 1 + br * 0.018);
-      spine.rotation.x = (o.lean || 0) + Math.sin(t * 0.8 + seed) * 0.01;
-      spine.rotation.z = Math.sin(t * 0.6 + seed * 2) * 0.012;
-      headJ.rotation.set((o.nod || 0) + Math.sin(t * 0.9 + seed) * 0.02 + talk * 0.03 * Math.sin(t * 9), (o.turn || 0) + Math.sin(t * 0.5 + seed) * 0.03, (o.tilt || 0) + Math.sin(t * 0.7) * 0.015);
+      // alive layer (episode 17): o.weight shifts the weight onto one leg (-1 left .. 1 right); o.laugh shakes the chest
+      const wgt = o.weight || 0, lau = o.laugh || 0;
+      const lb = lau * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 5.2)) * (0.75 + 0.25 * Math.sin(t * 2.3 + seed));
+      spine.rotation.x = (o.lean || 0) + Math.sin(t * 0.8 + seed) * 0.01 - lau * 0.06 + lb * 0.05;
+      spine.rotation.z = Math.sin(t * 0.6 + seed * 2) * 0.012 - wgt * 0.035;
+      hips.rotation.z = wgt * 0.045;
+      chest.position.y = (chest.userData.y0 ?? (chest.userData.y0 = chest.position.y)) + lb * 0.012;
+      headJ.rotation.set((o.nod || 0) + Math.sin(t * 0.9 + seed) * 0.02 + talk * 0.03 * Math.sin(t * 9) - lau * 0.1 - lb * 0.05, (o.turn || 0) + Math.sin(t * 0.5 + seed) * 0.03, (o.tilt || 0) + Math.sin(t * 0.7) * 0.015);
       // eyes: look-at (clamped), blink, lids from expression
       const blink = Math.max(o.blink || 0, blinkAt(seed, t));
       for (const E of eyes) {
@@ -789,8 +794,9 @@ export function makeHuman(preset, seed = 1) {
         const Lg = legs[side], s = side === 'L' ? 1 : -1;
         const sw = Math.sin(ph + (s > 0 ? 0 : Math.PI)) * 0.42 * w;
         if (o.sit) { const sp = o.spread ?? 0.1; Lg.hp.rotation.set(-1.5, 0, -s * sp); Lg.kn.rotation.set(1.5 + (o.tuck || 0) * (s > 0 ? 1 : 0.6), 0, 0); Lg.an.rotation.set(0, 0, s * sp); continue; }
-        Lg.hp.rotation.set(-sw, 0, -s * 0.025);
-        Lg.kn.rotation.set(Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 0.7 * w + 0.03, 0, 0);
+        const relax = Math.max(0, wgt * s) * 0.22;                 // the free leg bends a little at the knee
+        Lg.hp.rotation.set(-sw - relax * 0.45, 0, -s * 0.025 - wgt * 0.045);
+        Lg.kn.rotation.set(Math.max(0, Math.cos(ph + (s > 0 ? 0 : Math.PI))) * 0.7 * w + 0.03 + relax, 0, 0);
         Lg.an.rotation.set(sw * 0.3 - Lg.kn.rotation.x * 0.3, 0, s * 0.025);
       }
       // o.sit = seat height (m): thighs forward on the seat, shins down

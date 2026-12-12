@@ -56,7 +56,7 @@ function drawCaption(g, t) {
   const age = t - c.start;
   const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
   g.save();
-  g.translate(W / 2, H * 0.71);
+  g.translate(W / 2, H * 0.2);  // captions on top (standing rule from episode 17)
   g.scale(sc, sc);
   g.font = '900 104px Inter';
   g.textBaseline = 'middle';
@@ -342,7 +342,7 @@ export function check(i) {
     const ndc = p.clone().project(camera);
     const lim = need || 0.8;
     if (Math.abs(ndc.x) > lim || ndc.y > lim || ndc.y < -0.86 || ndc.z > 1) { out.miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)} p=${p.x.toFixed(2)},${p.y.toFixed(2)},${p.z.toFixed(2)}`); continue; }
-    if (ndc.y < -0.32 && ndc.y > -0.54 && Math.abs(ndc.x) < 0.42 && CHUNKS.some((k) => t >= k.start && t < k.end)) out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+    if (ndc.y > 0.49 && ndc.y < 0.71 && Math.abs(ndc.x) < 0.42 && CHUNKS.some((k) => t >= k.start && t < k.end)) out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
     if (W0.title && t < W0.title.hold + W0.title.out && ndc.y > 0.42) out.miss.push(`${name} under title`);
     const d = p.clone().sub(camera.position), dist = d.length();
     ray.set(camera.position, d.normalize()); ray.near = 0; ray.far = dist - 0.1;

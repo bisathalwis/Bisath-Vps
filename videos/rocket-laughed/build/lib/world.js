@@ -1,79 +1,82 @@
-// "What If I Cloned Myself to Do My Homework?" Episode 14, the seventh Big-Brain What If? story.
-// The host (the creator's own 3D character, look unchanged) is the confident half-right "big brain" who clones himself.
-// "Baby you" is the same host character at baby proportions (big head, tiny body, nappy, bare feet) with the beard and
-// glasses kept for the joke. No other real person appears.
-// Places, joined only by whip smears and one white flash (no hard cuts):
-//   L  your lab-room: a desk with a homework tower, the CLONE-O-MATIC pod + its console (sample funnel, progress bar),
-//      a height chart on the wall, a wall monitor (fingerprints)
-//   S  a farm pen with a sheep wearing a "1996" ear tag (a generic cartoon sheep, not a portrait, not named)
-//   C  inside: a cell dividing 1 -> 2 -> 4 -> 8 -> a baby in a bubble; a DNA strand with an empty MEMORIES folder
-//   G  a garden fence with two cats: ORIGINAL (calico) and CLONE (not calico), generic cartoon cats
+// "They Laughed at His Rocket": episode 17, the first "They Laughed" story (videos/_style/laughed-at-style.md).
+// The host (the creator's own 3D character, look unchanged) is the loudest mocker. The professor (the real story's hero,
+// Robert Goddard) is a GENERIC cartoon figure in a brown suit and hat, kept small / from behind: never a likeness.
+// Places, joined only by whip smears and white flashes (no hard cuts):
+//   F  a farm field (dusk at frame 1 and the end, daylight for 1926 / 1929): the pipe rocket in its stand, the professor,
+//      you, your growing pile of newspapers, a picnic table (the ladle gag), a cabbage patch, two houses, a road
+//   B  a bright science room: you let go of a balloon
+//   S  space: a little rocket pushes on its own flame, with no air around it
+//   D  a desert with mesas: rockets climb higher and higher
+//   A  a launch pad: a giant plain white rocket (no flags, no logos) lifts off toward the Moon
 // Everything is a pure function of t.
 //
-// time map (events.json: your approved voice, 42.04 s, loops)
-//   0.00 L  frame 1: you drop a cheek swab into the console funnel; the pod glows; "Genius." ............ whip 4.40
-//   4.40 L  "Two of me": a see-through second you appears; "Half the work": the homework tower splits ... whip 7.20
-//   7.20 S  the sheep, "1996" ............................................................................ whip 9.50
-//   9.50 L  the progress bar fills; Ding! +9 MONTHS; the pod door opens (slow-mo); baby you ............... whip 13.62
-//  13.62 L  THE reaction ................................................................................. whip 14.18
-//  14.18 C  a cell divides 1 -> 8 -> a baby in a bubble .................................................. whip 18.55
-//  18.55 L  the height chart: you + baby you; the age gap never closes ................................... whip 20.95
-//  20.95 L  the desk: baby you on the desk, you point at the maths book .................................. whip 23.50
-//  23.50 C  the DNA strand; the MEMORIES folder opens: empty ............................................. whip 25.75
-//  25.75 L  baby you eats the homework; "...Genius." (baby copies your chin pose) ........................ white 29.65
-//  29.65 G  the two cats; ORIGINAL / CLONE ............................................................... whip 34.93
-//  34.93 L  the wall monitor: two fingerprints, NO MATCH ................................................. whip 36.68
-//  36.68 L  you + baby you side by side, matching glasses: TWIN (DELAYED) ............................... whip 39.62
-//  39.62 L  back at the console with a fresh swab, baby you chews a pencil; whip 41.90 = frame 1
+// time map (events.json: your approved voice, 63.54 s, loops)
+//   0.00 F  frame 1 (dusk): the professor points at the Moon by his rocket; you laugh in the front .......... whip 5.55
+//   5.55 F  you, laughing loudest; "No air? Then what does it push on?" (you push on nothing) .............. whip 9.62
+//   9.62 F  your newspaper: "...ladled out daily in high schools" ............................................ whip 12.45
+//  12.45 F  the giant ladle pours HIGH SCHOOL letters into a bowl ............................................. white 15.75
+//  15.75 B  "But you see": you let go of a balloon (slow-mo); air one way, balloon the other ................... whip 22.89
+//  22.89 S  a little rocket in space: flame back, rocket forward; WORKS IN SPACE ................................ whip 26.50
+//  26.50 F  1926 (day): the rocket lights up; flies 2.5 s (30.62 .. 33.12) into the cabbages .................. whip 33.72
+//  33.72 F  you hold up a cabbage, laughing even harder ........................................................ whip 36.76
+//  36.76 F  1929: a bigger rocket, BOOM ........................................................................ whip 38.84
+//  38.84 F  the houses light up; a police car rolls in .......................................................... whip 40.22
+//  40.22 F  the empty stand: BANNED ............................................................................. whip 42.16
+//  42.16 F  "Banned! Told you!" (you, fist up, by the pile) ..................................................... white 43.73
+//  43.73 D  the desert: three rockets, each higher ............................................................. white 47.94
+//  47.94 A  July 1969: the giant rocket lifts off (slow-mo) and heads for the Moon ............................. whip 53.55
+//  53.55 F  dusk: a little printed slip flutters down onto your pile: A CORRECTION; 49 years late; the pile tips
+//           over; "Would you have laughed at him too?"; whip 63.38 = frame 1
 import * as THREE from 'three';
 import { v3, lerp, smooth, smoother, ramp, mulberry, std, mesh, noOcclude, clamp, canvasTex } from './core.js';
 import { makeHuman, exprAt, PRESETS } from './human.js';
+import { physSky, envFromSky, sunColour, surfaceMaps, surfaceMat, fieldMaps, sandMaps, scrubMaps, concreteMaps, makeGrassField, treeline, makeFarmhouse, makeOldCar, letterBlock, smokePuff, makeFlame, starfield, makePlanet, makeMesa, makeRock, makeScrub, latticeTower, makeClassroom, rocketSkin } from './realworld.js';
+import { idle, saccade, armsJitter, filterArms, laughAt } from './alive.js';
+import { fbm } from './real.js';
+import { woodTex } from './core.js';
 
 // ---------------------------------------------------------------- timeline
-const J = { A: 4.40, S: 7.20, P: 9.50, R: 13.62, C1: 14.18, H: 18.55, D1: 20.95, C2: 23.50, D2: 25.75, G: 29.65, M: 34.93, T: 36.68, E: 39.62, LP: 41.90 };
+const J = { Y: 5.55, N: 9.62, K: 12.45, B: 15.75, S: 22.89, F26: 26.50, CB: 33.72, F29: 36.76, HS: 38.84, BN: 40.22, TY: 42.16, D: 43.73, A: 47.94, E: 53.55, LP: 63.38 };
 const SJ = [
-  { t: J.A, kind: 'whip', dir: 0 },                 // the funnel -> you + the see-through clone
-  { t: 5.32, kind: 'whip', dir: 0 },               // -> the homework tower splits
-  { t: 6.26, kind: 'whip', dir: 0 },               // -> you, smug ("Simple maths")
-  { t: J.S, kind: 'whip', dir: Math.PI / 2 },       // -> the sheep
-  { t: J.P, kind: 'whip', dir: Math.PI / 2 },       // -> the console + pod
-  { t: 10.75, kind: 'whip', dir: 0 },               // console -> the pod
-  { t: J.R, kind: 'whip', dir: 0 },                 // the baby -> THE reaction
-  { t: J.C1, kind: 'whip', dir: Math.PI / 2 },      // -> inside: the cell
-  { t: J.H, kind: 'whip', dir: 0 },                 // -> the height chart
-  { t: J.D1, kind: 'whip', dir: 0 },                // -> the desk
-  { t: J.C2, kind: 'whip', dir: Math.PI / 2 },      // -> the DNA
-  { t: J.D2, kind: 'whip', dir: 0 },                // -> baby you eats the homework
-  { t: J.G, kind: 'white', pre: 0.2, post: 0.3 },   // "Twist:" -> the cats
-  { t: J.M, kind: 'whip', dir: 0 },                 // -> the fingerprint monitor
-  { t: J.T, kind: 'whip', dir: 0 },                 // -> the twins
-  { t: J.E, kind: 'whip', dir: 0 },                 // -> back at the console
-  { t: J.LP, kind: 'whip', dir: 0 },                // "So, round two..." -> frame 1 (the loop)
+  { t: J.Y, kind: 'whip', dir: 0 },                 // -> you, laughing loudest
+  { t: J.N, kind: 'whip', dir: Math.PI / 2 },       // -> the newspaper
+  { t: J.K, kind: 'whip', dir: 0 },                 // -> the ladle
+  { t: J.B, kind: 'white', pre: 0.2, post: 0.3 },   // "But you see," -> the balloon room
+  { t: J.S, kind: 'whip', dir: 0 },                 // -> space
+  { t: J.F26, kind: 'whip', dir: Math.PI / 2 },     // -> 1926, the field
+  { t: J.CB, kind: 'whip', dir: 0 },                // -> you with the cabbage
+  { t: J.F29, kind: 'whip', dir: 0 },               // -> 1929, the bigger rocket
+  { t: J.HS, kind: 'whip', dir: 0 },                // -> the houses + the police car
+  { t: J.BN, kind: 'whip', dir: 0 },                // -> the empty stand: BANNED
+  { t: J.TY, kind: 'whip', dir: 0 },                // -> "Banned! Told you!"
+  { t: J.D, kind: 'white', pre: 0.2, post: 0.3 },   // -> the desert
+  { t: J.A, kind: 'white', pre: 0.2, post: 0.3 },   // -> July 1969
+  { t: J.E, kind: 'whip', dir: Math.PI / 2 },       // -> the slip and your pile
+  { t: J.LP, kind: 'whip', dir: 0 },                // the question -> frame 1 (the loop)
 ];
 export const JOINS = [];
 export const BEATS = [
-  [0.0, 'frame 1: swab over the funnel'], [0.55, 'the swab drops'], [0.95, 'it lands: the pod lights up'], [1.9, 'push in'], [2.6, 'push in close'], [3.6, 'snap zoom: Genius.'],
-  [4.40, 'whip: two-shot'], [4.47, 'the see-through clone fades in'], [5.32, 'whip: the homework tower'], [5.45, 'it splits in half'],
-  [6.26, 'whip: you smug'], [6.4, '2 x ME = ½ WORK'],
-  [7.20, 'whip: the sheep'], [7.94, '1996 tag'], [8.97, 'the sheep hops'],
-  [9.50, 'whip: the console'], [9.6, 'the progress bar fills'], [10.44, 'Ding! +9 MONTHS'], [10.75, 'whip: the pod'], [11.17, 'push in'], [11.9, 'the door opens (slow-mo)'], [12.6, 'steam'], [13.45, 'baby you waves'],
-  [13.62, 'whip: THE reaction'],
-  [14.18, 'whip: inside, one cell'], [15.06, 'it divides: 2'], [15.56, '4'], [15.9, '8 + tag'], [16.91, 'nine months'], [17.6, 'a baby in a bubble'], [18.23, 'baby'],
-  [18.55, 'whip: the height chart'], [18.63, 'the age bars'], [19.57, 'they grow together'], [20.31, 'the gap stays'],
-  [20.95, 'whip: the desk'], [21.6, 'you point at the book'], [22.27, 'baby you blinks'],
-  [23.50, 'whip: the DNA strand'], [24.16, 'the MEMORIES folder opens: empty'], [24.61, 'tag'],
-  [25.75, 'whip: baby you + a page'], [26.36, 'baby you grabs it'], [27.09, 'chomp'], [27.65, 'paper confetti'], [28.11, 'chomp 2'], [28.94, '...Genius: chin pose x2'],
-  [29.65, 'white flash: the garden'], [30.58, 'push in on the cats'], [31.48, 'they look'], [32.12, 'the clone cat turns'], [32.9, 'pull back'], [33.69, 'ORIGINAL / CLONE signs + tag'], [34.29, 'the clone cat looks smug'],
-  [34.93, 'whip: the monitor'], [35.33, 'two fingerprints'], [35.83, 'NO MATCH + tag'],
-  [36.68, 'whip: you + baby you'], [37.63, 'push in'], [38.42, 'TWIN (DELAYED)'], [39.22, 'nudge'],
-  [39.62, 'whip: the console, fresh swab'], [39.95, 'Still genius + comment prompt'], [40.88, 'push in'], [41.90, 'whip to frame 1'],
+  [0.0, 'frame 1: dusk, the professor points at the Moon, you laugh'], [1.34, 'push in on "rocket"'], [2.38, '"fly"'], [3.62, '"no air"'], [4.46, 'drift'],
+  [5.55, 'whip: you laughing'], [5.9, 'the newspaper pile grows'], [7.15, '"No air?" you push on nothing'], [8.69, '"push"'],
+  [9.62, 'whip: your newspaper'], [10.08, '1920 tag'], [11.49, 'push in on the line'], [12.45, 'whip: the giant ladle'], [12.6, 'letters pour'], [13.53, 'more letters'], [14.69, 'the bowl fills'],
+  [15.75, 'white flash: the balloon room'], [16.78, 'you hold a balloon'], [17.52, 'push'], [18.95, 'let go (slow-mo)'], [19.95, 'AIR arrow'], [20.6, 'speed back up'], [21.83, 'BALLOON arrow'], [22.45, 'it zooms off'],
+  [22.89, 'whip: space, the little rocket'], [24.33, 'flame'], [25.47, 'WORKS IN SPACE'],
+  [26.5, 'whip: 1926, daylight field'], [26.68, '1926 tag'], [28.0, 'the rocket lights'], [29.32, 'smoke'], [30.62, 'lift-off'], [31.62, 'the timer'], [32.4, 'it arcs down'], [33.12, 'into the cabbages: 2.5 s'],
+  [33.72, 'whip: you hold up a cabbage'], [35.36, 'laughing harder; the pile grows'],
+  [36.76, 'whip: 1929, a bigger rocket'], [37.24, '1929 tag'], [38.26, 'BOOM'], [38.84, 'whip: the houses light up'], [39.3, 'the police car rolls in'], [39.64, 'bell'],
+  [40.22, 'whip: the empty stand'], [40.81, 'BANNED stamp'], [42.16, 'whip: you, fist up'], [42.34, 'the pile grows again'],
+  [43.73, 'white flash: the desert'], [44.3, 'NEW MEXICO tag'], [45.15, 'rocket 1'], [45.99, 'rocket 2, higher'], [46.93, 'rocket 3, higher still'],
+  [47.94, 'white flash: July 1969, the giant rocket'], [48.39, 'JULY 1969 tag'], [50.21, 'lift-off (slow-mo)'], [51.8, 'speed back up'], [52.88, 'toward the Moon'],
+  [53.55, 'whip: dusk, you and your pile'], [54.0, 'a slip flutters down'], [55.64, 'it lands: A CORRECTION'], [57.05, 'you read it'], [59.36, '"error"'],
+  [60.52, 'Forty-nine years late: 49 YEARS tag'], [60.7, 'the pile tips over'], [62.04, 'you look at the camera; the question'], [63.38, 'whip to frame 1'],
 ];
-const O = { L: v3(0, 0, 0), S: v3(3000, 0, 0), C: v3(-3000, 0, 0), G: v3(0, 0, 3000) };
-const setOf = (t) => (t < J.S ? 'L' : t < J.P ? 'S' : t < J.C1 ? 'L' : t < J.H ? 'C' : t < J.C2 ? 'L' : t < J.D2 ? 'C' : t < J.G ? 'L' : t < J.M ? 'G' : 'L');
+const O = { F: v3(0, 0, 0), B: v3(3000, 0, 0), S: v3(-3000, 0, 0), D: v3(0, 0, 3000), A: v3(0, 0, -3000) };
+const setOf = (t) => (t < J.B ? 'F' : t < J.S ? 'B' : t < J.F26 ? 'S' : t < J.D ? 'F' : t < J.A ? 'D' : t < J.E ? 'A' : 'F');
 const D2R = Math.PI / 180;
 const pop = (t, t0, d = 0.25) => { const u = clamp((t - t0) / d, 0, 1); return u <= 0 ? 0 : u >= 1 ? 1 : 1 + Math.sin(u * Math.PI) * 0.35 * (1 - u) + (smooth(u) - 1); };
-// slow-mo on the pod door (11.9 .. 13.2 s at 0.35x)
-const RATES = [[-99, 1], [11.9, 0.35], [13.2, 1]];
+// slow-mo: the balloon release (18.95 .. 20.6 at 0.35x) and the giant lift-off (50.21 .. 51.8 at 0.3x)
+const BX = (t) => { const d = Math.max(0, wt(t) - wt(18.95)); return 0.45 * d * d + 0.25 * d; };
+const RATES = [[-99, 1], [18.95, 0.35], [20.6, 1], [50.21, 0.3], [51.8, 1]];
 function wt(t) {
   let w = 0;
   for (let i = 0; i < RATES.length; i++) {
@@ -83,85 +86,107 @@ function wt(t) {
   }
   return t < 0 ? t : w;
 }
+// the 1926 flight: 2.5 s, exactly the voice's "two and a half seconds"
+const FL0 = 30.62, FL1 = 33.12;
 
 // ---------------------------------------------------------------- textures
-const plankTex = (seed, base = '#a0724a') => { const r = mulberry(seed); return canvasTex(512, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { g.fillStyle = `rgba(0,0,0,${0.08 + 0.1 * r()})`; g.fillRect(0, i * h / 8, w, 4); } for (let i = 0; i < 300; i++) { g.strokeStyle = `rgba(${r() > 0.5 ? '60,35,20' : '220,170,120'},${0.15 * r()})`; g.lineWidth = 1 + r() * 2; g.beginPath(); const y = r() * h; g.moveTo(0, y); g.lineTo(w, y + (r() - 0.5) * 10); g.stroke(); } }, { repeat: [3, 3] }); };
-const wallTex = () => canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = '#9fd8f0'; g.fillRect(0, 0, w, h);
-  g.fillStyle = 'rgba(255,255,255,0.35)'; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { if ((i + j) % 2) continue; g.beginPath(); g.arc(i * 64 + 32, j * 64 + 32, 9, 0, 7); g.fill(); }
-}, { repeat: [4, 2] });
-const textTex = (w, h, bg, fg, lines, px) => canvasTex(w, h, (g) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } else g.clearRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach(([s, y, p]) => { g.font = `900 ${p || px}px Inter`; g.fillText(s, w / 2, y * h); }); });
-const bookTex = () => canvasTex(512, 360, (g, w, h) => {
-  g.fillStyle = '#fffaf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c8c0b0'; g.fillRect(w / 2 - 3, 0, 6, h);
-  g.fillStyle = '#2b55c2'; g.font = '900 38px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  ['2 + 2 = ?', '7 × 8 = ?', 'x + 3 = 10'].forEach((s, i) => g.fillText(s, w / 4, 80 + i * 100));
-  g.fillStyle = '#e8483b'; ['12 ÷ 4 = ?', '9² = ?', '½ + ½ = ?'].forEach((s, i) => g.fillText(s, w * 3 / 4, 80 + i * 100));
+const textTex = (w, h, bg, fg, lines, px) => canvasTex(w, h, (g) => { if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } else g.clearRect(0, 0, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach(([s, y, p, c]) => { g.font = `900 ${p || px}px Inter`; if (c) g.fillStyle = c; g.fillText(s, w / 2, y * h); g.fillStyle = fg; }); });
+const fieldTex = () => canvasTex(512, 512, (g, w, h) => {
+  const r = mulberry(5); g.fillStyle = '#7cae4c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { g.fillStyle = r() > 0.5 ? 'rgba(50,110,30,0.45)' : 'rgba(190,220,120,0.4)'; g.fillRect(r() * w, r() * h, 2, 7); }
+  for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(250,252,255,0.85)'; g.beginPath(); g.ellipse(r() * w, r() * h, 18 + 30 * r(), 8 + 14 * r(), r() * 3, 0, 7); g.fill(); }   // old snow patches (March)
+}, { repeat: [14, 14] });
+const sandTex = () => canvasTex(512, 512, (g, w, h) => { const r = mulberry(8); g.fillStyle = '#e8b878'; g.fillRect(0, 0, w, h); for (let i = 0; i < 1600; i++) { g.fillStyle = r() > 0.5 ? 'rgba(170,110,60,0.25)' : 'rgba(255,230,180,0.35)'; g.fillRect(r() * w, r() * h, 3, 2); } }, { repeat: [20, 20] });
+const padTex = () => canvasTex(512, 512, (g, w, h) => { const r = mulberry(12); g.fillStyle = '#b8b4ac'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${0.05 * r()})`; g.fillRect(r() * w, r() * h, 4, 4); } g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 4; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, h); g.moveTo(0, i * h / 4); g.lineTo(w, i * h / 4); g.stroke(); } }, { repeat: [10, 10] });
+// your newspaper: a made-up masthead (no real paper's name); the one quoted line is real (13 Jan 1920)
+const paperTex = () => canvasTex(720, 1000, (g, w, h) => {
+  g.fillStyle = '#f2ead8'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1d1a16'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '900 64px Georgia, serif'; g.fillText('THE DAILY OPINION', w / 2, 70);
+  g.fillRect(30, 115, w - 60, 5); g.font = '700 26px Georgia, serif'; g.fillText('JANUARY 13, 1920', w / 2, 142); g.fillRect(30, 162, w - 60, 3);
+  g.font = '900 58px Georgia, serif'; g.fillText('TOPICS OF THE DAY', w / 2, 225);
+  const r = mulberry(3); g.fillStyle = 'rgba(30,26,22,0.5)';
+  for (let c = 0; c < 2; c++) for (let i = 0; i < 26; i++) { if (c === 0 && i > 8 && i < 15) continue; g.fillRect(40 + c * 330, 290 + i * 26, 270 * (0.7 + 0.3 * r()), 9); }
+  g.fillStyle = '#fff1a0'; g.fillRect(36, 515, 300, 158);
+  g.fillStyle = '#1d1a16'; g.font = '900 30px Georgia, serif'; g.textAlign = 'left';
+  ['"...the knowledge', 'ladled out daily', 'in high schools."'].forEach((s, i) => g.fillText(s, 50, 552 + i * 46));
 });
-const sheetTex = () => canvasTex(256, 340, (g, w, h) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9ec5ff'; g.lineWidth = 3; for (let y = 60; y < h; y += 28) { g.beginPath(); g.moveTo(14, y); g.lineTo(w - 14, y); g.stroke(); } g.fillStyle = '#1d2433'; g.font = '900 30px Inter'; g.textAlign = 'center'; g.fillText('HOMEWORK', w / 2, 38); g.font = '700 24px Inter'; ['3 × 4 =', '15 − 6 =', '8 + 9 ='].forEach((s, i) => g.fillText(s, w / 2 - 20, 110 + i * 56)); });
-const chartTex = () => canvasTex(256, 1024, (g, w, h) => {
-  const cols = ['#ff6b5b', '#ffd23a', '#7bd389', '#4fa3e0', '#b28dff'];
-  for (let i = 0; i < 5; i++) { g.fillStyle = cols[i]; g.fillRect(0, h - (i + 1) * h / 5, w, h / 5); }
-  g.fillStyle = '#1d2433'; for (let i = 0; i <= 200; i += 5) { const y = h - i / 200 * h; g.fillRect(0, y - 2, i % 50 === 0 ? 120 : i % 10 === 0 ? 70 : 34, 4); if (i % 50 === 0 && i > 0 && i < 200) { g.font = '900 52px Inter'; g.fillText(String(i), 130, y + 18); } }
+const slipTex = () => textTex(512, 300, '#f2ead8', '#1d1a16', [['A CORRECTION', 0.36, 74], ['JULY 17, 1969', 0.7, 40]], 60);
+const letterTex = (ch) => textTex(128, 128, '#ffd23a', '#1d2433', [[ch, 0.54]], 96);
+const roomTex = () => canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#ffe4c8'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,0.4)'; for (let i = 0; i < 8; i++) g.fillRect(i * 64, 0, 28, h); }, { repeat: [4, 2] });
+const arrowTex = (label, col, left) => canvasTex(512, 200, (g, w, h) => {
+  g.clearRect(0, 0, w, h); g.fillStyle = col; g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.lineJoin = 'round';
+  g.beginPath(); if (left) { g.moveTo(20, 100); g.lineTo(150, 20); g.lineTo(150, 65); g.lineTo(490, 65); g.lineTo(490, 135); g.lineTo(150, 135); g.lineTo(150, 180); } else { g.moveTo(492, 100); g.lineTo(362, 20); g.lineTo(362, 65); g.lineTo(22, 65); g.lineTo(22, 135); g.lineTo(362, 135); g.lineTo(362, 180); }
+  g.closePath(); g.stroke(); g.fill();
+  g.fillStyle = '#1d2433'; g.font = '900 54px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, left ? 310 : 200, 102);
 });
-function fingerprint(g, cx, cy, s, seed, whorl) {
-  const r = mulberry(seed);
-  g.strokeStyle = '#1d2433'; g.lineWidth = 5; g.lineCap = 'round';
-  for (let k = 0; k < 16; k++) {
-    const rad = 10 + k * 9.5;
-    g.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.05) {
-      if (!whorl && a > Math.PI * 1.15 && a < Math.PI * 1.85 && k > 3) { g.stroke(); g.beginPath(); continue; }
-      const wob = 1 + 0.06 * Math.sin(a * 3 + seed + k * 0.3) + 0.04 * Math.sin(a * 5 + k);
-      const x = cx + Math.cos(a) * rad * s * 0.78 * wob, y = cy + Math.sin(a) * rad * s * wob * 1.12 - (whorl ? 0 : k * 1.2);
-      a === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
-    }
-    g.stroke();
-    if (r() > 0.6) { g.save(); g.strokeStyle = '#eaf4ff'; g.lineWidth = 7; const a = r() * 6.28; g.beginPath(); g.arc(cx, cy, rad * s, a, a + 0.25); g.stroke(); g.restore(); }
-  }
-}
-const monitorTex = () => canvasTex(1024, 600, (g, w, h) => {
-  g.fillStyle = '#eaf4ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b55c2'; g.fillRect(0, 0, w, 90);
-  g.fillStyle = '#fff'; g.font = '900 54px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('FINGERPRINT SCAN', w / 2, 48);
-  fingerprint(g, w * 0.27, h * 0.55, 1.15, 3, false); fingerprint(g, w * 0.73, h * 0.55, 1.15, 11, true);
-  g.fillStyle = '#1d2433'; g.font = '900 46px Inter'; g.fillText('ME', w * 0.27, h - 36); g.fillText('BABY ME', w * 0.73, h - 36);
-});
-const consoleTex = () => canvasTex(512, 320, (g, w, h) => { g.fillStyle = '#1d2433'; g.fillRect(0, 0, w, h); g.fillStyle = '#7fe0ff'; g.font = '900 44px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CLONE PROGRESS', w / 2, 60); g.strokeStyle = '#7fe0ff'; g.lineWidth = 8; g.strokeRect(40, 130, w - 80, 80); });
-// coats: a calico (white + orange + black patches) and a grey tabby-and-white
-const coatTex = (calico, seed) => { const r = mulberry(seed); return canvasTex(512, 512, (g, w, h) => {
-  g.fillStyle = calico ? '#fbf7ef' : '#f4f2ee'; g.fillRect(0, 0, w, h);
-  if (calico) { for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#e8832a' : '#2a2320'; g.beginPath(); g.ellipse(r() * w, r() * h, 40 + 60 * r(), 30 + 50 * r(), r() * 3, 0, 7); g.fill(); } }
-  else { g.fillStyle = '#7d7f86'; g.fillRect(0, 0, w, h * 0.62); g.strokeStyle = '#3e4046'; g.lineWidth = 18; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(i * 40, 0); g.quadraticCurveTo(i * 40 + 20, h * 0.3, i * 40 - 10, h * 0.6); g.stroke(); } }
-}); };
 
 // ---------------------------------------------------------------- props
-function makeBooks(n, seed) {
-  const g = new THREE.Group(); const r = mulberry(seed); const cols = ['#ff6b5b', '#4fa3e0', '#ffd23a', '#7bd389', '#b28dff', '#f2a23a', '#ffffff'];
-  let y = 0; for (let i = 0; i < n; i++) { const th = 0.035 + 0.03 * r(); const isSheet = r() > 0.6; mesh(g, new THREE.BoxGeometry(isSheet ? 0.22 : 0.26 + 0.05 * r(), th, isSheet ? 0.3 : 0.2 + 0.04 * r()), std(isSheet ? '#fffdf6' : cols[i % cols.length], { roughness: 0.7 }), [(r() - 0.5) * 0.04, y + th / 2, (r() - 0.5) * 0.04]).rotation.y = (r() - 0.5) * 0.4; y += th; }
-  g.userData.h = y; return g;
+// a slim liquid-fuel rocket (space shot and the desert): brushed aluminium body, steel nose, fins, a motor at the tail
+let _alu = null;
+const aluMat = () => _alu || (_alu = new THREE.MeshPhysicalMaterial({ color: '#d4d7db', metalness: 0.5, roughness: 0.38, clearcoat: 0.3, ...(() => { const m = surfaceMaps({ N: 256, rep: 1, seed: 5, strength: 1.5, height: (x, y) => fbm(x / 1.0, y / 40, 2, 5) * 0.6 + ((y % 64) < 1.5 ? 0 : 0.4), palette: (h) => [205 + 30 * h, 207 + 30 * h, 212 + 30 * h], rough: (h) => 0.25 + 0.2 * (1 - h) }); return { map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap }; })() }));
+function makePipeRocket(s = 1) {
+  const g = new THREE.Group();
+  const red = new THREE.MeshPhysicalMaterial({ color: '#8e2a22', roughness: 0.45, clearcoat: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: '#3a3d42', metalness: 0.85, roughness: 0.35 });
+  mesh(g, new THREE.CylinderGeometry(0.06 * s, 0.06 * s, 0.75 * s, 32), aluMat(), [0, 0.375 * s, 0]);
+  mesh(g, new THREE.ConeGeometry(0.06 * s, 0.18 * s, 32), red, [0, 0.84 * s, 0]);
+  for (let i = 0; i < 3; i++) { const f = mesh(g, new THREE.BoxGeometry(0.006 * s, 0.14 * s, 0.1 * s), red, [Math.cos(i * 2.094) * 0.08 * s, 0.07 * s, Math.sin(i * 2.094) * 0.08 * s]); f.rotation.y = -i * 2.094; }
+  for (const y of [0.2, 0.55]) mesh(g, new THREE.CylinderGeometry(0.0615 * s, 0.0615 * s, 0.01 * s, 32), steel, [0, y * s, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.035 * s, 0.05 * s, 0.06 * s, 24), steel, [0, -0.02 * s, 0]);
+  const flame = new THREE.Group(); flame.position.y = -0.05 * s; g.add(flame);
+  const fl = makeFlame(0.4 * s, 0.1 * s); flame.add(fl);
+  return { g, flame, fm: fl };
 }
-function makeSheep() {
-  const g = new THREE.Group(); const wool = std('#fbf8f2', { roughness: 1 }); const r = mulberry(21);
-  for (let i = 0; i < 26; i++) mesh(g, new THREE.SphereGeometry(0.16 + 0.06 * r(), 16, 12), wool, [(r() - 0.5) * 0.7, 0.55 + (r() - 0.3) * 0.28, (r() - 0.5) * 0.36]);
-  const head = new THREE.Group(); head.position.set(0.48, 0.66, 0); g.add(head);
-  mesh(head, new THREE.SphereGeometry(0.13, 20, 14).scale(1.25, 1, 0.9), std('#2a2320', { roughness: 0.7 }), [0.05, 0, 0]);
-  for (let i = 0; i < 5; i++) mesh(head, new THREE.SphereGeometry(0.07, 12, 8), wool, [-0.02 + (i % 3) * 0.04, 0.11, (i - 2) * 0.035]);
-  for (const s of [-1, 1]) { mesh(head, new THREE.SphereGeometry(0.025, 10, 8), std('#ffffff'), [0.15, 0.04, s * 0.06]); mesh(head, new THREE.SphereGeometry(0.013, 8, 6), std('#111'), [0.17, 0.04, s * 0.065]); const ear = mesh(head, new THREE.SphereGeometry(0.05, 10, 8).scale(1.6, 0.5, 0.8), std('#2a2320'), [0.0, 0.02, s * 0.14]); ear.rotation.y = s * 0.4; }
-  const tag = mesh(head, new THREE.PlaneGeometry(0.11, 0.07), new THREE.MeshBasicMaterial({ map: textTex(160, 100, '#ffd23a', '#1d2433', [['1996', 0.55]], 52), side: THREE.DoubleSide }), [0.0, -0.02, 0.2], { cast: false }); tag.rotation.y = 0.15;
-  for (const [x, z] of [[-0.25, -0.12], [-0.25, 0.12], [0.25, -0.12], [0.25, 0.12]]) mesh(g, new THREE.CylinderGeometry(0.035, 0.03, 0.42, 10), std('#2a2320'), [x, 0.21, z]);
-  return { g, head };
+// Goddard's 1926 design, as in the photos: the motor sits on TOP, fed by two long pipes from the tanks at the bottom,
+// with a cone shield over the tanks; the flame points down between the pipes
+function makeGoddard(s = 1) {
+  const g = new THREE.Group();
+  const pipe = new THREE.MeshStandardMaterial({ color: '#b8bcc2', metalness: 0.9, roughness: 0.3 });
+  const tank = new THREE.MeshStandardMaterial({ color: '#9aa0a6', metalness: 0.8, roughness: 0.35 });
+  const brass = new THREE.MeshStandardMaterial({ color: '#b08d57', metalness: 0.9, roughness: 0.3 });
+  for (const x of [-1, 1]) mesh(g, new THREE.CylinderGeometry(0.008 * s, 0.008 * s, 0.62 * s, 10), pipe, [x * 0.035 * s, 0.5 * s, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.03 * s, 0.03 * s, 0.13 * s, 20), tank, [0, 0.08 * s, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.03 * s, 0.03 * s, 0.11 * s, 20), tank, [0, 0.21 * s, 0]);
+  mesh(g, new THREE.ConeGeometry(0.045 * s, 0.07 * s, 20), tank, [0, 0.3 * s, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.022 * s, 0.022 * s, 0.07 * s, 18), brass, [0, 0.86 * s, 0]);
+  mesh(g, new THREE.ConeGeometry(0.02 * s, 0.05 * s, 18), brass, [0, 0.81 * s, 0]).rotation.x = Math.PI;
+  mesh(g, new THREE.CylinderGeometry(0.004 * s, 0.004 * s, 0.09 * s, 6), pipe, [0, 0.93 * s, 0]);
+  const flame = new THREE.Group(); flame.position.y = 0.785 * s; g.add(flame);
+  const fl = makeFlame(0.3 * s, 0.06 * s); flame.add(fl);
+  return { g, flame, fm: fl };
 }
-function makeCat(calico, seed) {
-  const g = new THREE.Group(); const coat = new THREE.MeshStandardMaterial({ map: coatTex(calico, seed), roughness: 0.9 });
-  mesh(g, new THREE.SphereGeometry(0.17, 24, 16).scale(1, 1.25, 0.95), coat, [0, 0.22, 0]);
-  mesh(g, new THREE.SphereGeometry(0.1, 16, 12).scale(1.3, 0.6, 1), coat, [0, 0.06, 0.07]);
-  const head = new THREE.Group(); head.position.set(0, 0.47, 0.03); g.add(head);
-  mesh(head, new THREE.SphereGeometry(0.13, 24, 16).scale(1.1, 0.95, 1), coat, [0, 0, 0]);
-  for (const s of [-1, 1]) { const e = mesh(head, new THREE.ConeGeometry(0.05, 0.09, 12), coat, [s * 0.075, 0.11, 0]); e.rotation.z = -s * 0.35; }
-  const eyes = []; for (const s of [-1, 1]) { const e = new THREE.Group(); e.position.set(s * 0.048, 0.02, 0.115); head.add(e); mesh(e, new THREE.SphereGeometry(0.026, 14, 10), std('#9be06a', { roughness: 0.2 }), [0, 0, 0]); mesh(e, new THREE.SphereGeometry(0.012, 10, 8).scale(0.5, 1.2, 1), std('#111'), [0, 0, 0.018]); const lid = mesh(e, new THREE.SphereGeometry(0.029, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), calico ? std('#fbf7ef') : std('#7d7f86'), [0, 0, 0]); lid.rotation.x = -0.4; e.userData.lid = lid; eyes.push(e); }
-  mesh(head, new THREE.SphereGeometry(0.016, 10, 8), std('#e88a9a'), [0, -0.025, 0.128]);
-  const tail = new THREE.Group(); tail.position.set(0, 0.08, -0.15); g.add(tail);
-  mesh(tail, new THREE.CapsuleGeometry(0.03, 0.3, 6, 10), coat, [0, 0.16, -0.04]).rotation.x = -0.3;
-  return { g, head, eyes, tail };
+function makeStand(s = 1) {
+  const g = new THREE.Group(); const pm = new THREE.MeshStandardMaterial({ color: '#5a5e64', metalness: 0.85, roughness: 0.45 });
+  for (const [x, z] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) { const p = mesh(g, new THREE.CylinderGeometry(0.018, 0.018, 1.9 * s, 8), pm, [x * 0.55, 0.95 * s, z * 0.55]); p.rotation.set(-z * 0.18, 0, x * 0.18); }
+  for (const y of [0.5, 1.2]) mesh(g, new THREE.TorusGeometry(0.17 - y * 0.05, 0.012, 6, 20).rotateX(Math.PI / 2), pm, [0, y * s, 0]);
+  return g;
+}
+function makeHouse(color) {
+  const g = new THREE.Group(); const wall = std(color, { roughness: 0.85 });
+  mesh(g, new THREE.BoxGeometry(3, 2.2, 2.6), wall, [0, 1.1, 0]);
+  mesh(g, new THREE.ConeGeometry(2.4, 1.3, 4).rotateY(Math.PI / 4), std('#7a3e32', { roughness: 0.8 }), [0, 2.85, 0]);
+  const win = new THREE.MeshStandardMaterial({ color: '#2a3048', emissive: '#ffc860', emissiveIntensity: 0, roughness: 0.3 });
+  for (const x of [-0.8, 0.8]) mesh(g, new THREE.BoxGeometry(0.6, 0.6, 0.05), win, [x, 1.35, 1.31], { cast: false });
+  mesh(g, new THREE.BoxGeometry(0.55, 1.0, 0.05), std('#5a3a22'), [0, 0.5, 1.31], { cast: false });
+  return { g, win };
+}
+function makeGiant() {
+  const g = new THREE.Group(); const sk = rocketSkin(); for (const t of Object.values(sk)) t.repeat.set(3, 4); const wh = surfaceMat(sk, { envMapIntensity: 0.9 }), bk = new THREE.MeshStandardMaterial({ color: '#16161a', roughness: 0.55 });
+  mesh(g, new THREE.CylinderGeometry(1.6, 1.6, 12, 32), wh, [0, 7, 0]);
+  for (let i = 0; i < 4; i++) mesh(g, new THREE.BoxGeometry(0.06, 11.6, 0.9), bk, [Math.cos(i * Math.PI / 2) * 1.6, 7, Math.sin(i * Math.PI / 2) * 1.6]).rotation.y = -i * Math.PI / 2;
+  mesh(g, new THREE.CylinderGeometry(1.6, 1.6, 0.5, 32), bk, [0, 13.2, 0]);
+  mesh(g, new THREE.CylinderGeometry(1.25, 1.6, 1.4, 32), wh, [0, 14.1, 0]);
+  mesh(g, new THREE.CylinderGeometry(1.25, 1.25, 6, 32), wh, [0, 17.8, 0]);
+  mesh(g, new THREE.CylinderGeometry(1.25, 1.25, 0.4, 32), bk, [0, 20.9, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.85, 1.25, 1.2, 32), wh, [0, 21.7, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.85, 0.85, 3.2, 32), wh, [0, 23.9, 0]);
+  mesh(g, new THREE.ConeGeometry(0.85, 2.4, 32), wh, [0, 26.7, 0]);
+  mesh(g, new THREE.CylinderGeometry(0.06, 0.06, 2.0, 8), std('#c8c8c8'), [0, 28.8, 0]);
+  for (let i = 0; i < 4; i++) { const f = mesh(g, new THREE.BoxGeometry(0.2, 2.2, 1.4), wh, [Math.cos(i * Math.PI / 2 + 0.78) * 1.9, 1.6, Math.sin(i * Math.PI / 2 + 0.78) * 1.9]); f.rotation.y = -(i * Math.PI / 2 + 0.78); }
+  for (let i = 0; i < 5; i++) mesh(g, new THREE.CylinderGeometry(0.32, 0.55, 1.0, 16), std('#3a3e46', { metalness: 0.7, roughness: 0.3 }), i === 4 ? [0, 0.6, 0] : [Math.cos(i * Math.PI / 2 + 0.78) * 0.85, 0.6, Math.sin(i * Math.PI / 2 + 0.78) * 0.85]);
+  const flame = new THREE.Group(); g.add(flame);
+  flame.add(makeFlame(10, 4.2));
+  return { g, flame };
 }
 
 // =====================================================================================================================
@@ -177,51 +202,64 @@ export function buildWorld(renderer, EVENTS, LINES) {
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.015; key.shadow.radius = 2;
   scene.add(key, key.target);
   const fill = new THREE.DirectionalLight('#b9d0ff', 0.7); scene.add(fill, fill.target);
-  const glow = new THREE.PointLight('#7fe0ff', 0, 4, 1.5); scene.add(glow);
-  const placeDir = (L, pos, tgt, ext = 4) => { L.position.copy(pos); L.target.position.copy(tgt); L.target.updateMatrixWorld(); if (L.castShadow) { Object.assign(L.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: 60 }); L.shadow.camera.updateProjectionMatrix(); } };
-  { const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); es.background = new THREE.Color('#bfc8d6'); const l = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' })); l.position.set(5, 8, 5); es.add(l); scene.environment = pm.fromScene(es, 0.04).texture; pm.dispose(); }
-  scene.environmentIntensity = 0.6;
+  const glow = new THREE.PointLight('#ffb23a', 0, 8, 1.5); scene.add(glow);
+  const placeDir = (L, pos, tgt, ext = 4) => { L.position.copy(pos); L.target.position.copy(tgt); L.target.updateMatrixWorld(); if (L.castShadow) { Object.assign(L.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: 80 }); L.shadow.camera.updateProjectionMatrix(); } };
+  // physical skies (sun elevation / azimuth per place) and image-based lighting from each
+  const SK = {
+    dusk: physSky({ elev: 3.5, az: 75, turbidity: 10, rayleigh: 2.2, mie: 0.008, g: 0.88 }),
+    day: physSky({ elev: 34, az: 140, turbidity: 2.8, rayleigh: 2.0 }),
+    desert: physSky({ elev: 48, az: 150, turbidity: 2.2, rayleigh: 1.8 }),
+    pad: physSky({ elev: 28, az: 95, turbidity: 3, rayleigh: 1.9 }),
+  };
+  const ENV = { dusk: envFromSky(renderer, SK.dusk.sky, 0x2a2420), day: envFromSky(renderer, SK.day.sky, 0x4a4232), desert: envFromSky(renderer, SK.desert.sky, 0x8a6a48), pad: envFromSky(renderer, SK.pad.sky, 0x5a5a48) };
+  const sunPos = (k, d = 40) => SK[k].sun.clone().multiplyScalar(d);
+  scene.environment = ENV.day; scene.environmentIntensity = 0.8;
 
-  // ================================================================ the host + baby you
+  // ================================================================ the host + the professor (generic)
   const host = makeHuman(PRESETS.host, 7); scene.add(host.root);
-  const BABYP = { ...PRESETS.host, height: 0.62, build: 1.35, outfit: { ...PRESETS.host.outfit, pants: PRESETS.host.skin, shoes: PRESETS.host.skin } };
-  const baby = makeHuman(BABYP, 9); scene.add(baby.root);
-  baby.head.scale.setScalar(1.12 * 2.35);                                   // baby proportions: a big head,
-  for (const sd of ['L', 'R']) { baby.legs[sd].hp.scale.set(1.25, 0.6, 1.25); baby.arms[sd].sh.scale.set(1.2, 0.72, 1.2); }   // short chubby legs and arms
-  baby.spine.scale.set(1.18, 0.82, 1.22);                                    // a round little tummy
-  { const nap = std('#ffffff', { roughness: 0.95 }); mesh(baby.hips, new THREE.SphereGeometry(0.2, 24, 16).scale(1.0, 0.62, 0.82), nap, [0, -0.05, 0]);   // the nappy
-    mesh(baby.hips, new THREE.TorusGeometry(0.17, 0.02, 8, 24).rotateX(Math.PI / 2).scale(1, 1, 0.8), std('#7fe0ff', { roughness: 0.6 }), [0, 0.04, 0]); }
-  // the ghost: a see-through second you ("Two of me")
-  const ghost = makeHuman(PRESETS.host, 7); scene.add(ghost.root);
-  const ghostM = new THREE.MeshStandardMaterial({ color: '#7fe0ff', emissive: '#4fb8ff', emissiveIntensity: 0.6, transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.4 });
-  ghost.root.traverse((o) => { if (o.isMesh) { o.material = ghostM; o.castShadow = false; noOcclude(o); } });
-  for (const H of [host, baby]) {
+  const PROFP = { ...PRESETS.mA, height: 1.74, skin: '#eab896', hair: { style: 'short', color: '#4a3a2a', grey: 0.2, vol: 0.5, hairline: 0.3 }, brows: '#3a2a1a',
+    outfit: { kind: 'suit', top: '#7a5a3a', shirt: '#f2ece0', pattern: '#e0d6c4', pants: '#6a4e34', shoes: '#2a1e16' } };
+  const prof = makeHuman(PROFP, 23); scene.add(prof.root);
+  { const hm = std('#3a2e24', { roughness: 0.8 }); mesh(prof.head, new THREE.CylinderGeometry(0.17, 0.17, 0.012, 28), hm, [0, 0.075, -0.005]); mesh(prof.head, new THREE.CylinderGeometry(0.1, 0.112, 0.1, 24), hm, [0, 0.13, -0.005]); mesh(prof.head, new THREE.CylinderGeometry(0.113, 0.113, 0.022, 24), std('#1d1a16'), [0, 0.092, -0.005]); }
+  for (const H of [host, prof]) {
     H.root.rotation.order = 'YXZ';
     H.root.traverse((o) => { if (o.material && o.material.sheen !== undefined && o.material.emissive) o.material.emissive.multiplyScalar(0.25); });
     const blob = H.root.children.find((c) => c.isMesh && c.material && c.material.depthWrite === false); if (blob) blob.visible = false;
     H.update(0, {}); H.root.updateMatrixWorld(true);
   }
-  ghost.root.rotation.order = 'YXZ';
-  const SC = host.root.children[0].scale.x, SCB = baby.root.children[0].scale.x;
-  // props carried in hands: the swab (you), a homework page and a pencil (baby you)
-  const SWAB = new THREE.Group(); { mesh(SWAB, new THREE.CylinderGeometry(0.004, 0.004, 0.15, 8), std('#ffffff'), [0, 0, 0]); mesh(SWAB, new THREE.SphereGeometry(0.011, 10, 8).scale(1, 1.6, 1), std('#f4f1ea', { roughness: 1 }), [0, -0.08, 0]); } scene.add(SWAB); noOcclude(SWAB); SWAB.traverse(noOcclude);
-  const PAGE = new THREE.Group(); scene.add(PAGE); const pageM = new THREE.MeshStandardMaterial({ map: sheetTex(), roughness: 0.9, side: THREE.DoubleSide });
-  const PAGEM = mesh(PAGE, new THREE.PlaneGeometry(0.16, 0.21), pageM, [0, 0, 0], { cast: false }); noOcclude(PAGEM);
-  const PENCIL = new THREE.Group(); scene.add(PENCIL); { mesh(PENCIL, new THREE.CylinderGeometry(0.006, 0.006, 0.12, 6), std('#ffd23a'), [0, 0, 0]).rotation.z = Math.PI / 2; mesh(PENCIL, new THREE.ConeGeometry(0.006, 0.02, 6), std('#e9c9a0'), [0.07, 0, 0]).rotation.z = -Math.PI / 2; } PENCIL.traverse(noOcclude);
+  // hand props: the newspaper (both hands), a cabbage, the balloon
+  const PAPER = new THREE.Group(); scene.add(PAPER);
+  const paperGeo = new THREE.PlaneGeometry(0.46, 0.64, 16, 16); { const pp = paperGeo.attributes.position; for (let i = 0; i < pp.count; i++) { const x = pp.getX(i), y = pp.getY(i); pp.setZ(i, 0.025 * Math.cos(x / 0.23 * 1.4) + 0.008 * Math.sin(y * 9 + x * 4)); } paperGeo.computeVertexNormals(); }
+  const PAPERM = noOcclude(mesh(PAPER, paperGeo, new THREE.MeshStandardMaterial({ map: paperTex(), color: '#ebe4d4', roughness: 0.92, side: THREE.DoubleSide }), [0, 0, 0], { cast: true })); void PAPERM;
+  // a real-looking cabbage: a veined, slightly bumpy head inside curled outer leaves
+  const cabMaps = surfaceMaps({ N: 256, rep: 1, seed: 27, strength: 6, height: (x, y) => { const vx = Math.abs(((x + fbm(x / 30, y / 30, 2, 27) * 40) % 64) - 32) / 32; return 0.6 + 0.4 * Math.pow(vx, 0.3) - fbm(x / 6, y / 6, 2, 28) * 0.15; }, palette: (h, n) => [120 + 70 * (1 - h) + 10 * n, 160 + 50 * (1 - h) + 10 * n, 96 + 60 * (1 - h) + 8 * n], rough: () => 0.55 });
+  const cabM = new THREE.MeshPhysicalMaterial({ ...cabMaps, roughness: 1, sheen: 0.6, sheenColor: new THREE.Color('#dff0d0'), clearcoat: 0.25 });
+  const cabM2 = new THREE.MeshPhysicalMaterial({ ...cabMaps, roughness: 1, sheen: 0.5, sheenColor: new THREE.Color('#cfe6c0'), color: '#a8c49a', side: THREE.DoubleSide });
+  const leafGeo = (s) => { const g = new THREE.SphereGeometry(0.12 * s, 20, 12, 0, Math.PI * 0.9, 0, Math.PI * 0.55); const pp = g.attributes.position; for (let i = 0; i < pp.count; i++) { const k = 1 + 0.06 * Math.sin(pp.getX(i) * 90 + pp.getZ(i) * 60); pp.setXYZ(i, pp.getX(i) * k, pp.getY(i) * k, pp.getZ(i) * k); } g.computeVertexNormals(); return g; };
+  const mkCab = (s = 1) => { const c = new THREE.Group(); const hd = mesh(c, new THREE.SphereGeometry(0.1 * s, 28, 20), cabM, [0, 0.095 * s, 0]); hd.scale.set(1, 0.92, 1); for (let i = 0; i < 6; i++) { const l = mesh(c, leafGeo(s), cabM2, [0, 0.06 * s, 0]); l.rotation.set(0.55 + (i % 2) * 0.25, i * 1.05, 0); l.scale.setScalar(1.05); } return c; };
+  const CABH = mkCab(0.9); scene.add(CABH); noOcclude(CABH);
+  const BAL = new THREE.Group(); scene.add(BAL);
+  mesh(BAL, new THREE.SphereGeometry(0.16, 48, 32).scale(1.25, 1, 1), new THREE.MeshPhysicalMaterial({ color: '#c8202e', roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.15, sheen: 0.4, sheenColor: new THREE.Color('#ff8a8a') }), [0.04, 0, 0]);
+  mesh(BAL, new THREE.ConeGeometry(0.03, 0.06, 16).rotateZ(Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#a01822', roughness: 0.4, clearcoat: 0.6 }), [-0.18, 0, 0]); mesh(BAL, new THREE.TorusGeometry(0.012, 0.006, 8, 16).rotateY(Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#a01822', roughness: 0.4 }), [-0.215, 0, 0]);
+  noOcclude(BAL);
 
   function makePlacer(H) {
     const SAMP = [];
     H.root.traverse((m) => { if (!m.isMesh || !m.geometry?.attributes?.position) return; const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return; const n = Math.min(64, m.geometry.attributes.position.count), st = m.geometry.attributes.position.count / n; const idx = []; for (let k = 0; k < n; k++) idx.push(Math.floor(k * st)); SAMP.push([m, idx]); });
     const _v = v3();
     const lowest = () => { let lo = 1e9; for (const [m, idx] of SAMP) { let vis = true; for (let p = m; p; p = p.parent) if (!p.visible) { vis = false; break; } if (!vis) continue; const pa = m.geometry.attributes.position; for (const i of idx) { _v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); if (_v.y < lo) lo = _v.y; } } return lo; };
-    return function place(t, { hip, yaw, floor = 0, clear = 0.002, expr, look, nod = 0, turn = 0, tilt = 0, arms, lean = 0, blink = 0, talk = 0, free = false }) {
+    return function place(t, { hip, yaw, floor = 0, clear = 0.002, expr, look, nod = 0, turn = 0, tilt = 0, arms, lean = 0, blink = 0, talk = 0, energy = 1, laugh = 0, still = false }) {
+      // the alive layer: breathing drift, weight shifts, head drift, eye saccades, arm micro-motion (alive.js)
+      const I = still ? { nod: 0, turn: 0, tilt: 0, lean: 0, yaw: 0, dx: 0, weight: 0 } : idle(t, H.seed, energy);
+      const lk = look ? look.clone().add(saccade(t, H.seed, 0.035 * Math.max(0.6, look.distanceTo(H.root.position) * 0.4))) : look;
+      const am = arms && !still ? armsJitter(arms, t, H.seed, energy) : arms;
+      const yw = yaw + I.yaw, side = v3(Math.cos(yw), 0, -Math.sin(yw));
       for (let it = 0; it < 3; it++) {
-        H.root.rotation.set(0, yaw, 0);
-        if (it === 0) H.root.position.set(hip.x, floor, hip.z);
+        H.root.rotation.set(0, yw, 0);
+        if (it === 0) H.root.position.set(hip.x + side.x * I.dx, floor, hip.z + side.z * I.dx);
         H.root.updateMatrixWorld(true);
-        H.update(t, { expr, look, talk, nod, turn, tilt, lean, blink, arms });
+        H.update(t, { expr, look: lk, talk, nod: nod + I.nod, turn: turn + I.turn, tilt: tilt + I.tilt, lean: lean + I.lean, blink, arms: am, weight: I.weight * 0.8, laugh });
         H.root.updateMatrixWorld(true);
-        if (free) { H.root.position.y = hip.y; H.root.updateMatrixWorld(true); break; }
         H.root.position.y += floor + clear - lowest() + (PP().sink ?? 0);
         H.root.updateMatrixWorld(true);
       }
@@ -229,221 +267,225 @@ export function buildWorld(renderer, EVENTS, LINES) {
     };
   }
   const PP = () => (typeof window !== 'undefined' && window.__P) || {};
-  const placeH = makePlacer(host), placeB = makePlacer(baby);
+  host.seed = 7; prof.seed = 23;
+  const placeH = makePlacer(host), placeP = makePlacer(prof);
   const headW = (H = host) => H.head.getWorldPosition(v3());
   const handW = (H, s = 'R') => { H.root.updateMatrixWorld(true); return H.arms[s].hand.root.getWorldPosition(v3()); };
   const VO = EVENTS.vo;
   const talkAt = (t) => { for (const k in VO) { const L = LINES[k]; if (!L || !L.env) continue; const s = VO[k]; if (t >= s && t < s + L.duration) return clamp(L.env[Math.min(L.env.length - 1, Math.floor((t - s) * 60))] * 1.1, 0, 1); } return 0; };
+  // you only "talk" on your own quoted lines (the mocker); the storyteller voice is over the picture
+  const MOCK = [[7.1, 9.5], [33.7, 34.8], [42.2, 43.5]];
+  const talkYou = (t) => (MOCK.some(([a, b]) => t >= a && t < b) ? talkAt(t) : 0);
   const REST = [0.06, 0.12, 0.3, 0];
   const ARMS = {
     rest: { L: { fk: REST, grip: 0.35 }, R: { fk: REST, grip: 0.35 } },
-    swab: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.35, 0.18, 0.35, 0], grip: 0.85 } },
-    drop: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.35, 0.18, 0.35, 0], grip: 0.0, spread: 1 } },
     hips: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 } },
+    belly: { L: { fk: [0.45, 0.35, 1.7, 0], grip: 0.3, spread: 1 }, R: { fk: [0.45, 0.35, 1.7, 0], grip: 0.3, spread: 1 } },
+    push: { L: { fk: [1.4, 0.15, 0.3, 0], grip: 0.0, spread: 1 }, R: { fk: [1.4, 0.15, 0.3, 0], grip: 0.0, spread: 1 } },
+    paper: { L: { fk: [1.05, 0.25, 1.35, 0], grip: 0.85 }, R: { fk: [1.05, 0.25, 1.35, 0], grip: 0.85 } },
     fist: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [2.5, 0.25, 0.9, 0], grip: 1.0 } },
-    point: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.05, -0.1, 0.25, 0], grip: 0.6, point: 1 } },
+    cab: { L: { fk: [0.45, 0.35, 1.7, 0], grip: 0.3, spread: 1 }, R: { fk: [2.3, 0.3, 0.55, 0], grip: 0.9 } },
+    bal: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.25, 0.05, 0.35, 0], grip: 0.9 } },
+    balgo: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.3, 0.05, 0.3, 0], grip: 0.0, spread: 1 } },
     face: { L: { fk: [1.2, 0.2, 2.2, 0], grip: 0.2, spread: 1 }, R: { fk: [1.2, 0.2, 2.2, 0], grip: 0.2, spread: 1 } },
     shrug: { L: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 }, R: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 } },
-    chin: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [1.0, 0.1, 2.35, 0], grip: 0.8 } },
-    wave: { L: { fk: REST, grip: 0.35 }, R: { fk: [2.4, 0.5, 0.6, 0], grip: 0.1, spread: 1 } },
-    eat: { L: { fk: [1.1, 0.15, 1.9, 0], grip: 0.8 }, R: { fk: [1.1, 0.15, 1.9, 0], grip: 0.8 } },
-    hold: { L: { fk: REST, grip: 0.35 }, R: { fk: [0.9, 0.2, 1.3, 0], grip: 0.9 } },
+    up: { L: { fk: REST, grip: 0.35 }, R: { fk: [3.0, -0.12, 0.05, 0], grip: 0.6, point: 1 } },
   };
   const blendArms = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) o[s] = { fk: a[s].fk.map((x, i) => lerp(x, b[s].fk[i], k)), grip: lerp(a[s].grip, b[s].grip, k), spread: lerp(a[s].spread || 0, b[s].spread || 0, k), point: lerp(a[s].point || 0, b[s].point || 0, k) }; return o; };
 
-  // ================================================================ L: your lab-room
-  const LG = mk('L');
-  const floorL = mesh(LG, new THREE.PlaneGeometry(12, 12).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: plankTex(4), roughness: 0.6 }), [0, 0, 0]); floorL.userData.ground = true;
-  const wallM = new THREE.MeshStandardMaterial({ map: wallTex(), roughness: 0.85 });
-  mesh(LG, new THREE.PlaneGeometry(9, 3.2), wallM, [0, 1.6, -2.6]);
-  mesh(LG, new THREE.PlaneGeometry(8, 3.2), wallM, [-4.0, 1.6, 0.6]).rotation.y = Math.PI / 2;
-  mesh(LG, new THREE.PlaneGeometry(8, 3.2), wallM, [4.0, 1.6, 0.6]).rotation.y = -Math.PI / 2;
-  mesh(LG, new THREE.PlaneGeometry(9, 8).rotateX(Math.PI / 2), std('#f3efe6', { roughness: 0.9 }), [0, 3.2, 0.6], { cast: false });
-  mesh(LG, new THREE.BoxGeometry(9, 0.12, 0.03), std('#f4f1ea'), [0, 0.06, -2.58]);
-  // the desk with the homework tower and the maths book
-  const DESK = v3(-1.45, 0, -1.35), DH = 0.78;
-  const deskM = new THREE.MeshStandardMaterial({ map: plankTex(9, '#c8935e'), roughness: 0.5 });
-  mesh(LG, new THREE.BoxGeometry(1.3, 0.05, 0.66), deskM, [DESK.x, DH - 0.025, DESK.z]);
-  for (const [x, z] of [[-0.6, -0.28], [0.6, -0.28], [-0.6, 0.28], [0.6, 0.28]]) mesh(LG, new THREE.BoxGeometry(0.05, DH - 0.05, 0.05), std('#e8483b', { roughness: 0.5 }), [DESK.x + x, (DH - 0.05) / 2, DESK.z + z]);
-  const TOW = [makeBooks(16, 3), makeBooks(15, 5)]; TOW.forEach((b, i) => { b.position.set(DESK.x - 0.42, DH, DESK.z - 0.1); LG.add(b); });
-  const TOWB = makeBooks(7, 6); TOWB.position.set(DESK.x - 0.42, DH, DESK.z - 0.1); LG.add(TOWB);   // the small pile left after baby you starts eating
-  const BOOK = new THREE.Group(); BOOK.position.set(DESK.x - 0.02, DH, DESK.z + 0.12); BOOK.rotation.y = 0.15; LG.add(BOOK);
-  mesh(BOOK, new THREE.BoxGeometry(0.42, 0.025, 0.3), std('#2b55c2', { roughness: 0.6 }), [0, 0.0125, 0]);
-  mesh(BOOK, new THREE.PlaneGeometry(0.4, 0.28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: bookTex(), roughness: 0.8 }), [0, 0.027, 0], { cast: false });
-  // the height chart and the fingerprint monitor on the back wall
-  const HCX = 0.15;
-  mesh(LG, new THREE.PlaneGeometry(0.36, 2.0), new THREE.MeshStandardMaterial({ map: chartTex(), roughness: 0.8 }), [HCX, 1.0, -2.585], { cast: false });
-  const MON = v3(DESK.x, 1.78, -2.55);
-  mesh(LG, new THREE.BoxGeometry(1.16, 0.7, 0.05), std('#1d2433', { roughness: 0.4 }), [MON.x, MON.y, MON.z - 0.02]);
-  mesh(LG, new THREE.PlaneGeometry(1.08, 0.63), new THREE.MeshBasicMaterial({ map: monitorTex() }), [MON.x, MON.y, MON.z + 0.007], { cast: false });
-  const NOMATCH = mesh(LG, new THREE.PlaneGeometry(0.62, 0.16), new THREE.MeshBasicMaterial({ map: textTex(512, 132, '#ff3b4e', '#ffffff', [['NO MATCH', 0.54]], 84) }), [MON.x, MON.y - 0.02, MON.z + 0.02], { cast: false });
-  const NEQ = mesh(LG, new THREE.PlaneGeometry(0.14, 0.14), new THREE.MeshBasicMaterial({ map: textTex(128, 128, null, '#ff3b4e', [['≠', 0.52]], 120), transparent: true }), [MON.x, MON.y + 0.05, MON.z + 0.015], { cast: false });
-  // the pod: a glass capsule on a base, with a door that slides up, and its glow
-  const POD = v3(1.42, 0, -1.75);
-  const podMetal = std('#e8eef6', { metalness: 0.5, roughness: 0.25 });
-  const PODB = mesh(LG, new THREE.CylinderGeometry(0.5, 0.55, 0.12, 40), podMetal, [POD.x, 0.06, POD.z]);
-  mesh(LG, new THREE.CylinderGeometry(0.5, 0.5, 0.14, 40), podMetal, [POD.x, 2.03, POD.z]);
-  mesh(LG, new THREE.CylinderGeometry(0.47, 0.47, 1.86, 40, 1, true, Math.PI * 0.25, Math.PI * 1.5), new THREE.MeshStandardMaterial({ color: '#cfeaff', transparent: true, opacity: 0.25, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false }), [POD.x, 1.05, POD.z], { cast: false });
-  const DOOR = new THREE.Group(); DOOR.position.set(POD.x, 1.05, POD.z); LG.add(DOOR);
-  const doorM = new THREE.MeshStandardMaterial({ color: '#bfe8ff', emissive: '#7fe0ff', emissiveIntensity: 0.2, transparent: true, opacity: 0.45, roughness: 0.2, side: THREE.DoubleSide });
-  noOcclude(mesh(DOOR, new THREE.CylinderGeometry(0.475, 0.475, 1.86, 40, 1, true, -Math.PI * 0.25, Math.PI * 0.5), doorM, [0, 0, 0], { cast: false }));
-  const podGlowM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: 0.5 });
-  mesh(LG, new THREE.CircleGeometry(0.45, 40).rotateX(-Math.PI / 2), podGlowM, [POD.x, 0.122, POD.z], { cast: false });
-  mesh(LG, new THREE.PlaneGeometry(0.9, 0.22), new THREE.MeshBasicMaterial({ map: textTex(512, 124, '#2b55c2', '#ffffff', [['CLONE-O-MATIC', 0.55]], 72) }), [POD.x, 2.25, POD.z + 0.2], { cast: false });
-  const STEAM = []; { const r = mulberry(31); const sm = new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.35, roughness: 1, depthWrite: false }); for (let i = 0; i < 10; i++) STEAM.push([noOcclude(mesh(LG, new THREE.SphereGeometry(0.12 + 0.1 * r(), 12, 10), sm, [0, 0, 0], { cast: false })), r(), r(), r()]); }
-  // the console: placed under your outstretched hand (see below), with a funnel, a screen and a progress bar
-  const CON = new THREE.Group(); LG.add(CON);
-  const CONBOX = mesh(CON, new THREE.BoxGeometry(0.34, 1, 0.3), std('#2b55c2', { roughness: 0.45 }), [0, 0.5, 0]);
-  const FUN = mesh(CON, new THREE.CylinderGeometry(0.09, 0.03, 0.1, 24, 1, true), std('#e8eef6', { metalness: 0.5, roughness: 0.25, side: THREE.DoubleSide }), [0, 1.05, 0]);
-  const SCR = mesh(CON, new THREE.PlaneGeometry(0.3, 0.19), new THREE.MeshBasicMaterial({ map: consoleTex() }), [0, 0.78, 0.151], { cast: false });
-  const BAR = mesh(CON, new THREE.PlaneGeometry(0.21, 0.042), new THREE.MeshBasicMaterial({ color: '#7fe0ff' }), [0, 0.765, 0.153], { cast: false });
-  const LIGHT = mesh(CON, new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshStandardMaterial({ color: '#333', emissive: '#1fbf6a', emissiveIntensity: 0.2 }), [0.12, 0.96, 0.12], { cast: false });
-
-  // ================================================================ S: the farm pen
+  // ================================================================ F: the farm field (Auburn, March: dry grass, the last snow)
+  const FG = mk('F');
+  const flF = mesh(FG, new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), surfaceMat(fieldMaps(80), { envMapIntensity: 0.7 }), [0, 0, 0]); flF.userData.ground = true;
+  const DUSK = SK.dusk.sky; FG.add(DUSK);
+  const DAY = SK.day.sky; FG.add(DAY);
+  FG.add(makeGrassField({ count: 60000, radius: 16, centre: v3(0, 0, -1), seed: 9, avoid: [[-1.45, -1.9, 0.6], [1.12, -0.05, 0.4], [2.6, 1.4, 1.0], [-3.4, -4.9, 1.6], [0.5, 0.15, 0.3], [-0.85, -1.55, 0.3], [1.0, 0.6, 0.3]], hue: [0.1, 0.19], sat: [0.2, 0.4], lum: [0.2, 0.36], tall: 0.8 }));
+  const MOONP = v3(-55, 62, -150);
+  const moonTex = canvasTex(512, 512, (g, w, h) => { const img = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const m = fbm(x / 70, y / 70, 5, 3), c = fbm(x / 9, y / 9, 3, 8); const v = 200 - 70 * Math.max(0, m - 0.5) * 2.2 - 18 * c; const i = (y * w + x) * 4; img.data[i] = v; img.data[i + 1] = v - 2; img.data[i + 2] = v - 6; img.data[i + 3] = 255; } g.putImageData(img, 0, 0); });
+  const MOON = mesh(FG, new THREE.SphereGeometry(5, 48, 32), new THREE.MeshBasicMaterial({ map: moonTex, color: '#fff4e0', toneMapped: false, fog: false }), [MOONP.x, MOONP.y, MOONP.z], { cast: false });
+  // the frame-1 Easter egg: a thin vapour trail already rising toward the Moon (the 1969 rocket from the ending)
+  const trailC = new THREE.CatmullRomCurve3([v3(-14, 3, -80), v3(-22, 14, -95), v3(-34, 30, -115), v3(-45, 46, -135)]);
+  const trailTex = canvasTex(256, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,240,230,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const TRAIL = mesh(FG, new THREE.TubeGeometry(trailC, 60, 0.32, 10), new THREE.MeshBasicMaterial({ map: trailTex, color: '#ffe8d8', transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false, fog: false }), [0, 0, 0], { cast: false });
+  const TRAILDOT = noOcclude(makeFlame(2.2, 1.0)); TRAILDOT.position.set(-45, 46, -135); TRAILDOT.rotation.z = 0.7; FG.add(TRAILDOT);
+  // bare late-winter trees and pines around the field
+  treeline(FG, { n: 140, a0: -1.6, a1: 1.6, d0: 48, d1: 80, seed: 17, pines: 0.3 });
+  treeline(FG, { n: 60, a0: 1.6, a1: 4.6, d0: 40, d1: 70, seed: 29, pines: 0.4 });
+  // the rocket stand + Goddard's rocket (1926) and a bigger one (1929)
+  const RK = v3(-1.45, 0, -1.9);
+  const STAND = makeStand(); STAND.position.copy(RK); FG.add(STAND);
+  const ROCK = makeGoddard(1); FG.add(ROCK.g);
+  const ROCK2 = makePipeRocket(1.5); FG.add(ROCK2.g);
+  const SMOKE = []; { const r = mulberry(31); for (let i = 0; i < 16; i++) { const sp = smokePuff('#d6d2ca', 0.6); sp.position.y = -50; FG.add(sp); SMOKE.push([sp, r(), r(), r()]); } }
+  // the professor's spot (back to the camera, facing his rocket and the Moon)
+  const PF = v3(-0.85, 0, -1.55), YPF = Math.PI + 0.45;
+  // you + your stack of newspapers
+  const HF = v3(0.5, 0, 0.15), YHF = -0.3;
+  const PL = v3(1.12, 0, -0.05);
+  const PILE = new THREE.Group(); PILE.position.copy(PL); FG.add(PILE);
+  const newsTop = canvasTex(256, 192, (g, w, h) => { const r = mulberry(4); g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,26,22,0.8)'; g.fillRect(14, 10, w - 28, 18); g.fillStyle = 'rgba(30,26,22,0.45)'; for (let c = 0; c < 4; c++) for (let i = 0; i < 18; i++) g.fillRect(14 + c * 58, 38 + i * 8, 50 * (0.6 + 0.4 * r()), 3); g.fillStyle = 'rgba(60,50,40,0.35)'; g.fillRect(130, 40, 100, 60); });
+  const newsSide = canvasTex(128, 16, (g, w, h) => { g.fillStyle = '#e4dcc6'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(80,70,50,${0.15 + 0.1 * Math.random()})`; g.fillRect(0, y, w, 1); } });
+  const nTop = new THREE.MeshStandardMaterial({ map: newsTop, roughness: 0.95 }), nSide = new THREE.MeshStandardMaterial({ map: newsSide, roughness: 0.95 });
+  const PILEB = []; { const r = mulberry(44); for (let i = 0; i < 26; i++) { const b = mesh(PILE, new THREE.BoxGeometry(0.42, 0.045, 0.3), [nSide, nSide, nTop, nSide, nSide, nSide], [(r() - 0.5) * 0.05, 0.0225 + i * 0.046, (r() - 0.5) * 0.05]); b.rotation.y = (r() - 0.5) * 0.35; PILEB.push(b); } }
+  const SLIP = noOcclude(mesh(FG, new THREE.PlaneGeometry(0.26, 0.15), new THREE.MeshStandardMaterial({ map: slipTex(), roughness: 0.9, side: THREE.DoubleSide }), [0, -50, 0], { cast: false }));
+  // the picnic table, the bowl and the giant ladle
+  const TB = v3(2.6, 0, 1.4);
+  const tw = woodTex('#7a5634', { planks: 5, seams: 1, seed: 21, dark: 0.55 }); tw.anisotropy = 8;
+  const woodM = new THREE.MeshStandardMaterial({ map: tw, roughness: 0.75 });
+  mesh(FG, new THREE.BoxGeometry(1.4, 0.06, 0.8), woodM, [TB.x, 0.74, TB.z]);
+  for (const [x, z] of [[-0.6, -0.32], [0.6, -0.32], [-0.6, 0.32], [0.6, 0.32]]) mesh(FG, new THREE.BoxGeometry(0.06, 0.72, 0.06), woodM, [TB.x + x, 0.36, TB.z + z]);
+  const BOWL = mesh(FG, new THREE.SphereGeometry(0.24, 48, 24, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#f2efe8', roughness: 0.2, clearcoat: 1, side: THREE.DoubleSide }), [TB.x + 0.15, 1.0, TB.z], { cast: true });
+  const SOUP = mesh(FG, new THREE.CircleGeometry(0.22, 40).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#c8782a', roughness: 0.15, clearcoat: 1 }), [TB.x + 0.15, 0.86, TB.z], { cast: false });
+  const LADLE = new THREE.Group(); LADLE.position.set(TB.x - 0.35, 1.55, TB.z); FG.add(LADLE);
+  { const lm = new THREE.MeshStandardMaterial({ color: '#c8ccd4', metalness: 1, roughness: 0.18 }); mesh(LADLE, new THREE.SphereGeometry(0.2, 40, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#c8ccd4', metalness: 1, roughness: 0.18, side: THREE.DoubleSide }), [0.3, 0, 0]); const hd = mesh(LADLE, new THREE.CylinderGeometry(0.025, 0.025, 1.0, 16), lm, [-0.18, 0.38, 0]); hd.rotation.z = 0.95; }
+  const LET = 'HIGHSCHOOL'.split('').map((ch, i) => { const b = noOcclude(letterBlock(ch, i)); b.position.y = -50; FG.add(b); return b; });
+  // the cabbage patch: rows in dark tilled soil
+  const LAND = v3(-3.4, 0, -4.9);
+  const soil = surfaceMaps({ N: 256, rep: 1, seed: 41, strength: 8, height: (x, y) => 0.5 + 0.35 * Math.sin(x / 256 * Math.PI * 2 * 6) + fbm(x / 8, y / 8, 3, 41) * 0.3, palette: (h, n) => [52 + 30 * h + 8 * n, 40 + 22 * h + 6 * n, 30 + 16 * h + 5 * n], rough: () => 0.97 });
+  mesh(FG, new THREE.PlaneGeometry(3.2, 2.2).rotateX(-Math.PI / 2), surfaceMat(soil), [LAND.x - 0.0, 0.004, LAND.z - 0.0], { cast: false });
+  const CABS = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const c = mkCab(1.2 + 0.15 * Math.sin(i * 3 + j)); c.position.set(LAND.x - 1.0 + i * 0.42, 0, LAND.z - 0.6 + j * 0.42); c.rotation.y = i * 1.7 + j; FG.add(c); CABS.push(c); }
+  // two farmhouses (the neighbours) and a dirt road; the police car (late 1920s)
+  const HOUSES = [makeFarmhouse({ base: '#e6e0d2', seed: 3 }), makeFarmhouse({ base: '#c9b89a', seed: 7, w: 6, h: 4 })];
+  HOUSES.forEach((h) => h.g.scale.setScalar(0.85));
+  HOUSES[0].g.position.set(5.5, 0, -9); HOUSES[0].g.rotation.y = -0.35; HOUSES[1].g.position.set(9.5, 0, -11.5); HOUSES[1].g.rotation.y = -0.5; HOUSES.forEach((h) => FG.add(h.g));
+  const road = surfaceMaps({ N: 512, rep: 1, seed: 37, strength: 6, height: (x, y) => { const v = y / 512; const rut = Math.exp(-(((v - 0.3) * 14) ** 2)) + Math.exp(-(((v - 0.7) * 14) ** 2)); return 0.6 - rut * 0.35 + fbm(x / 10, y / 10, 4, 37) * 0.3; }, palette: (h, n) => [96 + 40 * h + 10 * n, 82 + 34 * h + 8 * n, 62 + 26 * h + 6 * n], rough: () => 0.95 });
+  for (const t of Object.values(road)) t.repeat.set(12, 1);
+  mesh(FG, new THREE.PlaneGeometry(60, 2.6).rotateX(-Math.PI / 2), surfaceMat(road), [10, 0.006, -5.2], { cast: false });
+  const CAR = makeOldCar({ paint: '#121418' }); CAR.scale.setScalar(0.85); FG.add(CAR);
+  const BELL = mesh(CAR, new THREE.SphereGeometry(0.13, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#c8a050', metalness: 1, roughness: 0.25 }), [0.55, 1.77, 0]);
+  // ================================================================ B: the classroom (the balloon)
+  const BG = mk('B');
+  const ROOM = makeClassroom(); BG.add(ROOM.g);
+  const flB = ROOM.g.children.find((c) => c.userData.ground);
+  const HB = v3(-0.9, 0, 0.0).add(O.B), YHB = 1.05;
+  const AIRA = noOcclude(mesh(BG, new THREE.PlaneGeometry(0.62, 0.24), new THREE.MeshBasicMaterial({ map: arrowTex('AIR', '#7fe0ff', true), transparent: true, depthTest: false }), [0, -50, 0], { cast: false }));
+  const BALA = noOcclude(mesh(BG, new THREE.PlaneGeometry(0.62, 0.24), new THREE.MeshBasicMaterial({ map: arrowTex('BALLOON', '#ffd23a', false), transparent: true, depthTest: false }), [0, -50, 0], { cast: false }));
+  AIRA.renderOrder = BALA.renderOrder = 10;
+  const PUFF = []; for (let i = 0; i < 14; i++) { const sp = smokePuff('#eef6ff', 0.22); sp.position.y = -50; BG.add(sp); PUFF.push(sp); }
+  // ================================================================ S: space
   const SG = mk('S');
-  const grass = (G, seed) => { const fl = mesh(G, new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, w, h) => { const r = mulberry(seed); g.fillStyle = '#6cc04a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = r() > 0.5 ? 'rgba(40,120,30,0.5)' : 'rgba(170,230,110,0.45)'; g.fillRect(r() * w, r() * h, 2, 6); } }, { repeat: [10, 10] }), roughness: 0.95 }), [0, 0, 0]); fl.userData.ground = true; return fl; };
-  grass(SG, 3);
-  const fenceM = std('#c8935e', { roughness: 0.7 });
-  for (let i = -4; i <= 4; i++) mesh(SG, new THREE.BoxGeometry(0.08, 1.0, 0.08), fenceM, [i * 0.7, 0.5, -1.2]);
-  for (const y of [0.4, 0.8]) mesh(SG, new THREE.BoxGeometry(6, 0.1, 0.04), fenceM, [0, y, -1.18]);
-  mesh(SG, new THREE.BoxGeometry(2.4, 1.8, 1.2), std('#c8423a', { roughness: 0.8 }), [-1.6, 0.9, -3.2]);
-  mesh(SG, new THREE.ConeGeometry(1.75, 0.9, 4).rotateY(Math.PI / 4), std('#8a2e2a', { roughness: 0.8 }), [-1.6, 2.25, -3.2]);
-  const SHEEP = makeSheep(); SHEEP.g.position.set(0.1, 0, -0.3); SHEEP.g.rotation.y = -0.5; SG.add(SHEEP.g);
+  starfield(SG, { n: 6000, r0: 400, r1: 600 });
+  const PLANET = makePlanet(14, 3); PLANET.position.set(-10, -22, -30); SG.add(PLANET);
+  const SUNS = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(256, 256, (g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.08, 'rgba(255,248,230,0.9)'); gr.addColorStop(0.3, 'rgba(255,220,170,0.15)'); gr.addColorStop(1, 'rgba(255,200,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending }));
+  SUNS.scale.setScalar(90); SUNS.position.set(260, 140, -320); SUNS.userData.noOcclude = true; SG.add(SUNS);
+  const SROCK = makePipeRocket(2.2); SG.add(SROCK.g); SROCK.g.rotation.z = -Math.PI / 2;
+  const PUSHA = noOcclude(mesh(SG, new THREE.PlaneGeometry(0.9, 0.35), new THREE.MeshBasicMaterial({ map: arrowTex('FIRE', '#ffb23a', true), transparent: true, depthTest: false }), [0, -50, 0], { cast: false }));
+  const GOA = noOcclude(mesh(SG, new THREE.PlaneGeometry(0.9, 0.35), new THREE.MeshBasicMaterial({ map: arrowTex('ROCKET', '#ffd23a', false), transparent: true, depthTest: false }), [0, -50, 0], { cast: false }));
+  PUSHA.renderOrder = GOA.renderOrder = 10;
+  const SPUFF = []; for (let i = 0; i < 14; i++) { const sp = smokePuff('#ffb060', 0.5); sp.material.blending = THREE.AdditiveBlending; sp.material.toneMapped = false; sp.position.y = -50; SG.add(sp); SPUFF.push(sp); }
+  // ================================================================ D: the desert (Roswell, New Mexico)
+  const DG = mk('D');
+  const flD = mesh(DG, new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), surfaceMat(sandMaps(90), { envMapIntensity: 0.6 }), [0, 0, 0]); flD.userData.ground = true;
+  DG.add(SK.desert.sky);
+  { const r = mulberry(81); for (let i = 0; i < 11; i++) { const a = -1.1 + i * 0.22 + r() * 0.05, d = 80 + r() * 60, w = 8 + r() * 14, h = 8 + r() * 14; const m = makeMesa(w, h, i + 3); m.position.x = Math.sin(a) * d; m.position.z = -Math.cos(a) * d; DG.add(m); } }
+  { const r = mulberry(83); for (let i = 0; i < 70; i++) { const a = r() * 6.28, d = 3 + r() * 40; const x = Math.sin(a) * d, z = -6 + Math.cos(a) * d; if (Math.hypot(x, z + 6) < 2.5) continue; const o = r() < 0.55 ? makeScrub(0.4 + r() * 0.6, i) : makeRock(0.15 + r() * 0.45, i); o.position.set(x, 0, z); o.rotation.y = r() * 6; DG.add(o); } }
+  const TOWER = new THREE.Group(); TOWER.position.set(0, 0, -6); DG.add(TOWER);
+  TOWER.add(noOcclude(latticeTower({ h: 8, w: 1.4, color: '#6e7278', step: 1.0, member: 0.06, top: 0.85 })));
+  const DROCK = [0, 1, 2].map(() => { const r = makePipeRocket(3.2); DG.add(r.g); return r; });
+  const DTRAIL = [0, 1, 2].map(() => Array.from({ length: 18 }, () => { const sp = smokePuff('#f2ece2', 0.7); sp.position.y = -50; DG.add(sp); return sp; }));
+  // ================================================================ A: the launch pad (July 1969)
+  const AG = mk('A');
+  const flA = mesh(AG, new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), surfaceMat(scrubMaps(80)), [0, 0, 0]); flA.userData.ground = true;
+  mesh(AG, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), surfaceMat(concreteMaps(5)), [0, 0.01, -10], { cast: false });
+  AG.add(SK.pad.sky);
+  mesh(AG, new THREE.PlaneGeometry(1200, 300).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#2a4a5a', roughness: 0.08, metalness: 0.1, clearcoat: 1 }), [0, 0.05, -420], { cast: false });   // the ocean, far behind
+  const AMOON = mesh(AG, new THREE.SphereGeometry(10, 48, 32), new THREE.MeshBasicMaterial({ map: moonTex, color: '#f4f6ff', transparent: true, opacity: 0.55, toneMapped: false, fog: false }), [-30, 150, -140], { cast: false });
+  { const r = mulberry(91); for (let i = 0; i < 90; i++) { const a = r() * 6.28, d = 30 + 60 * r(); const o = makeScrub(0.8 + r() * 1.4, 200 + i); o.position.set(Math.sin(a) * d, 0, -10 + Math.cos(a) * d); DG && AG.add(o); } }
+  const GIANT = makeGiant(); GIANT.g.position.set(0, 0.6, -10); AG.add(GIANT.g);
+  mesh(AG, new THREE.BoxGeometry(6, 1.2, 6), surfaceMat(concreteMaps(1, false)), [0, 0.3, -10]);   // the pad block (the rocket stands on it)
+  const GTW = new THREE.Group(); GTW.position.set(-5.2, 0, -10); AG.add(GTW);
+  GTW.add(latticeTower({ h: 34, w: 2.4, color: '#a8442a', step: 2.0, member: 0.16, top: 1 }));
+  for (let y = 6; y < 30; y += 6) { const arm = latticeTower({ h: 2.6, w: 0.5, color: '#a8442a', step: 0.6, member: 0.06, top: 1 }); arm.rotation.z = -Math.PI / 2; arm.position.set(0.9, y, 0); GTW.add(arm); }
+  const ASMOKE = []; { const r = mulberry(93); for (let i = 0; i < 30; i++) { const sp = smokePuff('#f0eee8', 0.9); sp.position.y = -60; AG.add(sp); ASMOKE.push([sp, r(), r()]); } }
 
-  // ================================================================ C: inside (cells, DNA)
-  const CG = mk('C');
-  const flC = mesh(CG, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), std('#1c3a5a', { roughness: 0.9 }), [0, -2, 0], { cast: false }); flC.userData.ground = true;
-  const BUBS = []; { const r = mulberry(41); const bm = new THREE.MeshStandardMaterial({ color: '#9fe3ff', transparent: true, opacity: 0.18, roughness: 0.1, depthWrite: false }); for (let i = 0; i < 40; i++) BUBS.push([noOcclude(mesh(CG, new THREE.SphereGeometry(0.03 + 0.06 * r(), 12, 8), bm, [(r() - 0.5) * 10, -0.5 + r() * 4, -3 - r() * 4], { cast: false })), r()]); }
-  const CELLC = v3(0, 1.4, 0);
-  const cellM = new THREE.MeshPhysicalMaterial({ color: '#ffb3c8', transparent: true, opacity: 0.6, roughness: 0.2, transmission: 0, clearcoat: 0.6 });
-  const nucM = std('#c8427a', { roughness: 0.4 });
-  const CELLS = []; for (let i = 0; i < 8; i++) { const c = new THREE.Group(); CG.add(c); noOcclude(mesh(c, new THREE.SphereGeometry(1, 32, 24), cellM, [0, 0, 0], { cast: false })); noOcclude(mesh(c, new THREE.SphereGeometry(0.32, 16, 12), nucM, [0.1, 0.1, 0.2], { cast: false })); CELLS.push(c); }
-  const BUBBLE = noOcclude(mesh(CG, new THREE.SphereGeometry(0.42, 32, 24), new THREE.MeshPhysicalMaterial({ color: '#ffe0ec', transparent: true, opacity: 0.28, roughness: 0.1, clearcoat: 1, depthWrite: false }), [CELLC.x, CELLC.y - 0.05, CELLC.z], { cast: false }));
-  // the DNA strand and the MEMORIES folder
-  const DNAC = v3(6, 1.4, 0);
-  const DNA = new THREE.Group(); DNA.position.copy(DNAC); CG.add(DNA);
-  { const a = std('#4fa3e0', { roughness: 0.3 }), b = std('#ff6b5b', { roughness: 0.3 }); const rc = ['#ffd23a', '#7bd389', '#b28dff', '#f2a23a'];
-    for (let i = 0; i < 30; i++) { const y = -1.5 + i * 0.1, an = i * 0.55; const p1 = v3(Math.cos(an) * 0.28, y, Math.sin(an) * 0.28), p2 = v3(-p1.x, y, -p1.z); mesh(DNA, new THREE.SphereGeometry(0.045, 12, 8), a, [p1.x, p1.y, p1.z], { cast: false }); mesh(DNA, new THREE.SphereGeometry(0.045, 12, 8), b, [p2.x, p2.y, p2.z], { cast: false }); const rung = mesh(DNA, new THREE.CylinderGeometry(0.014, 0.014, 0.56, 6), std(rc[i % 4]), [0, y, 0], { cast: false }); rung.rotation.z = Math.PI / 2; rung.rotation.y = -an; } }
-  const FOLD = new THREE.Group(); FOLD.position.set(DNAC.x + 0.62, DNAC.y - 0.35, DNAC.z + 0.25); FOLD.rotation.y = -0.35; CG.add(FOLD);
-  const foldM = std('#ffd23a', { roughness: 0.6 });
-  mesh(FOLD, new THREE.BoxGeometry(0.5, 0.02, 0.32), foldM, [0, 0.01, 0]);
-  for (const [w, x, z, ry] of [[0.5, 0, -0.15, 0], [0.32, -0.24, 0, Math.PI / 2], [0.32, 0.24, 0, Math.PI / 2]]) mesh(FOLD, new THREE.BoxGeometry(w, 0.3, 0.02), foldM, [x, 0.15, z]).rotation.y = ry;
-  mesh(FOLD, new THREE.BoxGeometry(0.5, 0.3, 0.02), foldM, [0, 0.15, 0.15]);
-  mesh(FOLD, new THREE.PlaneGeometry(0.44, 0.11), new THREE.MeshBasicMaterial({ map: textTex(512, 128, '#ffffff', '#1d2433', [['MEMORIES', 0.55]], 80) }), [0, 0.15, 0.162], { cast: false });
-  const FLAP = new THREE.Group(); FLAP.position.set(0, 0.3, -0.16); FOLD.add(FLAP);
-  mesh(FLAP, new THREE.BoxGeometry(0.52, 0.02, 0.34), std('#f2a23a', { roughness: 0.6 }), [0, 0.01, 0.17]);
-  const COBWEB = mesh(FOLD, new THREE.PlaneGeometry(0.34, 0.12), new THREE.MeshBasicMaterial({ map: textTex(512, 180, '#ffffff', '#ff3b4e', [['EMPTY', 0.55]], 120), side: THREE.DoubleSide }), [0, 0.3, 0.0], { cast: false });
-
-  // ================================================================ G: the garden with two cats
-  const GG = mk('G');
-  grass(GG, 7);
-  const fenceG = std('#f4ead8', { roughness: 0.7 });
-  for (let i = -6; i <= 6; i++) { mesh(GG, new THREE.BoxGeometry(0.16, 1.3, 0.04), fenceG, [i * 0.2, 0.65, -0.8]); mesh(GG, new THREE.ConeGeometry(0.11, 0.12, 4).rotateY(Math.PI / 4), fenceG, [i * 0.2, 1.36, -0.8]); }
-  for (const y of [0.35, 1.0]) mesh(GG, new THREE.BoxGeometry(2.7, 0.08, 0.03), fenceG, [0, y, -0.83]);
-  const CAT1 = makeCat(true, 51), CAT2 = makeCat(false, 52);
-  CAT1.g.position.set(-0.32, 0, -0.25); CAT2.g.position.set(0.32, 0, -0.25); CAT1.g.rotation.y = 0.25; CAT2.g.rotation.y = -0.25; GG.add(CAT1.g, CAT2.g);
-  const SIGN1 = mesh(GG, new THREE.PlaneGeometry(0.5, 0.2), new THREE.MeshBasicMaterial({ map: textTex(400, 160, '#2b55c2', '#ffffff', [['ORIGINAL', 0.38, 62], ['CALICO', 0.75, 44]], 60) }), [-0.32, 1.1, -0.76], { cast: false });
-  const SIGN2 = mesh(GG, new THREE.PlaneGeometry(0.5, 0.2), new THREE.MeshBasicMaterial({ map: textTex(400, 160, '#e8483b', '#ffffff', [['CLONE', 0.38, 62], ['NOT CALICO', 0.75, 44]], 60) }), [0.32, 1.1, -0.76], { cast: false });
-  for (let i = 0; i < 9; i++) { const f = mesh(GG, new THREE.SphereGeometry(0.06, 10, 8), std(['#ff6b5b', '#ffd23a', '#b28dff'][i % 3]), [-1.2 + i * 0.3, 0.06, -0.6], { cast: false }); void f; }
-
-  // ================================================================ spots
-  const HP = v3(0.35, 0, -0.95), YP = 0.0;                     // by the console
-  const HG = v3(HP.x - 0.62, 0, HP.z - 0.05), YG = 0.15;          // the see-through clone
-  const HK = v3(DESK.x + 0.88, 0, DESK.z + 0.48), YK = -0.45;   // beside the desk
-  const BD = v3(DESK.x + 0.38, 0, DESK.z + 0.06), YBD = 0.45;     // baby you on the desk
-  const HH = v3(HCX + 0.4, 0, -2.2), YH = -0.15, BH = v3(HCX - 0.3, 0, -2.25), YBH = 0.2;   // at the height chart
-  const BPOD = v3(POD.x, 0, POD.z + 0.05), YBP = -0.35;          // baby you in the pod
-  const BFL = v3(HP.x - 0.48, 0, HP.z + 0.2), YBF = 0.35;       // baby you on the floor by the console (the end)
-  placeH(0, { hip: HP, yaw: YP, arms: ARMS.swab }); const HEADP = headW(); const HANDP = handW(host);
-  placeH(0, { hip: HK, yaw: YK, arms: ARMS.point }); const HEADK = headW();
-  placeH(0, { hip: HH, yaw: YH, arms: ARMS.rest }); const HEADH = headW();
-  placeB(0, { hip: BD, yaw: YBD, floor: DH, arms: ARMS.rest }); const BHEADD = headW(baby);
-  placeB(0, { hip: BPOD, yaw: YBP, floor: 0.12, arms: ARMS.rest }); const BHEADP = headW(baby);
-  host.root.visible = false; baby.root.visible = false; ghost.root.visible = false;
-  // the console stands under your outstretched hand: the funnel top 0.14 below it, the box well clear of your body
-  CON.position.set(HANDP.x + 0.02, 0, HANDP.z + 0.02); CON.scale.y = (HANDP.y - 0.14 - 0.05) / 1.05;
-  const FUNTOP = v3(CON.position.x, (1.05 + 0.05) * CON.scale.y, CON.position.z);
-  [FUN, SCR, BAR, LIGHT].forEach((m) => { m.scale.y = 1 / CON.scale.y; });
-  FUN.scale.y = 1 / CON.scale.y;
+  const FOG = { dusk: new THREE.FogExp2('#c89a80', 0.0075), day: new THREE.FogExp2('#b8c8d8', 0.0035), desert: new THREE.FogExp2('#e8d8c0', 0.0035), pad: new THREE.FogExp2('#d8e0e6', 0.003) };
+  const GRASSU = []; scene.traverse((o) => { if (o.userData.uTime) GRASSU.push(o.userData.uTime); });
+  // ================================================================ reference poses (for the camera)
+  placeH(0, { hip: HF, yaw: YHF, arms: ARMS.paper, still: true }); const PAPP = handW(host, 'L').lerp(handW(host, 'R'), 0.5).add(v3(0, -0.22, 0.04));
+  placeH(0, { hip: HF, yaw: YHF, arms: ARMS.belly, still: true }); const HEADF = headW();
+  placeH(0, { hip: HB, yaw: YHB, arms: ARMS.bal, still: true }); const HEADB = headW(); const BALHAND = handW(host);
+  placeP(0, { hip: PF, yaw: YPF, arms: ARMS.up, still: true }); const PHEAD = headW(prof);
+  host.root.visible = false; prof.root.visible = false;
 
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)]
-  const Hp = (x, y, z) => HEADP.clone().add(v3(x, y, z)), Hk = (x, y, z) => HEADK.clone().add(v3(x, y, z)), Hh = (x, y, z) => HEADH.clone().add(v3(x, y, z));
-  const Lw = (x, y, z) => O.L.clone().add(v3(x, y, z)), Sw = (x, y, z) => O.S.clone().add(v3(x, y, z)), Cw = (x, y, z) => O.C.clone().add(v3(x, y, z)), Gw = (x, y, z) => O.G.clone().add(v3(x, y, z));
-  const Bd = (x, y, z) => BHEADD.clone().add(v3(x, y, z)), Bp = (x, y, z) => BHEADP.clone().add(v3(x, y, z));
-  const K0 = [0.0, Hp(0.55, -0.05, 2.3), Hp(0.15, 0.08, 0), 48, 0];
-  const KM = [-0.6, Hp(0.7, 0.0, 2.6), Hp(0.15, 0.08, 0), 50, 0];
+  const Fw = (x, y, z) => O.F.clone().add(v3(x, y, z)), Bw = (x, y, z) => O.B.clone().add(v3(x, y, z)), Sw = (x, y, z) => O.S.clone().add(v3(x, y, z)), Dw = (x, y, z) => O.D.clone().add(v3(x, y, z)), Aw = (x, y, z) => O.A.clone().add(v3(x, y, z));
+  const Pa = (x, y, z) => PAPP.clone().add(v3(x, y, z)), Hf = (x, y, z) => HEADF.clone().add(v3(x, y, z)), Hb = (x, y, z) => HEADB.clone().add(v3(x, y, z));
+  // the space rocket's path: x = 1.1 m/s from 22.9 (tracked alongside)
+  const SRX = (t) => -2 + 1.1 * (t - J.S);
+  const K0 = [0.0, Fw(1.05, 1.5, 2.45), Fw(-0.25, 1.62, -0.9), 46, 0];
+  const KM = [-0.6, Fw(1.2, 1.52, 2.8), Fw(-0.25, 1.62, -0.9), 48, 0];
   const KEYS = [
-    // ---- frame 1: the swab drops into the funnel; "Genius."
+    // ---- frame 1 (dusk): you laughing in front, the professor pointing at the Moon by his rocket
     KM, K0,
-    [1.0, Hp(0.5, -0.15, 2.0), Hp(0.2, -0.12, 0), 46, 0],
-    [2.5, Hp(0.3, -0.1, 1.6), Hp(0.05, -0.15, 0), 42, 0],
-    [3.55, Hp(0.15, -0.02, 1.2), Hp(0, -0.02, 0), 38, 0],
-    [3.75, Hp(0.1, 0.0, 0.9), Hp(0, 0.0, 0), 32, 0],
-    [4.38, Hp(0.12, 0.0, 1.0), Hp(0, 0.0, 0), 34, 0],
-    // ---- two of me
-    [4.42, Hp(-0.1, -0.2, 2.9), Hp(-0.32, -0.3, 0), 48, 0],
-    [5.30, Hp(-0.15, -0.18, 2.6), Hp(-0.32, -0.3, 0), 46, 0],
-    // ---- the homework tower splits
-    [5.34, Lw(DESK.x + 0.2, 1.3, DESK.z + 1.3), Lw(DESK.x - 0.4, 1.05, DESK.z - 0.1), 44, 0],
-    [6.24, Lw(DESK.x + 0.0, 1.25, DESK.z + 1.05), Lw(DESK.x - 0.4, 1.05, DESK.z - 0.1), 40, 0],
-    // ---- simple maths: you smug
-    [6.28, Hp(0.25, -0.1, 1.5), Hp(0, -0.1, 0), 42, 0],
-    [7.18, Hp(0.15, -0.05, 1.2), Hp(0, -0.05, 0), 38, 0],
-    // ---- S: the sheep
-    [7.22, Sw(1.4, 1.1, 1.9), Sw(0.2, 0.6, -0.3), 44, 0],
-    [8.4, Sw(1.0, 0.95, 1.4), Sw(0.35, 0.65, -0.4), 40, 0],
-    [9.48, Sw(0.85, 0.85, 1.1), Sw(0.38, 0.66, -0.45), 36, 0],
-    // ---- P: the console + the pod; the door opens; baby you
-    [9.52, Lw(CON.position.x + 0.45, 1.15, CON.position.z + 1.75), Lw(CON.position.x, 0.8 * CON.scale.y, CON.position.z), 44, 0],
-    [10.73, Lw(CON.position.x + 0.33, 1.1, CON.position.z + 1.3), Lw(CON.position.x, 0.82 * CON.scale.y, CON.position.z), 39, 0],
-    [10.77, Lw(POD.x - 0.6, 1.25, POD.z + 2.6), Lw(POD.x, 1.05, POD.z), 46, 0],
-    [11.9, Lw(POD.x - 0.45, 1.0, POD.z + 2.1), Lw(POD.x, 0.72, POD.z), 44, 0],
-    [13.2, Lw(POD.x - 0.3, 0.75, POD.z + 1.5), Lw(POD.x, 0.55, POD.z), 40, 0],
-    [13.6, Bp(-0.25, 0.0, 1.05), Bp(0, -0.05, 0), 40, 0],
-    // ---- THE reaction
-    [13.64, Hp(0.3, -0.05, 1.3), Hp(0.05, -0.05, 0), 40, 0],
-    [14.16, Hp(0.15, 0.0, 0.95), Hp(0.02, 0.0, 0), 34, 0],
-    // ---- C1: a cell divides -> a baby in a bubble
-    [14.2, Cw(0.0, 1.5, 4.2), Cw(0, 1.4, 0), 44, 0],
-    [16.0, Cw(0.3, 1.5, 3.6), Cw(0, 1.4, 0), 44, 0],
-    [17.4, Cw(0.15, 1.45, 2.5), Cw(0, 1.35, 0), 40, 0],
-    [18.53, Cw(0.05, 1.42, 1.6), Cw(0, 1.32, 0), 38, 0],
-    // ---- H: the height chart
-    [18.57, Lw(HCX + 0.1, 1.15, -2.2 + 2.9), Lw(HCX + 0.05, 0.85, -2.3), 46, 0],
-    [20.93, Lw(HCX + 0.05, 1.1, -2.2 + 2.5), Lw(HCX + 0.05, 0.85, -2.3), 44, 0],
-    // ---- D1: the desk: baby you on the desk, the maths book, you pointing
-    [20.97, Hk(-0.1, -0.15, 2.3), Hk(-0.3, -0.32, -0.1), 46, 0],
-    [22.3, Hk(-0.2, -0.2, 1.9), Hk(-0.33, -0.36, -0.12), 44, 0],
-    [23.48, Bd(-0.35, 0.0, 1.0), Bd(0, -0.08, 0), 40, 0],
-    // ---- C2: the DNA and the MEMORIES folder
-    [23.52, Cw(DNAC.x + 0.6, 1.45, 3.0), Cw(DNAC.x + 0.25, 1.3, 0), 44, 0],
-    [24.3, Cw(DNAC.x + 0.85, 1.55, 1.9), Cw(DNAC.x + 0.6, 1.25, 0.25), 40, 0],
-    [25.73, Cw(DNAC.x + 0.9, 1.55, 1.45), Cw(DNAC.x + 0.62, 1.25, 0.25), 36, 0],
-    // ---- D2: baby you eats the homework; "...Genius."
-    [25.77, Bd(-0.55, 0.05, 1.4), Bd(0.05, -0.12, 0), 44, 0],
-    [27.0, Bd(-0.45, 0.03, 1.15), Bd(0.02, -0.1, 0), 42, 0],
-    [28.4, Bd(-0.35, 0.02, 0.95), Bd(0.0, -0.08, 0), 40, 0],
-    [28.9, Hk(-0.12, -0.12, 1.75), Hk(-0.26, -0.2, -0.1), 42, 0],
-    [29.63, Hk(-0.1, -0.1, 1.9), Hk(-0.26, -0.2, -0.1), 44, 0],
-    // ---- G: the two cats
-    [29.67, Gw(0.1, 1.0, 2.6), Gw(0, 0.6, -0.4), 44, 0],
-    [31.0, Gw(0.05, 0.85, 2.0), Gw(0, 0.55, -0.4), 42, 0],
-    [32.6, Gw(0.15, 0.75, 1.55), Gw(0.05, 0.55, -0.4), 42, 0],
-    [33.6, Gw(0.0, 0.9, 1.9), Gw(0, 0.72, -0.5), 44, 0],
-    [34.91, Gw(0.3, 0.7, 1.4), Gw(0.25, 0.55, -0.4), 38, 0],
-    // ---- M: the monitor
-    [34.95, Lw(MON.x + 0.1, MON.y - 0.05, MON.z + 2.2), Lw(MON.x, MON.y, MON.z), 40, 0],
-    [36.66, Lw(MON.x + 0.05, MON.y - 0.02, MON.z + 1.65), Lw(MON.x, MON.y, MON.z), 38, 0],
-    // ---- T: the twins (you beside the desk, baby you on the desk)
-    [36.7, Hk(-0.45, -0.15, 2.75), Hk(-0.36, -0.35, -0.1), 50, 0],
-    [38.3, Hk(-0.5, -0.18, 2.45), Hk(-0.37, -0.35, -0.1), 50, 0],
-    [39.6, Hk(-0.52, -0.18, 2.3), Hk(-0.37, -0.35, -0.1), 48, 0],
-    // ---- E: back at the console with a fresh swab
-    [39.64, Hp(0.05, -0.3, 2.7), Hp(-0.2, -0.42, 0), 50, 0],
-    [40.85, Hp(0.4, -0.1, 2.45), Hp(0.1, -0.05, 0), 48, 0],
-    [41.88, Hp(0.62, -0.03, 2.5), Hp(0.15, 0.06, 0), 49, 0],
+    [1.4, Fw(0.95, 1.48, 2.2), Fw(-0.3, 1.64, -1.0), 45, 0],
+    [3.6, Fw(0.6, 1.45, 2.3), Fw(-0.6, 1.75, -1.6), 44, 0],
+    [5.53, Fw(0.45, 1.42, 2.1), Fw(-0.7, 1.85, -1.8), 43, 0],
+    // ---- you, laughing loudest; "No air? Then what does it push on?"
+    [5.57, Hf(0.25, -0.15, 1.9), Hf(0, -0.25, 0), 44, 0],
+    [7.1, Hf(0.18, -0.1, 1.45), Hf(0, -0.18, 0), 40, 0],
+    [9.6, Hf(0.12, -0.05, 1.2), Hf(0, -0.12, 0), 36, 0],
+    // ---- the newspaper
+    [9.64, Pa(0.25, 0.12, 1.75), Pa(0.0, 0.1, 0), 40, 0],
+    [11.4, Pa(0.1, 0.05, 1.2), Pa(0.0, 0.03, 0), 36, 0],
+    [12.43, Pa(-0.02, -0.04, 0.85), Pa(-0.08, -0.05, 0), 32, 0],
+    // ---- the giant ladle
+    [12.47, Fw(TB.x + 0.3, 1.55, TB.z + 2.1), Fw(TB.x, 1.15, TB.z), 44, 0],
+    [15.73, Fw(TB.x + 0.2, 1.35, TB.z + 1.45), Fw(TB.x + 0.1, 1.0, TB.z), 40, 0],
+    // ---- B: the balloon
+    [15.77, Hb(0.7, -0.2, 2.6), Hb(0.4, -0.25, 0), 46, 0],
+    [18.9, Hb(0.6, -0.2, 2.0), Hb(0.45, -0.25, 0), 42, 0],
+    [20.6, Bw(BALHAND.x - O.B.x + 0.5 + BX(20.6) * 0.6, 1.4, 2.1), Bw(BALHAND.x - O.B.x + 0.2 + BX(20.6) * 0.8, 1.35, 0), 44, 0],
+    [21.8, Bw(BALHAND.x - O.B.x + BX(21.8), 1.45, 2.0), Bw(BALHAND.x - O.B.x + BX(21.8) + 0.05, 1.45, 0), 44, 0],
+    [22.87, Bw(BALHAND.x - O.B.x + BX(22.87) - 0.2, 1.5, 2.1), Bw(BALHAND.x - O.B.x + BX(22.87) + 0.05, 1.55, 0), 44, 0],
+    // ---- S: space
+    [22.91, Sw(SRX(22.91) + 0.6, 0.6, 5.4), Sw(SRX(22.91) + 0.6, 0.2, 0), 46, 0],
+    [24.7, Sw(SRX(24.7) + 0.7, 0.5, 4.8), Sw(SRX(24.7) + 0.6, 0.15, 0), 44, 0],
+    [26.48, Sw(SRX(26.48) + 0.9, 0.4, 4.2), Sw(SRX(26.48) + 0.8, 0.1, 0), 42, 0],
+    // ---- 1926: the rocket lights, flies 2.5 s into the cabbages
+    [26.52, Fw(1.2, 1.6, 2.6), Fw(-1.2, 1.0, -2.0), 46, 0],
+    [29.9, Fw(0.6, 1.4, 1.4), Fw(-1.4, 1.0, -2.1), 42, 0],
+    [30.62, Fw(0.5, 1.5, 1.2), Fw(-1.5, 1.4, -2.2), 44, 0],
+    [31.2, Fw(0.6, 2.2, 1.4), Fw(-1.9, 3.5, -2.6), 56, 0],
+    [31.9, Fw(0.7, 2.5, 1.3), Fw(-2.4, 3.9, -3.6), 58, 0],
+    [32.55, Fw(-1.2, 2.4, -0.6), Fw(-2.8, 3.1, -4.1), 54, 0],
+    [33.1, Fw(-2.0, 1.9, -1.9), Fw(-3.3, 0.3, -4.8), 46, 0],
+    [33.7, Fw(-2.4, 1.5, -2.9), Fw(-3.4, 0.25, -4.9), 42, 0],
+    // ---- you with the cabbage
+    [33.74, Hf(0.3, -0.05, 1.9), Hf(0.05, 0.0, 0), 44, 0],
+    [36.74, Hf(0.2, -0.05, 1.5), Hf(0.05, -0.02, 0), 40, 0],
+    // ---- 1929: the bigger rocket, BOOM
+    [36.78, Fw(0.9, 1.3, 1.6), Fw(-1.4, 1.2, -2.0), 46, 0],
+    [38.2, Fw(0.6, 1.2, 1.1), Fw(-1.4, 1.3, -2.0), 44, 0],
+    [38.82, Fw(0.6, 1.3, 1.3), Fw(-1.5, 4.7, -2.1), 58, 0],
+    // ---- the houses + the police car
+    [38.86, Fw(0.9, 2.0, 0.8), Fw(6.0, 1.3, -8.4), 50, 0],
+    [40.2, Fw(1.4, 1.9, 0.2), Fw(6.6, 1.0, -7.2), 50, 0],
+    // ---- the empty stand: BANNED
+    [40.24, Fw(-0.2, 1.3, 0.6), Fw(-1.45, 1.0, -1.9), 44, 0],
+    [42.14, Fw(-0.5, 1.25, 0.0), Fw(-1.45, 1.0, -1.9), 40, 0],
+    // ---- "Banned! Told you!"
+    [42.18, Hf(0.45, -0.1, 2.2), Hf(0.2, -0.05, 0), 46, 0],
+    [43.71, Hf(0.35, -0.05, 1.8), Hf(0.15, 0.0, 0), 42, 0],
+    // ---- D: the desert, higher and higher
+    [43.75, Dw(4.0, 1.6, 7.0), Dw(0, 2.2, -6), 46, 0],
+    [45.9, Dw(3.6, 1.5, 6.4), Dw(0, 4.6, -6), 50, 0],
+    [47.92, Dw(3.4, 1.4, 6.0), Dw(0, 14.0, -6), 58, 0],
+    // ---- A: July 1969
+    [47.96, Aw(16, 3.0, 22), Aw(0, 13, -10), 44, 0],
+    [50.2, Aw(14, 2.6, 19), Aw(0, 13, -10), 42, 0],
+    [51.8, Aw(13.5, 2.5, 18), Aw(0, 16, -10), 46, 0],
+    [53.53, Aw(13, 2.4, 17.5), Aw(-6, 70, -40), 54, 0],
+    // ---- E: dusk, the slip lands on your pile
+    [53.57, Fw(PL.x + 0.6, 2.0, PL.z + 2.8), Fw(PL.x - 0.1, 1.5, PL.z), 50, 0],
+    [54.9, Fw(PL.x + 0.4, 1.8, PL.z + 1.8), Fw(PL.x, 1.45, PL.z), 48, 0],
+    [55.6, Fw(PL.x + 0.25, 1.6, PL.z + 1.05), Fw(PL.x, 1.3, PL.z), 40, 0],
+    [57.3, Fw(PL.x + 0.15, 1.5, PL.z + 0.75), Fw(PL.x, 1.23, PL.z), 34, 0],
+    [57.8, Fw(1.3, 1.5, 2.3), Fw(0.85, 1.35, 0.05), 46, 0],
+    [58.3, Hf(0.55, -0.1, 1.9), Hf(0.25, -0.15, 0), 44, 0],
+    [60.4, Hf(0.5, -0.12, 2.1), Hf(0.3, -0.3, 0), 46, 0],
+    [61.9, Hf(0.2, -0.05, 1.5), Hf(0.05, -0.05, 0), 40, 0],
+    [63.36, Hf(0.12, -0.03, 1.15), Hf(0.02, -0.03, 0), 36, 0],
   ];
-  const LK = [[J.LP + 0.01 - DUR, Hp(0.66, -0.02, 2.55), Hp(0.15, 0.06, 0), 50, 0], KM, K0, KEYS[2]];
+  const LK = [[J.LP + 0.01 - DUR, Fw(1.18, 1.52, 2.75), Fw(-0.25, 1.62, -0.9), 48, 0], KM, K0, KEYS[2]];
   function herm(keys, t, idx) {
     const n = keys.length, V3 = (a) => v3(a[0], a[1], a[2]);
     if (t <= keys[0][0]) return V3(keys[0][idx]);
@@ -470,189 +512,242 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: fr.x, roll: fr.y * D2R };
   }
   function segKeys(t) { let lo = -1e9, hi = 1e9; for (const j of SJ) { if (t < j.t) hi = Math.min(hi, j.t); else lo = Math.max(lo, j.t); } return KEYS.filter((k) => k[0] >= lo && k[0] < hi); }
-  const HITS = [0.95, 3.6, 4.47, 5.45, 6.32, 7.94, 8.97, 10.44, 13.45, 13.66, 15.06, 15.56, 15.9, 18.23, 19.57, 21.87, 24.16, 24.61, 27.09, 28.11, 28.94, 33.69, 35.83, 38.42, 39.95];
+  const HITS = [1.34, 3.62, 5.62, 7.15, 8.69, 10.08, 12.55, 14.69, 16.78, 18.95, 19.95, 21.83, 24.33, 25.47, 26.68, 28.0, 30.62, 33.12, 34.34, 35.36, 37.24, 38.26, 39.64, 40.81, 42.34, 44.3, 45.15, 45.99, 46.93, 48.39, 50.21, 52.88, 55.64, 59.36, 60.52, 62.04];
   const punch = (x, hits) => hits.reduce((m, h) => { const u = x - h; return Math.max(m, u < 0 ? Math.exp(-((u / 0.07) ** 2)) : Math.exp(-u / 0.32)); }, 0);
-  const SHAKE = [[0.95, 0.2, 0.004], [10.44, 0.2, 0.006], [13.66, 0.3, 0.008], [27.09, 0.2, 0.005], [35.83, 0.2, 0.005]];
+  const SHAKE = [[33.12, 0.2, 0.006], [38.26, 0.35, 0.014], [40.81, 0.2, 0.006], [50.21, 1.2, 0.02], [60.75, 0.25, 0.006]];
   const shake = (t) => { const v = v3(); for (const [a, d, amp] of SHAKE) { const k = t > a && t < a + d * 4 ? Math.exp(-(t - a) / d) * amp : 0; v.add(v3(Math.sin(t * 91) * k, Math.sin(t * 77 + 1) * k * 0.8, Math.sin(t * 63 + 2) * k * 0.5)); } return v; };
   function camRaw(t) {
-    if (t < J.LP) { const c = camKeys(segKeys(t), t); c.fov *= 1 - 0.07 * punch(t, HITS); c.pos.add(shake(t)); return c; }
+    if (t < J.LP) { const c = camKeys(segKeys(t), t); c.fov *= 1 - 0.06 * punch(t, HITS); c.pos.add(shake(t)); return c; }
     return camKeys(LK, t - DUR);
   }
 
   // ================================================================ per-set updates
-  const indoor = (bg, tgt, kPos, kI = 2.4, ext = 4) => {
-    scene.background = new THREE.Color(bg); scene.environmentIntensity = 0.6;
-    hemi.color.set('#fff4e4'); hemi.groundColor.set('#6a5a48'); hemi.intensity = 0.8;
-    placeDir(key, kPos, tgt, ext); key.intensity = kI; key.color.set('#fff0dc');
-    placeDir(fill, tgt.clone().add(v3(-3, 2, 4)), tgt); fill.intensity = 0.6; fill.color.set('#b9d0ff'); glow.intensity = 0;
-  };
   function nearest(C, cam) {
     let best = null, bd = 1e9;
     for (const c of C) { const q = c[1].clone().project(cam); const d = q.z > 1 ? 1e9 : Math.hypot(q.x, q.y * 0.8); if (d < bd) { bd = d; best = c; } }
     if (!best) best = C[0]; return { focus: [best], fd: cam.position.distanceTo(best[1]) };
   }
-  const EXL = [[0, 'smug'], [0.5, 'excited'], [2.2, 'grin'], [3.45, 'proudChin'], [4.4, 'proud'], [5.3, 'smug'], [6.26, 'proudChin'],
-    [9.5, 'excited'], [13.62, 'shock'], [14.1, 'ohno'], [18.55, 'deadpan'], [20.95, 'proud'], [22.3, 'smug'], [23.5, 'deadpan'],
-    [25.75, 'annoyed'], [28.5, 'deadpan'], [28.9, 'proudChin'], [36.68, 'sheepish'], [38.3, 'smile'], [39.62, 'smug'], [39.9, 'proudChin'], [40.8, 'sly']];
-  const LOOPEX = [[-9, 'sly'], [-0.3, 'smug']];
-  const BEX = [[0, 'grin'], [18.55, 'smile'], [20.95, 'neutral'], [22.2, 'smug'], [25.75, 'excited'], [28.85, 'proudChin'], [36.68, 'grin'], [39.62, 'excited']];
-  let BABYON = false, GHOSTON = false;
-  function updLab(t, cam) {
+  const EXL = [[0, 'excited'], [0.6, 'grin'], [5.55, 'excited'], [7.1, 'smug'], [9.62, 'smug'], [12.45, 'grin'], [15.75, 'smug'], [18.9, 'excited'], [20.5, 'shock'], [26.5, 'smug'],
+    [30.6, 'shock'], [33.72, 'grin'], [36.76, 'smug'], [38.3, 'shock'], [42.16, 'excited'], [53.55, 'smug'], [57.0, 'deadpan'], [59.3, 'nervous'], [60.5, 'ohno'], [61.6, 'sheepish'], [62.02, 'deadpan']];
+  const LOOPEX = [[-9, 'deadpan'], [-0.3, 'excited']];
+  const LAUGH = [[-9, 4.9, 1], [5.55, 6.95, 1], [33.85, 36.7, 1], [35.36, 36.7, 1]];
+  function shotStart(ht) { let lo = ht < 0 ? J.LP - DUR : -1e9; for (const j of SJ) if (ht >= j.t) lo = Math.max(lo, j.t); return lo; }
+  // your pose in the field as a pure function of time (so gestures can be blended smoothly)
+  function hostPoseF(ht, cam) {
+    let arms = ARMS.belly, show = true, hip = HF, yaw = YHF, turn = 0, look = cam.position.clone();
+    if (ht < J.Y || ht < 0) { arms = ARMS.belly; }
+    else if (ht < J.N) { arms = ht < 7.1 ? ARMS.belly : ht < 8.55 ? ARMS.push : ARMS.shrug; }
+    else if (ht < J.K) { arms = ARMS.paper; }
+    else if (ht < J.B) { show = false; }
+    else if (ht >= J.F26 && ht < J.CB) { hip = v3(1.0, 0, 0.6); yaw = -0.7; arms = ht < FL0 ? ARMS.hips : ARMS.face; look = null; turn = ht >= 27.0 ? -0.5 : 0; }
+    else if (ht >= J.CB && ht < J.F29) { arms = ARMS.cab; }
+    else if (ht >= J.F29 && ht < J.BN) { hip = v3(1.0, 0, 0.6); yaw = -0.7; arms = ht < 38.26 ? ARMS.hips : ARMS.face; look = null; turn = -0.5; }
+    else if (ht >= J.BN && ht < J.TY) { show = false; }
+    else if (ht >= J.TY && ht < J.D) { arms = ht < 42.2 ? ARMS.hips : ARMS.fist; }
+    else if (ht >= J.E) { arms = ht < 60.5 ? ARMS.hips : ht < 61.6 ? ARMS.face : ARMS.shrug; turn = ht >= 55.0 && ht < 60.3 ? 0.55 : 0; look = turn ? null : cam.position.clone(); }
+    else show = false;
+    return { arms, show, hip, yaw, turn, look };
+  }
+  function updField(t, cam) {
     const loop = t >= J.LP, ht = loop ? t - DUR : t;
-    indoor('#bfe3ff', Lw(0, 1, -1.5), Lw(1.2, 3.8, 3.5), 2.5, 4);
-    // the pod: glow after the swab lands; the door slides up in slow-mo; steam
-    const w = wt(t), w0 = wt(11.9);
-    const open = ht >= 11.9 && ht < J.R + 30 ? smoother(clamp((w - w0) / 0.42, 0, 1)) : 0;
-    const podOn = ht >= 0.95 || ht < -0.0 ? 1 : 0;
-    podGlowM.opacity = 0.12 + 0.3 * podOn * (0.8 + 0.2 * Math.sin(t * 6));
-    doorM.emissiveIntensity = 0.25 + 0.5 * podOn;
-    DOOR.position.y = 1.05 + 1.9 * open; DOOR.visible = open < 0.99;
-    glow.position.copy(Lw(POD.x, 1.0, POD.z + 0.6)); glow.intensity = podOn * (ht >= 9.5 && ht < J.R ? 1.0 + 1.2 * pop(t, 10.44, 0.3) * (ht < 11.0 ? 1 : 0) : 0.8);
-    STEAM.forEach(([s, a, b, c]) => { const u = ht >= 11.9 && ht < J.R + 0.6 ? clamp((w - w0 - a * 0.2) / 0.6, 0, 1) : 0; s.visible = u > 0 && u < 1; s.position.set(POD.x + (a - 0.5) * 0.9 * u, 0.25 + b * 1.6 + u * 0.4, POD.z + 0.35 + c * 0.5 * u); s.scale.setScalar(Math.max(0.001, 0.35 + 0.5 * u)); s.material.opacity = 0.12 * (1 - u); });
-    // the console: the progress bar fills to the Ding!, the light turns green
-    const prog = ht >= 9.6 && ht < J.R + 30 ? smooth(ramp(ht, 9.6, 10.42)) : ht >= J.E ? 0 : 0;
-    BAR.scale.x = Math.max(0.001, prog); BAR.position.x = -0.105 * (1 - prog);
-    LIGHT.material.emissiveIntensity = ht >= 10.44 && ht < J.R ? 1.5 : 0.2;
-    // the homework tower: whole, then split in two ("Half the work"), then the small pile (baby you eats the rest)
-    const split = ht >= 5.4 && ht < J.S ? smooth(ramp(ht, 5.45, 5.9)) : 0;
-    TOW[0].position.x = DESK.x - 0.42 - 0.12 * split; TOW[1].position.x = DESK.x - 0.42 + 0.22 * split;
-    TOW[1].visible = split > 0.02; TOW[0].visible = !(ht >= J.P && ht >= 25.75 && ht < J.E);
-    TOW[0].scale.y = split > 0.02 ? 0.55 : 1; TOW[1].scale.y = 0.5;
-    TOWB.visible = ht >= 25.75 && ht < J.E;
-    // the monitor: NO MATCH
-    const nm = ht >= J.M && ht < J.T ? pop(t, 35.83, 0.25) : 0; NOMATCH.visible = nm > 0.01; NOMATCH.scale.setScalar(Math.max(0.001, nm)); NEQ.visible = ht >= 35.33 && ht < J.T;
-    // ------------------------------------------------ you
-    const ex = ht < 0 ? LOOPEX : EXL;
-    let hip = HP, yaw = YP, arms = ARMS.swab, turn = 0, nod = 0.03, show = true;
-    SWAB.visible = false; PAGE.visible = false; PENCIL.visible = false;
-    let swabFall = -1;
-    if (ht < J.S) {
-      if (ht < 0 || ht < 0.55) { arms = ARMS.swab; }
-      else if (ht < J.A) { arms = blendArms(ARMS.drop, ARMS.hips, smooth(ramp(ht, 1.4, 1.9))); swabFall = ht; }
-      else arms = ht < 6.26 ? ARMS.hips : ARMS.chin;
-      if (ht >= 3.5 && ht < J.A) arms = blendArms(ARMS.hips, ARMS.chin, smooth(ramp(ht, 3.4, 3.65)));
-      if (ht >= J.A && ht < 6.26) turn = -0.3 * smooth(ramp(ht, 4.5, 4.9));
-    } else if (ht >= J.R && ht < J.C1) {
-      arms = blendArms(ARMS.hips, ARMS.face, smooth(ramp(ht, 13.62, 13.78)));
-    } else if (ht >= J.H && ht < J.D1) {
-      hip = HH; yaw = YH; arms = ARMS.rest;
-    } else if ((ht >= J.D1 && ht < J.C2) || (ht >= J.D2 && ht < J.G) || (ht >= J.T && ht < J.E)) {
-      hip = HK; yaw = YK;
-      arms = ht < J.C2 ? blendArms(ARMS.hips, ARMS.point, smooth(ramp(ht, 21.5, 21.8))) : ht < J.G ? (ht < 28.8 ? ARMS.hips : blendArms(ARMS.hips, ARMS.chin, smooth(ramp(ht, 28.8, 29.0)))) : ARMS.hips;
-      if (ht >= J.T) arms = ht < 38.3 ? ARMS.hips : blendArms(ARMS.hips, ARMS.shrug, smooth(ramp(ht, 38.3, 38.6)));
-    } else if (ht >= J.E || ht < 0) {
-      arms = ht < 40.6 ? blendArms(ARMS.hips, ARMS.swab, smooth(ramp(ht, 39.65, 40.0))) : ARMS.swab;
-      if (ht >= 39.9 && ht < 40.6) arms = blendArms(ARMS.swab, ARMS.chin, smooth(ramp(ht, 39.9, 40.1)) * (1 - smooth(ramp(ht, 40.4, 40.6))));
-    } else show = ht >= J.P && ht < J.R ? false : false;
-    const look = turn ? null : cam.position.clone();
-    if (show) placeH(t, { hip, yaw, expr: exprAt(ex, ht), look, nod, turn, arms, talk: talkAt(t) });
-    // the swab: held, then it drops into the funnel
-    if (show && hip === HP && (ht < 0.55 || ht >= J.E || swabFall >= 0)) {
-      if (swabFall < 0) { SWAB.visible = true; SWAB.position.copy(handW(host)).add(v3(0, -0.05, 0.0)); SWAB.rotation.set(0, 0, 0); }
-      else { const u = ramp(swabFall, 0.55, 0.95); if (u < 1) { SWAB.visible = true; const a = HANDP.clone().add(v3(0, -0.05, 0)), b = FUNTOP.clone().add(v3(0, 0.03, 0)); SWAB.position.copy(a.lerp(b, u * u)); SWAB.rotation.set(0, 0, 0.3 * u); } }
+    const dusk = ht < J.N + 6.2 || ht >= J.E;   // frame 1 .. the ladle, and the ending
+    DUSK.visible = dusk; DAY.visible = !dusk; MOON.visible = dusk; TRAIL.visible = TRAILDOT.visible = dusk && ht < J.N;
+    scene.background = null;
+    if (dusk) {
+      scene.environment = ENV.dusk; scene.environmentIntensity = 0.5; scene.fog = FOG.dusk;
+      hemi.intensity = 0.0;
+      const sp = sunPos('dusk', 30); sp.y = Math.max(sp.y, 3.0);
+      placeDir(key, Fw(sp.x, sp.y, sp.z), Fw(0, 0.8, -0.8), 7); key.intensity = 3.4; key.color.set('#ffb070');
+      placeDir(fill, Fw(-3, 3, 5), Fw(0, 1, 0)); fill.intensity = 0.25; fill.color.set('#8aa0d8');
+    } else {
+      scene.environment = ENV.day; scene.environmentIntensity = 0.6; scene.fog = FOG.day;
+      hemi.intensity = 0.0;
+      placeDir(key, Fw(...sunPos('day', 30).toArray()), Fw(-1, 0.8, -2), 8); key.intensity = 3.8; key.color.copy(sunColour(34));
+      placeDir(fill, Fw(-3, 2, 5), Fw(0, 1, 0)); fill.intensity = 0.15; fill.color.set('#b9d0ff');
     }
-    // ------------------------------------------------ the see-through clone (two of me)
-    GHOSTON = ht >= J.A && ht < J.S && ht < 5.32;
-    ghost.root.visible = GHOSTON;
-    if (GHOSTON) { const a = smooth(ramp(ht, 4.47, 4.8)); ghostM.opacity = 0.32 * a; ghost.root.rotation.set(0, YG, 0); ghost.root.position.set(HG.x, host.root.position.y, HG.z); ghost.update(t, { expr: exprAt(EXL, 4.4), arms: ARMS.hips, look: cam.position.clone() }); }
-    // ------------------------------------------------ baby you
-    BABYON = false; let bhip = null, byaw = 0, bfloor = 0, barms = ARMS.rest, bturn = 0;
-    if (ht >= 11.9 && ht < J.R) { bhip = BPOD; byaw = YBP; bfloor = 0.12; barms = ht < 13.4 ? ARMS.rest : blendArms(ARMS.rest, ARMS.wave, smooth(ramp(ht, 13.4, 13.6))); barms = ht >= 13.45 ? { L: ARMS.rest.L, R: { fk: [2.4, 0.5, 0.6 + 0.4 * Math.sin(t * 14), 0], grip: 0.1, spread: 1 } } : barms; }
-    else if (ht >= J.H && ht < J.D1) { bhip = BH; byaw = YBH; barms = ARMS.rest; }
-    else if (ht >= J.D1 && ht < J.C2) { bhip = BD; byaw = YBD; bfloor = DH; barms = ARMS.rest; bturn = -0.4 * smooth(ramp(ht, 21.8, 22.1)); }
-    else if (ht >= J.D2 && ht < J.G) { bhip = BD; byaw = YBD - 0.9; bfloor = DH; barms = ht < 26.36 ? ARMS.rest : ht < 28.8 ? blendArms(ARMS.rest, ARMS.eat, smooth(ramp(ht, 26.36, 26.6))) : blendArms(ARMS.eat, ARMS.chin, smooth(ramp(ht, 28.8, 29.0))); }
-    else if (ht >= J.T && ht < J.E) { bhip = v3(BD.x - 0.06, 0, BD.z - 0.08); byaw = YBD - 0.2; bfloor = DH; barms = ht < 38.3 ? ARMS.rest : blendArms(ARMS.rest, ARMS.shrug, smooth(ramp(ht, 38.3, 38.6))); }
-    else if (ht >= J.E) { bhip = BFL; byaw = YBF; barms = ARMS.eat; }
-    if (bhip) {
-      BABYON = true;
-      placeB(t, { hip: bhip, yaw: byaw, floor: bfloor, expr: exprAt(BEX, ht), look: cam.position.clone(), turn: bturn, arms: barms, nod: 0.05 });
-      if (ht >= J.D2 && ht < 28.8 && ht >= 26.36) {
-        PAGE.visible = true; PAGE.scale.setScalar(0.55); const hl = handW(baby, 'L'), hr = handW(baby, 'R'); PAGE.position.copy(hl.lerp(hr, 0.5)).add(v3(0, 0.02, 0.03));
-        PAGE.rotation.set(-0.2, byaw, 0.1 * Math.sin(t * 9));
-        const bites = (ht >= 27.09 ? 1 : 0) + (ht >= 28.11 ? 1 : 0); PAGEM.scale.set(1, Math.max(0.001, 1 - 0.32 * bites), 1); PAGEM.position.y = -0.105 * 0.32 * bites;
+    GRASSU.forEach((u) => { u.value = t; });
+    glow.intensity = 0;
+    // ---- the rockets
+    const is29 = ht >= J.F29 && ht < J.D;
+    ROCK.g.visible = !is29 || ht < 0; ROCK2.g.visible = is29 && ht < 38.9;
+    const r1Base = v3(RK.x, 0.95, RK.z);
+    ROCK.g.position.copy(r1Base); ROCK.g.rotation.set(0, 0, 0); ROCK.flame.visible = false;
+    if (ht >= J.F26 && ht < J.D) {
+      if (ht >= 28.0 && ht < FL0) { ROCK.flame.visible = true; ROCK.flame.scale.setScalar(0.5 + 0.3 * smooth(ramp(ht, 28.0, FL0)) + 0.08 * Math.sin(t * 40)); glow.position.copy(r1Base); glow.intensity = 2; }
+      if (ht >= FL0) {
+        const u = clamp((ht - FL0) / (FL1 - FL0), 0, 1);
+        const a = r1Base, b = LAND.clone().add(v3(0.1, 0.35, 0.05));
+        const p = a.clone().lerp(b, u); p.y += 3.4 * 4 * u * (1 - u);
+        ROCK.g.position.copy(p);
+        const du = 0.01, q = a.clone().lerp(b, Math.min(1, u + du)); q.y += 3.4 * 4 * Math.min(1, u + du) * (1 - Math.min(1, u + du));
+        const dir = q.sub(p).normalize(); if (u >= 1) dir.set(-0.3, -1, -0.4).normalize();
+        ROCK.g.quaternion.setFromUnitVectors(v3(0, 1, 0), dir);
+        ROCK.flame.visible = u < 1; ROCK.flame.scale.setScalar(0.9 + 0.1 * Math.sin(t * 50));
       }
-      if (ht >= J.E) { PENCIL.visible = true; PENCIL.position.copy(handW(baby, 'R')).add(v3(0, 0.03, 0.01)); PENCIL.rotation.set(0, byaw, 0.2 * Math.sin(t * 7)); }
     }
-    baby.root.visible = BABYON;
+    if (is29) {
+      ROCK2.g.position.set(RK.x, 0.95, RK.z); ROCK2.g.rotation.set(0, 0, 0); ROCK2.flame.visible = ht >= 37.6;
+      ROCK2.flame.scale.setScalar(0.7 + 0.4 * smooth(ramp(ht, 37.6, 38.26)) + 0.1 * Math.sin(t * 45));
+      if (ht >= 38.26) { const w = ht - 38.26; ROCK2.g.position.y = 0.95 + 9 * w * w + 2 * w; ROCK2.flame.scale.setScalar(1.6); }
+      if (ht >= 37.6 && ht < 38.9) { glow.position.set(RK.x, 1.0, RK.z + 0.6); glow.intensity = 3 + 8 * pop(t, 38.26, 0.15); }
+    }
+    // smoke: the 1926 ignition and landing; the 1929 boom
+    SMOKE.forEach(([s, a, b, c], i) => {
+      let on = false, u = 0, base = null, spread = 0.6, size = 1;
+      if (ht >= 28.6 && ht < FL0 + 0.6 && i < 6) { u = ((ht - 28.6) * 0.5 + a) % 1; base = v3(RK.x, 0.4, RK.z); on = true; }
+      else if (ht >= FL1 && ht < J.CB && i >= 6 && i < 11) { u = clamp((ht - FL1) / 0.6 - a * 0.3, 0, 1); base = LAND.clone().add(v3(0, 0.15, 0)); on = u > 0; spread = 0.5; }
+      else if (ht >= 38.26 && ht < J.TY) { u = clamp((ht - 38.26) / 1.8 - a * 0.2, 0, 1); base = v3(RK.x, 0.3, RK.z); on = u > 0; spread = 1.6; size = 2.2; }
+      s.visible = on && u < 1;
+      if (s.visible) { s.position.copy(base).add(v3((a - 0.5) * spread * (0.3 + u), 0.1 + b * spread * u, (c - 0.5) * spread * (0.3 + u))); s.scale.setScalar(Math.max(0.001, size * 0.9 * (0.4 + 1.2 * u))); s.material.opacity = 0.7 * (1 - u) * Math.min(1, u * 6 + 0.2); s.material.rotation = a * 6 + u * (b - 0.5); }
+    });
+    // the houses light up; the police car rolls in (with its bell)
+    const lit = ht >= 38.98 && ht < J.D ? smooth(ramp(ht, 38.98, 39.3)) : 0;
+    HOUSES[0].win.emissiveIntensity = 1.6 * lit; HOUSES[1].win.emissiveIntensity = 1.6 * smooth(ramp(ht, 39.18, 39.5)) * (ht < J.D ? 1 : 0);
+    const cu = smooth(ramp(ht, 39.2, 40.1));
+    CAR.visible = ht >= 38.84 && ht < J.D; CAR.position.set(lerp(13, 6.6, cu), 0, -5.2); CAR.rotation.y = Math.PI;
+    BELL.rotation.z = ht >= 39.64 && ht < 40.4 ? 0.35 * Math.sin(t * 40) : 0;
+    // the pile of newspapers: grows with every laugh; tips over at "Forty-nine years late"
+    const lv = ht < 0 ? 0 : (ht >= 5.9 ? 6 : 0) + (ht >= 10.5 ? 6 : 0) + (ht >= 35.36 ? 6 : 0) + (ht >= 42.34 ? 8 : 0);
+    const grow = (t0) => pop(t, t0, 0.2);
+    PILEB.forEach((b, i) => { const step = i < 6 ? 5.9 : i < 12 ? 10.5 : i < 18 ? 35.36 : 42.34; b.visible = i < lv; b.scale.setScalar(b.visible ? Math.max(0.001, grow(step)) : 1); });
+    const tip = ht >= 60.62 ? smoother(ramp(ht, 60.62, 61.25)) : 0;
+    PILE.rotation.z = -1.35 * tip; PILE.position.set(PL.x + 0.21 * tip, 0, PL.z);
+    PILE.visible = ht < 0 ? false : true;
+    // the slip flutters down onto the pile (lands on "correction" at 55.64)
+    const pileTop = PL.clone().add(v3(0, 26 * 0.046 + 0.005, 0));
+    SLIP.visible = ht >= 53.6 && !loop;
+    if (SLIP.visible) {
+      const u = clamp((ht - 53.6) / (55.64 - 53.6), 0, 1);
+      const p = pileTop.clone().add(v3(0.5 * Math.sin(u * 7) * (1 - u), 1.6 * (1 - u) + 0.003, 0.15 * Math.cos(u * 5) * (1 - u)));
+      if (tip > 0) { p.sub(PL).applyAxisAngle(v3(0, 0, 1), -1.35 * tip).add(PL); p.x += 0.21 * tip; }
+      SLIP.position.copy(p); SLIP.rotation.set(-Math.PI / 2 + (1 - u) * 0.9 * Math.sin(u * 9), 0.3, -1.35 * tip);
+    }
+    // the ladle pours letters into the bowl
+    const pour = ht >= 12.45 && ht < J.B ? smooth(ramp(ht, 12.5, 12.9)) : 0;
+    LADLE.rotation.z = -1.1 * pour;
+    const tipW = LADLE.localToWorld(v3(0.48, -0.02, 0));
+    LET.forEach((m, i) => {
+      const t0 = 12.6 + i * 0.27; const u = clamp((ht - t0) / 0.5, 0, 1);
+      m.visible = ht >= J.K && ht < J.B && ht >= t0;
+      if (m.visible) { const end = v3(TB.x + 0.15 + ((i % 3) - 1) * 0.07, 0.885, TB.z + (((i * 7) % 5) - 2) * 0.04); const p = tipW.clone().lerp(end, u); p.y += 0.15 * Math.sin(u * Math.PI); m.position.copy(p); m.rotation.set(u < 1 ? t * 3 + i : -Math.PI / 2, i * 0.7, 0); }
+    });
+    SOUP.position.y = 0.86 + 0.03 * smooth(ramp(ht, 12.6, 15.3)) * (ht >= J.K && ht < J.B ? 1 : 0);
+    // ---- the professor (frame 1, 1926 and 1929; back to the camera)
+    const profOn = ht < J.N || (ht >= J.F26 && ht < J.BN) || ht < 0;
+    if (profOn) {
+      const arms = (ht < J.N || ht < 0) ? ARMS.up : ht >= 28.0 && ht < FL0 ? ARMS.rest : ARMS.rest;
+      const pa = filterArms((x) => ((x < J.N) ? ARMS.up : ARMS.rest), ht, shotStart(ht));
+      placeP(t, { hip: PF, yaw: YPF, expr: exprAt([[0, 'smile']], ht), look: null, turn: 0, arms: arms === ARMS.up && ht < J.N ? pa : pa, nod: -0.12, energy: 0.8 });
+    }
+    // ---- you
+    const ex = ht < 0 ? LOOPEX : EXL;
+    PAPER.visible = false; CABH.visible = false;
+    const P0 = hostPoseF(ht, cam);
+    let { show, hip, yaw, look } = P0, nod = 0;
+    const t0s = shotStart(ht);
+    const arms = filterArms((x) => hostPoseF(x, cam).arms, ht, t0s, 0.2);
+    const turn = [0, 0.07, 0.14, 0.22, 0.31, 0.42].reduce((m, l, i) => m + hostPoseF(Math.max(t0s, ht - l), cam).turn * [0.1, 0.2, 0.26, 0.22, 0.14, 0.08][i], 0);
+    const laugh = laughAt(ht, LAUGH);
+    if (show) placeH(t, { hip, yaw, expr: exprAt(ex, ht), look, nod, turn, arms, talk: talkYou(ht), laugh, energy: 1 + 0.4 * laugh });
+    if (show && ht >= J.N && ht < J.K) {
+      const hl = handW(host, 'L'), hr = handW(host, 'R'); PAPER.visible = true; PAPER.position.copy(hl.lerp(hr, 0.5)).add(v3(0, -0.22, 0.04)); PAPER.rotation.set(-0.1, YHF, 0); PAPER.updateMatrixWorld(true);
+    }
+    if (show && ht >= J.CB && ht < J.F29) { CABH.visible = true; CABH.position.copy(handW(host, 'R')).add(v3(0, 0.02, 0)); }
     // focus
     const C = [];
     if (show) C.push(['you', headW(), host.root]);
-    if (BABYON) C.push(['baby you', headW(baby), baby.root]);
-    if (ht >= 5.32 && ht < 6.26) C.push(['the homework', TOW[0].position.clone().lerp(TOW[1].position, 0.5).add(v3(0, 0.5, 0.2)), TOW[1]]);
-    if (ht >= 9.5 && ht < 10.75) C.push(['the console', Lw(CON.position.x, 0.77 * CON.scale.y, CON.position.z + 0.15), null]);
-    if (ht >= 11.15 && ht < 11.9) C.push(['the pod', Lw(POD.x, 1.0, POD.z + 0.45), null]);
-    if (ht >= J.M && ht < J.T) C.push(['the monitor', Lw(MON.x, MON.y, MON.z + 0.02), null]);
-    if (ht >= J.H && ht < J.D1) C.push(['the chart', Lw(HCX, 0.9, -2.58), null]);
-    if (!C.length) C.push(['the pod', Lw(POD.x, 1.0, POD.z + 0.45), null]);
+    if (profOn && prof.root.visible && ht < J.N) C.push(['the professor', headW(prof), prof.root]);
+    if (ht >= J.N && ht < J.K) C.push(['the newspaper', PAPER.position.clone(), PAPER]);
+    if (ht >= J.K && ht < J.B) C.push(['the ladle', v3(TB.x, 1.05, TB.z), LADLE]);
+    if (ht >= J.F26 && ht < J.CB) C.push(['the rocket', ROCK.g.position.clone().add(v3(0, 0.3, 0)), ROCK.g]);
+    if (ht >= FL1 && ht < J.CB) C.push(['the cabbages', LAND.clone().add(v3(0, 0.25, 0)), null]);
+    if (ht >= J.F29 && ht < J.HS) C.push(['the rocket', ROCK2.g.position.clone().add(v3(0, 0.5, 0)), ROCK2.g]);
+    if (ht >= J.HS && ht < J.BN) { C.push(['the houses', v3(5.5, 1.4, -9), HOUSES[0].g]); C.push(['the police car', CAR.position.clone().add(v3(0, 0.6, 0)), CAR]); }
+    if (ht >= J.BN && ht < J.TY) C.push(['the stand', v3(RK.x, 1.0, RK.z), STAND]);
+    if (ht >= J.E) C.push(['the pile', PILE.position.clone().add(v3(0, 1.1, 0)), PILE]);
+    if (SLIP.visible && ht > 55.15 && ht < 57.6) C.push(['the slip', SLIP.position.clone(), SLIP]);
+    if (!C.length) C.push(['the rocket', v3(RK.x, 1.0, RK.z), STAND]);
     return nearest(C, cam);
   }
-  function updFarm(t, cam) {
-    indoor('#9fd4ff', Sw(0, 0.6, -0.3), Sw(2, 5, 4), 2.6, 4); hemi.intensity = 1.0;
-    const hop = pop(t, 8.97, 0.3) - (t > 8.97 + 0.3 ? 1 : 0); SHEEP.g.position.y = t > 8.97 && t < 9.4 ? 0.12 * Math.sin(clamp((t - 8.97) / 0.35, 0, 1) * Math.PI) : 0; void hop;
-    SHEEP.head.rotation.z = 0.08 * Math.sin(t * 5); SHEEP.head.rotation.y = 0.15 * Math.sin(t * 1.3);
-    return nearest([['the sheep', Sw(0.38, 0.66, -0.45), SHEEP.g]], cam);
+  function updRoom(t, cam) {
+    scene.background = new THREE.Color('#2a2622'); scene.environment = ENV.day; scene.environmentIntensity = 0.55; scene.fog = null;
+    hemi.color.set('#fff4e4'); hemi.groundColor.set('#4a3a2a'); hemi.intensity = 0.25;
+    placeDir(key, Bw(7.5, 3.4, 1.5), Bw(0, 1, 0), 5); key.intensity = 2.6; key.color.set('#fff4e6');   // daylight through the window
+    placeDir(fill, Bw(-3, 2.5, 4), Bw(0, 1.2, 0)); fill.intensity = 0.35; fill.color.set('#ffe0c0'); glow.intensity = 0;
+    const go = 18.95, w = wt(t), w0 = wt(go);
+    const arms = t < go ? ARMS.bal : blendArms(ARMS.bal, ARMS.balgo, smooth(ramp(t, go, go + 0.15)));
+    placeH(t, { hip: HB, yaw: YHB, expr: exprAt(EXL, t), look: t < 20.0 ? cam.position.clone() : BAL.position.clone(), arms: t < go ? filterArms(() => ARMS.bal, t, J.B) : arms, nod: 0.02, energy: t < go ? 1 : 0.6 });
+    // the balloon: held, then let go; it shoots right while air rushes out left
+    const held = handW(host).add(v3(0.12, 0.05, 0.02));
+    const dw = Math.max(0, w - w0);
+    const x = BX(t);
+    BAL.position.copy(held).add(v3(x, 0.04 * Math.sin(dw * 9) + 0.12 * dw, 0.03 * Math.sin(dw * 6)));
+    BAL.rotation.set(0.15 * Math.sin(dw * 8), 0, 0.12 * Math.sin(dw * 11));
+    BAL.scale.setScalar(Math.max(0.55, 1 - 0.12 * dw));
+    BAL.visible = true;
+    const noz = BAL.position.clone().add(v3(-0.22, 0, 0)).sub(O.B);
+    PUFF.forEach((p, i) => { const age = (dw - i * 0.06); p.visible = dw > 0 && age > 0 && age < 0.9; if (p.visible) { const born = noz.clone(); p.position.copy(born).add(v3(-0.5 * age - 0.05, 0.03 * Math.sin(i * 3), 0.03 * Math.cos(i * 5))); p.scale.setScalar(Math.max(0.001, 0.07 * (0.6 + 2 * age))); p.material.opacity = 0.25 * (1 - age / 0.9); } });
+    const a1 = pop(t, 19.95, 0.25), a2 = pop(t, 21.83, 0.25);
+    AIRA.visible = t >= 19.95; AIRA.position.copy(noz).add(v3(-0.2, 0.22, 0.08)); AIRA.scale.setScalar(Math.max(0.001, a1)); AIRA.lookAt(cam.position);
+    BALA.visible = t >= 21.83; BALA.position.copy(BAL.position).sub(O.B).add(v3(0.1, 0.26, 0.05)); BALA.scale.setScalar(Math.max(0.001, a2)); BALA.lookAt(cam.position);
+    return nearest(t < 20.0 ? [['you', headW(), host.root], ['the balloon', BAL.position.clone(), BAL]] : [['the balloon', BAL.position.clone(), BAL]], cam);
   }
-  function updInside(t, cam) {
-    scene.background = new THREE.Color('#123a5c'); scene.environmentIntensity = 0.5;
-    hemi.color.set('#cfefff'); hemi.groundColor.set('#1a3050'); hemi.intensity = 1.0;
-    placeDir(key, Cw(2, 4, 4), Cw(0, 1.4, 0), 6); key.intensity = 1.8; key.color.set('#fff0f4');
-    placeDir(fill, Cw(-3, 2, 3), Cw(0, 1.4, 0)); fill.intensity = 0.8; fill.color.set('#9fe3ff'); glow.intensity = 0;
-    BUBS.forEach(([b, r]) => { b.position.y = -0.5 + ((r * 4 + t * 0.25 * (0.5 + r)) % 4); });
-    const cellsOn = t < J.H;
-    // one cell -> 2 -> 4 -> 8 (on "start", "as", "embryos"), the cluster shrinks into the baby at "nine months"
-    const lv = t < 15.06 ? 0 : t < 15.56 ? 1 : t < 15.9 ? 2 : 3;
-    const tl = [14.18, 15.06, 15.56, 15.9][lv], k = smooth(clamp((t - tl) / 0.3, 0, 1));
-    const n = 2 ** lv, prev = lv ? 2 ** (lv - 1) : 1;
-    const R0 = 0.55;
-    const pos = (N2, i) => { if (N2 === 1) return v3(); if (N2 === 2) return v3((i ? 1 : -1) * 0.3, 0, 0); if (N2 === 4) return v3(((i & 1) ? 1 : -1) * 0.25, ((i & 2) ? 1 : -1) * 0.25, 0); return v3(((i & 1) ? 1 : -1) * 0.22, ((i & 2) ? 1 : -1) * 0.22, ((i & 4) ? 1 : -1) * 0.22); };
-    const shrink = smooth(ramp(t, 16.95, 17.6));
-    CELLS.forEach((c, i) => {
-      c.visible = cellsOn && i < n && shrink < 0.99 && t >= J.C1 && t < J.C2;
-      if (!c.visible) return;
-      const from = pos(prev, Math.floor(i / 2) % prev), to = pos(n, i);
-      const p = lv ? from.lerp(to, k) : to;
-      const r = (R0 / Math.cbrt(lv ? (prev + (n - prev) * k) : 1)) * (1 + 0.04 * Math.sin(t * 3 + i)) * (1 - shrink);
-      c.position.copy(CELLC).add(p.multiplyScalar(1 - shrink)); c.scale.setScalar(Math.max(0.001, r));
-      c.rotation.y = t * 0.6 + i;
+  function updSpace(t, cam) {
+    scene.background = new THREE.Color('#000000'); scene.environment = ENV.dusk; scene.environmentIntensity = 0.08; scene.fog = null;
+    hemi.color.set('#9ab0ff'); hemi.groundColor.set('#1a2a4a'); hemi.intensity = 0.12;   // a little blue earthshine from below
+    placeDir(key, Sw(SRX(t) + 5, 4.5, 6), Sw(SRX(t), 0, 0), 6); key.intensity = 4.0; key.color.set('#fffaf0');   // hard sunlight
+    placeDir(fill, Sw(SRX(t) - 3, -6, 3), Sw(SRX(t), 0, 0)); fill.intensity = 0.2; fill.color.set('#6a90d8'); glow.intensity = 0;
+    if (PLANET.userData.clouds) PLANET.userData.clouds.rotation.y = t * 0.012;
+    PLANET.rotation.y = t * 0.05;
+    const x = SRX(t);
+    SROCK.g.position.set(x, 0, 0); SROCK.flame.visible = t >= 23.1; SROCK.flame.scale.setScalar(t >= 24.33 ? 1.1 + 0.12 * Math.sin(t * 50) : 0.7 + 0.1 * Math.sin(t * 50));
+    SPUFF.forEach((p, i) => { const age = ((t - J.S) * 1.5 + i / 14) % 1; p.visible = t >= 23.1; p.position.set(x - 0.6 - age * 1.6, 0.06 * Math.sin(i * 2.1), 0.06 * Math.cos(i * 3.3)); p.scale.setScalar(Math.max(0.001, 0.12 * (0.6 + 2.2 * age))); p.material.opacity = 0.55 * (1 - age); });
+    const a1 = pop(t, 24.33, 0.25), a2 = pop(t, 25.15, 0.25);
+    PUSHA.visible = t >= 24.33; PUSHA.position.set(x - 1.25, 0.35, 0.1); PUSHA.scale.setScalar(Math.max(0.001, a1)); PUSHA.lookAt(cam.position);
+    GOA.visible = t >= 25.15; GOA.position.set(x + 0.6, 0.45, 0.1); GOA.scale.setScalar(Math.max(0.001, a2)); GOA.lookAt(cam.position);
+    return nearest([['the rocket', Sw(x + 1.0, 0, 0), SROCK.g]], cam);
+  }
+  function updDesert(t, cam) {
+    scene.background = null; scene.environment = ENV.desert; scene.environmentIntensity = 0.9; scene.fog = FOG.desert;
+    hemi.intensity = 0.0;
+    placeDir(key, Dw(...sunPos('desert', 30).toArray()).add(v3(0, 0, -6)), Dw(0, 2, -6), 12); key.intensity = 3.6; key.color.copy(sunColour(48));
+    placeDir(fill, Dw(-4, 3, 6), Dw(0, 2, -6)); fill.intensity = 0.12; glow.intensity = 0;
+    const L0 = [45.15, 45.99, 46.93], TOP = [7, 13, 24];
+    DROCK.forEach((r, i) => {
+      const u = clamp((t - L0[i]) / 1.4, 0, 1);
+      r.g.visible = t >= L0[i] - (i === 0 ? 0.6 : 0.15) && (i === 2 || t < (L0[i + 1] ?? 99) + 0.6);
+      const y = 0.3 + TOP[i] * smooth(u);
+      r.g.position.set(0.0, y, -6); r.flame.visible = u > 0 && u < 1; r.flame.scale.setScalar(1 + 0.1 * Math.sin(t * 40));
+      const on = u > 0 && r.g.visible && t < (L0[i + 1] ?? 99); DTRAIL[i].forEach((sp, k) => { const f = k / 17, yy = 0.3 + (y - 0.3) * f; sp.visible = on && yy < y - 0.2; if (!sp.visible) return; const age = (1 - f) * (t - L0[i]); sp.position.set(0.15 * Math.sin(k * 2.3) * (1 + age), yy, -6 + 0.12 * Math.cos(k * 1.7)); sp.scale.setScalar(0.6 + 0.9 * age + 0.3 * (k % 3)); sp.material.opacity = 0.75 * Math.max(0, 1 - age * 0.25); sp.material.rotation = k * 1.3; });
     });
-    const bb = cellsOn ? pop(t, 17.25, 0.4) : 0;
-    BUBBLE.visible = cellsOn && bb > 0.01; BUBBLE.scale.setScalar(Math.max(0.001, bb));
-    BABYON = cellsOn && bb > 0.01;
-    if (BABYON) {
-      const hp = CELLC.clone().add(v3(0, -0.33 * bb + 0.02 * Math.sin(t * 2), 0)).add(O.C);
-      baby.root.scale.setScalar(Math.max(0.001, bb * 0.95));
-      placeB(t, { hip: hp, yaw: 0.2 * Math.sin(t), free: true, expr: exprAt(BEX, 13.5), look: cam.position.clone(), arms: { L: { fk: [0.6, 0.4, 1.8, 0], grip: 0.8 }, R: { fk: [0.6, 0.4, 1.8, 0], grip: 0.8 } }, nod: 0.25 });
-      baby.root.position.y = hp.y; baby.root.updateMatrixWorld(true);
-    } else baby.root.scale.setScalar(1);
-    baby.root.visible = BABYON;
-    // the DNA + the MEMORIES folder
-    DNA.visible = FOLD.visible = !cellsOn;
-    DNA.rotation.y = t * 0.8;
-    const fo = smooth(ramp(t, 24.16, 24.45)); FLAP.rotation.x = -1.9 * fo; const em = pop(t, 24.3, 0.3); COBWEB.visible = em > 0.01; COBWEB.scale.setScalar(Math.max(0.001, em)); COBWEB.position.y = 0.2 + 0.22 * em;
-    if (cellsOn) return nearest(BABYON ? [['baby you', headW(baby), baby.root], ['the cells', Cw(0, 1.4, 0), null]] : [['the cells', Cw(0, 1.4, 0), null]], cam);
-    return nearest([['the DNA', Cw(DNAC.x, 1.4, 0), null], ['the box', Cw(DNAC.x + 0.62, 1.2, 0.3), FOLD]], cam);
+    const C = DROCK.map((r, i) => (r.g.visible ? ['the rocket', r.g.position.clone().add(O.D).add(v3(0, 1.4, 0)), r.g] : null)).filter(Boolean);
+    return nearest(C.length ? C : [['the tower', Dw(0, 3, -6), TOWER]], cam);
   }
-  function updGarden(t, cam) {
-    indoor('#9fd4ff', Gw(0, 0.5, -0.3), Gw(2, 5, 4), 2.6, 4); hemi.intensity = 1.0;
-    CAT1.head.rotation.y = 0.2 * Math.sin(t * 0.9); CAT1.tail.rotation.z = 0.3 * Math.sin(t * 2.2);
-    const turn2 = smooth(ramp(t, 32.12, 32.5)); CAT2.head.rotation.y = -0.5 * turn2 + 0.1 * Math.sin(t * 0.8); CAT2.head.rotation.z = 0.18 * smooth(ramp(t, 34.29, 34.5)); CAT2.tail.rotation.z = 0.4 * Math.sin(t * 1.6);
-    const smug = smooth(ramp(t, 34.29, 34.5)); CAT2.eyes.forEach((e) => { e.userData.lid.rotation.x = lerp(-0.4, 0.55, smug); });
-    CAT1.eyes.forEach((e) => { e.userData.lid.rotation.x = -0.4; });
-    const sg = pop(t, 33.69, 0.25); SIGN1.scale.setScalar(Math.max(0.001, sg)); SIGN2.scale.setScalar(Math.max(0.001, pop(t, 33.85, 0.25)));
-    return nearest([['the original cat', Gw(-0.32, 0.47, -0.2), CAT1.g], ['the clone cat', Gw(0.32, 0.47, -0.2), CAT2.g]], cam);
+  function updPad(t, cam) {
+    scene.background = null; scene.environment = ENV.pad; scene.environmentIntensity = 0.9; scene.fog = FOG.pad;
+    hemi.intensity = 0.0;
+    placeDir(key, Aw(...sunPos('pad', 60).toArray()).add(v3(0, 0, -10)), Aw(0, 12, -10), 30); key.intensity = 3.4; key.color.copy(sunColour(28));
+    placeDir(fill, Aw(-10, 10, 20), Aw(0, 12, -10)); fill.intensity = 0.12;
+    const w = wt(t), w0 = wt(50.21), dw = Math.max(0, w - w0);
+    const y = 0.6 + 6 * dw * dw;
+    GIANT.g.position.set(0, y, -10);
+    GIANT.flame.visible = t >= 49.6; GIANT.flame.scale.setScalar((t < 50.21 ? 0.5 : 1.1) + 0.06 * Math.sin(t * 40));
+    glow.position.copy(Aw(0, Math.max(1, y - 2), -7)); glow.intensity = t >= 49.6 ? 30 : 0; glow.distance = 60;
+    ASMOKE.forEach(([s, a, b], i) => { const u = t >= 49.8 ? clamp((w - wt(49.8)) / 2.2 - a * 0.3, 0, 1) : 0; s.visible = u > 0; if (s.visible) { const ang = a * 6.28; s.position.set(Math.cos(ang) * (2 + 14 * u), 1.5 + b * 3 * u, -10 + Math.sin(ang) * (2 + 8 * u)); s.scale.setScalar(Math.max(0.001, 2 * (2 + 1.5 * a) * (0.6 + 1.6 * u))); s.material.opacity = 0.9 * Math.min(1, u * 5) * (1 - u * 0.4); s.material.rotation = a * 5 + u; } });
+    void AMOON;
+    return nearest([['the giant rocket', GIANT.g.position.clone().add(O.A).add(v3(0, 14, 0)), GIANT.g]], cam);
   }
 
   function update(t, camera) {
     const ht = t >= J.LP ? t - DUR : t;
     const set = setOf(ht);
     for (const k in SETS) SETS[k].visible = k === set;
-    host.root.visible = false; baby.root.visible = false; ghost.root.visible = false; SWAB.visible = PAGE.visible = PENCIL.visible = false; baby.root.scale.setScalar(1);
-    BABYON = false;
+    host.root.visible = false; prof.root.visible = false; PAPER.visible = CABH.visible = BAL.visible = false; glow.distance = 8;
     camera.updateMatrixWorld(true);
-    const r = set === 'L' ? updLab(t, camera) : set === 'S' ? updFarm(t, camera) : set === 'C' ? updInside(t, camera) : updGarden(t, camera);
+    const r = set === 'F' ? updField(t, camera) : set === 'B' ? updRoom(t, camera) : set === 'S' ? updSpace(t, camera) : set === 'D' ? updDesert(t, camera) : updPad(t, camera);
     const actors = [];
     if (host.root.visible) actors.push(['you', host.root, { air: false }]);
-    if (baby.root.visible) actors.push(['baby you', baby.root, { air: set === 'C' }]);
+    if (prof.root.visible) actors.push(['the professor', prof.root, { air: false }]);
     return { subjects: [], focus: r.focus, focusDist: r.fd, actors };
   }
 
@@ -660,11 +755,11 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const FONT = (px) => `900 ${px}px Inter`;
   function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   const STY = { fact: ['#14213d', '#ffd23a'], bad: ['#ff3b4e', '#ffffff'], ok: ['#1fbf6a', '#ffffff'] };
-  function pillTag(g, W, x, y, text, style, s, { px = 60, sub = null, check = false, cross = false } = {}) {
+  function pillTag(g, W, x, y, text, style, s, { px = 60, sub = null, check = false } = {}) {
     if (s <= 0.002) return;
     const [bg, fg] = STY[style];
     g.save(); g.translate(x, y); g.scale(s, s);
-    g.font = FONT(px); const tw = g.measureText(text).width + (check || cross ? px * 1.0 : 0);
+    g.font = FONT(px); const tw = g.measureText(text).width + (check ? px * 1.0 : 0);
     let sw = 0; if (sub) { g.font = FONT(Math.round(px * 0.42)); sw = g.measureText(sub).width; g.font = FONT(px); }
     const k = Math.min(1, (W - 140) / Math.max(tw, sw)); g.scale(k, k);
     const h = px * 1.55 + (sub ? px * 0.62 : 0), w = Math.max(tw, sw) + px * 1.1;
@@ -673,38 +768,38 @@ export function buildWorld(renderer, EVENTS, LINES) {
     g.shadowColor = 'transparent'; g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke();
     g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = fg;
     let x0 = -tw / 2;
-    if (check || cross) { g.save(); g.translate(x0 + px * 0.38, -(sub ? px * 0.31 : 0)); g.lineWidth = px * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = fg; g.beginPath(); if (check) { g.moveTo(-px * 0.28, 0); g.lineTo(-px * 0.06, px * 0.22); g.lineTo(px * 0.32, -px * 0.24); } else { g.moveTo(-px * 0.24, -px * 0.24); g.lineTo(px * 0.24, px * 0.24); g.moveTo(px * 0.24, -px * 0.24); g.lineTo(-px * 0.24, px * 0.24); } g.stroke(); g.restore(); x0 += px * 1.0; }
+    if (check) { g.save(); g.translate(x0 + px * 0.38, -(sub ? px * 0.31 : 0)); g.lineWidth = px * 0.16; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = fg; g.beginPath(); g.moveTo(-px * 0.28, 0); g.lineTo(-px * 0.06, px * 0.22); g.lineTo(px * 0.32, -px * 0.24); g.stroke(); g.restore(); x0 += px * 1.0; }
     g.fillText(text, x0, -(sub ? px * 0.31 : 0) + px * 0.04);
     if (sub) { g.font = FONT(Math.round(px * 0.42)); g.textAlign = 'center'; g.globalAlpha = 0.9; g.fillText(sub, 0, px * 0.52); }
     g.restore();
   }
   const TAGS = [
-    [7.94, 9.35, '1996: A CLONED SHEEP', 'ok', { check: true, px: 56, sub: 'FROM AN ADULT CELL' }],
-    [15.9, 18.4, 'A CLONE STARTS AS AN EMBRYO', 'fact', { px: 52 }],
-    [24.61, 25.6, 'DNA ≠ MEMORIES', 'bad', { px: 62 }],
-    [33.69, 34.85, '2001: THE FIRST CLONED CAT', 'fact', { px: 54, sub: 'A DIFFERENT COAT PATTERN FROM ITS DONOR' }],
-    [36.0, 36.6, 'LIKE IDENTICAL TWINS', 'fact', { px: 56, sub: 'SIMILAR, NOT IDENTICAL' }],
+    [10.08, 12.3, '1920: A BIG NEWSPAPER', 'fact', { px: 56, sub: 'MOCKED THE ROCKET PROFESSOR' }],
+    [17.0, 18.8, 'ROCKETS DON\'T PUSH ON AIR', 'fact', { px: 52 }],
+    [25.47, 26.4, 'WORKS IN SPACE', 'ok', { check: true, px: 62, sub: 'NO AIR NEEDED' }],
+    [26.68, 28.6, '16 MARCH 1926', 'fact', { px: 58, sub: 'THE FIRST LIQUID-FUEL ROCKET' }],
+    [37.24, 38.6, '1929: A BIGGER ROCKET', 'fact', { px: 56 }],
+    [44.3, 45.9, 'NEW MEXICO, FROM 1930', 'fact', { px: 54, sub: 'HIGHER AND HIGHER' }],
+    [48.39, 50.0, 'JULY 1969', 'fact', { px: 64, sub: 'APOLLO 11 LIFTS OFF FOR THE MOON' }],
+    [55.8, 57.4, '17 JULY 1969', 'fact', { px: 58, sub: 'THE NEWSPAPER PRINTS A CORRECTION' }],
+    [60.52, 61.9, '1920 → 1969: 49 YEARS', 'bad', { px: 58 }],
   ];
-  const chip = (g, W, H, t, t0, t1, text, col, y = 0.395) => { if (t < t0 || t > t1 + 0.2) return; const s = pop(t, t0, 0.22) * (1 - smooth(ramp(t, t1, t1 + 0.2))); g.save(); g.translate(W / 2, H * y); g.scale(s, s); g.rotate(-0.03); g.font = FONT(64); const tw = g.measureText(text).width; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 20; rr(g, -tw / 2 - 34, -50, tw + 68, 100, 22); g.fillStyle = col; g.fill(); g.shadowColor = 'transparent'; g.lineWidth = 7; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 0, 3); g.restore(); };
   function overlay(g, t, W, H) {
-    const Y = H * 0.265;
-    if (t < 3.5) {
-      const a = 1 - smooth(ramp(t, 3.2, 3.5)); g.save(); g.globalAlpha = a; g.font = FONT(30); const s = 'CARTOON LAB. REAL CLONE FACTS.'; const tw2 = g.measureText(s).width;
-      rr(g, 36, 676, tw2 + 44, 56, 28); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ffd23a'; g.textBaseline = 'middle'; g.fillText(s, 58, 705); g.restore();
+    const ht = t >= J.LP ? t - DUR : t;
+    const Y = H * 0.66;   // fact tags sit in the lower half: only the captions are on top (episode 17 rule)
+    if (ht < 3.5 && ht >= -0.2) {
+      const a = 1 - smooth(ramp(ht, 3.2, 3.5)); g.save(); g.globalAlpha = a; g.font = FONT(30); const s = 'TRUE STORY. CARTOON PEOPLE.'; const tw2 = g.measureText(s).width;
+      rr(g, 36, 1676, tw2 + 44, 56, 28); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill(); g.fillStyle = '#ffd23a'; g.textBaseline = 'middle'; g.fillText(s, 58, 1705); g.restore();
     }
-    // 2 x ME = ½ WORK
-    chip(g, W, H, t, 6.32, 7.05, '2 × ME = ½ WORK', '#2b55c2', 0.56);
-    // the +9 MONTHS stamp
-    if (t > 10.44 && t < 11.3) { const s = pop(t, 10.44, 0.18) * (1 - smooth(ramp(t, 11.1, 11.3))); g.save(); g.translate(W / 2, H * 0.4); g.rotate(-0.12); g.scale(s * (1 + 0.6 * (1 - smooth(ramp(t, 10.44, 10.56)))), s * (1 + 0.6 * (1 - smooth(ramp(t, 10.44, 10.56))))); g.font = FONT(110); const tw = g.measureText('+9 MONTHS').width; g.lineWidth = 14; g.strokeStyle = '#ff3b4e'; rr(g, -tw / 2 - 40, -80, tw + 80, 160, 24); g.stroke(); g.fillStyle = '#ff3b4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+9 MONTHS', 0, 6); g.restore(); }
-    // the age bars: you and baby you grow together; the gap never closes
-    if (t > 18.63 && t < 20.95) {
-      const s = pop(t, 18.63, 0.25) * (1 - smooth(ramp(t, 20.75, 20.95))), k = smooth(ramp(t, 19.4, 20.4));
-      g.save(); g.translate(W / 2, H * 0.5); g.scale(s, s); g.fillStyle = 'rgba(0,0,0,0.6)'; rr(g, -420, -120, 840, 300, 30); g.fill();
-      const bar = (y, lbl, v, col) => { g.fillStyle = '#fff'; g.font = FONT(42); g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(lbl, -390, y); g.fillStyle = 'rgba(255,255,255,0.18)'; rr(g, -110, y - 26, 490, 52, 26); g.fill(); g.fillStyle = col; rr(g, -110, y - 26, Math.max(52, 490 * v), 52, 26); g.fill(); };
-      bar(-40, 'ME', 0.55 + 0.35 * k, '#ffd23a'); bar(60, 'BABY ME', 0.05 + 0.35 * k, '#7fe0ff');
-      g.fillStyle = '#ff6b5b'; g.font = FONT(34); g.textAlign = 'center'; g.fillText('AGE GAP: FOREVER', 0, 140); g.restore();
+    // the flight timer (0.0 -> 2.5 s)
+    if (t >= FL0 && t < FL1 + 0.55) {
+      const v = clamp(t - FL0, 0, 2.5), s = pop(t, FL0, 0.2) * (1 - smooth(ramp(t, FL1 + 0.35, FL1 + 0.55)));
+      g.save(); g.translate(W / 2, H * 0.78); g.scale(s, s); g.font = FONT(120); const txt = `${v.toFixed(1)} s`; const tw = g.measureText('0.0 s').width;
+      g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 20; rr(g, -tw / 2 - 40, -85, tw + 80, 170, 30); g.fillStyle = t >= FL1 ? '#ff3b4e' : 'rgba(20,33,61,0.85)'; g.fill();
+      g.shadowColor = 'transparent'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 6); g.restore();
     }
-    chip(g, W, H, t, 38.42, 39.5, 'TWIN (DELAYED)', '#e8483b', 0.16);
+    // the BANNED stamp
+    if (t > 40.81 && t < 42.1) { const s = pop(t, 40.81, 0.18) * (1 - smooth(ramp(t, 41.9, 42.1))); const k = s * (1 + 0.6 * (1 - smooth(ramp(t, 40.81, 40.93)))); g.save(); g.translate(W / 2, H * 0.55); g.rotate(-0.14); g.scale(k, k); g.font = FONT(150); const tw = g.measureText('BANNED').width; g.lineWidth = 16; g.strokeStyle = '#ff3b4e'; rr(g, -tw / 2 - 44, -100, tw + 88, 200, 26); g.stroke(); g.fillStyle = '#ff3b4e'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BANNED', 0, 8); g.restore(); }
     for (const [t0, t1, text, sty, o] of TAGS) {
       if (t < t0 || t > t1 + 0.2) continue;
       pillTag(g, W, W / 2, o && o.y ? H * o.y : Y, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {});
@@ -714,12 +809,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: () => 1.0,
+    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const st = setOf(ht); return st === 'F' && (ht < J.N + 6.2 || ht >= J.E) ? 1.2 : st === 'S' ? 1.05 : 1.0; },
     bloom: () => [1.3, 0.3, 0.5],
-    post: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: s === 'C' ? 0.0010 : 0.0014 }; },
+    post: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: s === 'A' || s === 'D' ? 0.0004 : s === 'S' ? 0.0008 : 0.0014 }; },
     vignette: 0.2,
-    title: null,   // no title text on frame 1 (the user's rule from episode 14: it distracts viewers; the YouTube title does that job)
-    cta: { lines: ['WHAT WOULD YOUR', 'CLONE DO FOR YOU? 👇'], t0: 40.1, t1: DUR - 0.3 },
-    hilite: new Set(['CLONING', 'MYSELF', 'HOMEWORK', 'GENIUS', 'TWO', 'HALF', 'SIMPLE', 'MATHS', 'SHEEP', '1996', 'EASY', 'DING', 'CLONE', 'BABY', 'EMBRYOS', 'NINE', 'MONTHS', 'ALWAYS', 'YOUNGER', 'TEACH', 'NOPE', 'MEMORIES', 'DNA', 'EATS', 'TWIST', 'LOOK', 'EXACTLY', 'CAT', 'COAT', 'FINGERPRINTS', 'DIFFERENT', 'COPY', 'TWIN', 'LATE', 'STILL', 'ROUND']),
+    title: null,   // no title text on frame 1 (the user's rule from episode 14)
+    cta: { lines: ['WOULD YOU HAVE', 'LAUGHED TOO? YES or NO 👇'], t0: 62.1, t1: DUR - 0.3 },
+    hilite: new Set(['PROFESSOR', 'ROCKET', 'FLY', 'AIR', 'LAUGHED', 'LOUDEST', 'PUSH', 'NEWSPAPER', 'LADLED', 'SCHOOLS', 'SEE', 'ROCKETS', 'BALLOON', 'SHOOTS', 'FIRE', 'NEEDED', '1926', 'FIRST', 'SECONDS', 'CABBAGE', 'HARDER', 'LOUDER', 'POLICE', 'BANNED', 'TOLD', 'DESERT', 'HIGHER', '1969', 'GIANT', 'MOON', 'CORRECTION', 'WORK', 'ERROR', 'FORTY-NINE', 'LATE', 'YOU', 'TOO']),
   };
 }

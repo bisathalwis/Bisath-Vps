@@ -97,6 +97,11 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "They dont have fingers... Give them fingers." Hands always have fingers.
 - "Why we can only see the sides of the character. Why there isnt a front view, back views?" Characters turn properly in 3D and face the camera on "you" lines.
 
+**Standing user rule from episode 17 (12 Dec 2026): captions on top, an ultra-realistic world, characters that feel alive.** The user said: "Only the caption need to be on the top of video. And make the world ultra realistic now on and character acting naturally, natural moment and feels like alive."
+- **Captions at the top:** the word-by-word captions sit in the upper part of the frame (centre at about 20 % of the height, below the platform's top bar). Only the captions go up there: fact tags, timers, stamps and the closing question sit in the lower half, and the corner tag stays small. The focus check's "under caption" zone moves with them (`render.js check`).
+- **Ultra-realistic world:** build every world with `lib/real.js` (physical sky and image-based lighting from it, terrain with normal and roughness maps, instanced grass, fog and haze, PBR materials with real textures: wood grain, rust, paper fibre, sand ripples) and finish with `makeFilmComposer` (AgX, GTAO, depth of field, grain). No flat colours, no toy-coloured props, no pastel walls; natural muted colours lit by the scene's own sun or lamps.
+- **Characters feel alive:** nobody stands still. Always breathing, small weight shifts between the feet, slow head drift, eye saccades and natural blinks; gestures start with an anticipation, overshoot slightly and settle; heads lead turns and the body follows; laughs shake the shoulders and torso; poses blend over 0.3–0.5 s, never snap. The host's look stays the same (look test before any change).
+
 ## 6. Hooks and retention
 - **The storytelling from episode 16, "They Laughed" (it replaces Big-Brain; the creator: "replace our storytelling style with it"):**
   1. Weird action: one plain 9–14-word hook, reason hidden, no date; frame 1 shows it.

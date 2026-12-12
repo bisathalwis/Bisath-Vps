@@ -3,31 +3,36 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.1, 'FRAME 1 (already doing it)', 'You at the CLONE-O-MATIC console, cheek swab over the funnel. Title on frame 1. Corner tag: "CARTOON LAB. REAL CLONE FACTS."'),
-(1.0, '"I\'m cloning myself..."', 'The swab drops into the funnel and lands: the pod lights up.'),
-(3.6, '"Genius."', 'Snap zoom onto your smug face.'),
-(4.6, '"Two of me."', 'Whip: a see-through second you fades in beside you.'),
-(5.7, '"Half the work."', 'Whip: the homework tower splits neatly in half.'),
-(6.7, '"Simple maths."', 'Whip: you, smug. Chip: "2 × ME = ½ WORK".'),
-(8.2, '"Sheep did it in 1996."', 'Whip to a farm: a fluffy sheep with a "1996" ear tag. Tag: "1996: A CLONED SHEEP, FROM AN ADULT CELL".'),
-(9.0, '"Easy."', 'The sheep does a happy hop.'),
-(9.8, '"Pod\'s ready."', 'Whip: the console. The CLONE PROGRESS bar fills...'),
-(10.5, '"Ding!"', '...Ding! The light goes green. Stamp: "+9 MONTHS".'),
-(12.3, '"My clone is..."', 'Whip to the pod. Slow-mo: the glass door slides up, a little steam.'),
-(13.5, '"...a baby."', 'Baby you: tiny beard, tiny glasses, tiny black polo, nappy. It waves.'),
-(14.0, '(THE reaction)', 'Whip to you: jaw drop, hands to your head. Your one big reaction.'),
-(15.9, '"Clones start as embryos."', 'Whip inside: one cell divides 1 → 2 → 4 → 8. Tag: "A CLONE STARTS AS AN EMBRYO".'),
-(17.8, '"Nine months, then a baby."', 'The bubble pops: baby you floats there.'),
-(19.6, '"...always younger than me."', 'Whip: the height chart, you and baby you. Age bars: ME / BABY ME, "AGE GAP: FOREVER".'),
-(22.0, '"I\'ll just teach it my maths."', 'Whip: the desk. Baby you stands on the desk by the maths book; you point at it.'),
-(24.6, '"Nope. Memories aren\'t in DNA."', 'Whip inside: the DNA helix and a MEMORIES box. The lid flips open: "EMPTY". Tag: "DNA ≠ MEMORIES".'),
-(27.2, '"And baby me eats the homework."', 'Whip: baby you chews a homework page.'),
-(29.0, '"...Genius."', 'You, deadpan, chin up: "...Genius."'),
-(31.5, '"Twist: a clone doesn\'t even look exactly like you."', 'White flash: a garden, two cats side by side.'),
-(34.2, '"...had a different coat."', 'Signs pop: "ORIGINAL / CALICO" and "CLONE / NOT CALICO". The clone cat looks smug. Tag: "2001: THE FIRST CLONED CAT".'),
-(36.2, '"Even its fingerprints..."', 'Whip: the FINGERPRINT SCAN monitor, ME ≠ BABY ME, "NO MATCH". Tag: "LIKE IDENTICAL TWINS: SIMILAR, NOT IDENTICAL".'),
-(38.7, '"It\'s a twin, born late."', 'Whip: you and baby you side by side in matching glasses, both shrugging. Chip: "TWIN (DELAYED)".'),
-(41.3, '"Still genius. So, round two..." LOOP', 'Whip back to the console with a fresh swab. Comment prompt; whip to frame 1.'),
+(0.05, 'FRAME 1 (no title)', 'Dusk farm field. The professor (generic, back to camera) points at the Moon beside his pipe rocket; you laugh in front. A faint rocket trail already climbs toward the Moon.'),
+(2.4, '"...could fly to the Moon."', 'Slow push past you toward the professor and the Moon. Your shoulders shake with real laughter.'),
+(5.7, 'Whip: you, the loudest', 'Close on you, laughing; your stack of newspapers grows beside you.'),
+(7.3, '"No air? What does it push on?"', 'You push on empty air with both hands, then shrug.'),
+(10.2, 'Whip: your newspaper', 'Eyes over the paper. Tag (lower half): "1920: A BIG NEWSPAPER / MOCKED THE ROCKET PROFESSOR".'),
+(11.8, '"ladled out daily..."', 'Push in on the real quoted line, highlighted.'),
+(13.6, 'Whip: the giant ladle', 'Wooden letter blocks H-I-G-H-S-C-H-O-O-L tumble from a steel ladle into a soup bowl.'),
+(16.5, 'White flash: "But you see,"', 'A 1920s classroom: you hold a balloon; chalkboard "action = reaction". Tag: ROCKETS DON\'T PUSH ON AIR.'),
+(19.3, 'Let go (slow-mo)', 'The balloon leaves your hand in slow motion; air wisps out the back.'),
+(21.4, '"air one way, balloon the other"', 'The camera chases the balloon; AIR and BALLOON arrows.'),
+(23.6, 'Whip: space', 'A rocket over a cloudy planet, stars and the galaxy band. Its flame pushes back; FIRE / ROCKET arrows.'),
+(25.6, '"No air needed."', 'Tag: WORKS IN SPACE / NO AIR NEEDED.'),
+(27.0, 'Whip: 16 March 1926 (day)', 'Tag: "16 MARCH 1926 / THE FIRST LIQUID-FUEL ROCKET". The professor at the stand; old snow in the grass.'),
+(29.0, 'Ignition', 'The top-mounted motor lights (Goddard\'s real layout); smoke rolls off the frame.'),
+(31.4, 'Lift-off: 2.5 seconds', 'The rocket arcs up; flight timer (lower half) counts 0.0 to 2.5 s.'),
+(33.2, '...into the cabbages', 'It drops into the cabbage patch: puff of smoke. Timer turns red at 2.5 s.'),
+(34.4, 'Whip: "A cabbage rocket!"', 'You hold up a cabbage, laughing harder; the paper stack grows.'),
+(37.5, 'Whip: 1929, a bigger rocket', 'Tag: "1929: A BIGGER ROCKET". It roars off the stand.'),
+(39.4, 'Whip: the neighbours', 'Farmhouse windows light up; a late-1920s police car rolls in on the dirt road, bell ringing.'),
+(41.0, 'Whip: BANNED', 'The empty stand. A red BANNED stamp slams down.'),
+(42.6, 'Whip: "Banned! Told you!"', 'You, fist up; the paper stack jumps again.'),
+(45.4, 'White flash: the desert', 'Roswell, New Mexico (from 1930): a lattice tower, mesas. Tag: NEW MEXICO, FROM 1930.'),
+(47.0, 'Higher, higher, higher', 'Three launches, each higher, smoke trails climbing.'),
+(48.6, 'White flash: July 1969', 'A plain white three-stage rocket (no flags, no logos) on the pad. Tag: JULY 1969 / APOLLO 11 LIFTS OFF FOR THE MOON.'),
+(51.0, 'Lift-off (slow-mo)', 'Fire and steam roll across the pad in slow motion.'),
+(54.2, 'Whip: dusk, your stack', 'A printed slip flutters down from the sky toward your paper stack.'),
+(55.9, '"A correction."', 'It lands: "A CORRECTION / JULY 17, 1969". Tag: 17 JULY 1969.'),
+(59.6, '"...it is no longer in error."', 'You read it: the grin fades.'),
+(61.0, '"Forty-nine years late."', 'Tag: 1920 to 1969: 49 YEARS. The paper stack tips over.'),
+(62.6, '"Would you have laughed too?" LOOP', 'You look at the camera. Question card (lower half). Whip to frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -37,13 +42,13 @@ try:
     fr = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 21)
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
-cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1260)
+cw, ch, cap, cols = 360, 640, 206, 6
+fr_of = lambda t: min(round(t * 30), 1905)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "WHAT IF I CLONED MYSELF TO DO MY HOMEWORK?  Stage 3 storyboard: 3D cartoon world, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
+d.text((16, 24), "THEY LAUGHED AT HIS ROCKET  Stage 3 storyboard: ultra-realistic world, captions on top, whips and flashes (no hard cuts), stills from the real render", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
