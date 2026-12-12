@@ -83,7 +83,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | L4 | Ernst Chladni and meteorites (1794) | "He told scientists that rocks fall out of the sky." | Mocked by academies; "peasant tales" | In 1803 about 3,000 stones fell on a French town in one afternoon |
 | L5 | Barry Marshall drinks bacteria (1984) | "To win an argument, a doctor drank a cup of germs." | His talk was rejected; the pig tests failed; he got sick | A Nobel Prize in 2005, and ulcers became curable with antibiotics |
 | L6 | John Harrison's sea clock | "He said a clock could stop ships getting lost at sea." | Astronomers backed the Moon method instead; the prize was held back for years | His clock lost only seconds on a voyage to Jamaica |
-| L7 | James Cook's sauerkraut trick | "A captain fed his officers sauerkraut, and refused to give the sailors any." | The sailors refused it at first | Once they saw officers eating it, everyone wanted it, and scurvy was kept away |
+| L7 | James Cook's sauerkraut trick | "A captain served sauerkraut only at the officers' table, on purpose." | The sailors refused it at first | Once they saw officers eating it, everyone wanted it, and scurvy was kept away |
 | L8 | Alfred Wegener's moving continents (1912) | "He said Africa and South America used to be one piece." | Geologists laughed; no one could explain how; he died in 1930 | Proven in the 1960s from stripes on the sea floor |
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
