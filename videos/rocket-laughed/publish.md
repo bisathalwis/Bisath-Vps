@@ -60,7 +60,7 @@ they laughed at him, robert goddard, first liquid fuel rocket, goddard rocket 19
 The professor was Robert Goddard 🚀 In January 1920 a New York Times editorial said he seemed to lack the knowledge "ladled out daily in high schools". On 16 March 1926 his first liquid-fuel rocket flew about 2.5 seconds and landed in a cabbage patch in Auburn, Massachusetts. After a loud 1929 launch his tests in Massachusetts were stopped, and he moved to Roswell, New Mexico. On 17 July 1969, the day after Apollo 11 launched, the paper wrote that a rocket "can function in a vacuum" and that it "regrets the error". Would you have laughed at him too? YES or NO 👇
 ```
 
-**Thumbnail:** upload `thumbnail.jpg` (1080×1920): you, worried, beside your newspaper pile, "SORRY... 49 YEARS LATE" and a "THE CORRECTION" arrow to the slip on top. It uses the series template (grid-safe). In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
+**Thumbnail:** upload `thumbnail.jpg` (1080×1920): frame 1's scene: you laughing, the professor pointing up, "THEY LAUGHED AT HIS ROCKET", and a "TO THE MOON?!" arrow to the white rocket trail heading for the Moon (the attention hook: why would a laughed-at rocket reach the Moon?). It uses the series template (grid-safe). In YouTube Studio: Content, then the Short, then Thumbnail, then Upload. Where only a frame can be picked (the phone app), use frame 1.
 
 **Cover frame (if you can only pick a frame):** frame 1: the dusk field, the pipe rocket, the professor pointing at the Moon and you laughing. It is also the loop frame. Backup: 59.5 s, you holding the correction slip on top of the newspaper pile.
 
