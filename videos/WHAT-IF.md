@@ -2,7 +2,7 @@
 
 Every new video is a "What if?" episode. The animation style stays the same as the balloon house: 3D characters, vibrant high-detail worlds, one smooth camera with no hard cuts, word-by-word captions and soft piano. The full rules are in `.claude/skills/flow-explainer-shorts/SKILL.md` under "Channel lane".
 
-## The formula from episode 8: "Big-Brain What If?" (40–50 s)
+## The formula from episode 8: "Big-Brain What If?" (33–38 s from episode 15; 40–50 s before)
 The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a confident, half-right "big brain" with a genius plan, speaking in the first person. Science proves you half right and very wrong. It's fast, but there are still no hard cuts.
 
 | Beat | What happens |
@@ -41,7 +41,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Approved, ready to upload (`cola-month.mp4`, 43.7 s) | — | — | — |
 | 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Approved, ready to upload (`no-sleep.mp4`, 43.2 s) | — | — | — |
 | 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
-| 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script waiting for approval | — | — | — |
+| 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 

@@ -8,7 +8,7 @@ The creator asked for this on 9 Dec 2026: *"analysis semi genius on youtube and 
 - **Cuts:** fast, but **no hard cuts**.
 - **The host:** you play a **confident, half-right "big brain"**.
 - **The voice:** the creator's own voice, as that character, **in the first person**.
-- **Length:** **40–50 s**.
+- **Length:** **33–38 s** (from episode 15; it was 40–50 s). About 90 words.
 
 **What stays the same:**
 - the "What if?" lane;
@@ -51,7 +51,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 - **Our look stays ours:** the stylised 3D host, realistic worlds (from episode 9), yellow and white captions, and navy, white and yellow branding.
 - **Characters never sink into anything** (from episode 9): seats are sized to the host, feet stand on the rendered ground, and the contact test in `render.js check` stays at 0 on every frame.
 
-## 2. The beat sheet (40–50 s)
+## 2. The beat sheet (33–38 s from episode 15; the times below scale down)
 
 | Time | Beat | Rules |
 |---|---|---|
@@ -64,6 +64,7 @@ Take the *ideas* (structure, rhythm, a character with a point of view); never th
 ## 3. Writing rules (Stage 1)
 - **First person, present tense.** You *are* the character: "I", "my". No narrator.
 - **Short lines:** 9 words or fewer. One idea per line, one visual per line.
+- **Growth rules (from episode 15):** end on the biggest laugh, an A-or-B comment question, a frame-1 Easter egg, the twist in the last ~10 s. See "Growth rules" in the skill.
 - **Funnier topics first (from episode 15):** the plan must be silly on its face (a lazy, everyday shortcut), the consequence must be a visual punchline, and the script aims for 5+ jokes (about one every 8 s). See "Funnier topics first" in the skill.
 - **At least 3 smart jokes:** deadpan understatement, a true fact landed like a punchline, and the confident claim the picture contradicts. Follow the "Humour" rules in the skill.
 - **Half right, never fully stupid.** The science part is smart; the plan is the funny part. The viewer should leave knowing a real fact.

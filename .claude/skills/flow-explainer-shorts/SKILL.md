@@ -141,7 +141,7 @@ Hide every scene seam inside the move: motion blur on whips, a solid/dark object
 
 **Full guide:** `videos/_style/big-brain-style.md`. It covers the research, the beat sheet, the writing rules, the motion rules and the don't-copy list. It blends Semigenius' storytelling (a confident character, a ritual catchphrase) with Zack D. Films' storytelling and motion (the first-second "contract", one new visual per second, cause → effect, the science shown). It does **not** copy either channel's look.
 
-**The premise:** you (the host) have a "genius" plan. The world shows what physically happens. Science proves you half right and very wrong. A true twist, then the catchphrase loops back into the plan. It runs **40–50 s**, and your voice speaks **in the first person** as the character.
+**The premise:** you (the host) have a "genius" plan. The world shows what physically happens. Science proves you half right and very wrong. A true twist, then the catchphrase loops back into the plan. It runs **33–38 s** (about 90 words; 40–50 s before episode 15), and your voice speaks **in the first person** as the character.
 
 | Time | Beat |
 |---|---|
@@ -250,6 +250,24 @@ Every episode must be funny in a clever way: the joke lands *because* the fact i
   - Gags must not steal focus from the line being spoken; at most one gag per beat.
   - List every gag in `camera-path.md` under "Comedy pass".
 
+## Growth rules: views, stay-to-watch, likes, comments (the user's standing ask, from episode 15)
+
+Our numbers: stay-to-watch is strong (72–74 %); likes and comments are weak (about 1 % of views); the biggest hit (7.5K) was a big, simple "everyone on Earth" question.
+- **Length 33–38 s (about 90 words).** A higher share watched, and the loop comes round sooner.
+- **Frame 1 is the funniest image,** not just the setup (the fish already staring at you).
+- **Hide a frame-1 Easter egg** that pays off at the end (a tiny "BREAKFAST 5:00" note on the bowl). The pinned comment asks "Did you spot it?"
+- **The twist lands in the last ~10 s,** so viewers stay for it.
+- **End on the biggest laugh,** then the catchphrase, then the loop. The last 5 seconds decide the like. Never end on a dry fact.
+- **The comment prompt is an A-or-B question** ("Would you trust a fish to wake you? YES or NO 👇"), never open-ended. The pinned comment repeats it.
+- **No like or subscribe cards and no spoken "like and subscribe":** they break the loop.
+- **Topics:** prefer big, simple questions everyone has an opinion on, made funny (see "Funnier topics first"). Sequels to hits get paired with a related-video link.
+- **`publish.md` ends with an upload checklist:**
+  - upload at a regular time (3–4 videos a week);
+  - set the related-video link (sequel or pair);
+  - pin the A-or-B comment;
+  - reply to the first comments within an hour;
+  - post the same file to TikTok and Reels with the caption given.
+
 ## Retention: stayed-to-watch and average view percentage
 
 Viewers decide to stay or swipe within about the first second (that's stayed-to-watch). Average view percentage is lost to dead air and to an ending that signals "over". Plan for both in the script, before anything is built.
@@ -293,7 +311,7 @@ The user said: "Lets lock in to what if." Every new video is a **"What if?" epis
 - **The animation style does NOT change** (user: "without harming the animation style"): 3D look-alike characters, vibrant high-detail worlds, one butter-smooth camera with no hard cuts, word-by-word captions, title card on frame 1, soft piano. The fixes below are about the hook, the voice and engagement, never the look.
 - **Never re-render or re-encode a finished, delivered video** to retrofit a fix (user: "Do not rerender the balloon video"). Fixes go into the next episode.
 
-**Episode format (40–50 s):**
+**Episode format (33–38 s from episode 15):**
 1. **Answer-first cold open at 0.0 s:** the shocking number plus "you", with the title "WHAT IF ...?" or "HOW MANY ...?" on frame 1. The camera is already moving. The voice is at its MOST energetic here (`adopt_steady.py` enforces at least 6.5 dB of punch on the opening line).
 2. **Then a question that opens the curiosity loop:** "So why hasn't anyone done it?" or "But here's the catch."
 3. **Work it out with real numbers.** A new "wait, what?" number every 4–5 s, each with an on-screen tag.

@@ -6,7 +6,7 @@ They are always loaded. Treat them as your memory and keep them up to date.
 
 ## The job
 
-- The channel makes **"What if?" episodes**: 40–50 s vertical (1080×1920, 30 fps) animated explainers, such as "What If the Earth Stopped Spinning?".
+- The channel makes **"What if?" episodes**: 33–38 s vertical (1080×1920, 30 fps) animated explainers, such as "What If the Earth Stopped Spinning?".
 - Each one is built **as code**: a Three.js 3D world rendered headless in Chromium, numpy music and SFX, and ffmpeg. There's no AI video generator.
 - The narration is **the creator's own voice-over**, made in ElevenLabs and given to you. You never synthesise a voice.
 - From episode 4 on, the hero "you" is **the creator's own 3D character**: `PRESETS.host` in `lib/human.js`.
