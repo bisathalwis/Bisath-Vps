@@ -137,7 +137,27 @@ Use a different one at every scene change; pick the one the action motivates:
 
 Hide every scene seam inside the move: motion blur on whips, a solid/dark object filling frame on push-throughs, sky/ground filling frame on cranes. Match **velocity and direction** at every hand-off so motion never jerks.
 
-## Big-Brain What If? (the format from episode 8; use this for every new episode)
+## "They Laughed" stories (the storytelling style from episode 16; use this for every new episode)
+
+**Full guide:** `videos/_style/laughed-at-style.md`. The research behind it is in `videos/_style/ricks-clips-storytelling.md`. The user said: "replace our storytelling style with it." We use the structure only; the stories, characters, titles and wording are always our own. **The visual style does not change.**
+
+- **The story:** a true, little-known story. Someone did something that looked crazy, people laughed, and they were right. The action fits in one picture, and the science is simple.
+- **The cast:** the hero is a real person drawn as a generic cartoon figure (never their real face). **Our host is the loudest mocker**, who gets cockier each time and takes the payoff.
+- **The narration:** the user's voice as one energetic storyteller, third person, past tense, short sentences. The host's mocking lines are quoted.
+- **Length:** 56–65 s, about 170–200 words.
+
+| # | Beat | ~Time |
+|---|---|---|
+| 1 | Weird action: one plain 9–14-word hook with the reason hidden, no date. Frame 1 shows it. No title text. | 0–3 s |
+| 2 | The laugh: the host's quoted mocking line; the crowd laughs; the hero stays calm. | 3–6 s |
+| 3 | "You see,": the trick explained once, early, through an everyday thing. | 6–15 s |
+| 4 | "Nothing happens" ×3 (each true): the host gets cockier each time. | 15–40 s |
+| 5 | Clue, then payoff: shown, not explained, landing on the host. | 40–55 s |
+| 6 | The last line, with no moral, then the spoken A-or-B question (answered by frame 1 on the loop). | last ~5 s |
+
+"Still genius." is retired. Motion, pace, sound and the growth rules below are unchanged.
+
+## Big-Brain What If? (episodes 8–15; RETIRED from episode 16)
 
 **Full guide:** `videos/_style/big-brain-style.md`. It covers the research, the beat sheet, the writing rules, the motion rules and the don't-copy list. It blends Semigenius' storytelling (a confident character, a ritual catchphrase) with Zack D. Films' storytelling and motion (the first-second "contract", one new visual per second, cause → effect, the science shown). It does **not** copy either channel's look.
 
@@ -269,13 +289,7 @@ Our numbers: stay-to-watch is strong (72–74 %); likes and comments are weak (a
   - reply to the first comments within an hour;
   - post the same file to TikTok and Reels with the caption given.
 
-**Story format (from episode 16, a test alongside Big-Brain): "They laughed at him. He was right."**
-- **A true story** from history or science: someone did something that looked crazy, people mocked it, and the twist proves them right. The science comes last.
-- **Our own spin:** our host plays the one doing the laughing, a confident, half-right "big brain" who ends up wrong. Same look, same host, same visual style. No copied characters, titles or stories from any other channel.
-- **The hook** names the strange action and hides the reason.
-- **The end** is a line that starts a debate, plus the spoken A-or-B question.
-- **Length:** up to about 60 s; a strong story holds attention longer.
-- **Facts rule as always:** real names, dates and quotes only if verified; nothing invented.
+**From episode 16, the storytelling is "They Laughed"** (see that section above): 56–65 s, and the growth rules here still apply. The 33–38 s length and the catchphrase were for the retired Big-Brain format.
 
 ## Retention: stayed-to-watch and average view percentage
 
@@ -313,7 +327,7 @@ For reference, the Ships Cat video scored first word 0.30 s, 2.35 words/s, 66 % 
 
 `warp.py` is an optional rescue for a timeline that is already built: it speed-ramps the silent gaps up to 2.4× with eased ramps, never a cut. It needs a re-render, so fix the script instead whenever you can.
 
-## Channel lane: the "What if?" series (LOCKED, the user's standing choice)
+## Channel lane: the "What if?" series (episodes 1–15; from episode 16 the user switched to "They Laughed" true stories, same look)
 
 The user said: "Lets lock in to what if." Every new video is a **"What if?" episode** unless the user explicitly asks for something else. No more war animals, master plans or company stories by default: a single lane lets YouTube find one audience.
 - **Series file:** `videos/WHAT-IF.md` holds the format, the episode list (with stayed-to-watch once known) and the topic backlog. Update it with every episode.

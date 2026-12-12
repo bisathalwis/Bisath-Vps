@@ -2,7 +2,7 @@
 
 Each rule has the creator's own words in quotes. They were said after something went wrong, so breaking one repeats a mistake the creator already complained about. Newest rules win when two conflict.
 
-## 1. Channel lane: "What if?" only
+## 1. Channel lane: "What if?" (episodes 1–15), then "They Laughed" true stories (from episode 16, the creator's switch)
 - "Lets lock in to wht if." Every new video is a "What if?" episode unless the creator explicitly asks for something else.
 - "Without harming the animation style." The look below stays the same from episode to episode. Fixes go to the hook, the voice and engagement, never the look.
 - The series bible and the backlog are in `videos/WHAT-IF.md`. Update its episode table at every stage.
@@ -98,6 +98,15 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Why we can only see the sides of the character. Why there isnt a front view, back views?" Characters turn properly in 3D and face the camera on "you" lines.
 
 ## 6. Hooks and retention
+- **The storytelling from episode 16, "They Laughed" (it replaces Big-Brain; the creator: "replace our storytelling style with it"):**
+  1. Weird action: one plain 9–14-word hook, reason hidden, no date; frame 1 shows it.
+  2. The laugh: our host is the loudest mocker (quoted line); the hero, a real person drawn as a generic cartoon figure, stays calm.
+  3. "You see,": the trick explained once, early, through an everyday thing.
+  4. "Nothing happens" three times (each true); the host gets cockier.
+  5. Clue, then payoff, shown, not explained, landing on the host.
+  6. The last line with no moral, then the spoken A-or-B question.
+  - 56–65 s, about 170–200 words, third person, past tense, the creator's voice as storyteller. True, little-known stories only; never one other channels made famous. The look never changes. Full guide: `videos/_style/laughed-at-style.md`.
+- **Retired (episodes 8–15):**
 - **The beat sheet from episode 8 (33–38 s from episode 15), "Big-Brain What If?":**
   1. Cold open mid-action, with your confident plan ("...Genius.").
   2. Your half-true logic.

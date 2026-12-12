@@ -2,7 +2,19 @@
 
 Every new video is a "What if?" episode. The animation style stays the same as the balloon house: 3D characters, vibrant high-detail worlds, one smooth camera with no hard cuts, word-by-word captions and soft piano. The full rules are in `.claude/skills/flow-explainer-shorts/SKILL.md` under "Channel lane".
 
-## The formula from episode 8: "Big-Brain What If?" (33–38 s from episode 15; 40–50 s before)
+## The storytelling from episode 16: "They Laughed" (56–65 s)
+The full guide is in `videos/_style/laughed-at-style.md`. It replaces Big-Brain at the user's request; the look is unchanged.
+
+| Beat | What happens |
+|---|---|
+| 0–3 s | **Weird action:** a plain 9–14-word hook, reason hidden, shown on frame 1 (no title text) |
+| 3–6 s | **The laugh:** you (the host) mock it in one quoted line; the crowd laughs; the hero stays calm |
+| 6–15 s | **"You see,":** the trick explained once, through an everyday thing |
+| 15–40 s | **"Nothing happens" ×3** (true setbacks): you get cockier each time |
+| 40–55 s | **Clue, then payoff:** shown, not explained, landing on you |
+| last ~5 s | **The last line** with no moral, then the spoken A-or-B question |
+
+## The formula from episode 8 to 15 (retired): "Big-Brain What If?" (33–38 s from episode 15; 40–50 s before)
 The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a confident, half-right "big brain" with a genius plan, speaking in the first person. Science proves you half right and very wrong. It's fast, but there are still no hard cuts.
 
 | Beat | What happens |
@@ -42,7 +54,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Approved, ready to upload (`no-sleep.mp4`, 43.2 s) | — | — | — |
 | 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
-| 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script waiting for approval (about 57–62 s) | — | — | — |
+| 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
@@ -61,6 +73,18 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - The hook keeps working (74 %). The like rate is still the weak spot at about 1 %; the funnier topics (from episode 15) and a stronger last-5-second payoff are the fix.
 - Its sibling, *Every Woman Disappeared* (episode 4), is finished but not uploaded. Uploading it now, with each video linked to the other (YouTube's "related video" link on the Short), could ride the traffic this one still gets.
 - Four approved videos are waiting to upload (episodes 6, 9, 12, 13). Posting regularly gives the channel more chances at a hit like this one.
+
+## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
+| # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
+|---|---|---|---|---|
+| L1 | Robert Goddard's rockets | "He said a rocket could fly where there's no air at all." | A 1920 newspaper editorial mocked him; a 1929 launch got a local headline about missing the Moon; the army lost interest | The same newspaper printed a correction in July 1969, as Apollo 11 flew to the Moon |
+| L2 | Edward Jenner and cowpox (1796) | "He scratched a boy's arm with gunk from a milkmaid's hand." | His paper was turned down; a famous 1802 cartoon showed people growing cow heads | Smallpox was declared wiped out in 1980 |
+| L3 | John Snow and the water pump (1854) | "To stop a deadly disease, he asked the town to remove one pump handle." | Officials believed in "bad air"; his map was doubted; the inquiry rejected him | Today, "find the source" is how every outbreak is tracked |
+| L4 | Ernst Chladni and meteorites (1794) | "He told scientists that rocks fall out of the sky." | Mocked by academies; "peasant tales" | In 1803 about 3,000 stones fell on a French town in one afternoon |
+| L5 | Barry Marshall drinks bacteria (1984) | "To win an argument, a doctor drank a cup of germs." | His talk was rejected; the pig tests failed; he got sick | A Nobel Prize in 2005, and ulcers became curable with antibiotics |
+| L6 | John Harrison's sea clock | "He said a clock could stop ships getting lost at sea." | Astronomers backed the Moon method instead; the prize was held back for years | His clock lost only seconds on a voyage to Jamaica |
+| L7 | James Cook's sauerkraut trick | "A captain fed his officers sauerkraut, and refused to give the sailors any." | The sailors refused it at first | Once they saw officers eating it, everyone wanted it, and scurvy was kept away |
+| L8 | Alfred Wegener's moving continents (1912) | "He said Africa and South America used to be one piece." | Geologists laughed; no one could explain how; he died in 1930 | Proven in the 1960s from stripes on the sea floor |
 
 ## Backlog (pick the next one; each topic's facts are checked at its script stage)
 
