@@ -65,7 +65,7 @@ export function makeControlRoom() {
   // the screen wall: a grid map with lines that go red
   const scr = [];
   for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 144; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const c = document.createElement('canvas'); c.width = 512; c.height = 288; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
     mesh(g, new THREE.PlaneGeometry(2.3, 1.29), m, [-5 + i * 2.5, 1.55 + j * 1.4, -3.88], { cast: false });
     scr.push({ c, tex, i, j, seed: i * 7 + j });
@@ -83,13 +83,33 @@ export function makeControlRoom() {
   const lamp = new THREE.PointLight('#ff3020', 0, 14, 1.5); lamp.position.set(0, 3.4, -2); g.add(lamp);
   // k: 0 normal .. 1 tripped (lines go red one by one, "TRIP" on the big screen)
   g.userData.update = (t, k) => {
+    // real control-room displays (CGI look): a one-line grid diagram, a frequency trend, a load map and a feeder table;
+    // as k rises, lines trip red one by one and the frequency falls away from 50 Hz
     for (const s of scr) {
-      const x = s.c.getContext('2d'), r = mulberry(s.seed);
-      x.fillStyle = '#0a1420'; x.fillRect(0, 0, 256, 144);
-      const big = s.i === 2 && s.j === 1;
-      if (big && k > 0.55) { x.fillStyle = Math.sin(t * 8) > -0.2 ? '#ff2a1a' : '#5a0a08'; x.font = '900 74px Inter'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TRIP', 128, 76); }
-      else for (let l = 0; l < 9; l++) { const red = r() < k * 1.25; x.strokeStyle = red ? '#ff3a2a' : '#3ae08a'; x.lineWidth = 3; x.beginPath(); x.moveTo(r() * 256, r() * 144); x.lineTo(r() * 256, r() * 144); x.lineTo(r() * 256, r() * 144); x.stroke(); }
-      x.fillStyle = '#9ab'; x.font = '700 12px Inter'; x.textAlign = 'left'; x.fillText((50 - 2.5 * k * (1 + s.i % 3) + 0.01 * Math.sin(t)).toFixed(2) + ' Hz', 8, 136);
+      const x = s.c.getContext('2d'), r = mulberry(s.seed), W = 512, H = 288;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#081019'; x.fillRect(0, 0, W, H);
+      const big = s.i === 2 && s.j === 1, type = big ? 'big' : ['diagram', 'trend', 'map', 'table'][(s.i + s.j * 3) % 4];
+      const title = { diagram: 'TRANSMISSION  ·  NORTH', trend: 'SYSTEM FREQUENCY', map: 'REGIONAL LOAD', table: 'FEEDERS', big: 'GRID STATUS' }[type];
+      x.fillStyle = '#12304a'; x.fillRect(0, 0, W, 30); x.fillStyle = '#cfe2f2'; x.font = '700 17px Inter'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(title, 12, 16);
+      x.textAlign = 'right'; x.fillStyle = '#7fa0b8'; x.fillText(`${String(Math.floor(9 + t / 60) % 24).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')}`, W - 12, 16);
+      const hz = 50 - 2.5 * k * (1 + s.i % 3) * 0.6 + 0.012 * Math.sin(t * 1.7 + s.seed);
+      if (type === 'big' && k > 0.55) { x.fillStyle = Math.sin(t * 8) > -0.2 ? '#ff2a1a' : '#5a0a08'; x.font = '900 150px Inter'; x.textAlign = 'center'; x.fillText('TRIP', W / 2, 160); x.font = '700 22px Inter'; x.fillStyle = '#ffb0a8'; x.fillText(`${hz.toFixed(2)} Hz  ·  LOAD SHED`, W / 2, 252); }
+      else if (type === 'diagram' || type === 'big') {
+        const nodes = []; for (let n = 0; n < 9; n++) nodes.push([40 + (n % 3) * 210 + r() * 40, 70 + Math.floor(n / 3) * 70 + r() * 20]);
+        const edges = [[0, 1], [1, 2], [3, 4], [4, 5], [6, 7], [7, 8], [0, 3], [3, 6], [1, 4], [4, 7], [2, 5], [5, 8]];
+        edges.forEach(([a2, b2], e) => { const red = (e * 0.137 + s.seed * 0.05) % 1 < k * 1.1; x.strokeStyle = red ? '#ff3a2a' : '#38d88a'; x.lineWidth = 4; x.beginPath(); x.moveTo(nodes[a2][0], nodes[a2][1]); x.lineTo(nodes[b2][0], nodes[a2][1]); x.lineTo(nodes[b2][0], nodes[b2][1]); x.stroke(); });
+        nodes.forEach(([nx, ny], n) => { x.fillStyle = '#0e2234'; x.fillRect(nx - 14, ny - 10, 28, 20); x.strokeStyle = '#9ac8e8'; x.lineWidth = 2; x.strokeRect(nx - 14, ny - 10, 28, 20); x.fillStyle = '#9ac8e8'; x.font = '600 11px Inter'; x.textAlign = 'center'; x.fillText(`S${s.seed % 9 + n + 1}`, nx, ny + 22); });
+      } else if (type === 'trend') {
+        x.strokeStyle = '#1e3448'; x.lineWidth = 1; for (let gx = 0; gx <= 8; gx++) { x.beginPath(); x.moveTo(40 + gx * 58, 40); x.lineTo(40 + gx * 58, 260); x.stroke(); } for (let gy = 0; gy <= 4; gy++) { x.beginPath(); x.moveTo(40, 40 + gy * 55); x.lineTo(504, 40 + gy * 55); x.stroke(); }
+        x.fillStyle = '#7fa0b8'; x.font = '600 12px Inter'; x.textAlign = 'right'; ['50.5', '50.0', '49.5', '49.0', '48.5'].forEach((l, gy) => x.fillText(l, 36, 40 + gy * 55));
+        x.strokeStyle = k > 0.3 ? '#ffb02a' : '#4ad0ff'; x.lineWidth = 3; x.beginPath();
+        for (let q = 0; q <= 120; q++) { const u = q / 120, f = 50 + 0.03 * Math.sin(u * 40 + t * 2 + s.seed) - (u > 0.6 ? (u - 0.6) / 0.4 * (50 - hz) : 0); const py = 40 + (50.5 - f) / 2 * 220; q ? x.lineTo(40 + u * 464, py) : x.moveTo(40, py); } x.stroke();
+        x.fillStyle = k > 0.3 ? '#ffb02a' : '#4ad0ff'; x.font = '800 26px Inter'; x.textAlign = 'right'; x.fillText(`${hz.toFixed(2)} Hz`, 500, 60);
+      } else if (type === 'map') {
+        for (let q = 0; q < 14; q++) { const cx2 = 30 + (q % 5) * 98 + r() * 20, cy2 = 50 + Math.floor(q / 5) * 78 + r() * 14, red = (q * 0.173 + s.seed * 0.07) % 1 < k; x.fillStyle = red ? 'rgba(255,58,42,0.75)' : `rgba(56,216,138,${0.35 + r() * 0.4})`; x.beginPath(); x.moveTo(cx2, cy2); for (let v = 1; v < 7; v++) { const a3 = v / 6 * 6.283, rr = 34 + r() * 16; x.lineTo(cx2 + 40 + Math.cos(a3) * rr, cy2 + 28 + Math.sin(a3) * rr * 0.7); } x.closePath(); x.fill(); x.strokeStyle = '#0a1a28'; x.lineWidth = 2; x.stroke(); }
+      } else {
+        x.font = '600 14px Inter'; for (let q = 0; q < 8; q++) { const y2 = 48 + q * 29, load = 0.35 + r() * 0.5, red = (q * 0.19 + s.seed * 0.03) % 1 < k; x.fillStyle = '#9ac8e8'; x.textAlign = 'left'; x.fillText(`F-${100 + s.seed * 8 + q}`, 12, y2 + 9); x.fillStyle = '#132636'; x.fillRect(90, y2, 330, 16); x.fillStyle = red ? '#ff3a2a' : load > 0.75 ? '#ffb02a' : '#38d88a'; x.fillRect(90, y2, 330 * (red ? 1 : load), 16); x.textAlign = 'right'; x.fillStyle = red ? '#ff7a6a' : '#cfe2f2'; x.fillText(red ? 'OPEN' : `${Math.round(load * 100)}%`, 500, y2 + 9); }
+      }
       s.tex.needsUpdate = true;
     }
     const a = k > 0.2 ? (Math.sin(t * 9) > 0 ? 1 : 0.1) : 0; alarm.emissiveIntensity = 6 * a; lamp.intensity = 6 * a;

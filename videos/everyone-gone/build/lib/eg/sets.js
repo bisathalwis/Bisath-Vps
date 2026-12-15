@@ -90,6 +90,7 @@ export function buildSets(ctx) {
     const bench = new THREE.Group(); bench.position.set(10.5, 0.15, 12); bench.rotation.y = -Math.PI / 2; g.add(bench);
     const wood = std('#6a4a2a', { roughness: 0.8 }); mesh(bench, new THREE.BoxGeometry(1.8, 0.05, 0.45), wood, [0, 0.45, 0]); mesh(bench, new THREE.BoxGeometry(1.8, 0.4, 0.05), wood, [0, 0.7, -0.22]); for (const x of [-0.8, 0.8]) mesh(bench, new THREE.BoxGeometry(0.06, 0.45, 0.45), std('#2a2a2a', { metalness: 0.7 }), [x, 0.225, 0]);
     const phone = makePhoneProp(); phone.position.set(0.3, 0.476, 0.05); phone.rotation.y = 0.3; bench.add(phone);
+    const roller = makeCar({ paint: '#2a4a6a', seed: 55 }); roller.visible = false; g.add(roller);   // +1 hour: a driverless car rolls into the kerb, hazards flashing
     const catCar = makeCar({ paint: '#5a6a7a', seed: 99 }); catCar.position.set(-15, 0, -3.5); catCar.rotation.y = 0.15; g.add(catCar);
     const river = makeWater({ w: 230, d: 12.5, color: '#2a4a40', flow: [0.02, 0] }); river.position.set(0, 0.16, 0); g.add(river);
     const snow = mesh(g, new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: 0.8, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), [0, 0.17, 0], { cast: false }); snow.userData.noOcclude = true;
@@ -151,6 +152,7 @@ export function buildSets(ctx) {
       pose(cat, st.cat, 'the cat'); pose(mouse, st.mouse, 'the mouse');
       pigeons.forEach((p, i) => { const o = st.pigeons?.[i]; p.root.visible = !!o; if (o) { p.root.position.set(o.x, o.y, o.z); p.root.rotation.y = o.yaw || 0; p.update(t, o); } });
       phone.userData.screen.emissiveIntensity = st.phoneOn ?? 0;
+      roller.visible = !!st.roller; if (st.roller) { const o = st.roller; roller.position.set(o.x, 0, o.z); roller.rotation.set(o.pitch || 0, o.yaw, 0); roller.userData.lights(o.hazard ? ((t * 1.5) % 1 < 0.5 ? 1 : 0) : 0); res.actors.push(['the rolling car', roller, {}]); }
       catCar.visible = age > 0.2; catCar.userData.paint.color.set('#5a6a7a').lerp(new THREE.Color('#5a4a3a'), clamp(age * 1.5, 0, 1));
       return res;
     };
@@ -379,10 +381,13 @@ export function buildSets(ctx) {
     const g = mk('V', 'moon');
     const mm = moonMaps(); const gr = mesh(g, new THREE.PlaneGeometry(600, 600, 100, 100).rotateX(-Math.PI / 2), surfaceMat(mm), [0, 0, 0]); gr.userData.ground = true; gr.receiveShadow = false;
     { const p = gr.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, (fbm(x * 0.01, z * 0.01, 4, 3) - 0.5) * 8 * smooth(clamp((Math.hypot(x, z) - 25) / 60, 0, 1))); } gr.geometry.computeVertexNormals(); }
-    starfield(g, { n: 3000, r0: 2000, r1: 2400 });
+    // no stars: on the sunlit Moon the ground is so bright that cameras never show them (true to the real photos)
     const bp = makeBootprint(); bp.position.set(0, 0.004, 0); bp.rotation.y = 0.3; g.add(bp);
     const bp2 = makeBootprint(); bp2.position.set(0.32, 0.004, -0.9); bp2.rotation.y = 0.35; g.add(bp2);
     const lander = makeLander(); lander.position.set(-9, 0, -16); g.add(lander);
+    // a trail of bootprints from the lander out to the first print (left, right, left...), slightly wandering
+    for (let n = 1; n <= 22; n++) { const u = n / 23, side = n % 2 ? 0.17 : -0.17, dx = -9 * u, dz = -16 * u - 0.9, yaw = Math.atan2(9, 16) + 0.08 * Math.sin(n * 1.7);
+      const p2 = makeBootprint(); p2.position.set(0.32 + dx + side * Math.cos(yaw), 0.004, dz - side * Math.sin(yaw)); p2.rotation.y = yaw; g.add(p2); }
     const earth = makePlanet(60, 3); earth.position.set(400, 700, -1800); g.add(earth);
     S.V.update = (t, st) => ({ focus: [st.lt > 4 && st.lt < 30 && st.lander ? ['the lander', lander.getWorldPosition(v3()).add(v3(0, 1.6, 0))] : ['the bootprint', W('V', 0, 0.02, 0)]], actors: [] });
   }
