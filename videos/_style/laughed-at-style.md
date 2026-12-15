@@ -91,3 +91,14 @@ Episode 16 (`flying-bet`): the Wright brothers. It is rewritten as v2 in this st
   - **Close-ups:** put something to look at near the subject (spilled cereal by the rat, litter on the platform).
 - Props are placed after the camera path is known; none is placed within 1.2 m of any camera position (`SET.C.dressUp(camPts)`). Trees near the lens are hidden.
 - Review the contact sheet for **emptiness**, not just errors: a frame showing mostly bare floor, wall or sky gets props or a new angle.
+
+**Standing user rule from the first long video (15 Dec 2026): the host is never a statue.** The user asked: "Why our character didnt do anything and just stand in there?"
+- **Cause:** most host shots gave only one fixed arm pose plus a small idle sway. The host didn't walk, his mouth didn't move with the voice while he faced the lens, and his hands stayed still while he spoke.
+- **Every host shot is written as a small action list that follows the words:**
+  - **Move:** walk in, stop, turn, look around, lean.
+  - **Act out the key words:** show the object to the lens, count with a finger, a hand on the chest for "me", a shrug, raise the remote to press it.
+  - **React:** a flinch or recoil at a shock, a change of expression on the beat.
+  - Nothing holds the same pose for more than about 2 s.
+- **Facing the lens while a line plays:** lip-sync (`talk: talkAt(t)`) and talking hands on the free arm. In `everyone-gone/lib/world.js` both are automatic whenever `camLook` is set; `noGest` turns the hands off.
+- **Walking in a crowd:** the crowd is pushed clear of the host's path, of the lens-to-host line and of each other (`crowdBlocks` + the pair check in `sets.js`). Nobody walks through anybody.
+- **Before a preview or full render:** render stills at the key words and check that each one shows a different action.

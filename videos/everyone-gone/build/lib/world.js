@@ -95,7 +95,14 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const domes = {}; for (const k in SK) { const s = SK[k].sky; s.visible = false; scene.add(s); domes[k] = s; }
   const SUNDIR = { indoor: v3(0.4, 0.8, 0.5), studio: v3(0.6, 0.9, 0.8), space: v3(-0.6, 0.3, 0.75), moon: v3(0.5, 0.35, 0.6) };
 
-  const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB });
+  // the crowd keeps clear of you and of the lens's line to you (cold open: you walk +z along x 1.5 to (1.5, 2); the camera dollies (3.6, 9.6) -> (2.1, 4.9))
+  const crowdBlocks = (ct, p) => {
+    const hz = 2 - 1.3 * (TB + 0.25) + 1.3 * Math.max(0, Math.min(ct, TB)), k = Math.max(0, Math.min(1, ct / 6.9));
+    const cx = lerp(3.6, 2.1, k), cz = lerp(9.6, 4.9, k), ax = 1.5 - cx, az = hz - cz, L2 = ax * ax + az * az;
+    const u = Math.max(0, Math.min(1, ((p.x - cx) * ax + (p.z - cz) * az) / L2));
+    return Math.hypot(p.x - 1.5, p.z - hz) < 1.3 || Math.hypot(p.x - (cx + ax * u), p.z - (cz + az * u)) < 0.8;
+  };
+  const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB, crowdBlocks });
   // extra city pieces: the re-entry streak (night sky), roof trees (age 1)
   const streak = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.05, 90, 8).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd8a0', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); streak.userData.noOcclude = true; SET.C.g.add(streak);
 
@@ -112,6 +119,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     bottle: { L: { fk: [1.15, 0.15, 1.5, 0], grip: 0.85 }, R: { fk: [0.6, 0.12, 1.1, 0], grip: 0.9 } },
     shrug: { L: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 }, R: { fk: [0.45, 0.55, 1.5, 0], grip: 0.9 } },
     lie: { L: { fk: [0.2, 0.6, 0.4, 0], grip: 0.2 }, R: { fk: [1.4, 0.2, 1.4, 0], grip: 0.9 } },
+    show: { L: { fk: REST, grip: 0.3 }, R: { fk: [1.3, 0.0, 0.45, 0], grip: 0.9 } },                                  // holds the remote out to the lens
+    one: { L: { fk: [0.95, 0.2, 1.75, 0], grip: 0.0, point: 1 }, R: { fk: [0.95, 0.1, 1.45, 0], grip: 0.9 } },          // "one button": a raised finger
+    shrugR: { L: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 }, R: { fk: [0.8, 0.3, 1.3, 0], grip: 0.9 } },
   };
   const blendArms = (a, b, k) => { const o = {}; for (const s of ['L', 'R']) o[s] = { fk: a[s].fk.map((x, i) => lerp(x, b[s].fk[i], k)), grip: lerp(a[s].grip, b[s].grip, k), spread: lerp(a[s].spread || 0, b[s].spread || 0, k) }; return o; };
   const armsAt = (lt, seq) => { let cur = A[seq[0][1]]; for (let i = 1; i < seq.length; i++) { const [t0, k] = seq[i]; if (lt >= t0) cur = blendArms(cur, A[k], smooth(ramp(lt, t0, t0 + 0.45))); } return cur; };
@@ -136,14 +146,26 @@ export function buildWorld(renderer, EVENTS, LINES) {
     // ---------------------------------------------------------------- cold open
     { t: 0, set: 'C', sky: 'day', join: 'cont', keys: [K(0, 3.6, 1.55, 9.6, 1.3, 1.45, 2, 40), K(3.4, 2.9, 1.58, 7.6, 1.4, 1.52, 2, 38), K(6.9, 2.1, 1.64, 4.9, 1.5, 1.62, 2, 32)],
       st: (lt) => ({ ct: lt, age: 0 }),
-      host: (lt, t) => ({ hip: HS, yaw: lerp(0.15, -0.35, smooth(ramp(lt, 4.6, 6.4))), expr: lt < TB ? 'neutral' : lt < TB + 0.8 ? 'shock' : 'worried', look: lt < TB ? v3(-3, 1.6, 8) : null, arms: A.rest, turn: lt > TB ? 0.35 * Math.sin((lt - TB) * 1.3) : 0, camLook: lt > 4.6 }) },
+      host: (lt, t) => {
+        // you cross with the crowd (1.3 m/s), stop dead at the blink, look left and right, then turn to us: "except me"
+        const V0 = 1.3, u = clamp((lt - TB) / 0.5, 0, 1), d = V0 * Math.min(lt, TB) + V0 * 0.25 * (1 - (1 - u) ** 2), z0 = HS.z - V0 * (TB + 0.25);
+        const yaw = lt < TB + 0.3 ? 0.02 : lt < 4.75 ? lerp(0.02, -0.75, smooth(ramp(lt, TB + 0.3, 4.4))) : lt < 5.4 ? lerp(-0.75, 0.6, smooth(ramp(lt, 4.75, 5.3))) : lerp(0.6, 0.25, smooth(ramp(lt, 5.4, 5.9)));
+        return { hip: v3(HS.x, 0, z0 + d), yaw, walk: lt < TB ? 1 : 1 - smooth(u), phase: d / (1.42 * host.P.height / 1.8), noRemote: true, noGest: true,
+          expr: lt < TB ? 'neutral' : lt < TB + 0.9 ? 'shock' : lt < 5.5 ? 'worried' : 'nervous',
+          look: lt < TB ? v3(0.5, 1.6, 8) : lt < 5.4 ? null : null, camLook: lt > 5.5, lean: lt > TB && lt < TB + 0.5 ? -0.12 * Math.sin((lt - TB) / 0.5 * Math.PI) : 0,
+          arms: armsAt(lt, [[0, 'rest'], [TB, 'recoil'], [TB + 0.9, 'rest'], [5.55, 'heart'], [6.5, 'rest']]),
+          turn: lt > TB + 0.2 && lt < 5.4 ? 0.55 * Math.sin((lt - TB - 0.2) * 3.2) * (1 - smooth(ramp(lt, 4.6, 5.4))) : 0, talk: lt > 5.5 ? talkAt(t) : 0 };
+      } },
     { t: at('n2') - 0.25, set: 'C', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -20, 37, -24, 60, 20, 60, 50), K(2.6, -19, 37.4, -23, 70, 16, 40, 48)],
       st: (lt) => ({ ct: 99, age: 0, lights: 1, cut: lerp(1, 0.2, smooth(ramp(lt, 0.4, 2.4))), tod: 'night', traffic: false, line: false }) },
     { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 9, 1.6, 3.0, -14, -0.6, -0.2, 50), K(3.1, 7, 1.5, 2.9, -16, -0.7, -0.4, 48)], st: (lt) => ({ level: 0.3 + lt * 0.1, pump: 0, fx: -6 }) },
     { t: at('n4') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.0, 0.75, 1.3, 0, 0, 0, 40), K(5.9, 0.6, 0.5, 0.85, 0, 0.01, 0, 38)] },
-    { t: at('n5') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 2.05, 1.32, 3.35, 1.7, 1.18, 2.35, 32), K(3.9, 2.15, 1.5, 4.2, 1.6, 1.42, 2.1, 35), K(6.4, 2.25, 1.62, 4.7, 1.5, 1.52, 2, 36)],
+    { t: at('n5') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 2.15, 1.42, 3.5, 1.65, 1.4, 2.3, 34), K(3.9, 2.15, 1.5, 4.2, 1.6, 1.42, 2.1, 35), K(6.4, 2.25, 1.62, 4.7, 1.5, 1.52, 2, 36)],
       st: () => ({ ct: 99, age: 0, traffic: false }),
-      host: (lt, t) => ({ hip: HS, yaw: 0.25, expr: lt < 1.2 ? 'worried' : t < TP[0] - 1.0 ? 'sly' : 'excited', look: null, arms: armsAt(lt, [[0, 'remote'], [3.8, 'remoteHi']]), camLook: true }) },
+      host: (lt, t) => ({ hip: HS, yaw: lerp(0.32, 0.2, smooth(ramp(lt, 0, 4))), talk: talkAt(t), lookRemote: lt < 0.9, camLook: lt >= 0.9,
+        expr: lt < 0.9 ? 'worried' : lt < 3.6 ? 'sly' : lt < 4.4 ? 'deadpan' : 'excited', lean: lt > 0.9 && lt < 2.3 ? 0.08 : lt > 4.6 ? 0.05 : 0,
+        nod: lt > 4.9 && lt < 5.6 ? 0.18 * Math.sin((lt - 4.9) / 0.7 * Math.PI) : 0, tilt: lt > 3.6 && lt < 4.3 ? 0.12 : 0,
+        arms: armsAt(lt, [[0, 'remote'], [0.85, 'show'], [2.45, 'one'], [3.55, 'shrugR'], [4.35, 'remote'], [4.9, 'remoteHi']]) }) },
     // ---------------------------------------------------------------- +1 hour
     { t: TP[0] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+1 HOUR', keys: [K(0, 15, 2.6, 16, 6, 2.2, 6, 46), K(3.0, 13, 2.2, 15, 4, 1.8, 4, 44), K(4.7, 12.4, 2.0, 14.5, 3, 1.6, 3, 43)],
       st: (lt) => ({ ct: 99, age: 0, ff: 1 - smooth(ramp(lt, 1.9, 2.6)), traffic: false, line: false }) },
@@ -325,8 +347,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
       let look = H.look || null;
       if (H.camLook) look = camera.position.clone();
       if (H.lookAt === 'bottle' || H.lookRemote) { host.root.updateMatrixWorld(true); look = (H.lookRemote ? host.arms.R.hand.root : host.arms.L.hand.root).getWorldPosition(v3()); }
-      remote.visible = true; hbottle.visible = !!H.bottle;
-      placeH(t, { hip, yaw: H.yaw, pitch: H.pitch || 0, floor: (H.floor || 0) + o.y, expr: H.expr, look, nod: H.nod || 0, arms: H.arms, lean: H.lean || 0, talk: H.talk || 0, turn: H.turn || 0 });
+      remote.visible = !H.noRemote; hbottle.visible = !!H.bottle;
+      const talk = H.talk ?? (H.camLook ? talkAt(t) : 0);
+      let arms = H.arms;
+      if (arms && !H.noGest && (H.talk !== undefined || H.camLook) && arms.L.fk[2] < 0.6 && !H.walk) {
+        // talking hands: the free left arm follows the voice's energy (smoothed), never a fixed pose while you speak
+        let e = 0; for (let k = 0; k < 8; k++) e += talkAt(t - k * 0.045) / 8;
+        e = clamp(e * 1.6, 0, 1) * (0.7 + 0.3 * Math.sin(t * 2.3 + 1.1));
+        arms = { R: arms.R, L: { ...arms.L, fk: [arms.L.fk[0] + 0.45 * e, arms.L.fk[1] + 0.15 * e, arms.L.fk[2] + 0.9 * e, arms.L.fk[3]], grip: lerp(arms.L.grip, 0.15, e), spread: (arms.L.spread || 0) + 0.7 * e } };
+      }
+      placeH(t, { hip, yaw: H.yaw, pitch: H.pitch || 0, floor: (H.floor || 0) + o.y, expr: H.expr, look, nod: H.nod || 0, arms, lean: H.lean || 0, talk, turn: H.turn || 0, tilt: H.tilt || 0, walk: H.walk || 0, phase: H.phase || 0 });
       remote.userData.press(pressK(t));
       actors.push(['you', host.root, { air: !!H.air }]);
       host.root.updateMatrixWorld(true);

@@ -62,6 +62,17 @@ export function buildSets(ctx) {
       const extra = i % 3 === 0 ? makeCup() : i % 3 === 1 ? makePhoneProp() : null; if (extra) g.add(extra);
       return { H, start, d, speed: 1.15 + r() * 0.35, clothes, extra, place: ctx.makePlacer(H), seed: 40 + i };
     });
+    // no two people ever walk through each other: push a later walker sideways until every pair keeps 0.9 m apart
+    for (let i = 0; i < crowd.length; i++) for (let tries = 0; tries < 24; tries++) {
+      let bad = false;
+      if (ctx.crowdBlocks) for (let ct = 0; ct <= ctx.TB + 0.05 && !bad; ct += 0.05) if (ctx.crowdBlocks(ct, crowd[i].start.clone().addScaledVector(crowd[i].d, crowd[i].speed * ct))) bad = true;
+      for (let j = 0; j < i && !bad; j++) for (let ct = -1.6; ct <= ctx.TB + 0.05; ct += 0.05) {
+        const pi = crowd[i].start.clone().addScaledVector(crowd[i].d, crowd[i].speed * ct), pj = crowd[j].start.clone().addScaledVector(crowd[j].d, crowd[j].speed * ct);
+        if (pi.distanceTo(pj) < 0.9) { bad = true; break; }
+      }
+      if (!bad) break;
+      crowd[i].start.add(v3(-crowd[i].d.z, 0, crowd[i].d.x).multiplyScalar(tries % 2 ? -0.5 * (tries + 1) : 0.5 * (tries + 1)));
+    }
     // traffic (frame 1) and the long line of stopped cars on the avenue (+1 hour)
     const paints = ['#8a1c1c', '#1c2a4a', '#c8c8cc', '#2a2a2c', '#4a5a3a', '#d8d0b8', '#5a6a7a', '#7a4a1a'];
     const traffic = [[-60, -3.5, 1, 9], [34, -3.5, -1, 8], [-3.5, -40, 0, 7, 1]].map(([x, z, dx, v, alongZ], i) => { const c = makeCar({ paint: paints[i], seed: i }); g.add(c); return { c, x, z, v, alongZ, dx }; });
