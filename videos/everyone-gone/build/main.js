@@ -147,7 +147,7 @@ export async function setup() {
   camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
   W0 = buildWorld(renderer, EVENTS, LINES);
   // the realistic film finish (episode 9 on): AgX, GTAO, depth of field, bloom, grain / heat vision / glare
-  const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: !window.__fast, dof: true });
+  const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: false, dof: true });   // render fast (standing rule): no AO pass
   composer = F.comp; bloom = F.bloom; grade = F;
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;
@@ -370,3 +370,5 @@ export function check(i) {
   void prevAng;
   return out;
 }
+// the shot list (for storyboards and checks): [start, end, set]
+export function shots() { const d = W0.debug; return d ? d.SH.map((s) => [+s.t.toFixed(3), +s.t1.toFixed(3), s.set, s.ch || '']) : []; }

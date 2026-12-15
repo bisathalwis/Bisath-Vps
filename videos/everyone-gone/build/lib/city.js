@@ -10,8 +10,10 @@ import { surfaceMaps, surfaceMat, concreteMaps, bareTreeGeometry, barkMat, pineG
 import { fbm } from './real.js';
 
 // ---------------------------------------------------------------- facades
-function facadeTex(seed, { cols = 8, rows = 14, wall = [168, 160, 150], frame = [70, 72, 76], kind = 'office' } = {}) {
-  const W = 512, H = 896;
+const _FT = new Map();
+function facadeTex(seed, o = {}) { const k = `${seed}|${o.kind}`; if (!_FT.has(k)) _FT.set(k, facadeTex0(seed, o)); return _FT.get(k); }
+function facadeTex0(seed, { cols = 4, rows = 4, wall = [168, 160, 150], frame = [70, 72, 76], kind = 'office' } = {}) {
+  const W = 256, H = 256;
   const base = canvasTex(W, H, (g) => {
     const r = mulberry(seed);
     const img = g.createImageData(W, H);
@@ -58,8 +60,8 @@ function facadeTex(seed, { cols = 8, rows = 14, wall = [168, 160, 150], frame = 
 // one material per facade kind; onBeforeCompile adds moss (bottom-up + random), dark broken windows and window lights
 const CITY = { age: { value: 0 }, lights: { value: 1 }, lightCut: { value: 1 } };
 export function setCityAge(age, lights = 1, cut = 1) { CITY.age.value = age; CITY.lights.value = lights; CITY.lightCut.value = cut; }
-function agingMat(T, rep = [1, 1]) {
-  for (const t of [T.base, T.emis, T.broken]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); }
+function agingMat(T) {
+  for (const t of [T.base, T.emis, T.broken]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   const m = new THREE.MeshStandardMaterial({ map: T.base, emissiveMap: T.emis, emissive: '#ffffff', emissiveIntensity: 1, roughness: 0.82 });
   m.onBeforeCompile = (s) => {
     s.uniforms.uAge = CITY.age; s.uniforms.uLights = CITY.lights; s.uniforms.uCut = CITY.lightCut; s.uniforms.uBroken = { value: T.broken };
@@ -71,7 +73,7 @@ function agingMat(T, rep = [1, 1]) {
       float fb(vec2 p){ return vn(p)*.5+vn(p*2.1)*.25+vn(p*4.3)*.125+vn(p*8.7)*.0625; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
-        float br = texture2D(uBroken, vMapUv).r * smoothstep(0.25, 0.55, uAge);
+        float br = step(0.55, h21(floor(vMapUv * 4.0) * 1.7 + floor(vWP.xz * 0.53))) * smoothstep(0.25, 0.55, uAge);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.03,0.035), br * 0.9);
         float n = fb(vWP.xz * 0.35 + vWP.y * 0.21);
         float moss = smoothstep(0.0, 1.0, uAge * 1.6 - vWP.y * 0.045 + (n - 0.5) * 1.1) * smoothstep(0.08, 0.4, uAge);
@@ -80,19 +82,23 @@ function agingMat(T, rep = [1, 1]) {
         diffuseColor.rgb *= 1.0 - 0.25 * smoothstep(0.1, 0.8, uAge) * fb(vWP.xy * 0.8);
       }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { float lit = uLights * step(h21(floor(vWP.xz / 30.0) + 3.7), uCut) * (1.0 - smoothstep(0.02, 0.06, uAge));
+      { float lit = uLights * step(h21(floor(vWP.xz / 30.0) + 3.7), uCut) * step(0.3, h21(floor(vMapUv * 4.0) + floor(vWP.xz * 0.37))) * (1.0 - smoothstep(0.02, 0.06, uAge));
         totalEmissiveRadiance *= lit * 1.6; }`);
   };
   return m;
 }
 
+const _MM = new Map();
+function matOf(v, kind, wall) { const k = `${v}|${kind}`; if (!_MM.has(k)) _MM.set(k, agingMat(facadeTex(100 + v * 7 + (kind === 'office' ? 0 : 3), { kind, wall }))); return _MM.get(k); }
 // ---------------------------------------------------------------- buildings
 export function makeBuilding({ w = 14, d = 14, h = 40, seed = 1, kind = 'office', wall } = {}) {
   const g = new THREE.Group();
-  const T = facadeTex(seed, { kind, cols: Math.max(3, Math.round(w / 2.2)), rows: Math.max(3, Math.round(h / 3.4)), wall: wall || (kind === 'office' ? [150 + (seed % 5) * 10, 150, 148] : [176, 150 + (seed % 3) * 10, 128]) });
-  const M = agingMat(T);
+  const v = seed % 4;
+  const M = matOf(v, kind, wall || (kind === 'office' ? [150 + v * 12, 150, 148] : [176, 150 + (v % 3) * 10, 128]));
   const roof = std('#4a4a4c', { roughness: 0.95 });
-  const box = mesh(g, new THREE.BoxGeometry(w, h, d), [M, M, roof, roof, M, M], [0, h / 2, 0]);
+  // UVs in tiles: one tile = 4 window columns (2.4 m each) x 4 floors (3.4 m each)
+  const geo = new THREE.BoxGeometry(w, h, d); { const uv = geo.attributes.uv; const su = [d, d, w, w, w, w], sv = [h, h, d, d, h, h]; for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) { const k = f * 4 + i; uv.setXY(k, uv.getX(k) * su[f] / 9.6, uv.getY(k) * sv[f] / 13.6); } }
+  const box = mesh(g, geo, [M, M, roof, roof, M, M], [0, h / 2, 0]);
   box.userData.city = true;
   // a ground floor band (shop fronts) and a parapet
   mesh(g, new THREE.BoxGeometry(w + 0.3, 0.5, d + 0.3), std('#6a6662', { roughness: 0.9 }), [0, h + 0.25, 0]);

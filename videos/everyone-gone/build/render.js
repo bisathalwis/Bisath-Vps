@@ -60,6 +60,7 @@ async function worker(port, frames, fn) {
   let done = 0;
   const results = [];
   if (mode === 'render') fs.mkdirSync(out, { recursive: true });
+  if (mode === 'shots') { await worker(port, [0], async (page) => { fs.writeFileSync(out, JSON.stringify(await page.evaluate(() => window.shots()))); }); server.close(); return; }
   await Promise.all(chunks.map((ch) => worker(port, ch, async (page, f) => {
     if (mode === 'render') {
       const url = await page.evaluate((i) => window.renderFrame(i), f);
