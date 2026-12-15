@@ -637,3 +637,9 @@ When asked to make a video, produce these in order (write them as files under `v
 - [ ] (3D builds) `check` is clean: no occluded/off-frame subjects, no lens clipping, no unreachable IK — feet planted, hands on what they hold, nothing floating
 - [ ] (3D builds) Jumps, falls and thrown props follow ballistic arcs; floating objects ride the waves; SFX land on the physical events
 - [ ] (3D builds) Contact sheets reviewed for the whole timeline; every caption has readable matching action on screen
+
+**Standing user choice (15 Dec 2026): the CGI look (option 3) for long videos.** The user asked "Can u use cgi?" and chose our own engine pushed toward CGI rather than film path tracing (not possible here: no GPU) or paid AI clips:
+- **Photo materials:** CC0 from Poly Haven, preloaded by `lib/ph.js` (`preloadPH()` before the world is built; `phMat(name, rep)`). Sources are listed in `assets/ph/SOURCES.md`. Fetch them with curl and a browser user agent (the API refuses Python's).
+- **Sky:** a real HDR sky photo for day shots, used as both background and lighting, with the sun direction taken from the photo. A "puresky" photo's lower half is a dark mirror, so don't use it where the camera sees the horizon from above (above the clouds); there, paint a deep blue gradient dome (`ownSky`) and a textured cloud floor with mirrored tiling.
+- **Contact shadows:** GTAO is on.
+- **Cost:** about 1.3× the render time.

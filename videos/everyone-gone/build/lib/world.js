@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { v3, lerp, smooth, ramp, clamp, mesh, canvasTex } from './core.js';
 import { makeHuman, EXPR, PRESETS } from './human.js';
 import { physSky, envFromSky } from './realworld.js';
+import { PH } from './ph.js';
 import { idle, saccade, armsJitter } from './alive.js';
 import { buildSets } from './eg/sets.js';
 import { makeRemote } from './eg/props.js';
@@ -72,12 +73,18 @@ export function buildWorld(renderer, EVENTS, LINES) {
     forest: physSky({ elev: 45, az: 150, turbidity: 3, rayleigh: 1.8 }),
   };
   const ENV = {}; for (const k in SK) ENV[k] = envFromSky(renderer, SK[k].sky, k === 'night' ? 0x060810 : 0x3a3428);
+  // CGI look: the day sky is a real sky photo (HDR); it lights and reflects in everything, and the sun follows it
+  if (PH.sky_day) {
+    const pm = new THREE.PMREMGenerator(renderer); ENV.day = ENV.high = pm.fromEquirectangular(PH.sky_day).texture; pm.dispose();
+    const a = (0.605 - 0.5) * 2 * Math.PI, el = 49.5 * Math.PI / 180;   // the sun in the photo (u 0.605, 49.5 deg up)
+    SK.day.sun = v3(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el));
+  }
   // look per sky: [sun colour, sun k, hemi sky, hemi ground, hemi k, env k, exposure, background (null = the sky dome), fog]
   const LOOK = {
     day: ['#fff1de', 4.4, '#cfe4ff', '#6a5a48', 0.45, 0.6, 0.95, null, ['#c6d2dc', 140, 1100]],
     dusk: ['#ffb070', 1.6, '#8aa0d0', '#4a3a30', 0.5, 0.7, 1.25],
     night: ['#9ab4ff', 0.9, '#3a4a7a', '#141018', 0.7, 0.25, 1.9, '#0a1024'],
-    high: ['#fff4e8', 3.4, '#cfe4ff', '#ffffff', 0.9, 0.9, 0.95],
+    high: ['#fff4e8', 4.4, '#b8d0f0', '#dfe6ee', 0.45, 0.8, 0.9],   // CGI look: a shaded, glossy plane (sun from the side, soft sky fill)
     haze: ['#fff0e0', 2.6, '#d8e0e8', '#6a6050', 0.8, 0.9, 1.0, null, ['#c8d0d8', 400, 2200]],
     overcast: ['#e8ecf0', 1.3, '#c8ccd0', '#5a5a50', 1.1, 1.0, 1.15, null, ['#b8bec4', 200, 1500]],
     dawn: ['#ffc890', 2.4, '#c0c8e0', '#5a5048', 0.6, 0.8, 1.1, null, ['#d8c8c0', 300, 2500]],
@@ -304,9 +311,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
   let curSky = null;
   function setSky(k, set) {
     const L = LOOK[k]; const dk = SKYOF[k] || k;
-    for (const d in domes) domes[d].visible = !L[7] && d === dk;
+    const photo = !L[7] && dk === 'day' && PH.sky_day;
+    for (const d in domes) domes[d].visible = !L[7] && !photo && d === dk && !SET[set].ownSky;   // a set may paint its own sky (P: above the clouds)
     for (const d in domes) domes[d].position.copy(O[set]);
-    scene.background = L[7] ? new THREE.Color(L[7]) : null;
+    scene.background = L[7] ? new THREE.Color(L[7]) : photo ? PH.sky_day : null; scene.backgroundIntensity = photo ? 0.55 : 1;
     scene.environment = ENV[dk]; scene.environmentIntensity = L[5];
     hemi.color.set(L[2]); hemi.groundColor.set(L[3]); hemi.intensity = L[4];
     key.color.set(L[0]); key.intensity = L[1];
@@ -428,7 +436,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     scene, camRaw, update, overlay,
     exposure: (t) => { const s = t >= LP ? SH[SH.length - 1] : shotAt(t); const k = s.sky || SET[s.set].sky; return (LOOK[k] ? LOOK[k][6] : 1) * (EXPO[s.set] || 1); },
     bloom: (t) => { const s = shotAt(t); const k = s.sky || SET[s.set].sky; return k === 'night' || k === 'space' ? [0.8, 0.6, 0.5] : [1.2, 0.25, 0.5]; },
-    post: (t) => { const s = shotAt(t); const near = s.set === 'M' || s.set === 'K' || (s.set === 'V' && t < at('n70') + 4); return { thermal: 0, warp: 0, glare: 0, sat: 1.04, aperture: near ? 0.0022 : s.set === 'E' || s.set === 'X' ? 0.0002 : 0.0005 }; },
+    post: (t) => { const s = shotAt(t); const near = s.set === 'M' || s.set === 'K' || (s.set === 'V' && t < at('n70') + 4); return { thermal: 0, warp: 0, glare: 0, sat: s.set === 'P' ? 1.15 : 1.04, aperture: near ? 0.0022 : s.set === 'E' || s.set === 'X' ? 0.0002 : 0.0005 }; },
     vignette: 0.18,
     title: null,
     cta: { lines: ['THE LAST PERSON ON EARTH?', 'YES or NO 👇'], t0: at('n78') + 0.2, t1: DUR - 0.4, y: 250 },

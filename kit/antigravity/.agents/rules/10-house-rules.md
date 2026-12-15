@@ -232,3 +232,9 @@ Each rule has the creator's own words in quotes. They were said after something 
 - "Do not rerender the balloon video." Never re-render or re-encode a delivered video to retrofit a fix. Fixes go into the next episode.
 - Keep each MP4 under about 60 MB (so it stays well under GitHub's 100 MB limit).
 - No paid generation services without the creator's OK and a quoted price. ("Dont use higgsfield. Create by ur self." "Build it yourself.")
+
+**Standing user choice (15 Dec 2026): the CGI look (option 3) for long videos.** The user asked "Can u use cgi?" and chose our own engine pushed toward CGI rather than film path tracing (not possible here: no GPU) or paid AI clips:
+- **Photo materials:** CC0 from Poly Haven, preloaded by `lib/ph.js` (`preloadPH()` before the world is built; `phMat(name, rep)`). Sources are listed in `assets/ph/SOURCES.md`. Fetch them with curl and a browser user agent (the API refuses Python's).
+- **Sky:** a real HDR sky photo for day shots, used as both background and lighting, with the sun direction taken from the photo. A "puresky" photo's lower half is a dark mirror, so don't use it where the camera sees the horizon from above (above the clouds); there, paint a deep blue gradient dome (`ownSky`) and a textured cloud floor with mirrored tiling.
+- **Contact shadows:** GTAO is on.
+- **Cost:** about 1.3× the render time.

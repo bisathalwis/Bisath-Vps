@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { v3, clamp, smooth, mesh, std, mulberry, canvasTex } from '../core.js';
 import { surfaceMat, concreteMaps } from '../realworld.js';
+import { phMat } from '../ph.js';
 import { makeCar } from '../city.js';
 
 // ---------------------------------------------------------------- batching
@@ -228,7 +229,7 @@ export function makeStationInterior() {
   const g = new THREE.Group(); const M = mats(); const B = new Batch(); const r = mulberry(31);
   const tile = new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#e4e0d2'; x.fillRect(0, 0, w, h); for (let j = 0; j < 32; j++) for (let i = 0; i < 16; i++) { const v = 220 + Math.floor(Math.random() * 18); x.fillStyle = `rgb(${v},${v - 4},${v - 16})`; x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 16 + 1, 30, 14); } x.fillStyle = '#2a5a6a'; x.fillRect(0, 300, w, 24); x.fillStyle = 'rgba(60,40,20,0.25)'; for (let i = 0; i < 30; i++) x.fillRect(Math.random() * w, 330 + Math.random() * 150, 3, 40 + Math.random() * 120); }, { srgb: true }), roughness: 0.35 });
   tile.map.wrapS = tile.map.wrapT = THREE.RepeatWrapping; tile.map.repeat.set(14, 1);
-  const floorM = surfaceMat(concreteMaps(10, false), { color: '#8a8882' });
+  const floorM = phMat('concrete_floor_02', [30, 3], { color: '#b0aca4' }) || surfaceMat(concreteMaps(10, false), { color: '#8a8882' });
   const ceil = std('#5a5c5e', { roughness: 0.9 });
   const L = 70;
   // platform (top y = 0), z 1.2 .. 7.2; track bed y = -1.3, z -2.6 .. 1.2; tiled walls at z -2.8 and 7.4; ceiling 4.4

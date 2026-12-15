@@ -24,7 +24,7 @@ export function makeRemote() {
 // ---------------------------------------------------------------- the airliner (plain white, no logos)
 export function makeAirliner() {
   const g = new THREE.Group();
-  const white = new THREE.MeshPhysicalMaterial({ color: '#f2f3f5', roughness: 0.3, metalness: 0.2, clearcoat: 0.6 });
+  const white = new THREE.MeshPhysicalMaterial({ color: '#eef0f2', roughness: 0.22, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2 });   // glossy airliner paint
   const grey = metal('#9aa0a8', 0.35, 0.7);
   const fus = new THREE.LatheGeometry([[0, -19], [1.0, -18.4], [1.75, -16], [1.95, -12], [1.95, 10], [1.6, 14.5], [0.9, 17.5], [0.15, 19]].map(([r, y]) => new THREE.Vector2(r, y)), 32).rotateX(Math.PI / 2);
   mesh(g, fus, white);
@@ -43,10 +43,14 @@ export function makeAirliner() {
 export function cloudSea(parent, { n = 140, R = 600, y = -60, seed = 3 } = {}) {
   const r = mulberry(seed);
   const tex = canvasTex(256, 256, (g, w, h) => { for (let i = 0; i < 40; i++) { const x = w / 2 + (r() - 0.5) * w * 0.55, yy = h / 2 + (r() - 0.5) * h * 0.3, rr = 30 + r() * 55; const gr = g.createRadialGradient(x, yy, 0, x, yy, rr); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } });
-  const mats = [new THREE.SpriteMaterial({ map: tex, color: '#ffffff', depthWrite: false, fog: false }), new THREE.SpriteMaterial({ map: tex, color: '#dde4ee', depthWrite: false })];
+  const mats = [new THREE.SpriteMaterial({ map: tex, color: '#ffffff', depthWrite: false, fog: false }), new THREE.SpriteMaterial({ map: tex, color: '#f4f7fb', depthWrite: false })];
   const g = new THREE.Group(); parent.add(g);
   for (let i = 0; i < n; i++) { const s = new THREE.Sprite(mats[i % 2]); const a = r() * 6.28, d = 20 + r() * R; s.position.set(Math.cos(a) * d, y + (r() - 0.5) * 12, Math.sin(a) * d); s.scale.set(60 + r() * 90, 22 + r() * 26, 1); s.userData.noOcclude = true; s.userData.noDepth = true; g.add(s); }
-  const floor = mesh(g, new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#e8edf4', roughness: 1 }), [0, y - 6, 0], { cast: false });
+  // the cloud floor: billowing cloud tops (bright lumps, blue-grey hollows), lit by the sun and the sky
+  const N = 512, H = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = fbm(i / 48, j / 48, 5, 91);
+  const ctex = canvasTex(N, N, (c) => { const img = c.createImageData(N, N); for (let k = 0; k < N * N; k++) { const h = Math.min(1, Math.max(0, (H[k] - 0.3) * 2.2)), sh = H[k] - H[Math.max(0, k - N - 1)]; const v = 0.72 + 0.28 * h + sh * 2.5; img.data[k * 4] = 255 * Math.min(1, v * 0.97); img.data[k * 4 + 1] = 255 * Math.min(1, v * 0.985); img.data[k * 4 + 2] = 255 * Math.min(1, v * 1.02); img.data[k * 4 + 3] = 255; } c.putImageData(img, 0, 0); }, { srgb: true });
+  ctex.wrapS = ctex.wrapT = THREE.MirroredRepeatWrapping; ctex.repeat.set(50, 50);   // mirrored: no tile seams
+  const floor = mesh(g, new THREE.PlaneGeometry(17000, 17000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#ffffff', map: ctex, roughness: 1, emissive: '#7a8698', emissiveMap: ctex, emissiveIntensity: 0.35 }), [0, y - 6, 0], { cast: false });
   floor.userData.noOcclude = true;
   return g;
 }

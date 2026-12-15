@@ -160,6 +160,13 @@ export function buildSets(ctx) {
   {
     const g = mk('P', 'high');
     cloudSea(g, { n: 160, R: 700, y: -80 });
+    // the sky at cruising altitude (CGI look): deep blue overhead, a pale haze band on the horizon, a warm glow toward the sun
+    { const geo = new THREE.SphereGeometry(5200, 48, 24); const p = geo.attributes.position, col = new Float32Array(p.count * 3);
+      const top = new THREE.Color('#0f3f8c'), mid = new THREE.Color('#4f8fd6'), hz = new THREE.Color('#dce9f6'), c = new THREE.Color();
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 5200, k = Math.max(0, y); if (k < 0.12) c.copy(hz).lerp(mid, k / 0.12); else c.copy(mid).lerp(top, Math.min(1, (k - 0.12) / 0.6)); col.set([c.r, c.g, c.b], i * 3); }
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const dome = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+      dome.renderOrder = -10; dome.userData.noOcclude = true; dome.userData.noDepth = true; dome.frustumCulled = false; g.add(dome); S.P.ownSky = true; }
     const plane = makeAirliner(); g.add(plane);
     const sea = mesh(g, new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2a4a64', roughness: 0.25, metalness: 0.1 }), [0, -400, 0], { cast: false }); void sea;
     S.P.update = (t, st) => {

@@ -7,6 +7,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { lerp, smooth, ramp, v3 } from './lib/core.js';
 import { buildWorld, JOINS } from './lib/world.js';
 import { makeFilmComposer } from './lib/real.js';
+import { preloadPH } from './lib/ph.js';
 // hidden joins: [{ t, kind: 'white' | 'dark' | 'whip' }] (whip: a directional blur smear, no flash) — the camera path is never smoothed across one
 const segOf = (t) => { let lo = 0, hi = 1e9; for (const j of JOINS) { if (t < j.t) { hi = Math.min(hi, j.t - 0.001); } else lo = Math.max(lo, j.t + 0.011); } return [lo, hi]; };
 
@@ -145,9 +146,10 @@ export async function setup() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
+  await preloadPH();   // photo materials + the real sky (CGI look)
   W0 = buildWorld(renderer, EVENTS, LINES);
   // the realistic film finish (episode 9 on): AgX, GTAO, depth of field, bloom, grain / heat vision / glare
-  const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: false, dof: true });   // render fast (standing rule): no AO pass
+  const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: true, dof: true });   // CGI look (user, 15 Dec 2026): soft contact shadows (GTAO) back on
   composer = F.comp; bloom = F.bloom; grade = F;
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;

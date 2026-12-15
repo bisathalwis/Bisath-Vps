@@ -6,6 +6,7 @@
 //   age 1     : trees taller than the cars, vines up the facades, the road gone green (+100 years)
 import * as THREE from 'three';
 import { v3, clamp, mulberry, mesh, std, canvasTex, smooth } from './core.js';
+import { phMat } from './ph.js';
 import { surfaceMaps, surfaceMat, concreteMaps, bareTreeGeometry, barkMat, pineGeometry, needleMat } from './realworld.js';
 import { fbm } from './real.js';
 
@@ -124,11 +125,11 @@ function markingsTex() {
 // the crossing: two 14 m roads meeting at the origin, sidewalks with kerbs, four corner blocks of buildings
 export function makeCrossing({ seed = 5 } = {}) {
   const g = new THREE.Group();
-  const road = mesh(g, new THREE.PlaneGeometry(240, 240).rotateX(-Math.PI / 2), surfaceMat(streetMaps(40), { envMapIntensity: 0.6 }), [0, 0, 0]);
+  const road = mesh(g, new THREE.PlaneGeometry(240, 240).rotateX(-Math.PI / 2), (phMat('asphalt_02', 90, { envMapIntensity: 0.6, color: '#b8b8b8' }) || surfaceMat(streetMaps(40), { envMapIntensity: 0.6 })), [0, 0, 0]);
   road.userData.ground = true; road.userData.city = true;
   const mk = mesh(g, new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: markingsTex(), transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), [0, 0.004, 0], { cast: false });
   mk.renderOrder = 1;
-  const swM = surfaceMat(concreteMaps(10, false), { color: '#c8c4bc' });
+  const swM = phMat('concrete_pavement', 40, { color: '#e2ded6' }) || surfaceMat(concreteMaps(10, false), { color: '#c8c4bc' });
   const kerb = std('#8a8680', { roughness: 0.85 });
   const r = mulberry(seed);
   const blocks = [];
