@@ -56,6 +56,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
+| L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | Script waiting for approval | — | — | — |
 
 *After each upload, fill in "Stayed to watch" (YouTube Studio, then the Short, then Engagement, then "Viewed vs swiped away") and the likes, so we can see which hooks work.*
 
