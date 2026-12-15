@@ -136,7 +136,7 @@ export function makeKitchen() {
   const flies = []; for (let i = 0; i < 10; i++) { const f = mesh(g, new THREE.SphereGeometry(0.006, 6, 4), std('#111'), [0, 0, 0], { cast: false }); f.userData.noOcclude = true; flies.push(f); }
   const light = new THREE.PointLight('#e8f4ff', 0, 3, 1.5); light.position.set(1.4, 1.2, -1.1); g.add(light);
   g.userData.update = (t, { open = 0, tapOn = 0, dripK = 0, rot = 0 }) => {
-    door.rotation.y = -open * 1.8; light.intensity = open * 3;
+    door.rotation.y = -open * 1.8; light.intensity = open * 1.1;
     handle.rotation.y = tapOn * 1.2;
     drip.visible = dripK > 0; drip.position.y = 0.9 - ((t * 0.9) % 1) * 0.06 * dripK;
     for (const f of food) f.material.color.set(rot > 0.5 ? '#3a4a2a' : f.material.color);

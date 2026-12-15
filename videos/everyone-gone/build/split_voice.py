@@ -117,7 +117,10 @@ def fix_words(W):
     return out
 
 
-x, sr = sf.read(str(SRC))
+# clean-up only (no pitch or speed change): repair the small pops/crackles in the take itself (conservative de-click)
+CLEAN = HERE / "audio" / "_clean.wav"
+subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(SRC), "-af", "adeclick=t=10", "-c:a", "pcm_f32le", str(CLEAN)], check=True)
+x, sr = sf.read(str(CLEAN))
 if x.ndim > 1:
     x = x.mean(axis=1)
 hop = int(0.005 * sr)
@@ -206,28 +209,49 @@ def silent_run(a, b):
 
 
 allk = list(LINES)
+
+
+def border(we, ws_):
+    """the cut point between two neighbouring lines: the middle of the longest silence between the last word of one
+    and the first word of the next (speech-to-text times can be off, so search a little either side); if there is no
+    silence at all, the quietest 10 ms."""
+    lo, hi = min(we, ws_) - 0.25, max(we, ws_) + 0.25
+    r0, r1 = silent_run(lo, hi)
+    if r1 - r0 >= 0.02:
+        return (r0 + r1) / 2
+    i0, i1 = int(lo * sr / hop), int(hi * sr / hop)
+    return (i0 + int(np.argmin(fr[i0:i1]))) * hop / sr
+
+
+CUT = {}
+_b = [0.0] + [border(LW[a][-1][2], LW[b][0][1]) for a, b in zip(allk, allk[1:])] + [len(x) / sr]
+for i, k in enumerate(allk):
+    CUT[k] = (_b[i], _b[i + 1])
 bounds = {k: (STARTS[k], STARTS[allk[i + 1]] if i + 1 < len(allk) else len(x) / sr) for i, k in enumerate(allk)}
 keys = [k for k in allk if k not in DROP]
 fade = int(0.006 * sr)
 out, events, report, t_at = {}, {}, {}, 0.0
+RANGES = {}
 lines_json = json.loads((VO / "lines.json").read_text()) if (VO / "lines.json").exists() else {}
 for i, k in enumerate(keys):
     a, b = bounds[k]
     ws = LW[k]
-    s0, s1 = ws[0][1], ws[-1][2]
-    # the line's own edges: from just before its first word to just after its last word, on real silence
-    s0 = max(0.0, s0 - 0.02)
-    if k in HEAD:
-        s0 = min(s0, HEAD[k])
-    for _ in range(40):                                      # never clip a soft onset: back up while it isn't silent
-        if s0 <= max(0.0, a - 0.25) or is_silent(s0 - 0.005, s0):
+    # Each line owns its own slice of the take, cut once at a shared border between neighbours, so no sound is ever
+    # used twice (that was the "word said twice between cuts" bug: a line's start backed up into the last word of the
+    # line before). Inside its slice, the line is trimmed to its speech on the real audio level.
+    c0, c1 = CUT[k]
+    s0 = max(c0, ws[0][1] - 0.04)
+    for _ in range(40):                                      # never clip a soft onset: back up (max 0.2 s) while it isn't silent
+        if s0 <= c0 or is_silent(s0 - 0.005, s0):
             break
         s0 -= 0.005
-    e1 = s1 + 0.08
-    for _ in range(200):                                     # ...or a trailing decay, or a last word speech-to-text cut short
-        if e1 >= b - 0.05 or is_silent(e1, e1 + 0.12):
+    s0 = max(c0, s0)
+    e1 = min(c1, ws[-1][2] + 0.08)
+    for _ in range(200):                                     # ...or a trailing decay, never past the border with the next line
+        if e1 >= c1 or is_silent(e1, e1 + 0.12):
             break
         e1 += 0.005
+    e1 = min(c1, e1)
     keep = []                    # kept (start, end) pieces of the take, in seconds
     cur = s0
     cuts = 0.0
@@ -242,12 +266,15 @@ for i, k in enumerate(keys):
         cur = m1
         cuts += m1 - m0
     keep.append((cur, e1))
+    RANGES[k] = [round(s0, 3), round(e1, 3), round(a, 3), round(b, 3), [[round(p, 3), round(q, 3)] for p, q in keep]]
     pieces, words, tmap = [], [], []
     acc = 0.0
     for p0, p1 in keep:
         seg = x[int(p0 * sr): int(p1 * sr)].copy()
-        seg[:fade] *= np.linspace(0, 1, fade)
-        seg[-fade:] *= np.linspace(1, 0, fade)
+        f0 = fade * 3 if p0 == s0 else fade                  # 18 ms at the line's own edges, 6 ms inside pauses
+        f1 = fade * 3 if p1 == e1 else fade
+        seg[:f0] *= np.linspace(0, 1, f0) ** 2
+        seg[-f1:] *= np.linspace(1, 0, f1) ** 2
         pieces.append(seg)
         tmap.append((p0, p1, acc))
         acc += len(seg) / sr
@@ -290,6 +317,7 @@ for i, k in enumerate(keys):
     report[k] = (round(e1 - s0, 2), round(len(y) / sr, 2), round(cuts, 2), round(20 * np.log10(g), 1), f, rate0, rate1)
     out[k] = y
 
+(HERE / '_work' / 'ranges.json').write_text(json.dumps(RANGES))
 for k in DROP:
     lines_json.pop(k, None)
 (VO / "lines.json").write_text(json.dumps(lines_json, indent=1))

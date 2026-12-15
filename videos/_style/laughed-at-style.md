@@ -76,3 +76,18 @@ A **true, little-known story**: someone did something that looked crazy, people 
 
 ## Worked example
 Episode 16 (`flying-bet`): the Wright brothers. It is rewritten as v2 in this style when picked.
+
+
+**Standing user rule from the first long video (15 Dec 2026): no repeated words, no crackle at cuts.** The user said: "the full audio sometimes crackeld, repeating the same word twise between cuts. fix those... and remenber to do not make this mistake ever again."
+- **Cause:** a line's start was allowed to back up 0.25 s past its own border, into the last word of the line before it. That word was then heard twice, and the chopped fragment sounded like a crackle (heard at 3:41, "all... all").
+- **Rule: every line owns its own slice of the take.** Cut once, at a shared border between neighbouring lines: the middle of the longest real silence between them, or else the quietest 10 ms. A line never reaches past its border; no sample of the take is ever used twice. `split_voice.py` (everyone-gone) does this and reports `0 overlaps`.
+- Use 18 ms squared fades at line edges and 6 ms fades at pause cuts. Clean the take with a conservative de-click (`adeclick=t=10`); it never changes pitch or speed.
+- **Gate before showing the voice:** run `kit/antigravity/tools/voice_check.py <full.mp3> <script words>`. It speech-to-texts the whole track, aligns it with the script, and fails on any REPEATED, EXTRA or MISSING word; each hit is confirmed again on a 10 s window. Ship only at 0 repeated, 0 extra and 0 missing; spelling differences (7/seven) are fine.
+
+**Standing user rule from the first long video (15 Dec 2026): no empty sets, real props everywhere.** The user said: "visuals are lack of props and sometimes empty and not enough realistic... do not make this mistake ever again."
+- Every set is dressed like a real place before the storyboard. Use `lib/eg/dress.js` (batched props, a few draw calls):
+  - **Streets:** lamp posts, bins, benches, hydrants, news boxes, bike racks with bikes, planters, bus shelters, meters, bollards, street signs, tree pits with street trees, lane paint, manholes, stains, parked cars along both kerbs, shop fronts with lit interiors, awnings and generic signs (CAFE, BAKERY... never brands), fire escapes, and rooftop tanks, AC units and antennas.
+  - **Interiors:** the full furniture of the room, plus small things on surfaces (mugs, papers, plates, a kettle, a clock, posters, lamps, curtains, art).
+  - **Close-ups:** put something to look at near the subject (spilled cereal by the rat, litter on the platform).
+- Props are placed after the camera path is known; none is placed within 1.2 m of any camera position (`SET.C.dressUp(camPts)`). Trees near the lens are hidden.
+- Review the contact sheet for **emptiness**, not just errors: a frame showing mostly bare floor, wall or sky gets props or a new angle.

@@ -6,6 +6,7 @@ import { surfaceMaps, surfaceMat, concreteMaps, sandMaps, pineGeometry, needleMa
 import { fbm, hillHeight, makeTerrain } from '../real.js';
 import { setCityAge, makeBuilding, makeCrossing, makeTrafficLight, makeCar, makeClothes, makeCup, makePhoneProp, makeOvergrowth, mergeGeos } from '../city.js';
 import { makeAnimal, makePigeon } from './animals.js';
+import { dressCity, makeStationInterior, dressKitchen, dressHotel, dressControl, dressSuburb, dressPool } from './dress.js';
 import { makeAirliner, cloudSea, makeControlRoom, makeHeightField, valleyHeight, makeWater, makeDam, makeCoolingTower, makePoolRoom, glow } from './props.js';
 import { makeStation, makeGPSsat, makeProbe, makeRecord, makeLander, moonMaps, makeBootprint, makeSubway, makeKitchen, makeHotelRoom, makeRottingHouse, makePillarSection, makeIsland, makeIronTower, makeStatue, makeCoins, makeBridge, makePlasticBottle, makeGlassBottle, makePlate, makePyramid } from './props2.js';
 
@@ -91,14 +92,19 @@ export function buildSets(ctx) {
     // a remote-control "flash" when people blink out
     const flashM = new THREE.SpriteMaterial({ map: canvasTex(64, 64, (x) => { const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(200,230,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const flashes = crowd.map(() => { const s = new THREE.Sprite(flashM); s.userData.noOcclude = true; s.userData.noDepth = true; g.add(s); return s; });
+    let dress = null;
+    const CLEAR = [[10.5, 12, 2.5], [9.7, 12.85, 1.5], [-15, -3.5, 3.5], [-12.9, -2.4, 1.5]];
+    // props are placed once the camera path is known, so no prop ever sits where the camera flies (world.js calls this)
+    S.C.dressUp = (camPts) => { dress = dressCity(g, X, { keepClear: CLEAR.concat(camPts) }); all.dress = dress; };
     const all = { X, lights, over, crowd, traffic, line, roof, RH, bench, phone, catCar, river, snow, deer, pack, morph, wolves, cat, mouse, pigeons, flashes };
     S.C.parts = all;
     S.C.roofY = 0.15 + RH + 0.7;
     S.C.update = (t, st) => {
-      if (st.cam) for (const tr of over.userData.trees) { const w = tr.position; tr.userData.hide = Math.hypot(w.x - st.cam.x, w.z - st.cam.z) < 5; }
+      if (st.cam) for (const tr of over.userData.trees) { const w = tr.position; tr.userData.hide = Math.hypot(w.x - st.cam.x, w.z - st.cam.z) < 9; }
       const age = st.age ?? 0;
       setCityAge(age, st.lights ?? (st.tod === 'night' ? 1 : 0), st.cut ?? 1);
       over.userData.update(age);
+      dress?.update(age, { night: st.tod === 'night' ? 1 : 0, power: st.power ?? 1, cam: st.cam });
       const res = { focus: [], actors: [] };
       // crowd: ct = crowd clock (negative before the loop point), visible between reappear and the blink
       const ct = st.ct ?? -99, TB = ctx.TB;
@@ -155,7 +161,7 @@ export function buildSets(ctx) {
   }
 
   // ================================================================ R: the control room
-  { const g = mk('R', 'indoor'); const room = makeControlRoom(); g.add(room); S.R.update = (t, st) => { room.userData.update(t, st.trip ?? 0); return { focus: [['the screens', W('R', 0, 2.2, -3.9)]], actors: [] }; }; }
+  { const g = mk('R', 'indoor'); const room = makeControlRoom(); g.add(room); dressControl(room); S.R.update = (t, st) => { room.userData.update(t, st.trip ?? 0); return { focus: [['the screens', W('R', 0, 2.2, -3.9)]], actors: [] }; }; }
 
   // ================================================================ D: the dam in a valley
   {
@@ -188,7 +194,7 @@ export function buildSets(ctx) {
       void rods;
       return { focus: [['the towers', W('N', -70, 70, -60)]], actors: [] };
     };
-    const q = mk('Q', 'indoor'); const pool = makePoolRoom(); q.add(pool);
+    const q = mk('Q', 'indoor'); const pool = makePoolRoom(); q.add(pool); dressPool(pool);
     S.Q.update = (t, st) => { pool.userData.update(t, st); return { focus: [['the pool', W('Q', 0, 0.2, -2)]], actors: [] }; };
   }
 
@@ -225,14 +231,14 @@ export function buildSets(ctx) {
   }
 
   // ================================================================ U: the subway section; K: the kitchen; T: the hotel room
-  { const g = mk('U', 'indoor'); const sub = makeSubway(); g.add(sub); S.U.update = (t, st) => { sub.userData.update(t, st); return { focus: [['the tunnel', W('U', st.fx ?? 0, -7, -2)]], actors: [] }; }; }
+  { const g = mk('U', 'indoor'); const sub = makeStationInterior(); g.add(sub); S.U.update = (t, st) => { sub.userData.update(t, st); return { focus: [[st.fx != null && st.fx < -20 ? 'the pumps' : 'the flooded tracks', W('U', st.fx ?? -4, st.fx != null && st.fx < -20 ? 0.8 : -0.6, st.fx != null && st.fx < -20 ? 6.4 : 0)]], actors: [] }; }; }
   {
-    const g = mk('K', 'indoor'); const kit = makeKitchen(); g.add(kit);
+    const g = mk('K', 'indoor'); const kit = makeKitchen(); g.add(kit); dressKitchen(kit);
     const rat = makeAnimal('rat', 7); g.add(rat.root);
-    const lamp = new THREE.PointLight('#fff2dc', 4, 8, 1.6); lamp.position.set(0, 2.5, 0.5); g.add(lamp);
+    const lamp = new THREE.PointLight('#fff2dc', 1.6, 8, 1.6); lamp.position.set(0, 2.5, 0.5); g.add(lamp);
     S.K.update = (t, st) => { kit.userData.update(t, st); const res = { focus: [], actors: [] }; rat.root.visible = !!st.rat; if (st.rat) { rat.root.position.set(st.rat.x, 0, st.rat.z); rat.root.rotation.y = st.rat.yaw || 0; rat.update(t, st.rat); res.actors.push(['the rat', rat.root, {}]); } return res; };
   }
-  { const g = mk('T', 'indoor'); const room = makeHotelRoom(); g.add(room); S.T.update = () => ({ focus: [], actors: [] }); }
+  { const g = mk('T', 'indoor'); const room = makeHotelRoom(); g.add(room); dressHotel(room); S.T.update = () => ({ focus: [], actors: [] }); }
 
   // ================================================================ Y: Pripyat-like district (generic panel blocks, a fairground wheel), forest + wolf
   {
@@ -268,8 +274,9 @@ export function buildSets(ctx) {
     const houses = []; const cols = ['#e8e2d4', '#c8d8e4', '#e8d4b4', '#d8e4c8'];
     for (let i = 0; i < 8; i++) { const s = i % 2 ? 1 : -1; const h = makeRottingHouse(i + 1, cols[i % 4]); h.position.set(-42 + Math.floor(i / 2) * 22, 0, s * 15); h.rotation.y = s > 0 ? Math.PI : 0; g.add(h); houses.push(h); }
     const over = makeOvergrowth({ n: 5000, half: 60, seed: 12 }); over.scale.set(1, 1, 0.12); g.add(over);
+    const sub = dressSuburb(g, houses);
     forest(g, scatter(120, (r) => { const x = (r() - 0.5) * 300, z = (r() < 0.5 ? -1 : 1) * (34 + r() * 60); return [x, 0, z]; }, 31), { seed: 31 });
-    S.B.update = (t, st) => { const age = st.age ?? 0; houses.forEach((h, i) => h.userData.update(clamp(age * (0.9 + 0.2 * ((i * 37) % 10) / 10), 0, 1))); over.userData.update(Math.min(1, age * 1.2)); return { focus: [['the houses', W('B', 0, 3, 15)]], actors: [] }; };
+    S.B.update = (t, st) => { const age = st.age ?? 0; houses.forEach((h, i) => h.userData.update(clamp(age * (0.9 + 0.2 * ((i * 37) % 10) / 10), 0, 1))); over.userData.update(Math.min(1, age * 1.2)); sub.update(age); return { focus: [['the houses', W('B', 0, 3, 15)]], actors: [] }; };
   }
 
   // ================================================================ L: the pillar section (a dark studio)

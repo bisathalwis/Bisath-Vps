@@ -74,7 +74,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const ENV = {}; for (const k in SK) ENV[k] = envFromSky(renderer, SK[k].sky, k === 'night' ? 0x060810 : 0x3a3428);
   // look per sky: [sun colour, sun k, hemi sky, hemi ground, hemi k, env k, exposure, background (null = the sky dome), fog]
   const LOOK = {
-    day: ['#fff1de', 4.4, '#cfe4ff', '#6a5a48', 0.45, 0.6, 0.95],
+    day: ['#fff1de', 4.4, '#cfe4ff', '#6a5a48', 0.45, 0.6, 0.95, null, ['#c6d2dc', 140, 1100]],
     dusk: ['#ffb070', 1.6, '#8aa0d0', '#4a3a30', 0.5, 0.7, 1.25],
     night: ['#9ab4ff', 0.9, '#3a4a7a', '#141018', 0.7, 0.25, 1.9, '#0a1024'],
     high: ['#fff4e8', 3.4, '#cfe4ff', '#ffffff', 0.9, 0.9, 0.95],
@@ -84,7 +84,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     fog: ['#f0eee8', 1.2, '#c8ccd0', '#6a6a64', 1.0, 0.9, 1.15, '#b8c0c6', ['#b8c0c6', 60, 520]],
     sunset: ['#ffa060', 2.8, '#d0a890', '#6a4a30', 0.6, 0.8, 1.05],
     forest: ['#fff0d0', 2.6, '#cfe4c8', '#3a3020', 0.7, 0.8, 1.05],
-    indoor: ['#fff4e4', 1.2, '#f4ece0', '#5a5048', 0.9, 0.6, 1.25, '#1a1816'],
+    indoor: ['#fff4e4', 1.0, '#f4ece0', '#5a5048', 0.7, 0.45, 1.05, '#1a1816'],
     studio: ['#ffffff', 2.4, '#d0d4d8', '#202022', 0.6, 0.4, 1.2, '#18191b'],
     space: ['#fff8f0', 3.2, '#101828', '#000000', 0.05, 0.0, 1.1, '#000000'],
     moon: ['#ffffff', 3.6, '#101010', '#000000', 0.04, 0.0, 1.05, '#000000'],
@@ -139,7 +139,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => ({ hip: HS, yaw: lerp(0.15, -0.35, smooth(ramp(lt, 4.6, 6.4))), expr: lt < TB ? 'neutral' : lt < TB + 0.8 ? 'shock' : 'worried', look: lt < TB ? v3(-3, 1.6, 8) : null, arms: A.rest, turn: lt > TB ? 0.35 * Math.sin((lt - TB) * 1.3) : 0, camLook: lt > 4.6 }) },
     { t: at('n2') - 0.25, set: 'C', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -20, 37, -24, 60, 20, 60, 50), K(2.6, -19, 37.4, -23, 70, 16, 40, 48)],
       st: (lt) => ({ ct: 99, age: 0, lights: 1, cut: lerp(1, 0.2, smooth(ramp(lt, 0.4, 2.4))), tod: 'night', traffic: false, line: false }) },
-    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 4, -3.5, 15, 6, -6.5, -3, 50), K(3.1, 2, -3.8, 13, 4, -6.8, -3, 48)], st: (lt) => ({ level: 0.55 + lt * 0.12, pump: 0 }) },
+    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 9, 1.6, 3.0, -14, -0.6, -0.2, 50), K(3.1, 7, 1.5, 2.9, -16, -0.7, -0.4, 48)], st: (lt) => ({ level: 0.3 + lt * 0.1, pump: 0, fx: -6 }) },
     { t: at('n4') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.0, 0.75, 1.3, 0, 0, 0, 40), K(5.9, 0.6, 0.5, 0.85, 0, 0.01, 0, 38)] },
     { t: at('n5') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 2.05, 1.32, 3.35, 1.7, 1.18, 2.35, 32), K(3.9, 2.15, 1.5, 4.2, 1.6, 1.42, 2.1, 35), K(6.4, 2.25, 1.62, 4.7, 1.5, 1.52, 2, 36)],
       st: () => ({ ct: 99, age: 0, traffic: false }),
@@ -161,8 +161,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => roofHost(lt, t, { look: t < TP[1] - 0.6 ? v3(-60, RY + 40, -70) : null, expr: t < TP[1] - 0.6 ? 'worried' : 'sly', arms: armsAt(lt, [[0, 'remote'], [0.9, 'remoteHi']]), camLook: t > TP[1] - 0.6 }) },
     // ---------------------------------------------------------------- +2 days
     { t: TP[1] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+2 DAYS', keys: [K(0, 3, 1.8, 26, 0, 2, 0, 44), K(2.0, 2, 1.6, 21, 0, 1.6, 0, 42)], st: (lt) => ({ ct: 99, age: 0, ff: 1 - smooth(ramp(lt, 0.2, 0.9)), traffic: false }) },
-    { t: at('n21') - 0.25, set: 'U', sky: 'indoor', join: 'white', keys: [K(0, 0, -5, 27, 0, -6, -2, 44), K(5.4, -4, -4.6, 18, -8, -6.4, -2, 44), K(6.2, -19, -4, 7, -21.4, -5.2, -2.5, 40), K(11.0, -16, -4.2, 9, -21, -5.5, -2.5, 42), K(11.8, -2, -5, 14, 0, -7, -2, 44), K(16.2, 2, -5.2, 12, 4, -7.4, -2, 44)],
-      st: (lt, t) => ({ pump: t < at('n23') + 0.3 ? 1 : 0, level: smooth(ramp(t, at('n23') + 0.8, end('n23') + 0.2)), fx: lt < 5.5 ? 0 : lt < 11.2 ? -21 : 0 }) },
+    { t: at('n21') - 0.25, set: 'U', sky: 'indoor', join: 'white', keys: [K(0, 10, 2.4, 5.8, -4, -0.6, 0, 46), K(5.4, 0, 2.0, 5.7, -14, -0.6, 0, 46), K(6.2, -22.5, 1.6, 5.8, -27.6, 0.8, 6.4, 42), K(11.0, -21.5, 1.6, 5.6, -27.6, 0.8, 6.4, 44), K(11.8, -8, 1.8, 5.6, -20, -0.6, 0, 46), K(16.2, -4, 1.6, 5.6, -18, -0.5, 0, 46)],
+      st: (lt, t) => ({ pump: t < at('n23') + 0.3 ? 1 : 0, level: smooth(ramp(t, at('n23') + 0.8, end('n23') + 0.2)), fx: lt < 5.5 ? -4 : lt < 11.2 ? -27.6 : -14 }) },
     { t: at('n24') - 0.25, set: 'K', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 0.8, 1.6, 1.4, -1.6, 1.05, -1.7, 40), K(4.0, 0.5, 1.6, 1.2, -1.6, 1.25, -1.5, 38), K(9.2, -0.1, 1.62, 1.35, -1.55, 1.5, -1.0, 34)],
       host: (lt) => ({ hip: v3(-1.6, 0, -1.1), yaw: lerp(Math.PI, 0.45, smooth(ramp(lt, 4.8, 5.7))), expr: lt < 3.5 ? 'neutral' : lt < 4.8 ? 'annoyed' : 'deadpan', arms: armsAt(lt, [[0, 'rest'], [0.4, 'tap'], [3.6, 'rest']]), look: lt < 4.8 ? v3(-1.6, 0.95, -1.8).add(O.K) : null, camLook: lt > 5.4 }),
       st: (lt) => ({ tapOn: smooth(ramp(lt, 1.0, 1.6)), dripK: lt > 2.2 && lt < 3.4 ? 1 : 0 }) },
@@ -175,7 +175,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => ({ hip: HS, yaw: 0.2, expr: t < TP[2] - 0.5 ? 'neutral' : 'sly', arms: armsAt(lt, [[0, 'remote'], [2.9, 'remoteHi']]), look: lt < 2.6 ? v3(2.7, 0.4, 3.2) : null, camLook: lt > 2.6 }) },
     // ---------------------------------------------------------------- +1 year
     { t: TP[2] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+1 YEAR', keys: [K(0, 3, 0.4, 9.5, 1, 0.05, 4, 42), K(5.5, 2.2, 0.28, 7.2, 0.6, 0.05, 3.2, 38)], st: (lt) => ({ ct: 99, age: ff(lt, 0, 0.15, 2.4), ff: 1 - smooth(ramp(lt, 1.9, 2.6)), traffic: false, noClothes: lt > 1.2 }) },
-    { t: at('n29') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI / 2, keys: [K(0, 3.0, 1.1, 8.4, 1.6, 0.0, 5.8, 38), K(6.6, 2.7, 0.9, 8.0, 1.6, 0.0, 5.8, 36)], st: (lt) => ({ ct: 99, age: 0.12 + 0.08 * smooth(ramp(lt, 4.6, 6.4)), snow: 0.32 * smooth(ramp(lt, 0.2, 1.4)) * (1 - smooth(ramp(lt, 3.6, 4.6))), traffic: false, noClothes: true }) },
+    { t: at('n29') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI / 2, keys: [K(0, 4.2, 0.75, 9.4, 0.5, 0.2, 2.0, 40), K(6.6, 3.9, 0.65, 9.0, 0.5, 0.2, 2.0, 38)], st: (lt) => ({ ct: 99, age: 0.12 + 0.08 * smooth(ramp(lt, 4.6, 6.4)), snow: 0.24 * smooth(ramp(lt, 0.2, 1.4)) * (1 - smooth(ramp(lt, 3.6, 4.6))), traffic: false, noClothes: true }) },
     { t: at('n30') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 5.5, 11.2].map((d) => { const p = sp(d); return K(d, p.x + 3.5 + d * 0.1, p.y + 1.4, p.z + 4.5, p.x, p.y - 0.4, p.z, 44); }), st: { station: true, sink: 1, focus: 'station' } },
     { t: at('n31') + 2.3, set: 'C', sky: 'night', join: 'dark', keys: [K(0, -28.6, RY + 1.0, -26.8, -10, RY + 7, -50, 50), K(4.1, -28.8, RY + 0.95, -26.6, -6, RY + 6.5, -50, 50)], st: (lt) => ({ ct: 99, age: 0.15, lights: 0, tod: 'night', traffic: false, line: false, streak: lt }),
       host: (lt) => roofHost(lt, 0, { yaw: -2.6, look: v3(-30 + lt * 12, RY + 30, -80), expr: 'sad', arms: armsAt(lt, [[0, 'rest'], [1.0, 'heart']]) }) },
@@ -244,6 +244,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
       st: (lt, t) => { const ht = t - DUR; return { ct: ht, back: -0.7, age: 1 - smooth(ramp(ht, LP - DUR + 0.2, -1.1)), ff: smooth(ramp(ht, LP - DUR, LP - DUR + 0.4)) * (1 - smooth(ramp(ht, -1.3, -0.8))), rewind: true }; },
       host: (lt, t) => ({ hip: HS, yaw: 0.15, expr: 'neutral', look: v3(-3, 1.6, 8), arms: A.rest }) },
   ];
+  // dress the city now that the camera path is known: no prop within reach of any camera position in a city shot
+  { const pts = []; for (const s of SH) if (s.set === 'C') for (let i = 0; i < s.keys.length; i++) { const a = s.keys[i][1], b = (s.keys[i + 1] || s.keys[i])[1]; const n = Math.ceil(a.distanceTo(b) / 0.5) + 1; for (let j = 0; j <= n; j++) { const p = a.clone().lerp(b, j / n); if (p.y < 6) pts.push([p.x, p.z, 1.2]); } }
+    SET.C.dressUp(pts); }
   SH.sort((a, b) => a.t - b.t);
   SH.forEach((s, i) => { s.i = i; s.t1 = i + 1 < SH.length ? SH[i + 1].t : DUR; });
   JOINS.length = 0; for (const s of SH) if (s.t > 0 && s.join !== 'cont') JOINS.push({ t: s.t, kind: s.join, dir: s.dir ?? 0, ...(s.join === 'white' ? { pre: 0.2, post: 0.3 } : s.join === 'dark' ? { pre: 0.25, post: 0.35 } : {}) });
