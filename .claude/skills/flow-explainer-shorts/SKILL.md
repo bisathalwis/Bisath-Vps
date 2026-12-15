@@ -246,6 +246,11 @@ The reference is the "Afterhour Theory" channel. Its master-plan shorts get 1–
 - **Walking in a crowd:** the crowd is pushed clear of the host's path, of the lens-to-host line and of each other (`crowdBlocks` + the pair check in `sets.js`). Nobody walks through anybody.
 - **Before a preview or full render:** render stills at the key words and check that each one shows a different action.
 
+**Standing user rule (15 Dec 2026): the thing the line names must be plainly visible, and on-screen icons last as long as their effect.** The user said: "station not flouding. We cant see tht. And the fast forward icon is disappear before the effect end."
+- **Cause:** the subway's water was hidden behind the stopped train and was a dark floor-like grey; the ⏩ faded after 0.7 s while the fast-forward rush ran about 2.6 s more.
+- **Every shot's subject (the water, the fire, the decay...) fills a good part of the frame**, unblocked, in a colour that reads as that thing, and visibly moves or changes during the line (a rising flood with a current, pouring leaks, floating litter).
+- **An icon or effect marker stays up until the effect it marks has ended**, then fades.
+
 **Standing user rule from the first long video (15 Dec 2026): captions below, lifelike motion, realistic world, fast renders.** The user said: "captions should be below, not above it the video. and make characters animations more accurate to real human. but dont change there visual style. and the world needs to be realistic while character stays the same. render fast."
 - **Captions at the bottom:** this replaces "captions on top" from episode 17. The word-by-word captions sit in the lower part of the frame: centre at about 80 % of the height on 16:9, and at about 72 % on 9:16, clear of the platform's bottom bar. Tags, timers and stamps move to the upper half. The focus check's "under caption" zone moves with them.
 - **Lifelike motion, same look:** the host and other characters keep exactly their current design: model, proportions, clothes, colours and face. Only the motion gets more human:

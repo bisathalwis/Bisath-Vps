@@ -158,7 +158,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       } },
     { t: at('n2') - 0.25, set: 'C', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -20, 37, -24, 60, 20, 60, 50), K(2.6, -19, 37.4, -23, 70, 16, 40, 48)],
       st: (lt) => ({ ct: 99, age: 0, lights: 1, cut: lerp(1, 0.2, smooth(ramp(lt, 0.4, 2.4))), tod: 'night', traffic: false, line: false }) },
-    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 9, 1.6, 3.0, -14, -0.6, -0.2, 50), K(3.1, 7, 1.5, 2.9, -16, -0.7, -0.4, 48)], st: (lt) => ({ level: 0.3 + lt * 0.1, pump: 0, fx: -6 }) },
+    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, -1, 1.7, 3.6, 18, -0.6, -0.4, 52), K(3.1, 2.2, 1.45, 3.3, 20, -0.5, -0.6, 50)], st: (lt) => ({ level: 0.42 + 0.42 * smooth(clamp(lt / 3.0, 0, 1)), pump: 0, fx: 12 }) },
     { t: at('n4') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.0, 0.75, 1.3, 0, 0, 0, 40), K(5.9, 0.6, 0.5, 0.85, 0, 0.01, 0, 38)] },
     { t: at('n5') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 2.15, 1.42, 3.5, 1.65, 1.4, 2.3, 34), K(3.9, 2.15, 1.5, 4.2, 1.6, 1.42, 2.1, 35), K(6.4, 2.25, 1.62, 4.7, 1.5, 1.52, 2, 36)],
       st: () => ({ ct: 99, age: 0, traffic: false }),
@@ -416,7 +416,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       rr(g, -18, -12, tw + 36, 70, 14); g.fillStyle = 'rgba(8,10,14,0.55)'; g.fill(); g.fillStyle = '#ffffff'; g.fillText(txt, 0, 0); g.restore();
     }
     // the big ⏩ on each press (⏪ on the last)
-    for (let i = 0; i < TP.length; i++) { const u = t - TP[i]; if (u < -0.05 || u > 0.7) continue; const s = pop(u, -0.05, 0.18) * (1 - smooth(ramp(u, 0.45, 0.7))); g.save(); g.globalAlpha = 0.9 * s; g.translate(W / 2, H * 0.42); g.scale(1 + u * 0.6, 1 + u * 0.6); g.font = FONT(220); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 30; g.fillStyle = '#ffffff'; g.fillText(i === 7 ? '⏪' : '⏩', 0, 0); g.restore(); }
+    for (let i = 0; i < TP.length; i++) { const u = t - TP[i], END = 2.95; if (u < -0.05 || u > END) continue; const s = pop(u, -0.05, 0.18) * (1 - smooth(ramp(u, END - 0.3, END))); const sc = lerp(1.15, 0.62, smooth(ramp(u, 0.15, 0.7))) * (1 + 0.06 * Math.sin(u * 9) * smooth(ramp(u, 0.6, 0.9))); g.save(); g.globalAlpha = 0.9 * s; g.translate(W / 2, H * lerp(0.42, 0.36, smooth(ramp(u, 0.15, 0.7)))); g.scale(sc, sc); g.font = FONT(220); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 30; g.fillStyle = '#ffffff'; g.fillText(i === 7 ? '⏪' : '⏩', 0, 0); g.restore(); }
     for (const [t0, t1, text, sty, o] of TAGS) { if (t < t0 || t > t1 + 0.2) continue; pill(g, W / 2, H * 0.17, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {}); }
     // the comment ask (mid-video)
     { const t0 = at('n36') + 4.6, t1 = end('n36') + 0.3; if (t > t0 && t < t1 + 0.2) pill(g, W * 0.74, H * 0.3, 'YOUR ANSWER 👇', 'bad', pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), { px: 52 }); }

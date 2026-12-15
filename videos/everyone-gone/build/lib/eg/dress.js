@@ -266,17 +266,52 @@ export function makeStationInterior() {
   mesh(train, new THREE.BoxGeometry(36, 2.8, 2.7), [body, body, body, body, winM, winM], [0, 1.6, 0]);
   mesh(train, new THREE.BoxGeometry(36.2, 0.2, 2.6), M.dark, [0, 0.2, 0]); mesh(train, new THREE.BoxGeometry(36, 0.08, 2.72), std('#2a5a8a'), [0, 1.0, 0]);
   B.build(g);
-  // water in the track bed: rises from the sleepers (0) up over the platform (1)
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(L, 10.2).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#3a5048', roughness: 0.04, transparent: true, opacity: 0.78, clearcoat: 1, depthWrite: false }));
+  // water in the track bed: rises from the sleepers (0) up over the platform (1). It reads as WATER: teal, glossy,
+  // with a current (foam streaks scrolling down the tunnel), water pouring down the stairs and through ceiling cracks,
+  // splash rings where it lands, and litter riding the current (user, 15 Dec 2026: "station not flooding, we cant see that").
+  const flowT = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#7a8e8a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { const yy = Math.random() * h, xx = Math.random() * w, l = 30 + Math.random() * 160; x.strokeStyle = `rgba(235,245,240,${0.15 + Math.random() * 0.45})`; x.lineWidth = 1 + Math.random() * 3; x.beginPath(); x.moveTo(xx, yy); x.bezierCurveTo(xx + l * 0.3, yy + 4, xx + l * 0.6, yy - 4, xx + l, yy); x.stroke(); } }, { srgb: true });
+  flowT.wrapS = flowT.wrapT = THREE.RepeatWrapping; flowT.repeat.set(9, 1.4);
+  const waterM = new THREE.MeshPhysicalMaterial({ color: '#2f7c86', map: flowT, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.9, depthWrite: false, emissive: '#0e3a40', emissiveIntensity: 0.35 });
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(L, 10.2, 140, 20).rotateX(-Math.PI / 2), waterM);
   water.position.set(0, -1.2, 2.3); water.userData.noOcclude = true; g.add(water);
+  const wpos = water.geometry.attributes.position, wbase = Float32Array.from(wpos.array);
+  // falling water: down the stairs (a sheet over the steps) and three ceiling leaks over the open tracks
+  const fallT = canvasTex(128, 512, (x, w, h) => { x.fillStyle = 'rgba(200,230,232,0.25)'; x.fillRect(0, 0, w, h); for (let i = 0; i < 70; i++) { const xx = Math.random() * w; x.fillStyle = `rgba(245,252,252,${0.3 + Math.random() * 0.6})`; x.fillRect(xx, Math.random() * h, 1 + Math.random() * 3, 40 + Math.random() * 160); } }, { srgb: true });
+  fallT.wrapS = fallT.wrapT = THREE.RepeatWrapping;
+  const fallM = new THREE.MeshBasicMaterial({ map: fallT, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const stairT = fallT.clone(); stairT.center.set(0.5, 0.5); stairT.rotation = Math.PI / 2; stairT.repeat.set(1, 2); stairT.needsUpdate = true;
+  const stairFall = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 3.2).rotateX(-Math.PI / 2).rotateZ(Math.atan2(2.8, 5.1)), new THREE.MeshBasicMaterial({ map: stairT, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+  stairFall.position.set(28.55, 1.62, 6.0); stairFall.userData.noOcclude = true; g.add(stairFall);
+  const leaks = [[7, 0.2], [13.5, -1.4], [20, 0.6]].map(([x, z]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1, 1, 1), fallM.clone()); m.material.map = fallT.clone(); m.material.map.needsUpdate = true; m.position.set(x, 0, z); m.userData.noOcclude = true; g.add(m);
+    const m2 = m.clone(); m2.rotation.y = Math.PI / 2; g.add(m2); return [m, m2]; });
+  const ringM = new THREE.MeshBasicMaterial({ color: '#eef8f6', transparent: true, depthWrite: false });
+  const rings = []; for (const [x, z] of [[7, 0.2], [13.5, -1.4], [20, 0.6], [27, 4.6]]) for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40).rotateX(-Math.PI / 2), ringM.clone()); m.userData.c = [x, z, k / 3]; g.add(m); rings.push(m); }
+  const leakHole = new THREE.MeshStandardMaterial({ color: '#2a2622', roughness: 1 }); for (const [x, z] of [[7, 0.2], [13.5, -1.4], [20, 0.6]]) mesh(g, new THREE.CircleGeometry(0.45, 12).rotateX(Math.PI / 2), leakHole, [x, 4.39, z]);
+  // litter riding the current: cups, a bottle, newspaper sheets
   const cup = new THREE.Group(); mesh(cup, new THREE.CylinderGeometry(0.06, 0.045, 0.14, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#f2eee6', side: THREE.DoubleSide }), [0, 0.03, 0]); g.add(cup);
+  const junk = []; const jr = mulberry(77);
+  for (let i = 0; i < 12; i++) { const k = i % 3; const o = new THREE.Group();
+    if (k === 0) mesh(o, new THREE.CylinderGeometry(0.06, 0.045, 0.14, 12).rotateX(Math.PI / 2), std(['#f2eee6', '#c83a2a', '#2a6ab0'][i % 3]), [0, 0.02, 0]);
+    else if (k === 1) mesh(o, new THREE.CylinderGeometry(0.035, 0.035, 0.24, 10).rotateZ(Math.PI / 2), std('#9ad0c8', { transparent: true, opacity: 0.7, roughness: 0.1 }), [0, 0.02, 0]);
+    else mesh(o, new THREE.PlaneGeometry(0.45, 0.32).rotateX(-Math.PI / 2), std('#e8e4d8'), [0, 0.01, 0]);
+    o.userData.j = [jr() * L, -2.2 + jr() * 3.2, 0.5 + jr() * 0.6, jr() * 6]; g.add(o); junk.push(o); }
   const lights = [-24, -8, 8, 24].map((x) => { const p = new THREE.PointLight('#f4f0e4', 14, 22, 1.4); p.position.set(x, 3.6, 3.4); g.add(p); return p; });
   g.userData.update = (t, { level = 0, power = 1 }) => {
     const y = -1.2 + level * 1.55; water.position.y = y; water.visible = level > 0.001;
+    // the current runs toward -x (down the tunnel); the surface swells a few cm
+    flowT.offset.set(t * 0.35, Math.sin(t * 0.4) * 0.02);
+    for (let i = 0; i < wpos.count; i++) { const bx = wbase[i * 3], bz = wbase[i * 3 + 2]; wpos.setY(i, wbase[i * 3 + 1] + 0.03 * Math.sin(bx * 1.3 + t * 3.1) + 0.02 * Math.sin(bz * 2.1 - t * 2.3 + bx * 0.4)); }
+    wpos.needsUpdate = true; water.geometry.computeVertexNormals();
+    const on = level > 0.05;
+    stairT.offset.x = t * 1.6; stairFall.visible = on;
+    for (const [a, b2] of leaks) { const top = 4.38, len = top - y; for (const m of [a, b2]) { m.visible = on; m.scale.set(1, len, 1); m.position.y = y + len / 2; m.material.map.offset.y = -t * 2.2; } }
+    for (const m of rings) { const [x, z, ph] = m.userData.c; const u = (t * 0.9 + ph) % 1; m.visible = on; m.position.set(x, y + 0.01, z); m.scale.setScalar(0.25 + u * 1.1); m.material.opacity = 0.55 * (1 - u); }
+    for (const o of junk) { const [x0, z, sp, ph] = o.userData.j; o.visible = on; const x = ((x0 - t * sp) % L + L) % L - L / 2; o.position.set(x, y + 0.02 + 0.015 * Math.sin(t * 2 + ph), z); o.rotation.y = t * 0.4 + ph; }
     const flick = power < 0.5 ? (Math.sin(t * 37) > 0.6 ? 0.4 : 1) : 1;
     M.lamp.emissiveIntensity = 3.2 * power * flick; lights.forEach((p) => { p.intensity = 14 * power * flick; });
     cup.visible = level > 0.6; cup.position.set(-6 + (t * 0.25) % 8, y + 0.01, 2.6); cup.rotation.y = t * 0.3;
   };
+  g.userData.waterY = (level) => -1.2 + level * 1.55;
   g.userData.focusAt = (fx = 0) => v3(fx, -0.6, 0);
   return g;
 }

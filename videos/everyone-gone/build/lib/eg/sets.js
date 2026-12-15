@@ -242,7 +242,7 @@ export function buildSets(ctx) {
   }
 
   // ================================================================ U: the subway section; K: the kitchen; T: the hotel room
-  { const g = mk('U', 'indoor'); const sub = makeStationInterior(); g.add(sub); S.U.update = (t, st) => { sub.userData.update(t, st); return { focus: [[st.fx != null && st.fx < -20 ? 'the pumps' : 'the flooded tracks', W('U', st.fx ?? -4, st.fx != null && st.fx < -20 ? 0.8 : -0.6, st.fx != null && st.fx < -20 ? 6.4 : 0)]], actors: [] }; }; }
+  { const g = mk('U', 'indoor'); const sub = makeStationInterior(); g.add(sub); S.U.update = (t, st) => { sub.userData.update(t, st); return { focus: [[st.fx != null && st.fx < -20 ? 'the pumps' : 'the flooded tracks', W('U', st.fx ?? -4, st.fx != null && st.fx < -20 ? 0.8 : Math.max(-0.6, sub.userData.waterY(st.level ?? 0.4) + 0.05), st.fx != null && st.fx < -20 ? 6.4 : 0)]], actors: [] }; }; }
   {
     const g = mk('K', 'indoor'); const kit = makeKitchen(); g.add(kit); dressKitchen(kit);
     const rat = makeAnimal('rat', 7); g.add(rat.root);

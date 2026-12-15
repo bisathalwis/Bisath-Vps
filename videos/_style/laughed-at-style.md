@@ -102,3 +102,8 @@ Episode 16 (`flying-bet`): the Wright brothers. It is rewritten as v2 in this st
 - **Facing the lens while a line plays:** lip-sync (`talk: talkAt(t)`) and talking hands on the free arm. In `everyone-gone/lib/world.js` both are automatic whenever `camLook` is set; `noGest` turns the hands off.
 - **Walking in a crowd:** the crowd is pushed clear of the host's path, of the lens-to-host line and of each other (`crowdBlocks` + the pair check in `sets.js`). Nobody walks through anybody.
 - **Before a preview or full render:** render stills at the key words and check that each one shows a different action.
+
+**Standing user rule (15 Dec 2026): the thing the line names must be plainly visible, and on-screen icons last as long as their effect.** The user said: "station not flouding. We cant see tht. And the fast forward icon is disappear before the effect end."
+- **Cause:** the subway's water was hidden behind the stopped train and was a dark floor-like grey; the ⏩ faded after 0.7 s while the fast-forward rush ran about 2.6 s more.
+- **Every shot's subject (the water, the fire, the decay...) fills a good part of the frame**, unblocked, in a colour that reads as that thing, and visibly moves or changes during the line (a rising flood with a current, pouring leaks, floating litter).
+- **An icon or effect marker stays up until the effect it marks has ended**, then fades.
