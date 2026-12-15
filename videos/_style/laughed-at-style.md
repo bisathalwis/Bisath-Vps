@@ -41,6 +41,20 @@ A **true, little-known story**: someone did something that looked crazy, people 
 
 ## Look, captions and acting (from episode 17)
 
+**Standing user rule from the first long video (15 Dec 2026): captions below, lifelike motion, realistic world, fast renders.** The user said: "captions should be below, not above it the video. and make characters animations more accurate to real human. but dont change there visual style. and the world needs to be realistic while character stays the same. render fast."
+- **Captions at the bottom:** this replaces "captions on top" from episode 17. The word-by-word captions sit in the lower part of the frame: centre at about 80 % of the height on 16:9, and at about 72 % on 9:16, clear of the platform's bottom bar. Tags, timers and stamps move to the upper half. The focus check's "under caption" zone moves with them.
+- **Lifelike motion, same look:** the host and other characters keep exactly their current design: model, proportions, clothes, colours and face. Only the motion gets more human:
+  - real walk cycles (heel strike, hip sway, arm counter-swing) and weight shifts;
+  - motion arcs, eased joints and follow-through;
+  - natural blinks and eye darts, breathing, and a slight lag on hand gestures;
+  - no robotic straight-line moves or frozen poses.
+- **Realistic world, stylised character:** environments use the realistic world kit (physical sky, PBR materials, grass, fog, film finish), and the characters stay in their own style.
+- **Render fast:**
+  - use the fewest samples that still look clean;
+  - turn off costly passes (AO, DOF, motion-blur subframes) where they don't show;
+  - render at the delivery size only, and in parallel chunks;
+  - re-render only frames that changed.
+
 **Standing user rule from episode 17 (12 Dec 2026): captions on top, an ultra-realistic world, characters that feel alive.** The user said: "Only the caption need to be on the top of video. And make the world ultra realistic now on and character acting naturally, natural moment and feels like alive."
 - **Captions at the top:** the word-by-word captions sit in the upper part of the frame (centre at about 20 % of the height, below the platform's top bar). Only the captions go up there: fact tags, timers, stamps and the closing question sit in the lower half, and the corner tag stays small. The focus check's "under caption" zone moves with them (`render.js check`).
 - **Ultra-realistic world:** build every world with `lib/real.js` (physical sky and image-based lighting from it, terrain with normal and roughness maps, instanced grass, fog and haze, PBR materials with real textures: wood grain, rust, paper fibre, sand ripples) and finish with `makeFilmComposer` (AgX, GTAO, depth of field, grain). No flat colours, no toy-coloured props, no pastel walls; natural muted colours lit by the scene's own sun or lamps.
