@@ -75,6 +75,14 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - Its sibling, *Every Woman Disappeared* (episode 4), is finished but not uploaded. Uploading it now, with each video linked to the other (YouTube's "related video" link on the Short), could ride the traffic this one still gets.
 - Four approved videos are waiting to upload (episodes 6, 9, 12, 13). Posting regularly gives the channel more chances at a hit like this one.
 
+**Update (15 Dec 2026, from your Studio screenshots):**
+- Last 28 days: 47.7K views, 254 watch hours, +32 subscribers (44 total). You upload about one Short a day.
+- Most Shorts stop at about 1.1K–1.5K views: rocket 1,363, black hole 1,138, bees 1,385, hamster 1,113, fridge 1,451, women 1,240, earth-stops 1,402, fell-through 1,365. That's YouTube's first test audience. They don't get past it.
+- The ones that broke past it: men-disappear 7,544, lightning 3,806, ants 3,499.
+- The moon Short has only 4 views. Check it for a problem (a notice, a processing error or a restriction).
+- Comments are almost zero everywhere (0–3). That's the weakest signal we send.
+- Next step: compare "Viewed vs swiped away" and the retention graph for one breakout and one 1.1K Short.
+
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
 |---|---|---|---|---|
