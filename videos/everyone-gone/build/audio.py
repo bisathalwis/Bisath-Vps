@@ -322,6 +322,18 @@ ff_cue(TP[7], last=True)
 
 # the blink: the remote click, a soft "poof" for each person, the music drops out for a breath
 place(sfx, tick(1800, 0.03), TB - 0.12, 0.35)
+# '+1 hour' street: the driverless car rolls, bumps the kerb, hazards blink; pigeons take off; a dog trots by
+h0 = TP[0] + 0.25
+place(sfx, fft_filter(rumble(3.6, 30, 160), hi=1200) * env(int(3.6 * SR), 0.8, 0.6), h0, 0.10)
+place(sfx, thump(80, 50, 18), h0 + 3.6, 0.22)
+place(sfx, noiseband(0.12, 300, 2400, 0.002, 0.1), h0 + 3.6, 0.06)
+for k in range(5):
+    place(sfx, tick(1100, 0.03), h0 + 3.7 + k * 0.667, 0.08)
+for i in range(3):
+    for j in range(6):
+        place(sfx, noiseband(0.05, 600, 3500, 0.004, 0.04), h0 + 2.3 + i * 0.12 + j * 0.09, 0.05)
+for k in range(8):
+    place(sfx, tick(900 + 200 * (k % 2), 0.015), h0 + 0.2 + k * 0.45, 0.03)
 place(sfx, thump(120, 60, 30), TB - 0.12, 0.08)
 for i in range(10):
     place(sfx, whoosh(0.35, 0.3, 500, 3500), TB + i * 0.015 - 0.05, 0.05)
