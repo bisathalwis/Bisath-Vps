@@ -81,7 +81,20 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - The ones that broke past it: men-disappear 7,544, lightning 3,806, ants 3,499.
 - The moon Short has only 4 views. Check it for a problem (a notice, a processing error or a restriction).
 - Comments are almost zero everywhere (0–3). That's the weakest signal we send.
-- Next step: compare "Viewed vs swiped away" and the retention graph for one breakout and one 1.1K Short.
+- Compared "Viewed vs swiped away" and the retention graph for one breakout and one 1.1K Short.
+
+- **"Stayed to watch" for each video (the per-video screenshots):**
+  - Every Man Disappeared: 74 %
+  - Fell Through the Earth: 72 %
+  - They Laughed at His Rocket: **64.9 %**, 22 likes (1.6 %), 40 % of its views from YouTube search
+  - Every Bee Disappeared: 51.5 %
+  - Black hole: 37.9 %
+  - Open fridge: 35.8 %
+  - Hamster: 31.7 %
+- **Verdict:** the swipe in the first 1–2 s is the problem. After it, every retention curve flattens at about 45 %, so people who stay, keep watching.
+  - Big-Brain household "genius plan" openers lose about two thirds of viewers immediately.
+  - Shocking events and "They Laughed" stories hold 65–74 %.
+- **Next episodes:** "They Laughed" stories and shocking "what if everyone/everything" events, with the strange thing already happening big on frame 1, and searchable titles. Pause household genius plans.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
