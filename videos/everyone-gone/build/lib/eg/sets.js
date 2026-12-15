@@ -63,13 +63,14 @@ export function buildSets(ctx) {
     });
     // traffic (frame 1) and the long line of stopped cars on the avenue (+1 hour)
     const paints = ['#8a1c1c', '#1c2a4a', '#c8c8cc', '#2a2a2c', '#4a5a3a', '#d8d0b8', '#5a6a7a', '#7a4a1a'];
-    const traffic = [[-30, 3.5, 1, 9], [24, -3.5, -1, 8], [-3.5, -40, 0, 7, 1], [3.5, 34, 0, -8, 1]].map(([x, z, dx, v, alongZ], i) => { const c = makeCar({ paint: paints[i], seed: i }); g.add(c); return { c, x, z, v, alongZ, dx }; });
+    const traffic = [[-60, -3.5, 1, 9], [34, -3.5, -1, 8], [-3.5, -40, 0, 7, 1]].map(([x, z, dx, v, alongZ], i) => { const c = makeCar({ paint: paints[i], seed: i }); g.add(c); return { c, x, z, v, alongZ, dx }; });
     const line = [];
     for (let i = 0; i < 26; i++) { const c = makeCar({ paint: paints[(i * 3) % 8], seed: 10 + i }); const lane = i % 2 ? 3.5 : -3.5; c.position.set(16 + Math.floor(i / 2) * 6.6 + (i % 2) * 2.2, 0, lane + (Math.sin(i * 7) * 0.4)); c.rotation.y = (lane > 0 ? 0 : Math.PI) + Math.sin(i * 3.3) * 0.12; g.add(c); line.push(c); }
     // the rooftop (night shots): a flat roof you stand on
     const roof = new THREE.Group(); roof.position.set(-26, 0, -30); g.add(roof);
     const RH = 34;
     const tower = makeBuilding({ w: 16, d: 16, h: RH, seed: 77, kind: 'flats' }); roof.add(tower);
+    for (const b of X.blocks) { const bb = new THREE.Box3().setFromObject(b); if (bb.max.x > -38 && bb.min.x < -14 && bb.max.z > -42 && bb.min.z < -18) b.visible = false; }
     const deck = mesh(roof, new THREE.BoxGeometry(16.2, 0.2, 16.2), surfaceMat(concreteMaps(4, false), { color: '#7a7a78' }), [0, 0.15 + RH + 0.6, 0]); deck.userData.ground = true;
     for (const [x, z, w, d] of [[0, 8, 16, 0.2], [0, -8, 16, 0.2], [8, 0, 0.2, 16], [-8, 0, 0.2, 16]]) mesh(roof, new THREE.BoxGeometry(w, 1.0, d), std('#6a6662'), [x, RH + 1.2, z]);
     mesh(roof, new THREE.BoxGeometry(2.2, 1.6, 1.6), std('#8a8e90', { roughness: 0.5, metalness: 0.5 }), [-4, RH + 1.5, -4]);
@@ -94,6 +95,7 @@ export function buildSets(ctx) {
     S.C.parts = all;
     S.C.roofY = 0.15 + RH + 0.7;
     S.C.update = (t, st) => {
+      if (st.cam) for (const tr of over.userData.trees) { const w = tr.position; tr.userData.hide = Math.hypot(w.x - st.cam.x, w.z - st.cam.z) < 5; }
       const age = st.age ?? 0;
       setCityAge(age, st.lights ?? (st.tod === 'night' ? 1 : 0), st.cut ?? 1);
       over.userData.update(age);
@@ -300,7 +302,7 @@ export function buildSets(ctx) {
     const statue = makeStatue(); statue.position.y = 3; g.add(statue);
     forest(g, scatter(500, (r) => { const a = -0.9 + r() * 1.8 - Math.PI / 2, d = 500 + r() * 500; return [Math.cos(a) * d, 0, Math.sin(a) * d]; }, 51), { seed: 51, scale: [2, 3.4] });
     const coins = makeCoins(); coins.position.set(32, 3.0, 18); coins.scale.setScalar(1); g.add(coins);
-    S.S.update = (t, st) => { statue.userData.update(st.green ?? 1); sea.userData.flow(t); return { focus: [[st.coins ? 'the coins' : 'the statue', st.coins ? W('S', 32.02, 3.003, 18) : W('S', 0, 40, 0)]], actors: [] }; };
+    S.S.update = (t, st) => { statue.userData.update(st.green ?? 1); sea.userData.flow(t); return { focus: [[st.coins ? 'the coins' : 'the statue', st.coins ? W('S', 32.02, 3.003, 18) : W('S', 0, st.fy ?? 40, 0)]], actors: [] }; };
   }
 
   // ================================================================ G: the bridge in fog
@@ -338,26 +340,26 @@ export function buildSets(ctx) {
   {
     const g = mk('H', 'day');
     const terr = makeTerrain({ size: 1600, seg: 260, rep: 140 }); terr.userData.ground = true; g.add(terr);
-    forest(g, scatter(2600, (r) => { const a = r() * 6.28, d = 9 + Math.pow(r(), 0.6) * 700; const x = Math.cos(a) * d, z = Math.sin(a) * d; const inGhost = Math.abs(x - 40) < 160 && z < -150 && z > -420 && (Math.abs(((x + 400) % 36) - 18) < 5 || Math.abs(((z + 400) % 36) - 18) < 5); return inGhost ? null : [x, hillHeight(x, z), z]; }, 71), { seed: 71, scale: [0.9, 1.7] });
+    forest(g, scatter(2600, (r) => { const a = r() * 6.28, d = 26 + Math.pow(r(), 0.6) * 700; const x = Math.cos(a) * d, z = Math.sin(a) * d; const inGhost = Math.abs(x - 40) < 160 && z < -150 && z > -420 && (Math.abs(((x + 400) % 36) - 18) < 5 || Math.abs(((z + 400) % 36) - 18) < 5); return inGhost ? null : [x, hillHeight(x, z), z]; }, 71), { seed: 71, scale: [0.9, 1.7] });
     // ghost street grid: low green mounds in straight lines
     const mound = new THREE.MeshStandardMaterial({ color: '#4e6a34', roughness: 1 });
     for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) { const x = -120 + 40 + i * 36, z = -420 + j * 36; const b = mesh(g, new THREE.BoxGeometry(24, 3 + ((i * 7 + j * 3) % 5), 24), mound, [x, hillHeight(x, z) + 0.6, z], { cast: false }); b.userData.noOcclude = true; }
     const moon = mesh(g, new THREE.SphereGeometry(30, 32, 24), new THREE.MeshStandardMaterial({ ...moonMaps(), emissive: '#c8c8c0', emissiveIntensity: 0.35 }), [400, 900, -1500], { cast: false }); moon.userData.noOcclude = true;
-    S.H.update = (t, st) => ({ focus: [[st.focus === 'moon' ? 'the Moon' : 'the hill', st.focus === 'moon' ? moon.getWorldPosition(v3()) : W('H', 0, hillHeight(0, 0) + 1.6, 0)]], actors: [] });
+    S.H.update = (t, st) => st.focus === 'none' ? { focus: [], actors: [] } : ({ focus: [[st.focus === 'moon' ? 'the Moon' : 'the hill', st.focus === 'moon' ? moon.getWorldPosition(v3()) : W('H', 0, hillHeight(0, 0) + 1.6, 0)]], actors: [] });
     S.H.top = hillHeight(0, 0); S.H.moon = moon;
   }
 
   // ================================================================ V: the Moon's surface (a bootprint and the lander), O2: the probe in deep space
   {
     const g = mk('V', 'moon');
-    const mm = moonMaps(); const gr = mesh(g, new THREE.PlaneGeometry(600, 600, 100, 100).rotateX(-Math.PI / 2), surfaceMat(mm), [0, 0, 0]); gr.userData.ground = true;
+    const mm = moonMaps(); const gr = mesh(g, new THREE.PlaneGeometry(600, 600, 100, 100).rotateX(-Math.PI / 2), surfaceMat(mm), [0, 0, 0]); gr.userData.ground = true; gr.receiveShadow = false;
     { const p = gr.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, (fbm(x * 0.01, z * 0.01, 4, 3) - 0.5) * 8 * smooth(clamp((Math.hypot(x, z) - 25) / 60, 0, 1))); } gr.geometry.computeVertexNormals(); }
     starfield(g, { n: 3000, r0: 2000, r1: 2400 });
     const bp = makeBootprint(); bp.position.set(0, 0.004, 0); bp.rotation.y = 0.3; g.add(bp);
     const bp2 = makeBootprint(); bp2.position.set(0.32, 0.004, -0.9); bp2.rotation.y = 0.35; g.add(bp2);
     const lander = makeLander(); lander.position.set(-9, 0, -16); g.add(lander);
     const earth = makePlanet(60, 3); earth.position.set(400, 700, -1800); g.add(earth);
-    S.V.update = () => ({ focus: [['the bootprint', W('V', 0, 0.02, 0)]], actors: [] });
+    S.V.update = (t, st) => ({ focus: [st.lt > 4 && st.lt < 30 && st.lander ? ['the lander', lander.getWorldPosition(v3()).add(v3(0, 1.6, 0))] : ['the bootprint', W('V', 0, 0.02, 0)]], actors: [] });
   }
   {
     const g = mk('X', 'space'); starfield(g, { n: 6000, r0: 2000, r1: 2400 });

@@ -284,15 +284,16 @@ export function makeOvergrowth({ n = 14000, half = 60, seed = 3, avoid = [] } = 
     t.userData.th = 0.12 + r() * 0.5; t.userData.rot = r() * 6;
     t.rotation.y = t.userData.rot; g.add(t); trees.push(t);
   }
+  g.userData.trees = trees;
   g.userData.update = (age) => {
     for (let i = 0; i < n; i++) {
       const k = clamp((age - TH[i]) / 0.15, 0, 1);
       M.copy(IM.userData.base[i]);
-      if (k <= 0) M.scale(v3(0, 0, 0)); else M.scale(v3(k, k * (1 + age * 1.6), k));
+      if (k <= 0) M.scale(v3(0, 0, 0)); else M.scale(v3(k * 0.55, k * 0.45 * (1 + age * 0.9), k * 0.55));
       IM.setMatrixAt(i, M);
     }
     IM.instanceMatrix.needsUpdate = true;
-    for (const t of trees) { const k = clamp((age - t.userData.th) / 0.45, 0, 1); t.visible = k > 0.01; t.scale.setScalar(0.08 + 0.92 * smooth(k)); }
+    for (const t of trees) { const k = clamp((age - t.userData.th) / 0.45, 0, 1); t.visible = k > 0.01 && !t.userData.hide; t.scale.setScalar(0.08 + 0.92 * smooth(k)); }
   };
   return g;
 }

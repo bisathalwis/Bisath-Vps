@@ -50,7 +50,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
         H.root.updateMatrixWorld(true);
         H.update(t, { expr: EXPR[expr] || EXPR.neutral, look: lk, talk, nod: nod + I.nod, turn: turn + I.turn, tilt: tilt + I.tilt, lean: lean + I.lean, arms: am, weight: I.weight * 0.8, walk, phase, blink });
         H.root.updateMatrixWorld(true);
-        H.root.position.y += floor + 0.002 - lowest();
+        H.root.position.y += floor + 0.002 - lowest() + ((typeof window !== 'undefined' && window.__P && window.__P.sink) || 0);
         H.root.updateMatrixWorld(true);
       }
       H.root.visible = true;
@@ -76,7 +76,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const LOOK = {
     day: ['#fff1de', 4.4, '#cfe4ff', '#6a5a48', 0.45, 0.6, 0.95],
     dusk: ['#ffb070', 1.6, '#8aa0d0', '#4a3a30', 0.5, 0.7, 1.25],
-    night: ['#9ab4ff', 0.35, '#2a3a6a', '#141018', 0.35, 0.25, 1.6, '#060a18'],
+    night: ['#9ab4ff', 0.9, '#3a4a7a', '#141018', 0.7, 0.25, 1.9, '#0a1024'],
     high: ['#fff4e8', 3.4, '#cfe4ff', '#ffffff', 0.9, 0.9, 0.95],
     haze: ['#fff0e0', 2.6, '#d8e0e8', '#6a6050', 0.8, 0.9, 1.0, null, ['#c8d0d8', 400, 2200]],
     overcast: ['#e8ecf0', 1.3, '#c8ccd0', '#5a5a50', 1.1, 1.0, 1.15, null, ['#b8bec4', 200, 1500]],
@@ -93,7 +93,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const hemi = new THREE.HemisphereLight('#fff', '#444', 0.6); scene.add(hemi);
   const key = new THREE.DirectionalLight('#fff', 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.02; scene.add(key, key.target);
   const domes = {}; for (const k in SK) { const s = SK[k].sky; s.visible = false; scene.add(s); domes[k] = s; }
-  const SUNDIR = { indoor: v3(0.4, 0.8, 0.5), studio: v3(0.6, 0.9, 0.8), space: v3(-0.9, 0.15, -0.3), moon: v3(0.5, 0.35, 0.6) };
+  const SUNDIR = { indoor: v3(0.4, 0.8, 0.5), studio: v3(0.6, 0.9, 0.8), space: v3(-0.6, 0.3, 0.75), moon: v3(0.5, 0.35, 0.6) };
 
   const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB });
   // extra city pieces: the re-entry streak (night sky), roof trees (age 1)
@@ -139,7 +139,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => ({ hip: HS, yaw: lerp(0.15, -0.35, smooth(ramp(lt, 4.6, 6.4))), expr: lt < TB ? 'neutral' : lt < TB + 0.8 ? 'shock' : 'worried', look: lt < TB ? v3(-3, 1.6, 8) : null, arms: A.rest, turn: lt > TB ? 0.35 * Math.sin((lt - TB) * 1.3) : 0, camLook: lt > 4.6 }) },
     { t: at('n2') - 0.25, set: 'C', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -20, 37, -24, 60, 20, 60, 50), K(2.6, -19, 37.4, -23, 70, 16, 40, 48)],
       st: (lt) => ({ ct: 99, age: 0, lights: 1, cut: lerp(1, 0.2, smooth(ramp(lt, 0.4, 2.4))), tod: 'night', traffic: false, line: false }) },
-    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 8, -3, 9, 10, -5, -2, 46), K(3.1, 7, -3.4, 8, 6, -6, -2, 44)], st: (lt) => ({ level: 0.55 + lt * 0.12, pump: 0 }) },
+    { t: at('n3') - 0.25, set: 'U', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 4, -3.5, 15, 6, -6.5, -3, 50), K(3.1, 2, -3.8, 13, 4, -6.8, -3, 48)], st: (lt) => ({ level: 0.55 + lt * 0.12, pump: 0 }) },
     { t: at('n4') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.0, 0.75, 1.3, 0, 0, 0, 40), K(5.9, 0.6, 0.5, 0.85, 0, 0.01, 0, 38)] },
     { t: at('n5') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 2.05, 1.32, 3.35, 1.7, 1.18, 2.35, 32), K(3.9, 2.15, 1.5, 4.2, 1.6, 1.42, 2.1, 35), K(6.4, 2.25, 1.62, 4.7, 1.5, 1.52, 2, 36)],
       st: () => ({ ct: 99, age: 0, traffic: false }),
@@ -175,19 +175,19 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => ({ hip: HS, yaw: 0.2, expr: t < TP[2] - 0.5 ? 'neutral' : 'sly', arms: armsAt(lt, [[0, 'remote'], [2.9, 'remoteHi']]), look: lt < 2.6 ? v3(2.7, 0.4, 3.2) : null, camLook: lt > 2.6 }) },
     // ---------------------------------------------------------------- +1 year
     { t: TP[2] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+1 YEAR', keys: [K(0, 3, 0.4, 9.5, 1, 0.05, 4, 42), K(5.5, 2.2, 0.28, 7.2, 0.6, 0.05, 3.2, 38)], st: (lt) => ({ ct: 99, age: ff(lt, 0, 0.15, 2.4), ff: 1 - smooth(ramp(lt, 1.9, 2.6)), traffic: false, noClothes: lt > 1.2 }) },
-    { t: at('n29') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI / 2, keys: [K(0, 2.4, 0.5, 7.4, 1.6, 0.0, 5.8, 34), K(6.6, 2.1, 0.36, 7.0, 1.6, 0.0, 5.8, 32)], st: (lt) => ({ ct: 99, age: 0.12 + 0.08 * smooth(ramp(lt, 4.6, 6.4)), snow: 0.85 * smooth(ramp(lt, 0.2, 1.4)) * (1 - smooth(ramp(lt, 3.6, 4.6))), traffic: false, noClothes: true }) },
+    { t: at('n29') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI / 2, keys: [K(0, 3.0, 1.1, 8.4, 1.6, 0.0, 5.8, 38), K(6.6, 2.7, 0.9, 8.0, 1.6, 0.0, 5.8, 36)], st: (lt) => ({ ct: 99, age: 0.12 + 0.08 * smooth(ramp(lt, 4.6, 6.4)), snow: 0.32 * smooth(ramp(lt, 0.2, 1.4)) * (1 - smooth(ramp(lt, 3.6, 4.6))), traffic: false, noClothes: true }) },
     { t: at('n30') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 5.5, 11.2].map((d) => { const p = sp(d); return K(d, p.x + 3.5 + d * 0.1, p.y + 1.4, p.z + 4.5, p.x, p.y - 0.4, p.z, 44); }), st: { station: true, sink: 1, focus: 'station' } },
-    { t: at('n31') + 2.3, set: 'C', sky: 'night', join: 'dark', keys: [K(0, -28.6, RY + 0.9, -26.8, -10, RY + 14, -50, 46), K(4.1, -28.8, RY + 0.85, -26.6, -6, RY + 13, -50, 46)], st: (lt) => ({ ct: 99, age: 0.15, lights: 0, tod: 'night', traffic: false, line: false, streak: lt }),
+    { t: at('n31') + 2.3, set: 'C', sky: 'night', join: 'dark', keys: [K(0, -28.6, RY + 1.0, -26.8, -10, RY + 7, -50, 50), K(4.1, -28.8, RY + 0.95, -26.6, -6, RY + 6.5, -50, 50)], st: (lt) => ({ ct: 99, age: 0.15, lights: 0, tod: 'night', traffic: false, line: false, streak: lt }),
       host: (lt) => roofHost(lt, 0, { yaw: -2.6, look: v3(-30 + lt * 12, RY + 30, -80), expr: 'sad', arms: armsAt(lt, [[0, 'rest'], [1.0, 'heart']]) }) },
-    { t: at('n32') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 4, 8.6].map((d) => { const p = gp(d); const k = d / 8.6; return K(d, p.x + 8 + 20 * k, p.y + 3 + 8 * k, p.z + 10 + 40 * k, p.x * (1 - k * 0.6), p.y * (1 - k), p.z * (1 - k * 0.6), 44); }), st: { sat: true, focus: 'sat' } },
-    { t: at('n32') + 8.35, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 11.25, 1.05, 12.95, 10.45, 0.62, 12.3, 30), K(5.5, 11.1, 0.95, 12.85, 10.45, 0.62, 12.3, 28)], st: (lt) => ({ ct: 99, age: 0.15, traffic: false, noClothes: true, phoneOn: 2.2 * smooth(ramp(lt, 0.8, 1.0)) * (1 - smooth(ramp(lt, 3.6, 4.4))) }) },
+    { t: at('n32') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 4, 8.6].map((d) => { const p = gp(d); const k = d / 8.6; return K(d, p.x + 8 + 20 * k, p.y + 3 + 8 * k, p.z + 10 + 40 * k, p.x * (1 - k * 0.6), p.y * (1 - k), p.z * (1 - k * 0.6), 44); }), st: (lt) => ({ sat: true, focus: lt < 3 ? 'sat' : 'earth' }) },
+    { t: at('n32') + 8.35, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 9.7, 1.05, 12.85, 10.45, 0.62, 12.3, 30), K(5.5, 9.8, 0.95, 12.75, 10.45, 0.62, 12.3, 28)], st: (lt) => ({ ct: 99, age: 0.15, traffic: false, noClothes: true, phoneOn: 2.2 * smooth(ramp(lt, 0.8, 1.0)) * (1 - smooth(ramp(lt, 3.6, 4.4))) }) },
     { t: at('n33') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -1.5, 1.0, 11, -9, 0.9, 4, 40), K(2.7, -2.2, 1.0, 10.4, -8, 0.9, 4, 40)], st: (lt) => ({ ct: 99, age: 0.15, traffic: false, noClothes: true, deer: [{ x: -13 + 0.55 * lt, z: 4, yaw: Math.PI / 2, walk: 0.7, phase: 0.55 * lt / 1.5, look: 0.3 }, { x: -15 + 0.55 * lt, z: 6, yaw: Math.PI / 2, walk: 0.7, phase: 0.55 * lt / 1.5 + 0.3, s: 0.92 }] }) },
     { t: at('n34') - 0.25, set: 'Y', sky: 'overcast', join: 'white', keys: [K(0, -36, 9, 52, 15, 12, -25, 46), K(9.4, -24, 6.5, 40, 15, 12, -25, 44)], st: { age: 0.3 } },
     { t: at('n35') - 0.25, set: 'Y', sky: 'overcast', join: 'whip', dir: 0, keys: [0, 4, 8].map((d) => { const w = wolfP(d); return K(d, w.x + 1.5, 1.3, w.z + 7, w.x, 0.6, w.z, 40); }), st: { age: 0.9, wolf: { x: -15, z: 10, yaw: 1.2 } } },
     { t: at('n36') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 1.7, 1.55, 4.9, 1.5, 1.45, 2, 34), K(8.2, 1.6, 1.58, 4.3, 1.5, 1.5, 2, 32)], st: () => ({ ct: 99, age: 0.15, traffic: false, noClothes: true }),
       host: (lt, t) => ({ hip: HS, yaw: 0.05, expr: lt < 6 ? 'excited' : 'smile', talk: talkAt(t), arms: armsAt(lt, [[0, 'remote'], [4.5, 'shrug'], [6.0, 'remote']]), camLook: true }) },
-    { t: at('n37') - 0.25, set: 'T', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 2.0, 1.55, 2.4, 0, 1.0, -1.2, 40), K(2.6, 1.9, 1.7, 2.1, 0, 0.8, -1.5, 40), K(4.9, 1.6, 1.9, 1.2, 0, 0.75, -1.7, 40)],
-      host: (lt, t) => { const f = smooth(ramp(lt, 2.4, 2.95)); return { hip: v3(0, 0, -0.5 + 0.1 * f), yaw: 0, pitch: -1.45 * f, floor: 0.745 * f, expr: lt < 2.2 ? 'smug' : 'proud', talk: lt < 2.2 ? talkAt(t) : 0, arms: f > 0.5 ? (t > TP[3] - 0.8 ? A.lie : blendArms(A.lie, A.rest, 0.4)) : A.remote, camLook: lt < 2.2, air: f > 0.02 && f < 0.98 }; } },
+    { t: at('n37') - 0.25, set: 'T', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 2.0, 1.55, 2.4, 0, 1.0, -1.2, 40), K(2.6, 2.0, 1.75, 2.4, 0, 1.15, -1.3, 44), K(4.9, 1.6, 1.9, 1.2, 0, 0.75, -1.7, 40)],
+      host: (lt, t) => { const f = smooth(ramp(lt, 2.4, 2.95)); return { hip: v3(0, 0, -0.1 + 0.1 * f), yaw: 0, pitch: -1.45 * f, floor: 0.76 * smooth(clamp(f / 0.3, 0, 1)), expr: lt < 2.2 ? 'smug' : 'proud', talk: lt < 2.2 ? talkAt(t) : 0, arms: f > 0.5 ? (t > TP[3] - 0.8 ? A.lie : blendArms(A.lie, A.rest, 0.4)) : A.remote, camLook: lt < 2.2, air: f > 0.02 && f < 0.98 }; } },
     // ---------------------------------------------------------------- +10 years
     { t: TP[3] + 0.25, set: 'B', sky: 'day', join: 'whip', dir: 0, ch: '+10 YEARS', keys: [K(0, -52, 3.4, -3, -32, 2.6, 13, 44), K(8.3, -32, 3.8, -3.5, -12, 2.6, 14, 44), K(16.5, -8, 5, -4, 8, 2.8, 14, 44)],
       st: (lt, t) => ({ age: t < at('n40') ? ff(lt, 0, 0.25, 2.3) : t < at('n41') ? lerp(0.25, 0.5, smooth(ramp(t, at('n40'), end('n40')))) : lerp(0.5, 0.95, smooth(ramp(t, at('n41'), end('n41')))) }) },
@@ -195,20 +195,20 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n43') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -10, 6, 32, 0, 5, 0, 48), K(4.2, -6, 24, 24, 0, 6, -10, 50)], st: { ct: 99, age: 0.45, traffic: false, noClothes: true } },
     { t: at('n44') - 0.25, set: 'I', sky: 'overcast', join: 'white', keys: [K(0, 0, 14, 190, 0, 18, 0, 44), K(9.2, 40, 12, 140, 0, 18, 0, 42)], st: { age: 0.55 } },
     { t: at('n45') - 0.25, set: 'I', sky: 'overcast', join: 'whip', dir: 0, keys: [K(0, -26, 17, 38, -8, 16, 10, 44), K(8.7, 22, 16, 36, 36, 15, 8, 44)], st: { age: 0.75 } },
-    { t: at('n46') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -12.2, 1.65, 3.8, -14.6, 1.4, -3.4, 38), K(5.6, -12.6, 1.6, 3.3, -14.6, 1.4, -3.4, 36)], st: (lt) => ({ ct: 99, age: 0.4, traffic: false, line: false, noClothes: true, cat: { x: -15.2, y: 1.47, z: -3.45, yaw: 0.9, look: 0.6, headDown: 0.25 }, mouse: { x: -12.9, z: -2.4, yaw: -2 + lt * 0.2, walk: 0.5, phase: lt * 2 } }),
+    { t: at('n46') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -12.0, 1.65, 4.2, -14.0, 1.4, -3.0, 40), K(5.6, -12.4, 1.6, 3.7, -14.0, 1.4, -3.0, 38)], st: (lt) => ({ ct: 99, age: 0.4, traffic: false, line: false, noClothes: true, cat: { x: -14.2, y: 0, z: -1.7, yaw: 1.2, look: 0.6, headDown: 0.25 }, mouse: { x: -12.9, z: -2.4, yaw: -2 + lt * 0.2, walk: 0.5, phase: lt * 2 } }),
       host: (lt) => ({ hip: v3(-11.3, 0, -1.6), yaw: -1.2, expr: lt < 3 ? 'neutral' : 'proud', nod: lt > 3.4 && lt < 4.2 ? 0.25 * Math.sin((lt - 3.4) * Math.PI / 0.8) : 0, look: v3(-15.2, 1.65, -3.45), arms: A.rest }) },
     { t: at('n47') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI, keys: [0, 4, 8.1].map((d) => K(d, packX(d) - 3, 0.8, 6, packX(d) + 0.5, 0.5, 1, 40)), st: (lt) => ({ ct: 99, age: 0.45, traffic: false, line: false, noClothes: true, pack: [[0, 0], [1.2, 1.3], [-1.0, 1.6], [2.2, -0.6]].map(([dx, dz], i) => ({ x: packX(lt) + dx, z: 1 + dz, yaw: -Math.PI / 2, walk: 1, phase: (2.2 * lt) / (0.9 + i * 0.05) + i * 0.3, tailWag: 0.4 })) }) },
     { t: at('n48') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 3.7, 0.9, 6.3, 3.2, 0.55, 3, 38), K(4.5, 3.8, 1.0, 6.4, 3.3, 0.65, 3, 38), K(6.9, 3.9, 1.2, 6.3, 3.6, 0.95, 2.6, 40)], st: (lt) => ({ ct: 99, age: 0.45, traffic: false, line: false, noClothes: true, morph: { x: 3.2, z: 3.0, yaw: 0.1, morph: smooth(ramp(lt, 1.0, 5.4)), look: 0.15 * Math.sin(lt), tailWag: 0.5 } }),
       host: (lt) => ({ hip: v3(4.3, 0, 1.6), yaw: -0.2, expr: lt < 5.2 ? 'worried' : 'nervous', look: lt < 5.2 ? v3(3.2, 0.6, 3) : null, arms: A.rest, camLook: lt > 5.2 }) },
     { t: at('n49') - 0.25, set: 'F', sky: 'day', join: 'white', keys: [K(0, 2.4, 1.2, 57, 0, 2, 49, 50), K(2.2, 2.2, 1.2, 56, 0, 35, 0, 55), K(5.9, 2.0, 1.3, 55.5, 0, 60, 0, 58)], st: { rust: 0, fy: 40 },
-      host: (lt, t) => ({ hip: v3(0, 0, 51), yaw: Math.PI, expr: 'neutral', look: v3(0, 80, 0).add(O.F), arms: armsAt(lt, [[0, 'remote'], [2.8, 'remoteHi']]) }) },
+      host: (lt, t) => ({ hip: v3(0, 0, 51), yaw: Math.PI, expr: 'neutral', look: v3(0, 80, 0).add(O.F), arms: armsAt(lt, [[0, 'remote'], [2.8, 'remoteHi']]), noFocus: lt > 1.6 }) },
     // ---------------------------------------------------------------- +100 years
     { t: TP[4] + 0.25, set: 'F', sky: 'day', join: 'whip', dir: 0, ch: '+100 YEARS', keys: [K(0, 130, 40, 170, 0, 60, 0, 44), K(5.2, 110, 50, 140, 0, 62, 0, 44)], st: (lt) => ({ rust: ff(lt, 0, 0.12), age: ff(lt, 0.2, 0.7) }) },
     { t: at('n52') - 0.25, set: 'F', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 33.5, 11.5, 33.5, 27.4, 10, 27.4, 34), K(6.2, 32.5, 10.6, 32.5, 27.4, 10, 27.4, 32)], st: (lt) => ({ rust: lerp(0.12, 0.35, smooth(lt / 6)), age: 0.7, fy: 10 }) },
     { t: at('n53') - 0.25, set: 'F', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 72, 26, 74, 22, 24, 22, 44), K(8.2, 62, 22, 64, 22, 24, 22, 42)], st: (lt) => ({ rust: lerp(0.35, 1, smooth(lt / 7)), age: 0.75, fy: 24 }) },
     { t: at('n54') - 0.25, set: 'S', sky: 'dawn', join: 'white', keys: [K(0, 62, 22, 112, 0, 38, 0, 42), K(3.9, 46, 28, 92, 0, 40, 0, 40)], st: { green: 1 } },
-    { t: at('n54') + 3.7, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 32.07, 3.04, 18.1, 32.02, 3.001, 18, 34), K(2.9, 32.06, 3.035, 18.085, 32.02, 3.001, 18, 32)], st: { green: 1, coins: true } },
-    { t: at('n55') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 22, 52, 30, 0, 50, 0, 40), K(7.8, 18, 50, 26, 0, 50, 0, 38)], st: (lt) => ({ green: smooth(ramp(lt, 0.6, 6.4)) }) },
+    { t: at('n54') + 3.7, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 32.1, 3.05, 18.13, 32.02, 3.001, 18, 34), K(2.9, 32.09, 3.045, 18.12, 32.02, 3.001, 18, 32)], st: { green: 1, coins: true } },
+    { t: at('n55') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 22, 52, 30, 0, 50, 0, 40), K(7.8, 18, 50, 26, 0, 50, 0, 38)], st: (lt) => ({ green: smooth(ramp(lt, 0.6, 6.4)), fy: 50 }) },
     { t: at('n56') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 160, 32, 280, 0, 32, 0, 40), K(7.4, 140, 28, 250, 0, 32, 0, 40)], st: { green: 1 } },
     { t: at('n57') - 0.25, set: 'G', sky: 'fog', join: 'white', keys: [K(0, 170, 30, 150, 0, 26, 0, 44), K(12.6, 120, 22, 100, 0, 18, 0, 44)], st: (lt, t) => ({ rust: lerp(0.25, 0.85, smooth(ramp(t, at('n57'), end('n57')))), sag: smooth(ramp(t, at('n58') + 1.0, end('n58') + 0.2)) }) },
     { t: at('n59') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -60, 42, 62, 0, 0, -30, 50), K(2.9, -40, 38, 44, 10, 0, -30, 50)], st: { ct: 99, age: 1, traffic: false, line: false, noClothes: true } },
@@ -221,19 +221,19 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: TP[5] + 0.25, set: 'M', sky: 'forest', join: 'whip', dir: 0, ch: '+1,000 YEARS', keys: [K(0, 0.8, 0.3, 1.1, 0.4, 0.03, 0.6, 36), K(10.0, 0.62, 0.2, 0.95, 0.38, 0.02, 0.6, 34)], st: (lt) => ({ decay: ff(lt, 0, 1, 2.3) }) },
     { t: at('n64') - 0.25, set: 'M', sky: 'forest', join: 'whip', dir: 0, keys: [K(0, -0.1, 0.5, 1.0, -0.3, 0.03, 0, 40), K(5.1, -0.25, 0.42, 0.85, -0.3, 0.03, 0, 38)], st: { decay: 1, bottle: false, glass: true } },
     { t: at('n65') - 0.25, set: 'Z', sky: 'sunset', join: 'white', keys: [K(0, 340, 18, 390, 0, 55, 0, 40), K(8.2, 270, 26, 310, 0, 55, 0, 40)] },
-    { t: end('n65') - 0.6, set: 'Z', sky: 'sunset', join: 'whip', dir: 0, keys: [K(0, 203.5, 1.5, 243.5, 200, 1.5, 240, 34), K(2.9, 203.4, 1.55, 243.2, 200, 1.55, 240, 33)],
-      host: (lt, t) => ({ hip: v3(200, 0, 240), yaw: 0.7, expr: 'sly', arms: A.remoteHi, camLook: true }) },
+    { t: end('n65') - 0.6, set: 'Z', sky: 'sunset', join: 'whip', dir: 0, keys: [K(0, 123.5, 1.5, 153.5, 120, 1.5, 150, 34), K(2.9, 123.4, 1.55, 153.2, 120, 1.55, 150, 33)],
+      host: (lt, t) => ({ hip: v3(120, 0, 150), yaw: 0.7, expr: 'sly', arms: A.remoteHi, camLook: true }) },
     // ---------------------------------------------------------------- +10,000 years
-    { t: TP[6] + 0.25, set: 'H', sky: 'day', join: 'whip', dir: -Math.PI / 2, ch: '+10,000 YEARS', keys: [K(0, 30, -14, 80, 40, -20, -200, 46), K(3.2, 26, 40, 110, 40, -30, -280, 46), K(7.7, 20, 120, 150, 40, -36, -300, 48)] },
-    { t: at('n68') - 0.25, set: 'H', sky: 'day', join: 'white', keys: [K(0, 3, top + 0.9, 6, 0, top + 1.5, 0, 40), K(2.2, 2.6, top + 0.8, 5.4, 0, top + 1.8, 0, 42), K(4.4, 2.2, top + 0.7, 4.6, 36, top + 120, -170, 46)], st: (lt) => ({ focus: lt > 3.4 ? 'moon' : 'hill' }),
+    { t: TP[6] + 0.25, set: 'H', sky: 'day', join: 'whip', dir: -Math.PI / 2, ch: '+10,000 YEARS', keys: [K(0, 30, -14, 80, 40, -20, -200, 46), K(3.2, 26, 40, 110, 40, -30, -280, 46), K(7.7, 20, 120, 150, 40, -36, -300, 48)], st: { focus: 'none' } },
+    { t: at('n68') - 0.25, set: 'H', sky: 'day', join: 'white', keys: [K(0, 3, top + 0.9, 6, 0, top + 1.5, 0, 40), K(2.2, 2.6, top + 0.8, 5.4, 0, top + 1.8, 0, 42), K(4.4, 2.2, top + 0.7, 4.6, 60, top + 90, -250, 46)], st: (lt) => ({ focus: lt > 3.4 ? 'moon' : 'hill' }),
       host: () => ({ hip: v3(0, 0, 0), floor: top, yaw: Math.PI + 0.25, expr: 'neutral', look: SET.H.moon.getWorldPosition(v3()), arms: A.remote }) },
-    { t: at('n70') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.2, 0.8, 1.6, 0, 0, 0, 40), K(4.2, 0.4, 1.4, 1.0, -1, 0.2, -3, 42), K(9.4, -4, 2.2, -8, -9, 1.5, -16, 44)] },
+    { t: at('n70') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.2, 0.8, 1.6, 0, 0, 0, 40), K(4.2, 0.4, 1.4, 1.0, -1, 0.2, -3, 42), K(9.4, -4, 2.2, -8, -9, 1.5, -16, 44)], st: { lander: true } },
     { t: at('n71') - 0.25, set: 'X', sky: 'space', join: 'white', keys: [K(0, 9, 3.5, 11, 0, 0.5, 0, 44), K(6.4, 6.5, 2.5, 8.5, 0, 0.5, 0, 42)] },
     { t: at('n72') - 0.25, set: 'X', sky: 'space', join: 'white', keys: [K(0, 30.7, 0.35, 2.4, 30, 0, 0, 40), K(13.5, 30.2, 0.12, 1.65, 30, 0, 0, 38)], st: { rec: true, ripple: 1 } },
     // ---------------------------------------------------------------- the ending
     { t: at('n74') - 0.25, set: 'H', sky: 'night', join: 'dark', keys: [K(0, 2.8, top + 1.3, 4.6, 0, top + 1.3, 0, 38), K(4.9, 2.4, top + 1.4, 4.0, 0, top + 1.4, 0, 36)],
       host: (lt, t) => ({ hip: v3(0, 0, 0), floor: top, yaw: 0.45, expr: 'sad', look: v3(-30, top + 20, -60).add(O.H), arms: A.remote }) },
-    { t: at('n75') + 2.6, set: 'C', sky: 'day', join: 'white', keys: [K(0, -9, 2, 8, 2, 0.5, -4, 44), K(5.4, -5, 2, 7, 6, 0.5, -4, 44)], st: (lt) => ({ ct: 99, age: 1, traffic: false, line: false, noClothes: true, river: true, wolves: [0, 1, 2].map((i) => ({ x: -8 + 1.3 * lt - i * 1.6, z: -6 - i * 0.7, yaw: Math.PI / 2, walk: 1, phase: (1.3 * lt) / 1.3 + i * 0.4 })) }) },
+    { t: at('n75') + 2.6, set: 'C', sky: 'day', join: 'white', keys: [K(0, -9, 2, 8, 2, 0.5, -4, 44), K(5.4, -5, 2, 7, 6, 0.5, -4, 44)], st: (lt) => ({ ct: 99, age: 1, traffic: false, line: false, noClothes: true, river: true, wolves: [0, 1, 2].map((i) => ({ x: -8 + 1.3 * lt - i * 1.6, z: -4.4 - i * 0.7, yaw: Math.PI / 2, walk: 1, phase: (1.3 * lt) / 1.3 + i * 0.4 })) }) },
     { t: at('n76') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 0.9, 0.7, 1.1, 0, 0, 0, 38), K(2.5, 0.75, 0.62, 0.95, 0, 0, 0, 38)] },
     { t: at('n76') + 2.25, set: 'X', sky: 'space', join: 'white', keys: [K(0, 30.5, 0.25, 2.0, 30, 0, 0, 40), K(2.6, 30.3, 0.2, 1.8, 30, 0, 0, 40)], st: { rec: true, ripple: 1 } },
     { t: at('n76') + 4.85, set: 'E', sky: 'space', join: 'white', keys: [K(0, 150, 40, 900, 0, 0, 0, 30), K(2.8, 260, 80, 1700, 0, 0, 0, 30)] },
@@ -307,6 +307,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     key.position.copy(cl).addScaledVector(sd.normalize(), ext * 3); key.target.position.copy(cl); key.target.updateMatrixWorld();
     Object.assign(key.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.5, far: ext * 7 }); key.shadow.camera.updateProjectionMatrix();
     camera.updateMatrixWorld(true);
+    st.cam = camera.position.clone().sub(O[s.set]);
     const r = SET[s.set].update(t, st) || { focus: [], actors: [] };
     // the re-entry streak (night city)
     streak.visible = s.set === 'C' && st.streak !== undefined; if (streak.visible) { const u = st.streak; streak.position.set(-40 + u * 16, RY + 34 + u * -3, -95); streak.rotation.set(0, 0.2, -0.12); streak.material.opacity = 0.9 * Math.min(1, u * 2) * (1 - smooth(ramp(u, 3.4, 4.1))); }
@@ -326,8 +327,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
       remote.userData.press(pressK(t));
       actors.push(['you', host.root, { air: !!H.air }]);
       host.root.updateMatrixWorld(true);
-      focus.unshift(['you', host.head.getWorldPosition(v3()), host.root]);
+      if (!H.noFocus) focus.unshift(['you', host.head.getWorldPosition(v3()), host.root]);
     }
+    for (const f of focus) if (f.length < 3) f[2] = SET[s.set].g;
     const fd = focus.length ? camera.position.distanceTo(focus[0][1]) : 10;
     return { subjects: [], focus: focus.slice(0, 1), focusDist: fd, actors };
   }

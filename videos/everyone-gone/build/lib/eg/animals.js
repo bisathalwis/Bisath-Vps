@@ -106,7 +106,7 @@ export function makeAnimal(kind = 'wolf', seed = 1, { to = null } = {}) {
     body.rotation.x = -sit * 1.05 + w * 0.02 * Math.sin(ph * 2);
     neck.rotation.x = sit * 0.9 + (o.nod || 0); neck.rotation.y = (o.look || 0) * 0.6; head.rotation.y = (o.look || 0) * 0.4; head.rotation.x = (o.headDown || 0);
     const wag = o.tailWag ?? 0.2;
-    tail.forEach((s, i) => { s.rotation.x = (i === 0 ? (P.bush > 0.5 ? 0.5 : -0.35) : 0.12) + 0.05 * Math.sin(t * 2 + i); s.rotation.y = wag * Math.sin(t * 9 + i * 0.8) * (i + 1) * 0.25; });
+    tail.forEach((s, i) => { s.rotation.x = (i === 0 ? (P.bush > 0.5 ? 0.5 : -0.35) + sit * 1.3 : 0.12) + 0.05 * Math.sin(t * 2 + i); s.rotation.y = wag * Math.sin(t * 9 + i * 0.8) * (i + 1) * 0.25; });
     // ground the lowest paw
     root.updateMatrixWorld(true);
     let lo = 1e9; const q = v3();
