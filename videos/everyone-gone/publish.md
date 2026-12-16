@@ -95,10 +95,10 @@ The facts:
 
 | File | Length | Title | Pinned question |
 |---|---|---|---|
-| `short1-lights.mp4` | __S1__ | `Why the Lights Go Out When Everyone Disappears ⚡` | "How long do you think YOUR city would stay lit? 👇" |
-| `short2-subway.mp4` | __S2__ | `What Happens to the Subway When Everyone Vanishes? 🚇` | "Would you rather be stuck in the subway or on a plane? 👇" |
-| `short3-wolves.mp4` | __S3__ | `This City Has Been Empty Since 1986. Now Wolves Rule It 🐺` | "Would you visit Pripyat? Yes or no? 👇" |
-| `short4-moon.mp4` | __S4__ | `The Last Proof Humans Existed Isn't on Earth 🌕` | "What would YOU put on the golden record? 👇" |
+| `short1-lights.mp4` | 46 s | `Why the Lights Go Out When Everyone Disappears ⚡` | "How long do you think YOUR city would stay lit? 👇" |
+| `short2-subway.mp4` | 34 s | `What Happens to the Subway When Everyone Vanishes? 🚇` | "Would you rather be stuck in the subway or on a plane? 👇" |
+| `short3-wolves.mp4` | 21 s | `This City Has Been Empty Since 1986. Now Wolves Rule It 🐺` | "Would you visit Pripyat? Yes or no? 👇" |
+| `short4-moon.mp4` | 35 s | `The Last Proof Humans Existed Isn't on Earth 🌕` | "What would YOU put on the golden record? 👇" |
 
 **Short descriptions** (the same pattern for each):
 ```
