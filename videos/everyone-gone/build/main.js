@@ -260,11 +260,91 @@ export function renderFrame(i) {
     g.globalAlpha = 1;
     g.fillStyle = `rgba(255,252,244,${0.06 * a})`; g.fillRect(0, 0, W, H);
   }
+  ffFX(g, t);
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
-  if (!window.__clean) { if (W0.overlay) W0.overlay(g, t, W, H); drawTitle(g, t); drawCaption(g, t); drawCta(g, t); }  // __clean: thumbnail stills without title or captions
+  if (!window.__clean) { if (W0.overlay) W0.overlay(g, t, W, H); ffCounter(g, t); drawTitle(g, t); drawCaption(g, t); drawCta(g, t); }  // __clean: thumbnail stills without title or captions
   return out2d.toDataURL('image/jpeg', 0.92);
 }
+
+// v2.1 (user, 16 Dec 2026: "when fast forwarding add some effects"): the time-rush around every ⏩ press.
+// From 1.3 s before the press (while the clock races) to 2.6 s after it: a time tunnel (zoom-blur copies pulled
+// toward the centre, pushed out when rewinding), a thin colour fringe, tape-tracking bands rolling down the frame,
+// faint scanlines, streaks flying out from the centre, and a speed counter under the big ⏩ that climbs to the true
+// speed of that jump (the time skipped / the ~2.5 s it takes on screen). The camera itself stays smooth (no shake).
+const FF_FX = { T0: -1.3, T1: 2.6 };
+let _ffInfo = null;
+function ffInfo() {
+  if (_ffInfo) return _ffInfo;
+  const TP = (W0.debug && W0.debug.TP) || [], SH = (W0.debug && W0.debug.SH) || [];
+  const UNIT = { HOUR: 3600, HOURS: 3600, DAY: 86400, DAYS: 86400, YEAR: 31557600, YEARS: 31557600 };
+  let prev = 0;   // every chapter counts from the day everyone vanished, so a jump is the difference
+  _ffInfo = TP.map((tp, i) => {
+    const sh = SH.find((x) => x.t >= tp - 0.01 && x.ch);
+    const m = sh && /\+([\d,]+)\s+([A-Z]+)/.exec(sh.ch);
+    const rew = i === TP.length - 1;
+    const sec = rew ? 0 : m ? parseFloat(m[1].replace(/,/g, '')) * (UNIT[m[2]] || 0) : prev;
+    const speed = Math.abs(sec - prev) / 2.5; prev = sec;
+    return { tp, rew, speed };
+  });
+  return _ffInfo;
+}
+function ffK(u) { return u < 0 ? smooth(ramp(u, FF_FX.T0, 0)) : 1 - smooth(ramp(u, 0.6, FF_FX.T1)); }
+function ffFX(g, t) {
+  for (const f of ffInfo()) {
+    const u = t - f.tp; if (u < FF_FX.T0 || u > FF_FX.T1) continue;
+    const k = ffK(u); if (k < 0.01) continue;
+    const tmp = smearCanvas(); const tg = tmp.getContext('2d'); tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.drawImage(out2d, 0, 0);
+    // 1. the time tunnel
+    for (let j = 1; j <= 4; j++) { const sc = 1 + (f.rew ? -0.022 : 0.03) * k * j; g.globalAlpha = 0.3 * k / (j + 0.6); g.drawImage(tmp, (W - W * sc) / 2, (H - H * sc) / 2, W * sc, H * sc); }
+    // 2. a thin colour fringe (red one way, blue the other)
+    const tint = tintCanvas(); const ng = tint.getContext('2d'); const off = 7 * k;
+    for (const [col, dx] of [['#ff2a10', off], ['#1040ff', -off]]) {
+      ng.globalCompositeOperation = 'source-over'; ng.globalAlpha = 1; ng.drawImage(tmp, 0, 0);
+      ng.globalCompositeOperation = 'multiply'; ng.fillStyle = col; ng.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.28 * k; g.drawImage(tint, dx, 0);
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    // 3. tape-tracking bands rolling down (a slice of the picture slipped sideways, with a bright noisy edge)
+    for (let b = 0; b < 2; b++) {
+      const y = (((u + 1.3) * (0.55 + 0.25 * b) + b * 0.47) % 1) * H, h = 22 + 18 * b, sx = (b ? -1 : 1) * 26 * k * (0.6 + 0.4 * Math.sin(u * 23 + b));
+      g.globalAlpha = 0.85 * k; g.drawImage(tmp, 0, y, W, h, sx, y, W, h);
+      g.globalAlpha = 0.16 * k; g.fillStyle = '#ffffff';
+      for (let x = 0; x < W; x += 9) { const r = Math.sin(x * 12.9898 + Math.floor(u * 30) * 78.233 + b) * 43758.5453; if (r - Math.floor(r) > 0.62) g.fillRect(x, y + h - 3, 7, 2); }
+    }
+    // 4. faint scanlines
+    g.globalAlpha = 0.07 * k; g.fillStyle = '#000000'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5);
+    // 5. streaks flying out from the centre (inward when rewinding), kept to the outer ring so the subject stays clear
+    g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+    for (let s = 0; s < 34; s++) {
+      const r0 = Math.sin(s * 91.7) * 43758.5453, a = (r0 - Math.floor(r0)) * Math.PI * 2;
+      let ph = ((u + 1.3) * 1.6 + s * 0.137) % 1; if (f.rew) ph = 1 - ph;
+      const R = H * (0.42 + 0.55 * ph), len = H * 0.16 * k * (0.5 + ph);
+      g.globalAlpha = 0.32 * k * Math.sin(Math.PI * ph); g.lineWidth = 2 + 3 * ph;
+      g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * R, H / 2 + Math.sin(a) * R * 0.7); g.lineTo(W / 2 + Math.cos(a) * (R + len), H / 2 + Math.sin(a) * (R + len) * 0.7); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+}
+function fmtSpeed(x) {
+  if (x >= 1e9) return `${(x / 1e9).toFixed(x >= 1e10 ? 0 : 1)} BILLION`;
+  if (x >= 1e6) return `${(x / 1e6).toFixed(x >= 1e7 ? 0 : 1)} MILLION`;
+  return Math.round(x).toLocaleString('en-US');
+}
+function ffCounter(g, t) {
+  for (const f of ffInfo()) {
+    const u = t - f.tp; if (u < 0 || u > 2.9 || !f.speed) continue;
+    const a = smooth(ramp(u, 0.5, 0.75)) * (1 - smooth(ramp(u, 2.5, 2.9)));   // after the ⏩ has shrunk into place
+    const v = Math.exp(Math.log(Math.max(2, f.speed)) * smooth(ramp(u, 0.55, 1.6)));   // climbs to the true speed
+    const txt = `${f.rew ? 'REWIND' : 'SPEED'} ×${fmtSpeed(v)}`;
+    g.save(); g.globalAlpha = a; g.font = '900 50px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tw = g.measureText(txt).width; const y = H * 0.36 + 132;
+    g.fillStyle = 'rgba(8,10,14,0.6)'; g.beginPath(); g.roundRect(W / 2 - tw / 2 - 26, y - 38, tw + 52, 76, 18); g.fill();
+    g.fillStyle = '#ffd400'; g.fillText(txt, W / 2, y + 2); g.restore();
+  }
+}
+let _tint = null;
+function tintCanvas() { if (!_tint) { _tint = document.createElement('canvas'); _tint.width = W; _tint.height = H; } return _tint; }
 
 let _smear = null;
 function smearCanvas() { if (!_smear) { _smear = document.createElement('canvas'); _smear.width = W; _smear.height = H; } return _smear; }
