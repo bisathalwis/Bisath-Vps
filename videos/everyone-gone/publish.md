@@ -1,6 +1,6 @@
 # Publish pack: What If Every Human Disappeared Tomorrow? (long video, 8:03)
 
-**The file:** `everyone-gone.mp4`, 1920×1080, 30 fps, 8:03.3, __SIZE__ MB. Loudness __LUFS__ LUFS, true peak __PEAK__ dBFS (measured on the MP4).
+**The file:** `everyone-gone.mp4`, 1920×1080, 30 fps, 8:03.3, 55.7 MB. Loudness −16.0 LUFS, true peak −2.9 dBFS (measured on the MP4).
 
 **The format:** the channel's first long video. You are the last person on Earth, holding a TV remote. Each ⏩ press jumps the world forward: +1 hour, +2 days, +1 year, +10 years, +100 years, +1,000 years, +10,000 years.
 - **The hook (first 25 s):** everyone blinks out mid-step at a city crossing, leaving clothes and coffee cups. You make three promises: the lights go out in ten hours, the subway turns into a river in two days, and the last proof of us won't even be on this planet. Each one pays off later.
