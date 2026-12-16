@@ -1,6 +1,12 @@
 # Publish pack: What If Every Human Disappeared Tomorrow? (long video, 8:03)
 
-**The file:** `everyone-gone.mp4`, 1920×1080, 30 fps, 8:03.3, 55.7 MB. Loudness −16.0 LUFS, true peak −2.9 dBFS (measured on the MP4).
+**The file (v2):** `everyone-gone.mp4`, 1920×1080, 30 fps, 8:03.3, 53.9 MB. Loudness −16.0 LUFS, true peak −3.0 dBFS (measured on the MP4). The HQ copy (crf 20, 287 MB) was sent in chat; upload that one to YouTube.
+
+**What's new in v2:**
+- Every ⏩ press now has a time-tunnel effect, a colour fringe, tape-tracking lines and a "SPEED ×…" counter (it reaches ×126 BILLION on the rewind).
+- Sound effects: a time rush, crackles and counter blips on each press, plus sounds for every explainer (dam, reactor, pumps, subway, tower, orbit, roofs, copper).
+- Explainer animations: water pumping out of the subway, boiling water and what happens inside a reactor, the dam turbines, and more.
+- Smoother host motion, blurred whip transitions instead of glitchy joins, and no empty shots. A check of all 14,500 frames found no glitches.
 
 **The format:** the channel's first long video. You are the last person on Earth, holding a TV remote. Each ⏩ press jumps the world forward: +1 hour, +2 days, +1 year, +10 years, +100 years, +1,000 years, +10,000 years.
 - **The hook (first 25 s):** everyone blinks out mid-step at a city crossing, leaving clothes and coffee cups. You make three promises: the lights go out in ten hours, the subway turns into a river in two days, and the last proof of us won't even be on this planet. Each one pays off later.
@@ -87,54 +93,23 @@ The facts:
 
 ---
 
-## The 4 Shorts (in `shorts/`, 1080×1920)
-
-**How they're made:** each Short is cut from the finished frames with no re-render. The middle square of the 16:9 picture sits in the centre, with the word-by-word captions at its bottom edge (below the picture). The same shot, blurred, fills the space above and below. Each one starts and ends on a spoken line.
-
-**For every Short:** set the "Related video" to the long video, pin its question, and post it 1–2 days apart from the others.
-
-| File | Length | Title | Pinned question |
-|---|---|---|---|
-| `short1-lights.mp4` | 46 s | `Why the Lights Go Out When Everyone Disappears ⚡` | "How long do you think YOUR city would stay lit? 👇" |
-| `short2-subway.mp4` | 34 s | `What Happens to the Subway When Everyone Vanishes? 🚇` | "Would you rather be stuck in the subway or on a plane? 👇" |
-| `short3-wolves.mp4` | 21 s | `This City Has Been Empty Since 1986. Now Wolves Rule It 🐺` | "Would you visit Pripyat? Yes or no? 👇" |
-| `short4-moon.mp4` | 35 s | `The Last Proof Humans Existed Isn't on Earth 🌕` | "What would YOU put on the golden record? 👇" |
-
-**Short descriptions** (the same pattern for each):
-```
-Full video: What If Every Human Disappeared Tomorrow? (linked above) 🌍
-#shorts #whatif #science
-```
-
----
-
 ## TikTok
 
-**Captions:**
-- Short 1: `Without us, the power grid goes dark within hours ⚡ #whatif #science #fyp`
-- Short 2: `NYC's subway pumps 13 million gallons a day. Then everyone vanishes 🚇 #whatif #science #fyp`
-- Short 3: `Pripyat has been empty since 1986. Now wolves rule it 🐺 #whatif #chernobyl #fyp`
-- Short 4: `The last proof humans existed isn't on Earth 🌕 #whatif #space #fyp`
-
 TikTok also takes the long video (up to 10 minutes). Post it with: `Everyone disappeared… except me. What happens next? 🌍 #whatif #science`.
-
-## Instagram Reels
-
-Post the 4 Shorts with the same captions as TikTok, plus: `Full video on YouTube (link in bio) 🌍`.
 
 ---
 
 ## Posting checklist
 
-- **When to post:** keep a regular schedule, 3–4 uploads a week. For a mostly US audience, post on a weekday at 12:00–15:00 or 19:00–21:00 local time. Post the long video first, then one Short every 1–2 days.
-- **Related video:** on every Short, set "Related video" to this long video.
-- **Pin the question:** pin the comment above on the long video, and each Short's own question on that Short.
+- **When to post:** keep a regular schedule, 3–4 uploads a week. For a mostly US audience, post on a weekday at 12:00–15:00 or 19:00–21:00 local time. No Shorts for this video.
+- **Related video:** no Shorts this time; the end screen links "Every Man Disappeared".
+- **Pin the question:** pin the comment above on the long video.
 - **First hour:** reply to every comment. Ready answers to the likely comments:
   - **"Nuclear plants would explode!"** The reactors shut down automatically. The worry is the spent-fuel pools once the backup diesel runs out, and the video says exactly that ("experts worry").
   - **"The pyramids will outlast the Moon prints."** No. The Moon has no wind and no rain, so the bootprints could last millions of years.
   - **"How did the planes land?"** They didn't. Autopilot flies until the fuel runs out.
   - **"Is this real?"** It's a "what if". The timeline is a scientist-style estimate, and the facts in the pinned comment are real.
-- **Cross-post:** the Shorts go to TikTok and Instagram Reels (captions above).
+- **Cross-post:** post the full video to TikTok (up to 10 min) with the caption above. No Reels this time.
 - **First 24 hours:** don't edit the title or description.
 - **After 48 hours:** if click-through is under 4 %, try title 3 with the same thumbnail.
 - **Retention check:** note the average view duration and the drop at 0:30 in `videos/WHAT-IF.md` (row L1).
