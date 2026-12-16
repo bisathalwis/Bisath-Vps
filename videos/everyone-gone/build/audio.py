@@ -394,6 +394,8 @@ for (s, sky, j), (t0, t1, _, _) in zip(JS, SH):
         if s == "Q": sfx += water * 0.008 * w
     elif s == "D":
         sfx += water * 0.04 * w
+    elif s == "W":   # v2 explainer diagrams: a quiet studio tone + the flowing water / rain they show (space drone for the orbit)
+        sfx += (drone * 0.01 if sky == "space" else hum * 0.008 + water * 0.01) * w
     elif s in "ISG":
         sfx += (waves * 0.03 + windb * 0.008) * w
     elif s in "EX":
