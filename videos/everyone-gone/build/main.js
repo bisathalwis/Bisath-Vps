@@ -173,6 +173,18 @@ function camSmooth(t) {
   }
   return { pos: pos.divideScalar(wsum), look: look.divideScalar(wsum), fov: fov / wsum, roll: roll / wsum };
 }
+// v2 (16 Dec 2026): REAL whip-pans. Around a whip join the camera rotates fast about its own axis: it accelerates away
+// from the outgoing shot (A*u^3) and arrives from the opposite side into the incoming one (-A*(1-u)^3), so the motion
+// never stops and the jump hides inside true 3D motion blur (not a striped 2D smear).
+const WHIP_W = 0.22, WHIP_A = 1.2;
+function whipAt(t) {
+  for (const j of JOINS) {
+    if (j.kind !== 'whip' || Math.abs(t - j.t) > WHIP_W) continue;
+    const sgn = 1, th = t < j.t ? WHIP_A * ((t - (j.t - WHIP_W)) / WHIP_W) ** 3 : -WHIP_A * (1 - (t - j.t) / WHIP_W) ** 3;
+    return { dir: j.dir ?? 0, th: -th * sgn };
+  }
+  return null;
+}
 function float3(t, f, p) { return Math.sin(t * f + p) * 0.55 + Math.sin(t * f * 2.17 + p * 1.3) * 0.3 + Math.sin(t * f * 4.9 + p * 2.1) * 0.15; }
 
 function stage(t) {
@@ -185,6 +197,7 @@ function stage(t) {
   camera.up.set(0, 1, 0);
   camera.lookAt(c.look.clone().add(hh));
   if (c.roll) camera.rotateZ(c.roll); // dutch tilt (radians), keyed per shot
+  { const w = whipAt(t); if (w) camera.rotateOnAxis(new THREE.Vector3(Math.sin(w.dir), Math.cos(w.dir), 0), w.th); }
   camera.fov = c.fov;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld(true);
@@ -215,11 +228,13 @@ function subframes(t) {
 
 export function renderFrame(i) {
   const o = i / FPS, t = sceneT(o);
-  const n = window.__still || JOINS.some((j) => Math.abs(t - j.t) < 0.05) ? 1 : subframes(t);
+  const inWhip = JOINS.some((j) => j.kind === 'whip' && Math.abs(t - j.t) < WHIP_W + 0.02);
+  const n = window.__still ? 1 : inWhip ? 12 : subframes(t);
+  const [slo, shi] = segOf(t);
   const g = outCtx;
   for (let k = 0; k < n; k++) {
     const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : 0.5) / FPS) : 0));
-    renderAt(Math.max(0, Math.min(DUR - 1e-4, tt)));
+    renderAt(Math.max(0, slo, Math.min(DUR - 1e-4, shi - 1e-4, tt)));
     g.globalAlpha = 1 / (k + 1);
     g.drawImage(renderer.domElement, 0, 0);
   }
@@ -231,19 +246,19 @@ export function renderFrame(i) {
   // hidden joins: a white flash or a dip through darkness, the camera keeps moving through it
   for (const j of JOINS) {
     if (j.kind === 'whip') continue;
-    const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.22), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.3)));
+    const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.22), j.t - 0.035)) : 1 - smooth(ramp(t, j.t + 0.035, j.t + (j.post ?? 0.3)));
     if (a > 0.001 && Math.abs(t - j.t) < 0.5) { g.fillStyle = j.kind === 'dark' ? `rgba(6,5,4,${a})` : `rgba(255,252,240,${a})`; g.fillRect(0, 0, W, H); }
   }
   // whip joins: a directional smear (the camera is already whipping on both sides; the jump hides in the blur)
   for (const j of JOINS) {
     if (j.kind !== 'whip') continue;
-    const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.12), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.14)));
-    if (a < 0.01 || Math.abs(t - j.t) > 0.5) continue;
+    const u = Math.abs(t - j.t) / WHIP_W; if (u >= 1) continue;
+    const a = (1 - u) ** 2;   // angular speed of the whip, normalised
     const tmp = smearCanvas(); const tg = tmp.getContext('2d'); tg.globalAlpha = 1; tg.drawImage(out2d, 0, 0);
-    const n = 12, L = a * W * 0.34, dx = Math.cos(j.dir ?? 0), dy = Math.sin(j.dir ?? 0);
+    const n = 6, L = a * 90, dx = Math.cos(j.dir ?? 0), dy = Math.sin(j.dir ?? 0);
     for (let k = 0; k < n; k++) { const o = (k / (n - 1) - 0.5) * L; g.globalAlpha = 1 / (k + 1); g.drawImage(tmp, o * dx, o * dy); }
     g.globalAlpha = 1;
-    g.fillStyle = `rgba(255,255,255,${0.12 * a})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(255,252,244,${0.06 * a})`; g.fillRect(0, 0, W, H);
   }
   const fade = EVENTS.loop ? 0 : smooth(ramp(t, DUR - 0.35, DUR));
   if (fade > 0) { g.fillStyle = `rgba(0,0,0,${fade})`; g.fillRect(0, 0, W, H); }
@@ -373,4 +388,4 @@ export function check(i) {
   return out;
 }
 // the shot list (for storyboards and checks): [start, end, set]
-export function shots() { const d = W0.debug; return d ? d.SH.map((s) => [+s.t.toFixed(3), +s.t1.toFixed(3), s.set, s.ch || '']) : []; }
+export function shots() { const d = W0.debug; return d ? d.SH.map((s) => [+s.t.toFixed(3), +s.t1.toFixed(3), s.set, s.ch || '', Array.isArray(s.keys) && s.keys.length ? s.keys[s.keys.length - 1][0] : -1]) : []; }

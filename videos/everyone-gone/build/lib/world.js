@@ -5,13 +5,15 @@
 // The video loops: the last shot rewinds the city to frame 1 (t >= LP uses ht = t - DUR).
 import * as THREE from 'three';
 import { v3, lerp, smooth, ramp, clamp, mesh, canvasTex } from './core.js';
-import { makeHuman, EXPR, PRESETS } from './human.js';
+import { makeHuman, EXPR, EXPR_DEF, PRESETS } from './human.js';
 import { physSky, envFromSky } from './realworld.js';
 import { PH } from './ph.js';
 import { idle, saccade, armsJitter } from './alive.js';
 import { buildSets } from './eg/sets.js';
 import { makeRemote } from './eg/props.js';
 import { makePlasticBottle } from './eg/props2.js';
+import { buildExplain, DX } from './eg/explain.js';
+import { hillHeight } from './real.js';
 
 export const JOINS = [];
 export const BEATS = [];
@@ -26,7 +28,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const word = (k, i) => { const w = LINES[k].words; const j = i < 0 ? w.length + i : i; return VO[k] + w[j][1]; };
   const wordOf = (k, w) => { const L = LINES[k].words; const j = L.findIndex((x) => String(x[0]).toLowerCase().replace(/[^a-z]/g, '') === w); return VO[k] + L[Math.max(0, j)][1]; };
   const scene = new THREE.Scene();
-  const SETK = ['C', 'P', 'R', 'D', 'N', 'Q', 'E', 'U', 'K', 'T', 'Y', 'B', 'L', 'I', 'F', 'S', 'G', 'M', 'Z', 'H', 'V', 'X'];
+  const SETK = ['C', 'P', 'R', 'D', 'N', 'Q', 'E', 'U', 'K', 'T', 'Y', 'B', 'L', 'I', 'F', 'S', 'G', 'M', 'Z', 'H', 'V', 'X', 'W'];
   const O = {}; SETK.forEach((k, i) => { O[k] = v3((i % 6) * 6000 - 15000, 0, Math.floor(i / 6) * 6000 - 9000); });
   O.C = v3(0, 0, 0);
 
@@ -49,7 +51,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
         H.root.rotation.set(pitch, yaw + I.yaw, 0);
         if (it === 0) H.root.position.set(hip.x, floor, hip.z);
         H.root.updateMatrixWorld(true);
-        H.update(t, { expr: EXPR[expr] || EXPR.neutral, look: lk, talk, nod: nod + I.nod, turn: turn + I.turn, tilt: tilt + I.tilt, lean: lean + I.lean, arms: am, weight: I.weight * 0.8, walk, phase, blink });
+        H.update(t, { expr: typeof expr === 'object' ? expr : EXPR[expr] || EXPR.neutral, look: lk, talk, nod: nod + I.nod, turn: turn + I.turn, tilt: tilt + I.tilt, lean: lean + I.lean, arms: am, weight: I.weight * 0.8, walk, phase, blink });
         H.root.updateMatrixWorld(true);
         H.root.position.y += floor + 0.002 - lowest() + ((typeof window !== 'undefined' && window.__P && window.__P.sink) || 0);
         H.root.updateMatrixWorld(true);
@@ -109,7 +111,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const u = Math.max(0, Math.min(1, ((p.x - cx) * ax + (p.z - cz) * az) / L2));
     return Math.hypot(p.x - 1.5, p.z - hz) < 1.3 || Math.hypot(p.x - (cx + ax * u), p.z - (cz + az * u)) < 0.8;
   };
+  let LBL = [];   // diagram labels for this frame: [text, ndcX, ndcY, ndcZ, alpha, dx, dy]
   const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB, crowdBlocks });
+  // explainer cutaways (W): one diagram per explanation, st.dia picks it; st.lab(i) gives each label's alpha
+  { const g = new THREE.Group(); g.position.copy(O.W); scene.add(g); const D = buildExplain(g);
+    SET.W = { g, sky: 'studio', D, update(t, st) { for (const k in D) D[k].g.visible = k === st.dia; const d = D[st.dia]; if (!d) return { focus: [], actors: [] }; g.updateMatrixWorld(true);
+      const labels = (d.update(t, { ...st, t0: t - st.lt, lab: st.lab || (() => 0) }) || []).map(([txt, p, a, dx, dy]) => [txt, d.g.localToWorld(p.clone()), a, dx, dy]);
+      return { focus: st.focus === 'none' ? [] : [[st.dia, d.g.localToWorld(v3(...(st.fp || [0, 0, 0])))]], actors: [], labels }; } }; }
   // extra city pieces: the re-entry streak (night sky), roof trees (age 1)
   const streak = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.05, 90, 8).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd8a0', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); streak.userData.noOcclude = true; SET.C.g.add(streak);
 
@@ -155,6 +163,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const packX = (lt) => 12 - 2.2 * lt;
   const top = SET.H.top;
   const roofHost = (lt, t, o = {}) => ({ set: 'C', hip: v3(-26, 0, -30), floor: RY, yaw: o.yaw ?? -2.4, expr: o.expr || 'neutral', look: o.look, arms: o.arms || A.remote, ...o });
+  const KW = (d, dt, px, py, pz, lx, ly, lz, fov = 44) => K(dt, px + DX[d], py, pz, lx + DX[d], ly, lz, fov);
+  const labs = (t, list) => (i) => { const w = list[i]; if (!w) return 0; return pop(t, w[0], 0.3) * (1 - smooth(ramp(t, w[1], w[1] + 0.25))); };
   const SH = [
     // ---------------------------------------------------------------- cold open
     { t: 0, set: 'C', sky: 'day', join: 'cont', keys: [K(0, 3.6, 1.55, 9.6, 1.3, 1.45, 2, 40), K(3.4, 2.9, 1.58, 7.6, 1.4, 1.52, 2, 38), K(6.9, 2.1, 1.64, 4.9, 1.5, 1.62, 2, 32)],
@@ -192,21 +202,32 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n9') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 14, 1.3, 0.3, 40, 1.0, 0, 44), K(4.4, 36, 1.4, 0.2, 70, 1.1, 0.5, 44), K(8.6, 58, 6.5, 0.2, 100, 5, 0, 46)], st: () => ({ ct: 99, age: 0, traffic: false }) },
     { t: at('n10') - 0.25, set: 'R', sky: 'indoor', join: 'white', keys: [K(0, 5, 2.4, 6.5, 0, 2.0, -3.9, 44), K(5, 3, 2.2, 4.5, 0, 2.1, -3.9, 42), K(10.9, 1.2, 2.1, 1.9, 0, 2.2, -3.9, 40)], st: (lt, t) => ({ trip: smooth(ramp(t, at('n11') + 1.5, at('n11') + 6)) }) },
     { t: at('n12') - 0.25, set: 'C', sky: 'dusk', join: 'whip', dir: 0, keys: [K(0, -19, 37.2, -23, 80, 14, -6, 50), K(3.2, -18.5, 37.4, -22.4, 80, 12, 20, 48)], st: (lt) => ({ ct: 99, age: 0, lights: 1, cut: lerp(1, 0, smooth(ramp(lt, 0.6, 2.9))), tod: 'night', traffic: false, line: false }) },
-    { t: at('n13') - 0.25, set: 'D', sky: 'day', join: 'white', keys: [K(0, 34, 0, 130, 0, 12, 6, 46), K(6.4, 20, 8, 100, 0, 14, 6, 44)] },
-    { t: at('n14') - 0.25, set: 'N', sky: 'haze', join: 'whip', dir: 0, keys: [K(0, -60, 30, 300, -30, 70, -40, 44), K(6.6, -20, 24, 250, -20, 60, -50, 42)], st: (lt) => ({ steam: lerp(1, 0.25, smooth(ramp(lt, 2.5, 6.5))) }) },
-    { t: at('n15') - 0.25, set: 'Q', sky: 'indoor', join: 'white', keys: [K(0, 2, 5, 8, 0, 0, -2, 46), K(4.5, 11.5, 2.4, 9.4, 8.5, 1.2, 4, 40), K(9.6, 11, 2.4, 9, 8.5, 1.2, 4, 40), K(12.5, 4, 3.2, 6, 0, 0.6, -2, 44), K(17.6, -2.4, 3.4, 0, -5, 3.2, -8.8, 40)],
-      st: (lt, t) => ({ fuel: 1 - smooth(ramp(t, at('n15') + 2, at('n16') + 1.2)), run: t < at('n16') + 1.4 ? 1 : 0, steam: smooth(ramp(t, at('n16') + 3, at('n16') + 6)) }) },
+    { t: at('n13') - 0.25, set: 'D', sky: 'day', join: 'white', keys: [K(0, 34, 0, 130, 0, 12, 6, 46), K(2.2, 29, 3, 119, 0, 12.6, 6, 45)] },
+    { t: wordOf('n13', 'dams') - 0.3, set: 'W', sky: 'studio', join: 'white', keys: [KW('dam', 0, 1.5, 2.6, 19.5, 2.5, 1.2, -1), KW('dam', 4.5, 3.4, 1.6, 16.5, 3.2, 0.6, -1)],
+      st: (lt, t) => ({ dia: 'dam', fp: [3, 0, 0], lab: labs(t, [[wordOf('n13', 'spinning'), end('n13') + 0.2], [wordOf('n13', 'turbines'), end('n13') + 0.2], [wordOf('n13', 'days'), end('n13') + 0.2]]) }) },
+    { t: at('n14') - 0.25, set: 'N', sky: 'haze', join: 'whip', dir: 0, keys: [K(0, -60, 30, 300, -30, 70, -40, 44), K(2.6, -44, 27.6, 280, -26, 66, -44, 43)], st: { steam: 1 } },
+    { t: wordOf('n14', 'theyre') - 0.3, set: 'W', sky: 'studio', join: 'white', keys: [KW('reactor', 0, 1.2, 1.2, 13.5, 0, 0.6, -0.6, 48), KW('reactor', 4.1, 0.4, -0.2, 10.5, 0, -0.4, -0.6, 46)],
+      st: (lt, t) => ({ dia: 'reactor', fp: [0, -1, -0.5], drop: wordOf('n14', 'automatically'), lab: labs(t, [[wordOf('n14', 'theyre') + 0.3, end('n14') + 0.3], [wordOf('n14', 'shut'), end('n14') + 0.3], [wordOf('n14', 'automatically') + 0.6, end('n14') + 0.3]]) }) },
+    { t: at('n15') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('pool', 0, -2.5, 1.2, 21, -2.5, -0.6, -2, 44), KW('pool', 6.5, -3.5, 0.6, 18.5, -3.2, -0.8, -2, 44), KW('pool', 11.0, 2.5, 0.8, 19.5, 2.0, -0.8, -2, 44), KW('pool', 17.9, 0.5, 0.6, 16.5, 0.4, -1.4, -2, 44)],
+      st: (lt, t) => ({ dia: 'pool', fp: [0, -2, -2], drain0: wordOf('n15', 'run'), stop: at('n16') + 0.15, boil: wordOf('n16', 'boil'),
+        lab: labs(t, [[wordOf('n15', 'fuel'), wordOf('n15', 'those')], [wordOf('n15', 'kept'), at('n16') - 0.1], [wordOf('n15', 'backup'), at('n16') + 0.1], [at('n16') + 0.35, wordOf('n16', 'slowly')], [wordOf('n16', 'boil') + 0.2, end('n16')]]) }) },
     { t: at('n17') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [K(0, 30, 40, 330, 0, 0, 0, 44), K(10.6, 40, 70, 640, 0, 0, 0, 44)], st: { rings: 1 } },
     { t: at('n19') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [K(0, 0, 60, 9220, 0, 0, 9000, 44), K(5.4, 0, 80, 9260, 0, 0, 9000, 46)], st: (lt) => ({ bubble: lerp(12, 100, smooth(lt / 5)), focus: 'bubble' }) },
     { t: end('n19') + 0.15, set: 'C', sky: 'night', join: 'dark', keys: [K(0, -22.4, RY + 1.25, -26.6, -26, RY + 1.6, -30, 36), K(1.6, -22.8, RY + 1.3, -27.0, -26, RY + 1.6, -30, 34)], st: () => ({ ct: 99, age: 0, lights: 1, cut: 0, tod: 'night', traffic: false, line: false }),
       host: (lt, t) => roofHost(lt, t, { look: t < TP[1] - 0.6 ? v3(-60, RY + 40, -70) : null, expr: t < TP[1] - 0.6 ? 'worried' : 'sly', arms: armsAt(lt, [[0, 'remote'], [0.9, 'remoteHi']]), camLook: t > TP[1] - 0.6 }) },
     // ---------------------------------------------------------------- +2 days
     { t: TP[1] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+2 DAYS', keys: [K(0, 3, 1.8, 26, 0, 2, 0, 44), K(2.0, 2, 1.6, 21, 0, 1.6, 0, 42)], st: (lt) => ({ ct: 99, age: 0, ff: 1 - smooth(ramp(lt, 0.2, 0.9)), traffic: false }) },
-    { t: at('n21') - 0.25, set: 'U', sky: 'indoor', join: 'white', keys: [K(0, 10, 2.4, 5.8, -4, -0.6, 0, 46), K(5.4, 0, 2.0, 5.7, -14, -0.6, 0, 46), K(6.2, -22.5, 1.6, 5.8, -27.6, 0.8, 6.4, 42), K(11.0, -21.5, 1.6, 5.6, -27.6, 0.8, 6.4, 44), K(11.8, -8, 1.8, 5.6, -20, -0.6, 0, 46), K(16.2, -4, 1.6, 5.6, -18, -0.5, 0, 46)],
-      st: (lt, t) => ({ pump: t < at('n23') + 0.3 ? 1 : 0, level: smooth(ramp(t, at('n23') + 0.8, end('n23') + 0.2)), fx: lt < 5.5 ? -4 : lt < 11.2 ? -27.6 : -14 }) },
-    { t: at('n24') - 0.25, set: 'K', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 0.8, 1.6, 1.4, -1.6, 1.05, -1.7, 40), K(4.0, 0.5, 1.6, 1.2, -1.6, 1.25, -1.5, 38), K(9.2, -0.1, 1.62, 1.35, -1.55, 1.5, -1.0, 34)],
-      host: (lt) => ({ hip: v3(-1.6, 0, -1.1), yaw: lerp(Math.PI, 0.45, smooth(ramp(lt, 4.8, 5.7))), expr: lt < 3.5 ? 'neutral' : lt < 4.8 ? 'annoyed' : 'deadpan', arms: armsAt(lt, [[0, 'rest'], [0.4, 'tap'], [3.6, 'rest']]), look: lt < 4.8 ? v3(-1.6, 0.95, -1.8).add(O.K) : null, camLook: lt > 5.4 }),
-      st: (lt) => ({ tapOn: smooth(ramp(lt, 1.0, 1.6)), dripK: lt > 2.2 && lt < 3.4 ? 1 : 0 }) },
+    { t: at('n21') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('subway', 0, 0, 1.2, 25, 0, 0.4, -2, 46), KW('subway', 6.6, 0.8, -1.2, 19, 0.8, -2.4, -2, 46), KW('subway', 13.6, 1.0, -2.6, 15.5, 0.8, -3.8, -2, 46)],
+      st: (lt, t) => ({ dia: 'subway', fp: [0, -4, -2], wt: wordOf('n21', 'water'), leak: wordOf('n21', 'leaks'), sunny: wordOf('n21', 'even'), off: wordOf('n23', 'power') - 0.1, flood0: wordOf('n23', 'pumps') - 0.1, flood1: wordOf('n23', 'experts') + 0.1,
+        lab: labs(t, [[wordOf('n21', 'water'), end('n21')], [wordOf('n21', 'leaks'), end('n21') + 0.2], [wordOf('n22', 'pumps'), at('n23')], [wordOf('n23', 'power'), wordOf('n23', 'experts')]]) }) },
+    { t: wordOf('n23', 'experts') + 0.1, set: 'U', sky: 'indoor', join: 'white', keys: [K(0, -8, 1.8, 5.6, -20, -0.6, 0, 46), K(2.6, -5, 1.6, 5.6, -18, -0.5, 0, 46)],
+      st: (lt, t) => ({ pump: 0, level: 0.25 + 0.75 * smooth(ramp(t, wordOf('n23', 'experts'), end('n23') + 0.1)), fx: -14 }) },
+    { t: at('n24') - 0.25, set: 'K', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 0.8, 1.6, 1.4, -1.6, 1.05, -1.7, 40), K(2.2, 0.6, 1.6, 1.25, -1.6, 1.15, -1.6, 39)],
+      host: (lt) => ({ hip: v3(-1.6, 0, -1.1), yaw: Math.PI, expr: lt < 1.0 ? 'neutral' : 'annoyed', arms: armsAt(lt, [[0, 'rest'], [0.1, 'tap'], [1.5, 'rest']]), look: v3(-1.6, 0.95, -1.8).add(O.K), tilt: lt > 1.1 ? 0.12 : 0 }),
+      st: (lt) => ({ tapOn: smooth(ramp(lt, 0.3, 0.7)), dripK: lt > 0.8 && lt < 2.1 ? 1 : 0 }) },
+    { t: wordOf('n24', 'city') - 0.3, set: 'W', sky: 'studio', join: 'white', keys: [KW('tower', 0, -1.5, 6.5, 30, -1, 5.8, -2, 44), KW('tower', 7.2, 1.8, 7.5, 27, 1.8, 6.6, -2, 44)],
+      st: (lt, t) => ({ dia: 'tower', fp: [0, 6, -2], off: wordOf('n24', 'without'),
+        lab: labs(t, [[wordOf('n24', 'city') + 0.2, wordOf('n24', 'without')], [wordOf('n24', 'push'), wordOf('n24', 'pressure')], [wordOf('n24', 'pressure'), end('n24') + 0.2], [wordOf('n24', 'fades') + 0.4, end('n24') + 0.2]]) }) },
     { t: at('n25') - 0.25, set: 'K', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 2.9, 1.55, 1.4, 1.35, 1.25, -1.2, 42), K(3.6, 2.7, 1.5, 1.2, 1.3, 1.2, -1.2, 40)],
       host: (lt) => ({ hip: v3(1.4, 0, -0.55), yaw: Math.PI, expr: lt < 1.3 ? 'neutral' : 'ohno', lean: lt > 1.4 && lt < 3.2 ? -0.18 : 0, arms: armsAt(lt, [[0, 'rest'], [0.3, 'open'], [1.5, 'recoil'], [3.0, 'open'], [3.6, 'rest']]), look: v3(1.4, 1.2, -1.4).add(O.K) }),
       st: (lt) => ({ open: smooth(ramp(lt, 0.6, 1.3)) * (1 - smooth(ramp(lt, 3.0, 3.4))), rot: 1 }) },
@@ -216,8 +237,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => ({ hip: HS, yaw: lerp(0.35, 0.2, smooth(ramp(lt, 0, 2))), expr: t < TP[2] - 0.5 ? (lt < 2.2 ? 'neutral' : 'deadpan') : 'sly', arms: armsAt(lt, [[0, 'remote'], [0.4, 'openL'], [1.6, 'remote'], [2.25, 'shh'], [3.1, 'remoteHi']]), look: lt < 1.8 ? v3(2.7, 0.4, 3.2) : null, camLook: lt >= 1.8, noGest: lt > 2.1, turn: lt < 1.8 ? 0.3 * Math.sin(lt * 2.2) : 0 }) },
     // ---------------------------------------------------------------- +1 year
     { t: TP[2] + 0.25, set: 'C', sky: 'day', join: 'whip', dir: 0, ch: '+1 YEAR', keys: [K(0, 3, 0.4, 9.5, 1, 0.05, 4, 42), K(5.5, 2.2, 0.28, 7.2, 0.6, 0.05, 3.2, 38)], st: (lt) => ({ ct: 99, age: ff(lt, 0, 0.15, 2.4), ff: 1 - smooth(ramp(lt, 1.9, 2.6)), traffic: false, noClothes: lt > 1.2 }) },
-    { t: at('n29') - 0.25, set: 'C', sky: 'day', join: 'whip', dir: Math.PI / 2, keys: [K(0, 4.2, 0.75, 9.4, 0.5, 0.2, 2.0, 40), K(6.6, 3.9, 0.65, 9.0, 0.5, 0.2, 2.0, 38)], st: (lt) => ({ ct: 99, age: 0.12 + 0.08 * smooth(ramp(lt, 4.6, 6.4)), snow: 0.24 * smooth(ramp(lt, 0.2, 1.4)) * (1 - smooth(ramp(lt, 3.6, 4.6))), traffic: false, noClothes: true }) },
-    { t: at('n30') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 5.5, 11.2].map((d) => { const p = sp(d); return K(d, p.x + 3.5 + d * 0.1, p.y + 1.4, p.z + 4.5, p.x, p.y - 0.4, p.z, 44); }), st: { station: true, sink: 1, focus: 'station' } },
+    { t: at('n29') - 0.25, set: 'W', sky: 'studio', join: 'whip', dir: Math.PI / 2, keys: [KW('crack', 0, 0.9, 1.5, 4.6, 0, -0.15, -1.0, 40), KW('crack', 6.8, 0.3, 1.0, 3.5, 0, -0.2, -1.0, 40)],
+      st: (lt, t) => ({ dia: 'crack', fp: [0, -0.2, -1], water: wordOf('n29', 'water'), freeze: wordOf('n29', 'freezes'), swell: wordOf('n29', 'swells'), bigger: word('n29', 11), grass: wordOf('n29', 'then'),
+        lab: labs(t, [[wordOf('n29', 'water'), wordOf('n29', 'freezes') - 0.05], [wordOf('n29', 'freezes'), wordOf('n29', 'swells') - 0.05], [wordOf('n29', 'swells'), wordOf('n29', 'then') - 0.3], [word('n29', 11) + 0.2, end('n29') + 0.1]]) }) },
+    { t: at('n30') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 3.9].map((d) => { const p = sp(d); return K(d, p.x + 3.5 + d * 0.1, p.y + 1.4, p.z + 4.5, p.x, p.y - 0.4, p.z, 44); }), st: { station: true, sink: 1, focus: 'station' } },
+    { t: wordOf('n30', 'slowly') - 0.3, set: 'W', sky: 'space', join: 'white', keys: [KW('orbit', 0, 0, 8.5, 13.5, 0, -0.4, 0, 44), KW('orbit', 7.0, 2.5, 6.6, 12.0, 0, -0.6, 0, 44)],
+      st: (lt, t) => ({ dia: 'orbit', fp: [0, 0, 0], boosts: [wordOf('n30', 'push')], last: at('n31'),
+        lab: labs(t, [[wordOf('n30', 'sinks'), wordOf('n30', 'push') - 0.1], [wordOf('n30', 'push'), at('n31') - 0.1], [at('n31') + 0.2, at('n31') + 2.4]]) }) },
     { t: at('n31') + 2.3, set: 'C', sky: 'night', join: 'dark', keys: [K(0, -28.6, RY + 1.0, -26.8, -10, RY + 7, -50, 50), K(4.1, -28.8, RY + 0.95, -26.6, -6, RY + 6.5, -50, 50)], st: (lt) => ({ ct: 99, age: 0.15, lights: 0, tod: 'night', traffic: false, line: false, streak: lt }),
       host: (lt) => roofHost(lt, 0, { yaw: -2.6, look: v3(-30 + lt * 12, RY + 30, -80), expr: 'sad', lean: -0.06 * smooth(ramp(lt, 0.5, 1.5)), nod: lt > 2.2 && lt < 3.2 ? -0.12 * Math.sin((lt - 2.2) * Math.PI) : 0, arms: armsAt(lt, [[0, 'rest'], [1.0, 'heart'], [2.6, 'rest']]) }) },
     { t: at('n32') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [0, 4, 8.6].map((d) => { const p = gp(d); const k = d / 8.6; return K(d, p.x + 8 + 20 * k, p.y + 3 + 8 * k, p.z + 10 + 40 * k, p.x * (1 - k * 0.6), p.y * (1 - k), p.z * (1 - k * 0.6), 44); }), st: (lt) => ({ sat: true, focus: lt < 3 ? 'sat' : 'earth' }) },
@@ -230,8 +256,13 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n37') - 0.25, set: 'T', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 2.0, 1.55, 2.4, 0, 1.0, -1.2, 40), K(2.6, 2.0, 1.75, 2.4, 0, 1.15, -1.3, 44), K(4.9, 1.6, 1.9, 1.2, 0, 0.75, -1.7, 40)],
       host: (lt, t) => { const f = smooth(ramp(lt, 2.4, 2.95)); return { hip: v3(0, 0, -0.1 + 0.1 * f), yaw: 0, pitch: -1.45 * f, floor: 0.76 * smooth(clamp(f / 0.3, 0, 1)), expr: lt < 2.2 ? 'smug' : 'proud', talk: lt < 2.2 ? talkAt(t) : 0, arms: f > 0.5 ? (t > TP[3] - 0.8 ? A.lie : blendArms(A.lie, A.rest, 0.4)) : A.remote, camLook: lt < 2.2, air: f > 0.02 && f < 0.98 }; } },
     // ---------------------------------------------------------------- +10 years
-    { t: TP[3] + 0.25, set: 'B', sky: 'day', join: 'whip', dir: 0, ch: '+10 YEARS', keys: [K(0, -52, 3.4, -3, -32, 2.6, 13, 44), K(8.3, -32, 3.8, -3.5, -12, 2.6, 14, 44), K(16.5, -8, 5, -4, 8, 2.8, 14, 44)],
-      st: (lt, t) => ({ age: t < at('n40') ? ff(lt, 0, 0.25, 2.3) : t < at('n41') ? lerp(0.25, 0.5, smooth(ramp(t, at('n40'), end('n40')))) : lerp(0.5, 0.95, smooth(ramp(t, at('n41'), end('n41')))) }) },
+    { t: TP[3] + 0.25, set: 'B', sky: 'day', join: 'whip', dir: 0, ch: '+10 YEARS', keys: [K(0, -52, 3.4, -3, -32, 2.6, 13, 44), K(9.6, -30, 3.8, -3.5, -10, 2.6, 13.9, 44)],
+      st: (lt) => ({ age: ff(lt, 0, 0.25, 2.3) }) },
+    { t: at('n40') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('roof', 0, -0.4, 2.3, 7.8, -0.8, 1.5, -1.2, 44), KW('roof', 5.0, -1.4, 1.9, 5.2, -1.6, 1.3, -1.2, 42)],
+      st: (lt, t) => ({ dia: 'roof', fp: [-1.6, 1.3, -0.2], leak: wordOf('n40', 'leak') - 0.2, wet: wordOf('n40', 'rainy'), rot: wordOf('n40', 'wood'),
+        lab: labs(t, [[wordOf('n40', 'leak'), wordOf('n40', 'rainy') + 0.3], [wordOf('n40', 'rainy') + 0.2, wordOf('n40', 'rot')], [wordOf('n40', 'rot'), end('n40') + 0.2]]) }) },
+    { t: end('n40') + 0.1, set: 'B', sky: 'day', join: 'white', keys: [K(0, -21, 4.3, -3.7, -3, 2.7, 13.9, 44), K(4.7, -8, 5, -4, 8, 2.8, 14, 44)],
+      st: (lt, t) => ({ age: t < at('n41') ? 0.5 : lerp(0.5, 0.95, smooth(ramp(t, at('n41'), end('n41')))) }) },
     { t: at('n42') - 0.25, set: 'L', sky: 'studio', join: 'white', keys: [K(0, 1.0, 2.6, 2.7, 0, 2, 0, 40), K(10.6, 0.45, 2.25, 1.7, 0, 2, 0, 38)], st: (lt) => ({ k: smooth(ramp(lt, 0.8, 10)) }) },
     { t: at('n43') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -10, 6, 32, 0, 5, 0, 48), K(4.2, -6, 24, 24, 0, 6, -10, 50)], st: { ct: 99, age: 0.45, traffic: false, noClothes: true } },
     { t: at('n44') - 0.25, set: 'I', sky: 'overcast', join: 'white', keys: [K(0, 0, 14, 190, 0, 18, 0, 44), K(9.2, 40, 12, 140, 0, 18, 0, 42)], st: { age: 0.55 } },
@@ -249,7 +280,10 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n53') - 0.25, set: 'F', sky: 'day', join: 'whip', dir: 0, keys: [K(0, 72, 26, 74, 22, 24, 22, 44), K(8.2, 62, 22, 64, 22, 24, 22, 42)], st: (lt) => ({ rust: lerp(0.35, 1, smooth(lt / 7)), age: 0.75, fy: 24 }) },
     { t: at('n54') - 0.25, set: 'S', sky: 'dawn', join: 'white', keys: [K(0, 62, 22, 112, 0, 38, 0, 42), K(3.9, 46, 28, 92, 0, 40, 0, 40)], st: { green: 1 } },
     { t: at('n54') + 3.7, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 32.1, 3.05, 18.13, 32.02, 3.001, 18, 34), K(2.9, 32.09, 3.045, 18.12, 32.02, 3.001, 18, 32)], st: { green: 1, coins: true } },
-    { t: at('n55') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 22, 52, 30, 0, 50, 0, 40), K(7.8, 18, 50, 26, 0, 50, 0, 38)], st: (lt) => ({ green: smooth(ramp(lt, 0.6, 6.4)), fy: 50 }) },
+    { t: at('n55') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 22, 52, 30, 0, 50, 0, 40), K(1.6, 21.2, 51.6, 29.2, 0, 50, 0, 39.6)], st: (lt) => ({ green: smooth(ramp(lt, 0.2, 1.4)), fy: 50 }) },
+    { t: wordOf('n55', 'its') - 0.3, set: 'W', sky: 'studio', join: 'white', keys: [KW('patina', 0, 1.8, 1.7, 4.4, 0, -0.1, -1.2, 40), KW('patina', 6.3, -0.6, 1.3, 3.9, 0, -0.1, -1.2, 40)],
+      st: (lt, t) => ({ dia: 'patina', fp: [0, 0, -1.2], coat: wordOf('n55', 'actually'),
+        lab: labs(t, [[wordOf('n55', 'its') + 0.2, wordOf('n55', 'and')], [wordOf('n55', 'protective'), end('n55') + 0.1], [wordOf('n55', 'copper'), end('n55') + 0.1]]) }) },
     { t: at('n56') - 0.25, set: 'S', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 160, 32, 280, 0, 32, 0, 40), K(7.4, 140, 28, 250, 0, 32, 0, 40)], st: { green: 1 } },
     { t: at('n57') - 0.25, set: 'G', sky: 'fog', join: 'white', keys: [K(0, 170, 30, 150, 0, 26, 0, 44), K(12.6, 120, 22, 100, 0, 18, 0, 44)], st: (lt, t) => ({ rust: lerp(0.25, 0.85, smooth(ramp(t, at('n57'), end('n57')))), sag: smooth(ramp(t, at('n58') + 1.0, end('n58') + 0.2)) }) },
     { t: at('n59') - 0.25, set: 'C', sky: 'day', join: 'white', keys: [K(0, -60, 42, 62, 0, 0, -30, 50), K(2.9, -40, 38, 44, 10, 0, -30, 50)], st: { ct: 99, age: 1, traffic: false, line: false, noClothes: true } },
@@ -265,7 +299,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: end('n65') - 0.6, set: 'Z', sky: 'sunset', join: 'whip', dir: 0, keys: [K(0, 123.5, 1.5, 153.5, 120, 1.5, 150, 34), K(2.9, 123.4, 1.55, 153.2, 120, 1.55, 150, 33)],
       host: (lt, t) => ({ hip: v3(120, 0, 150), yaw: 0.7, expr: 'sly', talk: talkAt(t), arms: armsAt(lt, [[0, 'remote'], [0.4, 'openL'], [1.6, 'one'], [2.6, 'remoteHi']]), noGest: true, tilt: lt > 0.4 && lt < 1.6 ? 0.1 : 0, camLook: true }) },
     // ---------------------------------------------------------------- +10,000 years
-    { t: TP[6] + 0.25, set: 'H', sky: 'day', join: 'whip', dir: -Math.PI / 2, ch: '+10,000 YEARS', keys: [K(0, 30, -14, 80, 40, -20, -200, 46), K(3.2, 26, 40, 110, 40, -30, -280, 46), K(7.7, 20, 120, 150, 40, -36, -300, 48)], st: { focus: 'none' } },
+    { t: TP[6] + 0.25, set: 'H', sky: 'day', join: 'whip', dir: -Math.PI / 2, ch: '+10,000 YEARS', keys: (() => { const h = (x, z) => hillHeight(x, z);
+        return [K(0, 40, h(40, -60) + 55, -60, 40, h(40, -250) + 8, -250, 46), K(4.6, 40, h(40, -140) + 28, -140, 42, h(42, -260) + 4, -260, 46), K(7.4, 34, h(34, -178) + 9, -178, 46, h(46, -250) + 3, -250, 44), K(10.1, 30, h(30, -205) + 24, -205, 50, h(50, -330) + 2, -330, 46)]; })(), st: { focus: 'none' } },
     { t: at('n68') - 0.25, set: 'H', sky: 'day', join: 'white', keys: [K(0, 3, top + 0.9, 6, 0, top + 1.3, 0, 40), K(2.6, 2.6, top + 0.8, 5.4, 0, top + 1.4, 0, 42), K(4.4, 2.2, top + 0.7, 4.6, 3.5, top + 2.6, -0.9, 46)], st: (lt) => ({ focus: lt > 3.4 ? 'moon' : 'hill' }),
       host: (lt, t) => ({ hip: v3(0, 0, 0), floor: top, yaw: lt < 2.5 ? 0.45 : lerp(0.45, Math.PI + 0.25, smooth(ramp(lt, 2.5, 3.3))), expr: lt < 2.5 ? 'sly' : 'proud', talk: lt < 2.6 ? talkAt(t) : 0, camLook: lt < 2.5, look: lt >= 2.5 ? SET.H.moon.getWorldPosition(v3()) : null, arms: armsAt(lt, [[0, 'remote'], [0.6, 'openL'], [2.0, 'remote'], [3.1, 'pointUp']]), noGest: lt > 0.5, noFocus: lt > 3.6 }) },
     { t: at('n70') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 1.2, 0.8, 1.6, 0, 0, 0, 40), K(4.2, 0.4, 1.4, 1.0, -1, 0.2, -3, 42), K(9.4, -4, 2.2, -8, -9, 1.5, -16, 44)], st: { lander: true } },
@@ -296,7 +331,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ---------------------------------------------------------------- the camera
   function herm(keys, t, f) {
-    if (t <= keys[0][0]) return f(keys[0]); if (t >= keys[keys.length - 1][0]) return f(keys[keys.length - 1]);
+    if (t <= keys[0][0]) return f(keys[0]).clone(); if (t >= keys[keys.length - 1][0]) { const n = keys.length - 1, P = f(keys[n]).clone(); if (n < 1) return P;   // past the last key: glide out on the end velocity, decaying (tau 1 s) — never a dead stop, never a runaway
+      const dt = Math.max(1e-3, keys[n][0] - keys[n - 1][0]), v = P.clone().sub(f(keys[n - 1])).multiplyScalar(1 / dt); return P.add(v.multiplyScalar(1 - Math.exp(-(t - keys[n][0])))); }
     let i = 0; while (keys[i + 1][0] < t) i++;
     const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)];
     const u = (t - k1[0]) / (k2[0] - k1[0]);
@@ -354,6 +390,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     camera.updateMatrixWorld(true);
     st.cam = camera.position.clone().sub(O[s.set]);
     const r = SET[s.set].update(t, st) || { focus: [], actors: [] };
+    LBL = (r.labels || []).filter((l) => l[2] > 0.01).map(([txt, p, a, dx, dy]) => { const q = p.clone().project(camera); return [txt, q.x, q.y, q.z, a, dx, dy]; });
     // the re-entry streak (night city)
     streak.visible = s.set === 'C' && st.streak !== undefined; if (streak.visible) { const u = st.streak; streak.position.set(-40 + u * 16, RY + 34 + u * -3, -95); streak.rotation.set(0, 0.2, -0.12); streak.material.opacity = 0.9 * Math.min(1, u * 2) * (1 - smooth(ramp(u, 3.4, 4.1))); }
     // the host
@@ -363,20 +400,49 @@ export function buildWorld(renderer, EVENTS, LINES) {
     hbottle.visible = false; remote.visible = false;
     if (H) {
       const o = O[s.set];
-      const hip = H.hip.clone().add(o);
-      let look = H.look || null;
-      if (H.camLook) look = camera.position.clone();
-      if (H.lookAt === 'bottle' || H.lookRemote) { host.root.updateMatrixWorld(true); look = (H.lookRemote ? host.arms.R.hand.root : host.arms.L.hand.root).getWorldPosition(v3()); }
+      // SMOOTH, NOT ROBOTIC (user, 16 Dec 2026): the host's pose is sampled around t and blended, so arm poses, faces,
+      // body turns and eye targets ease in and out instead of snapping. Taps never reach across the shot's own edges.
+      // The elbow trails the shoulder by 0.08 s and the wrist/hand by 0.13 s (follow-through), with a small overshoot.
+      // Talk, walk, step phase and the on/off flags stay exactly on t, so lips and feet keep perfect sync.
+      const cache = new Map();
+      const at2 = (dt) => { const tt = clamp(t + dt, s.t, s.t1 - 1e-3); const key = Math.round(tt * 1000); if (!cache.has(key)) cache.set(key, Math.abs(tt - t) < 1e-6 ? H : s.host(tt - s.t, tt)); return cache.get(key); };
+      const TAPS = [[-0.36, 0.05], [-0.28, 0.09], [-0.2, 0.14], [-0.12, 0.18], [-0.05, 0.2], [0.03, 0.17], [0.1, 0.11], [0.16, 0.06]];
+      const avg = (fn, shift = 0, taps = TAPS) => { let v = 0, ws = 0; for (const [d, w] of taps) { const x = fn(at2(d + shift)); if (x === undefined || x === null || Number.isNaN(x)) continue; v += x * w; ws += w; } return ws ? v / ws : fn(H); };
+      const hipW = (h) => h.hip.clone().add(o);
+      const hip = H.walk ? hipW(H) : (() => { const p = v3(); let ws = 0; for (const [d, w] of TAPS) { p.addScaledVector(hipW(at2(d)), w); ws += w; } return p.multiplyScalar(1 / ws); })();
+      const floorY = (H.floor || 0) + o.y, eye = v3(hip.x, floorY + 1.58, hip.z);
+      const lookOf = (h) => { if (h.camLook) return camera.position.clone(); if (h.lookAt === 'bottle' || h.lookRemote) { host.root.updateMatrixWorld(true); return (h.lookRemote ? host.arms.R.hand.root : host.arms.L.hand.root).getWorldPosition(v3()); } if (h.look) return h.look.clone(); const y = h.yaw || 0; return eye.clone().add(v3(Math.sin(y) * 3, 0, Math.cos(y) * 3)); };
+      const lookAvg = (taps) => { const dsum = v3(); let dist = 0, ws = 0; for (const [d, w] of taps) { const v = lookOf(at2(d)).sub(eye), L = Math.max(0.2, v.length()); dsum.addScaledVector(v.multiplyScalar(1 / L), w); dist += L * w; ws += w; } return dsum.lengthSq() < 1e-6 ? null : eye.clone().addScaledVector(dsum.normalize(), dist / ws); };
+      const anyLook = TAPS.some(([d]) => { const h = at2(d); return h.camLook || h.look || h.lookAt || h.lookRemote; });
+      // the eyes move quickly (about 0.15 s), the head follows them more slowly
+      const look = anyLook ? lookAvg([[-0.1, 0.2], [-0.05, 0.3], [0, 0.3], [0.04, 0.2]]) : null;
+      const yaw = avg((h) => h.yaw || 0);
+      let headFollow = 0;
+      if (anyLook) { const slow = lookAvg(TAPS).sub(eye); const rel = Math.atan2(slow.x, slow.z) - yaw; headFollow = clamp(Math.atan2(Math.sin(rel), Math.cos(rel)), -0.9, 0.9) * 0.28; }
       remote.visible = !H.noRemote; hbottle.visible = !!H.bottle;
       const talk = H.talk ?? (H.camLook ? talkAt(t) : 0);
+      // arms: staggered joints + a little overshoot as a gesture lands
       let arms = H.arms;
+      if (arms) {
+        const fkAvg = (side, i, shift) => avg((h) => (h.arms ? h.arms[side].fk[i] : undefined), shift);
+        const sm = {};
+        for (const side of ['L', 'R']) {
+          const fk = [fkAvg(side, 0, 0), fkAvg(side, 1, 0), fkAvg(side, 2, -0.08), fkAvg(side, 3, -0.13)];
+          const late = at2(-0.3).arms, now = H.arms;
+          if (late) for (let i = 0; i < 4; i++) fk[i] += (now[side].fk[i] - late[side].fk[i]) * 0.1 - (now[side].fk[i] - fk[i]) * 0.06;
+          sm[side] = { ...H.arms[side], fk, grip: avg((h) => (h.arms ? h.arms[side].grip ?? 0.3 : undefined), -0.13), spread: avg((h) => (h.arms ? h.arms[side].spread || 0 : undefined), -0.13), point: avg((h) => (h.arms ? h.arms[side].point || 0 : undefined), -0.13) };
+        }
+        arms = sm;
+      }
       if (arms && !H.noGest && (H.talk !== undefined || H.camLook) && arms.L.fk[2] < 0.6 && !H.walk) {
         // talking hands: the free left arm follows the voice's energy (smoothed), never a fixed pose while you speak
         let e = 0; for (let k = 0; k < 8; k++) e += talkAt(t - k * 0.045) / 8;
         e = clamp(e * 1.6, 0, 1) * (0.7 + 0.3 * Math.sin(t * 2.3 + 1.1));
         arms = { R: arms.R, L: { ...arms.L, fk: [arms.L.fk[0] + 0.45 * e, arms.L.fk[1] + 0.15 * e, arms.L.fk[2] + 0.9 * e, arms.L.fk[3]], grip: lerp(arms.L.grip, 0.15, e), spread: (arms.L.spread || 0) + 0.7 * e } };
       }
-      placeH(t, { hip, yaw: H.yaw, pitch: H.pitch || 0, floor: (H.floor || 0) + o.y, expr: H.expr, look, nod: H.nod || 0, arms, lean: H.lean || 0, talk, turn: H.turn || 0, tilt: H.tilt || 0, walk: H.walk || 0, phase: H.phase || 0 });
+      // the face blends between expressions (about 0.3 s) instead of switching
+      const expr = {}; for (const k in EXPR_DEF) expr[k] = avg((h) => (EXPR[h.expr] || EXPR.neutral)[k] ?? EXPR_DEF[k]);
+      placeH(t, { hip, yaw, pitch: avg((h) => h.pitch || 0), floor: floorY, expr, look, nod: avg((h) => h.nod || 0), arms, lean: avg((h) => h.lean || 0), talk, turn: avg((h) => h.turn || 0) + headFollow, tilt: avg((h) => h.tilt || 0), walk: H.walk || 0, phase: H.phase || 0 });
       remote.userData.press(pressK(t));
       actors.push(['you', host.root, { air: !!H.air }]);
       host.root.updateMatrixWorld(true);
@@ -437,7 +503,28 @@ export function buildWorld(renderer, EVENTS, LINES) {
     }
     // the big ⏩ on each press (⏪ on the last)
     for (let i = 0; i < TP.length; i++) { const u = t - TP[i], END = 2.95; if (u < -0.05 || u > END) continue; const s = pop(u, -0.05, 0.18) * (1 - smooth(ramp(u, END - 0.3, END))); const sc = lerp(1.15, 0.62, smooth(ramp(u, 0.15, 0.7))) * (1 + 0.06 * Math.sin(u * 9) * smooth(ramp(u, 0.6, 0.9))); g.save(); g.globalAlpha = 0.9 * s; g.translate(W / 2, H * lerp(0.42, 0.36, smooth(ramp(u, 0.15, 0.7)))); g.scale(sc, sc); g.font = FONT(220); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 30; g.fillStyle = '#ffffff'; g.fillText(i === 7 ? '⏪' : '⏩', 0, 0); g.restore(); }
-    for (const [t0, t1, text, sty, o] of TAGS) { if (t < t0 || t > t1 + 0.2) continue; pill(g, W / 2, H * 0.17, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {}); }
+    let pillOn = false;
+    for (const [t0, t1, text, sty, o] of TAGS) { if (t < t0 || t > t1 + 0.2) continue; pillOn = true; pill(g, W / 2, H * 0.17, text, sty, pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), o || {}); }
+    // diagram labels: a dot on the thing, a leader line, a dark tag with white text.
+    // Tags stay in a safe box: never in the caption band (below 0.68 H), never under a fact pill, never on top of each other.
+    g.save(); g.font = FONT(34, 800);
+    const tags = LBL.filter((l) => l[3] <= 1 && l[3] >= -1).map(([txt, nx, ny, nz, a, dx = 0, dy = -80]) => { const x = (nx + 1) / 2 * W, y = (1 - ny) / 2 * H, tw = g.measureText(txt).width; return { txt, a, x, y, tw, lx: x + dx, ly: y + dy }; });
+    g.restore();
+    const yMin = pillOn ? H * 0.31 : H * 0.1, yMax = H * 0.66;
+    for (const q of tags) { q.ly = clamp(q.ly, yMin, yMax); q.lx = clamp(q.lx, q.tw / 2 + 50, W - q.tw / 2 - 50); }
+    for (let it = 0; it < 12; it++) for (let a1 = 0; a1 < tags.length; a1++) for (let b1 = a1 + 1; b1 < tags.length; b1++) {
+      const A = tags[a1], B = tags[b1]; if (Math.abs(A.lx - B.lx) > (A.tw + B.tw) / 2 + 50 || Math.abs(A.ly - B.ly) > 66) continue;
+      const push = (66 - Math.abs(A.ly - B.ly)) / 2 + 1, up = A.ly <= B.ly ? A : B, dn = up === A ? B : A;
+      up.ly -= push; dn.ly += push; if (up.ly < yMin) { dn.ly += yMin - up.ly; up.ly = yMin; } if (dn.ly > yMax) { up.ly -= dn.ly - yMax; dn.ly = yMax; }
+    }
+    for (const { txt, a, x, y, tw, lx, ly } of tags) {
+      const k = clamp(a, 0, 1.2); g.save(); g.globalAlpha = clamp(a, 0, 1);
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(lx, ly); g.stroke();
+      g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x, y, 7, 0, 6.29); g.fill(); g.strokeStyle = '#14213d'; g.lineWidth = 2; g.stroke();
+      g.translate(lx, ly); g.scale(k, k); g.font = FONT(34, 800);
+      rr(g, -tw / 2 - 18, -28, tw + 36, 56, 14); g.fillStyle = 'rgba(14,20,34,0.88)'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#ffd23a'; g.stroke();
+      g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 1); g.restore();
+    }
     // the comment ask (mid-video)
     { const t0 = at('n36') + 4.6, t1 = end('n36') + 0.3; if (t > t0 && t < t1 + 0.2) pill(g, W * 0.74, H * 0.3, 'YOUR ANSWER 👇', 'bad', pop(t, t0) * (1 - smooth(ramp(t, t1, t1 + 0.2))), { px: 52 }); }
   }

@@ -371,6 +371,28 @@ export function buildSets(ctx) {
     // ghost street grid: low green mounds in straight lines
     const mound = new THREE.MeshStandardMaterial({ color: '#4e6a34', roughness: 1 });
     for (let i = 0; i < 9; i++) for (let j = 0; j < 8; j++) { const x = -120 + 40 + i * 36, z = -420 + j * 36; const b = mesh(g, new THREE.BoxGeometry(24, 3 + ((i * 7 + j * 3) % 5), 24), mound, [x, hillHeight(x, z) + 0.6, z], { cast: false }); b.userData.noOcclude = true; }
+    // v2 (dead-space fix): the last concrete ruins poking out of the ghost grid, where the +10,000 years camera flies low
+    {
+      const conc = surfaceMat(concreteMaps(3, false), { color: '#9a9a8c' }), moss = new THREE.MeshStandardMaterial({ color: '#4f6b2c', roughness: 1 });
+      const r = mulberry(4410);
+      const spots = [[6, -204, 13, 0.2], [58, -205, 18, -0.15], [40, -232, 9, 0.5], [70, -245, 22, 0.1], [22, -262, 15, -0.3], [52, -282, 26, 0.25], [84, -300, 12, -0.4], [34, -318, 19, 0.35], [66, -340, 14, 0]];
+      for (const [x, z, hgt, yaw] of spots) {
+        const base = hillHeight(x, z) - 1.5, w = 7 + r() * 5, d = 6 + r() * 4, piece = new THREE.Group(); piece.position.set(x, base, z); piece.rotation.y = yaw; g.add(piece);
+        // a broken shell: 4 walls of uneven height, jagged tops from stacked shrinking blocks
+        for (let s = 0; s < 4; s++) { const along = s % 2 === 0, L = along ? w : d, hh = hgt * (0.45 + r() * 0.55);
+          const off = along ? [0, (s === 0 ? -1 : 1) * d / 2] : [(s === 1 ? -1 : 1) * w / 2, 0];
+          for (let k = 0; k < 3; k++) { const seg = L * (1 - k * 0.28) * (0.7 + r() * 0.3), hk = hh * (k === 0 ? 0.7 : 0.18), y0 = k === 0 ? hk / 2 : hh * 0.7 + (k - 1) * hh * 0.18 + hk / 2;
+            const b = mesh(piece, new THREE.BoxGeometry(along ? seg : 0.45, hk, along ? 0.45 : seg), conc, [off[0] + (along ? (r() - 0.5) * (L - seg) : 0), y0, off[1] + (along ? 0 : (r() - 0.5) * (L - seg))]); b.userData.noOcclude = true; }
+          // window holes read as dark rows
+          for (let fl = 1; fl < hh * 0.7 / 3.2; fl++) { const win = mesh(piece, new THREE.BoxGeometry(along ? L * 0.8 : 0.5, 0.9, along ? 0.5 : d * 0.8), std('#1c1d18', { roughness: 1 }), [off[0], fl * 3.2, off[1]], { cast: false }); win.userData.noOcclude = true; }
+        }
+        // moss and vines: a green skirt at the base and green caps on the wall tops
+        const skirt = mesh(piece, new THREE.CylinderGeometry(Math.max(w, d) * 0.72, Math.max(w, d) * 0.9, 3.2, 10), moss, [0, 1.4, 0], { cast: false }); skirt.scale.z = d / w; skirt.userData.noOcclude = true;
+        for (let k = 0; k < 3; k++) { const c = mesh(piece, new THREE.IcosahedronGeometry(1.4 + r() * 1.6, 2), moss, [(r() - 0.5) * w, hgt * (0.3 + r() * 0.4), (r() - 0.5) * d], { cast: false }); c.scale.y = 0.6; c.userData.noOcclude = true; }
+        // a toppled column in the grass beside it
+        const col = mesh(piece, new THREE.CylinderGeometry(0.55, 0.6, 5 + r() * 4, 10), conc, [w * 0.8, 1.4, d * 0.3]); col.rotation.set(Math.PI / 2 - 0.12, 0, 0.5 + r()); col.userData.noOcclude = true;
+      }
+    }
     const moon = mesh(g, new THREE.SphereGeometry(30, 32, 24), new THREE.MeshStandardMaterial({ ...moonMaps(), emissive: '#c8c8c0', emissiveIntensity: 0.35 }), [400, 900, -1500], { cast: false }); moon.userData.noOcclude = true;
     S.H.update = (t, st) => st.focus === 'none' ? { focus: [], actors: [] } : ({ focus: [[st.focus === 'moon' ? 'the Moon' : 'the hill', st.focus === 'moon' ? moon.getWorldPosition(v3()) : W('H', 0, hillHeight(0, 0) + 1.6, 0)]], actors: [] });
     S.H.top = hillHeight(0, 0); S.H.moon = moon;
