@@ -617,6 +617,13 @@ When asked to make a video, produce these in order (write them as files under `v
 
 **Encode.** `ffmpeg -framerate 30 -i f%04d.jpg -i mix.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -shortest out.mp4`
 
+## Glitch-free, explained, human (standing rules from 16 Dec 2026)
+After the everyone-gone v1 review the user asked for: no glitchy frames or transitions, no dead space, an animation for every explanation ("pumping water, boiling water and what happens inside the reactors"), and smooth, non-robotic character motion. Full details: kit house rules §10.
+- **Explainer cutaways:** every "how it works" line gets a 4–8 s animated cross-section diagram (white-flash in and out) with flowing particles, moving parts and word-timed callout tags kept out of the caption band. See `videos/everyone-gone/build/lib/eg/explain.js`.
+- **Smooth host:** the host's pose is blended over time (arms with staggered joints and follow-through, faces, body turns, eyes then head). Talk and walk stay on t.
+- **Camera:** keys never mutated (copies), a glide-out past the last key, real 3D whips with 12 blur sub-frames, white/dark joins fully covering two frames, and sub-frames never crossing a join.
+- **Frame QA:** run `kit/antigravity/tools/frame_qa.py` on every full render, in order, before encoding. Zero flags.
+
 ## Final self-check before delivering
 
 - [ ] The hero "you" is the host character (`PRESETS.host`, from episode 4). Characters are 3D look-alikes (real people match their reference photos) that breathe, blink, emote on every line and look at the camera on "you"; the worlds are vibrant and high-detail
