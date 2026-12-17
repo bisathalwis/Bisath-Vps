@@ -6,5 +6,5 @@ The channel's second long video (16:9, about 8 minutes), a sequel to *What If Ev
 |---|---|---|---|
 | 1 | Script | `script.md` (about 1,250 spoken words, 9 chapters, the remote returns) | ✅ Approved (17 Dec 2026) |
 | 2 | Voice-over | You record it in AI Studio (Rasalgethi); I cut silence and clean it into `voice.md` + `voice/full.mp3` (speed unchanged), with a transcript diff against the script | ✅ Approved (7:18, kept at natural length), 0 repeated/missing words, see `voice.md` |
-| 3 | Storyboard | `storyboard.jpg` + `camera-path.md`; every line's visual pointed at, at phone size | ⏳ Ready for your review (82 shots; checks: 0 problems) |
-| 4 | Video | `moon-gone.mp4` + `publish.md` + `thumbnail.jpg`; frame QA with zero flags (including flicker). No Shorts unless you ask. | — |
+| 3 | Storyboard | `storyboard.jpg` + `camera-path.md`; every line's visual pointed at, at phone size | ✅ Approved (17 Dec 2026) |
+| 4 | Video | `moon-gone.mp4` + `publish.md` + `thumbnail.jpg`; frame QA with zero flags (including flicker). No Shorts unless you ask. | ✅ Done: 7:18 MP4, thumbnail, publish.md; frame QA 0 flicker / 0 hard joins (2 intended night shots noted) |
