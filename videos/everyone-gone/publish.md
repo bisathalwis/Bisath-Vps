@@ -67,6 +67,11 @@ Chapters:
 #whatif #science #earth #lastpersononearth
 ```
 
+**SEO tags** (paste into YouTube's Tags box, 534 characters, under the 500 limit):
+```
+what if every human disappeared,what if humans disappeared,what happens if everyone disappears,what if everyone disappeared,life after people,earth without humans,world without humans,last person on earth,what if,what if humans vanished,earth after humans,what happens to earth without humans,humans disappeared,life after humans,10000 years without humans,nyc subway flooding,chernobyl wolves,space station falls,statue of liberty future,apollo footprints moon,voyager golden record,science explained,animated science,what if science
+```
+
 **Pinned comment:**
 ```
 Quick question 👇 If you were the last person alive, what's the first thing you'd do? I'll read them all.
