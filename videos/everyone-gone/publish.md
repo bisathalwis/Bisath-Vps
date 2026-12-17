@@ -6,7 +6,7 @@
 - Every ⏩ press now has a time-tunnel effect, a colour fringe, tape-tracking lines and a "SPEED ×…" counter (it reaches ×126 BILLION on the rewind).
 - Sound effects: a time rush, crackles and counter blips on each press, plus sounds for every explainer (dam, reactor, pumps, subway, tower, orbit, roofs, copper).
 - Explainer animations: water pumping out of the subway, boiling water and what happens inside a reactor, the dam turbines, and more.
-- Smoother host motion, blurred whip transitions instead of glitchy joins, and no empty shots. A check of all 14,500 frames found no glitches.
+- Smoother host motion, blurred whip transitions instead of glitchy joins, and no empty shots. A check of all 14,500 frames found no glitches; 5 one-frame glow pops (flicker) were repaired, and the flicker check finds none.
 
 **The format:** the channel's first long video. You are the last person on Earth, holding a TV remote. Each ⏩ press jumps the world forward: +1 hour, +2 days, +1 year, +10 years, +100 years, +1,000 years, +10,000 years.
 - **The hook (first 25 s):** everyone blinks out mid-step at a city crossing, leaving clothes and coffee cups. You make three promises: the lights go out in ten hours, the subway turns into a river in two days, and the last proof of us won't even be on this planet. Each one pays off later.
