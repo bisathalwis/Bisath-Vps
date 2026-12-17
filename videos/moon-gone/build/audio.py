@@ -1,14 +1,13 @@
-"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If Every Human Disappeared Tomorrow?" (16:9, loops).
+"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If the Moon Disappeared Tomorrow?" (16:9, loops).
 
-Our own score: a pensive-then-hopeful soft felt piano in A minor (Am - F - C - G, 66 BPM), arpeggiated, with a
-short melody at the start of every chapter. Every fast-forward press gets its own cue: a clock that ticks faster and
-faster, a rising tape whirr, a rising piano run and a soft landing chord on the new chapter.
-Sound per place: the busy city (traffic, footsteps of the crowd) until the blink, then wind, and more and more birds
-as the years pass; crickets at night; a jet hum above the clouds; room hum indoors (a dripping tap, a fridge, water
-in the subway, bubbling in the fuel pool); the dam's water roar; sea waves by the island, the statue and the bridge;
-forest birds; near-silence in space and on the Moon.
-Camera joins: a whoosh on every whip, an airy shimmer on every white flash, a low swoosh on every dark dip.
-House sound rules (user): soft piano only; no guitar, no square/saw leads, no snare, hats or claps.
+Our own score: the soft felt piano bed (A minor, Am - F - C - G, 66 BPM), arpeggiated, with a short melody at the
+start of every chapter. Every fast-forward press gets its cue (clock ticks, a rising whirr, a piano run, a landing
+chord); the last press is a rewind, so it runs backwards.
+Sound per place: sea waves on the night beach, water lapping and a shorebird at the harbour, a soft campfire,
+crickets, a low lion growl and an owl on the savanna; wind and birds or crickets on the farm and the eclipse hill;
+muffled water on the reef; a hangar hum (each light bank switches off with a clunk); room tone indoors with a
+ticking alarm clock; desert wind; a deep rumble on the young Earth; near-silence in space.
+House sound rules (user): soft piano only; no guitar, square/saw leads, snare, hats or claps; no crackle.
 Music low-passed at 4.5 kHz and ducked 70 % under the voice; SFX low-passed at 5 kHz. The voice is never stretched
 or pitch-shifted (placed exactly at events.json). Clean limiter; the end runs into the start (loop).
 Usage: python3 audio.py <out.wav> [gain]
@@ -37,15 +36,21 @@ _PIANO = {}
 at = lambda k, f=0.0: V[k] + f * LINES[k]["duration"]
 end = lambda k: V[k] + LINES[k]["duration"]
 word = lambda k, i: V[k] + LINES[k]["words"][i][1]
-TB = word("n0", -1) + 0.05
-TP = [end("n6") + 0.15, end("n19") + 1.5, end("n26") + 0.12, end("n37") + 0.15, end("n49") + 0.15, end("n61") + 0.15, end("n65") + 0.15, end("n78") + 0.15]
-LP = TP[7] + 0.25
-SH = json.loads((HERE / "_work" / "shots.json").read_text())           # [t, t1, set, chapter] (node render.js shots)
+def wordOf(k, w):
+    L = LINES[k]["words"]
+    j = next(i for i, x in enumerate(L) if re.sub(r"[^a-z]", "", str(x[0]).lower()) == w)
+    return V[k] + L[j][1]
+TP = [end(k) + 0.15 for k in ("n6", "n16", "n28", "n40", "n49", "n59", "n67", "n74", "n82")]   # the presses (the last one rewinds)
+LP = at("n88") - 0.25
+SH = json.loads((HERE / "_work" / "shots.json").read_text())           # [t, t1, set, chapter, ...] (node render.js shots)
 WSRC = (HERE / "lib" / "world.js").read_text()
-JS = re.findall(r"set: '(\w)', sky: '(\w+)'(?:, join: '(\w+)')?", WSRC)    # set, sky, join in shot order
+JS = re.findall(r"set: '(\w+)', sky: '(\w+)'(?:, join: '(\w+)')?", WSRC)    # set, sky, join in shot order
+assert len(JS) == len(SH), (len(JS), len(SH))
 TAGT = []
-for m in re.finditer(r"\[\s*at\('(n\d+)'\)(?:\s*\+\s*([\d.]+))?,", WSRC[WSRC.index("const TAGS"):]):
-    TAGT.append(at(m.group(1)) + float(m.group(2) or 0))
+for m in re.finditer(r"\[\s*(at|wordOf|end)\('(n\d+)'(?:,\s*'(\w+)')?\)\s*(?:([+-])\s*([\d.]+))?,", WSRC[WSRC.index("const TAGS"):]):
+    f, k, w, sg, x = m.groups()
+    t0 = at(k) if f == "at" else end(k) if f == "end" else wordOf(k, w)
+    TAGT.append(t0 + (float(x) if sg == "+" else -float(x) if sg else 0))
 
 def load_vo(name):
     x, sr = sf.read(str(HERE / "audio" / "vo" / f"{name}.wav"), always_2d=False)
@@ -308,40 +313,83 @@ def ff_cue(tp, last=False):
     place(sfx, thump(60, 40, 10), tp + 0.1, 0.12)
 
 
-# ---- the arrangement: a soft bed under every chapter, a melody at each chapter start, silence for the presses
-starts = [0.0] + TP[:7]
-ends = [TP[0] - 1.3] + [TP[i + 1] - 1.3 for i in range(6)] + [TP[7] - 1.3]
+# ---- helpers for the sound design
+def nrm(x, pk=0.6):
+    return x * pk / max(1e-9, np.abs(x).max())
+
+
+def hum_tone(f0, f1, d, a=0.15, r=0.3, kind="tri", hi=1400):
+    n = int(d * SR)
+    f = np.geomspace(f0, f1, n)
+    return nrm(fft_filter(tone(f, d, kind) + 0.4 * tone(f * 2.01, d, "sine"), hi=hi)) * env(n, a, r)
+
+
+def clunk(at_, g):
+    place(sfx, nrm(S(thump(95, 70, 22), 0.35 * ding(62, 0.5), noiseband(0.05, 500, 3000, 0.001, 0.04))), at_, g)
+
+
+def sparkle(at_, g, k=6):
+    for i in range(k):
+        place(sfx, ding(91 + (i * 5) % 9, 0.5, 1.0), at_ + i * 0.07, g * (1 - i / (k + 2)))
+
+
+def growl(at_, d, g):
+    """a low, soft lion growl: a rough 70 Hz rumble that swells and fades (no crackle)"""
+    n = int(d * SR)
+    tt = np.arange(n) / SR
+    x = tone(68 * (1 + 0.05 * np.sin(tt * 3)), d, "tri") * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * tt))
+    x = fft_filter(x + 0.5 * rng.normal(0, 1, n), lo=40, hi=420)
+    place(sfx, nrm(x) * np.sin(np.linspace(0, np.pi, n)) ** 1.5, at_, g)
+
+
+def hoot(at_, g):
+    """an owl: two soft hollow hoots"""
+    for k, (d, f) in enumerate([(0.32, 390), (0.55, 375)]):
+        n = int(d * SR)
+        x = tone(np.linspace(f, f * 0.94, 8), d) * np.sin(np.linspace(0, np.pi, n)) ** 0.7
+        place(sfx, x + 0.08 * fft_filter(rng.normal(0, 1, n), lo=300, hi=1200) * np.sin(np.linspace(0, np.pi, n)), at_ + k * 0.48, g)
+
+
+def shorebird(at_, g):
+    for k in range(3):
+        place(sfx, tone(np.linspace(2600, 3300, 6), 0.08) * env(int(0.08 * SR), 0.01, 0.05), at_ + k * 0.13, g)
+
+
+# ---- the arrangement: a soft bed under every chapter, a melody at each chapter start, room for the presses
+starts = [0.0] + TP
+ends = [p - 1.3 for p in TP] + [DUR]
 for ci, (a, b) in enumerate(zip(starts, ends)):
     a2 = a + (0.0 if ci == 0 else 1.6)
-    g = 0.2 if ci in (0, 7) else 0.2 + 0.015 * ci
-    arps(a2, b, g=g, k0=ci, dens=0 if ci in (0, 7) else 1)
-    melody(a2 + (BAR if ci else 0.8), k0=ci, bars=2 if ci < 7 else 3)
-    if ci < 7:
-        ff_cue(TP[ci])
-ff_cue(TP[7], last=True)
+    g = 0.2 if ci in (0, 9) else 0.2 + 0.012 * ci
+    arps(a2, b, g=g, k0=ci, dens=0 if ci in (0, 9) else 1)
+    melody(a2 + (BAR if ci else 0.8), k0=ci, bars=2 if ci < 9 else 3)
+for i, tp in enumerate(TP):
+    ff_cue(tp, last=(i == len(TP) - 1))
 
-# the blink: the remote click, a soft "poof" for each person, the music drops out for a breath
-place(sfx, tick(1800, 0.03), TB - 0.12, 0.35)
-# '+1 hour' street: the driverless car rolls, bumps the kerb, hazards blink; pigeons take off; a dog trots by
-h0 = TP[0] + 0.25
-place(sfx, fft_filter(rumble(3.6, 30, 160), hi=1200) * env(int(3.6 * SR), 0.8, 0.6), h0, 0.10)
-place(sfx, thump(80, 50, 18), h0 + 3.6, 0.22)
-place(sfx, noiseband(0.12, 300, 2400, 0.002, 0.1), h0 + 3.6, 0.06)
-for k in range(5):
-    place(sfx, tick(1100, 0.03), h0 + 3.7 + k * 0.667, 0.08)
-for i in range(3):
-    for j in range(6):
-        place(sfx, noiseband(0.05, 600, 3500, 0.004, 0.04), h0 + 2.3 + i * 0.12 + j * 0.09, 0.05)
-for k in range(8):
-    place(sfx, tick(900 + 200 * (k % 2), 0.015), h0 + 0.2 + k * 0.45, 0.03)
-place(sfx, thump(120, 60, 30), TB - 0.12, 0.08)
-for i in range(10):
-    place(sfx, whoosh(0.35, 0.3, 500, 3500), TB + i * 0.015 - 0.05, 0.05)
-place(music, chord([45, 57, 64, 69, 72], 3.0, 0.45), TB + 0.6, 0.28)
-music *= 1 - 0.85 * win(TB - 0.05, TB + 0.55, 0.08)
+# the Moon disappears: a soft shimmer that falls away, and the music drops out for a breath
+dm = wordOf("n0", "disappeared")
+sparkle(dm - 0.1, 0.05, 8)
+place(sfx, nrm(whoosh(1.4, 0.3, 600, 4000)), dm, 0.08)
+place(music, chord([45, 57, 64, 69, 72], 3.0, 0.4), dm + 1.2, 0.24)
+music *= 1 - 0.8 * win(dm - 0.05, dm + 1.0, 0.1)
 
-# camera joins
-for (s, sky, j), (t0, t1, _, _) in zip(JS, SH):
+# every fast-forward press: the rush of time and the speed counter climbing (the last one runs backwards)
+for i, tp in enumerate(TP):
+    rew = i == len(TP) - 1
+    n = int(2.4 * SR)
+    f = np.geomspace(500, 2400, n) if not rew else np.geomspace(2400, 500, n)
+    rushx = nrm(fft_filter(rng.normal(0, 1, n), lo=200, hi=2600) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f / 40) / SR)))
+    place(sfx, rushx * env(n, 0.25, 1.4), tp, 0.07)
+    place(sfx, nrm(whoosh(0.7, 0.2, 200, 2400)), tp - 0.02, 0.12)
+    tt, iv = tp + 0.55, 0.12
+    while tt < tp + 1.6:
+        place(sfx, blip(84, 0.05), tt, 0.035)
+        tt += iv
+        iv = max(0.03, iv * 0.82)
+    place(sfx, ding(88, 0.6), tp + 1.62, 0.05)
+
+# camera joins and tags
+for (s_, sky, j), (t0, t1, _, *_r) in zip(JS, SH):
     if j == "whip":
         place(sfx, whoosh(0.5, 0.55, 300, 2600), t0 - 0.3, 0.2)
     elif j == "white":
@@ -352,155 +400,81 @@ for (s, sky, j), (t0, t1, _, _) in zip(JS, SH):
 for tt in TAGT:
     tagpop(tt, sfx, 79, 0.05)
 
-# ================================================================= v2.1 sound design (user, 16 Dec 2026: "add sfx to the video too")
-def wordOf(k, w):
-    L = LINES[k]["words"]
-    j = next((i for i, x in enumerate(L) if re.sub(r"[^a-z]", "", str(x[0]).lower()) == w), 0)
-    return V[k] + L[j][1]
-def nrm(x, pk=0.6):
-    return x * pk / max(1e-9, np.abs(x).max())
-def hum_tone(f0, f1, d, a=0.15, r=0.3, kind="tri", hi=1400):
-    n = int(d * SR); f = np.geomspace(f0, f1, n)
-    return nrm(fft_filter(tone(f, d, kind) + 0.4 * tone(f * 2.01, d, "sine"), hi=hi)) * env(n, a, r)
-def spin_down(f0, d=1.4):
-    return hum_tone(f0, f0 * 0.25, d, 0.01, d * 0.7)
-def spin_up(f0, d=1.2):
-    return hum_tone(f0 * 0.3, f0, d, d * 0.6, 0.15)
-def bubbles(t0, t1, rate0, rate1, g):
-    r = np.random.default_rng(int(t0 * 100)); tt = t0
-    while tt < t1:
-        u = (tt - t0) / max(1e-6, t1 - t0)
-        place(sfx, note(int(r.integers(76, 90)), 0.05, "sine", hi=2400, a=0.002, r=0.03), tt, g * (0.5 + 0.5 * u))
-        tt += 1 / (rate0 + (rate1 - rate0) * u) * r.uniform(0.4, 1.6)
-def trickle(t0, t1, g):
-    d = t1 - t0; n = int(d * SR)
-    place(sfx, nrm(fft_filter(rng.normal(0, 1, n), lo=900, hi=3800)) * env(n, 0.3, 0.4) * (0.7 + 0.3 * np.sin(np.arange(n) / SR * 17)), t0, g)
-def rush(t0, d, g, lo=150, hi=1600):
-    n = int(d * SR); place(sfx, nrm(fft_filter(rng.normal(0, 1, n), lo=lo, hi=hi)) * env(n, d * 0.45, d * 0.4), t0, g)
-def clunk(at, g):
-    place(sfx, nrm(S(thump(95, 70, 22), 0.35 * ding(62, 0.5), noiseband(0.05, 500, 3000, 0.001, 0.04))), at, g)
-def snap(at, g):
-    place(sfx, nrm(S(noiseband(0.12, 800, 4500, 0.001, 0.08), 0.6 * thump(140, 80, 40))), at, g)
-def creak(at, d, g, f=170):
-    n = int(d * SR); tt = np.arange(n) / SR
-    x = tone(f * (1 + 0.08 * np.sin(tt * 9)), d, "tri") * (0.6 + 0.4 * (np.sin(tt * 70) > 0.3))
-    place(sfx, nrm(fft_filter(x, lo=120, hi=1600)) * env(n, 0.06, 0.2), at, g)
-def sparkle(at, g, k=6):
-    for i in range(k):
-        place(sfx, ding(91 + (i * 5) % 9, 0.5, 1.0), at + i * 0.07, g * (1 - i / (k + 2)))
-def rain(t0, t1, g):
-    r = np.random.default_rng(int(t0 * 10)); tt = t0
-    while tt < t1:
-        place(sfx, tick(int(r.integers(1500, 2600)), 0.012), tt, g * r.uniform(0.4, 1)); tt += r.exponential(0.025)
-    trickle(t0, t1, g * 0.35)
-
-# ---- every fast-forward press now gets the full time-rush to match the picture (tunnel, tape bands, speed counter)
-for i, tp in enumerate(TP):
-    rew = i == 7
-    n = int(2.4 * SR); f = np.geomspace(500, 2400, n) if not rew else np.geomspace(2400, 500, n)
-    rushx = nrm(fft_filter(rng.normal(0, 1, n), lo=200, hi=2600) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f / 40) / SR)))
-    place(sfx, rushx * env(n, 0.25, 1.4), tp, 0.07)                      # the rush of time, fluttering like fast tape
-    for b in range(9):                                                   # tape-tracking crackles as the bands roll by
-        place(sfx, noiseband(0.06, 1200, 4200, 0.003, 0.05), tp - 0.9 + b * 0.37, 0.035)
-    place(sfx, nrm(whoosh(0.7, 0.2, 200, 2400)), tp - 0.02, 0.12)       # the big ⏩ pops in
-    tt, iv = tp + 0.55, 0.12                                             # the speed counter climbing
-    while tt < tp + 1.6:
-        place(sfx, blip(84, 0.05), tt, 0.035); tt += iv; iv = max(0.03, iv * 0.82)
-    place(sfx, ding(88, 0.6), tp + 1.62, 0.05)
-
-# ---- the explainer diagrams: every step you see is heard (written at unit levels, lifted ~11 dB as a group below)
+# ---- story moments you see on screen are heard (lifted as a group below)
 _sfx0 = sfx.copy()
-d = wordOf("n13", "spinning")                                            # dam: the turbine spins up and hums, the line crackles
-place(sfx, spin_up(220, 1.0), d - 0.6, 0.06); place(sfx, hum_tone(220, 230, 4.0, 0.2, 0.8), d + 0.3, 0.035)
-for k in range(5): place(sfx, noiseband(0.04, 1500, 4500, 0.002, 0.03), d + 0.8 + k * 0.55, 0.03)
-d = wordOf("n14", "automatically")                                       # reactor: rods slide down and lock, the glow hum fades
-place(sfx, nrm(whoosh(0.5, 0.7, 300, 2200)), d - 0.45, 0.08); clunk(d, 0.16); clunk(d + 0.12, 0.08)
-place(sfx, hum_tone(120, 60, 2.2, 0.02, 1.6, "sine"), d + 0.1, 0.05)
-p0, p1, p2 = wordOf("n15", "run"), at("n16") + 0.15, wordOf("n16", "boil")   # pool: generator splutters out, pump winds down, water boils
-for k in range(8): place(sfx, thump(70, 30, 30), p0 + k * (0.13 + 0.03 * k), 0.07 * (1 - k / 9))
-place(sfx, spin_down(300, 1.6), p1, 0.07)
-bubbles(p2 - 0.3, end("n16") + 0.6, 3, 22, 0.05); rush(p2, end("n16") - p2 + 0.6, 0.02, 300, 2400)
-w0, lk, off, f0, f1 = wordOf("n21", "water"), wordOf("n21", "leaks"), wordOf("n23", "power") - 0.1, wordOf("n23", "pumps") - 0.1, wordOf("n23", "experts") + 0.1
-trickle(lk, off + 0.5, 0.04)                                             # subway: seepage, the pump runs, stops, the tunnel floods
-place(sfx, hum_tone(160, 165, max(0.5, off - wordOf("n22", "pumps")), 0.2, 0.05), wordOf("n22", "pumps"), 0.04)
-place(sfx, spin_down(165, 1.2), off, 0.06); clunk(off, 0.06)
-rush(f0, f1 - f0 + 0.8, 0.07, 120, 1400)
-tw = wordOf("n24", "without")                                            # city water: the pump pushes, stops, the taps cough dry
-place(sfx, hum_tone(140, 145, max(0.5, tw - wordOf("n24", "push")), 0.2, 0.05), wordOf("n24", "push"), 0.04)
-place(sfx, spin_down(145, 1.2), tw, 0.06)
-for k in range(4): place(sfx, noiseband(0.12, 300, 1800, 0.01, 0.08), tw + 0.6 + k * 0.33, 0.05 * (1 - k / 5))
-c0, c1, c2, c3 = wordOf("n29", "water"), wordOf("n29", "freezes"), wordOf("n29", "swells"), word("n29", 11)   # crack: trickle, ice crackles, it splits
-trickle(c0, c1, 0.035)
-for k in range(10): place(sfx, tick(2600, 0.01), c1 + k * 0.06 + 0.02 * (k % 3), 0.07)
-snap(c2, 0.12); snap(c3, 0.14)
-o0, o1 = wordOf("n30", "push"), at("n31")                                # orbit: thin drag hiss, a boost burn, then the long fall
-place(sfx, nrm(fft_filter(rng.normal(0, 1, int(0.9 * SR)), lo=60, hi=500)) * env(int(0.9 * SR), 0.05, 0.6), o0, 0.08)
-place(sfx, nrm(whoosh(2.4, 0.8, 100, 900)), o1 + 0.2, 0.07)
-r0, r1, r2 = wordOf("n40", "leak") - 0.2, wordOf("n40", "rainy"), wordOf("n40", "wood")   # roof: rain on the tiles, a drip, wood creaks
-rain(at("n40") - 0.2, end("n40") + 0.3, 0.025)
-place(sfx, S(ding(91, 0.3, 0.6), tick(1600, 0.015)), r0 + 0.25, 0.06); place(sfx, ding(89, 0.3, 0.6), r1 + 0.1, 0.05)
-creak(r2, 0.8, 0.05); creak(r2 + 1.1, 0.6, 0.04, 150)
-sparkle(wordOf("n55", "actually"), 0.035)                                # patina: the protective coat shimmers in
-sfx = _sfx0 + (sfx - _sfx0) * 3.5
+growl(at("n3") + 0.6, 2.2, 0.10)
+growl(at("n30") + 0.3, 2.6, 0.12)
+hoot(at("n33") + 1.2, 0.05)
+shorebird(at("n24") + 1.6, 0.03)
+shorebird(at("n24") + 3.4, 0.025)
+# the hangar's six light banks switch off one after another (they fade, never blink)
+h0 = at("n66") - 0.25
+for k in range(1, 7):
+    x = k / 6 - 1e-3
+    u = 0.5 - np.sin(np.arcsin(1 - 2 * x) / 3)          # inverse smoothstep
+    clunk(h0 + 0.6 + 4.0 * u, 0.10)
+# the reef: the corals release their eggs together (a rising cloud of tiny bubbles)
+r0 = at("n46") + 1.95
+for k in range(40):
+    place(sfx, note(int(rng.integers(80, 92)), 0.05, "sine", hi=2400, a=0.002, r=0.03), r0 + k * 0.05 + rng.uniform(0, 0.04), 0.02)
+# the giant impact: a deep boom under the rewind
+place(sfx, nrm(S(thump(45, 40, 3), fft_filter(rng.normal(0, 1, int(2.5 * SR)), lo=25, hi=180) * np.exp(-np.arange(int(2.5 * SR)) / SR * 1.6))), at("n84") + 1.2, 0.16)
+sfx = _sfx0 + (sfx - _sfx0) * 3.0
 
 # ================================================================= room tones per place
 q = np.random.default_rng(7)
+
+
 def bed(lo, hi, seed, mod=0.3, rate=0.3):
     r = np.random.default_rng(seed)
-    x = fft_filter(r.normal(0, 1, N), lo=lo, hi=hi); x /= np.sqrt(np.mean(x ** 2)) + 1e-9
-    m = fft_filter(r.normal(0, 1, N), hi=rate); m = 1 + mod * m / (np.abs(m).max() + 1e-9)
+    x = fft_filter(r.normal(0, 1, N), lo=lo, hi=hi)
+    x /= np.sqrt(np.mean(x ** 2)) + 1e-9
+    m = fft_filter(r.normal(0, 1, N), hi=rate)
+    m = 1 + mod * m / (np.abs(m).max() + 1e-9)
     return x * m
-traffic, windb, hum, water, waves, jet, drone = bed(40, 700, 11, 0.4), bed(120, 900, 12, 0.6, 0.3), bed(45, 160, 13, 0.1), bed(300, 2600, 14, 0.3, 2.0), bed(150, 1200, 15, 0.9, 0.12), bed(60, 500, 16, 0.15), bed(30, 120, 17, 0.2)
-birds = np.zeros(N); crick = np.zeros(N); drips = np.zeros(N); steps = np.zeros(N)
+
+
+traffic, windb, hum, water, waves, fire, drone = bed(40, 700, 11, 0.4), bed(120, 900, 12, 0.6, 0.3), bed(45, 160, 13, 0.1), bed(300, 2600, 14, 0.3, 2.0), bed(150, 1200, 15, 0.9, 0.12), bed(80, 900, 17, 0.35, 0.8), bed(30, 120, 16, 0.1)
+muffled = fft_filter(bed(40, 400, 18, 0.5, 0.2), hi=300)
+birds = np.zeros(N); crick = np.zeros(N); clock = np.zeros(N)
 tt = 0.3
 while tt < DUR:
     bird(tt, birds, 1.0); tt += 0.25 + q.exponential(1.0)
 tt = 0.2
 while tt < DUR:
     cricket(tt, crick, 1.0); tt += 0.6 + q.exponential(0.6)
-tt = 0.5
-while tt < DUR:
-    place(drips, ding(91, 0.25, 0.5), tt, 1.0); place(drips, tick(1600, 0.015), tt, 1.0); tt += 1.1 + q.uniform(0, 0.4)
 tt = 0.0
-while tt < TB + 0.1:
-    place(steps, thump(160, 50, 45), tt, 0.5); place(steps, tick(1200, 0.02), tt, 0.4); tt += 0.12 + q.uniform(0, 0.2)
-ch_of = lambda x: sum(1 for p in TP[:7] if x >= p)
-for (s, sky, j), (t0, t1, _, _) in zip(JS, SH):
+while tt < DUR:
+    place(clock, tick(1400, 0.012), tt, 1.0); tt += 1.0
+for (s_, sky, j), (t0, t1, *_r) in zip(JS, SH):
     w = win(t0, t1, 0.25)
-    c = ch_of((t0 + t1) / 2)
-    if s == "C":
-        if t0 < TB:
-            sfx += (traffic * 0.028 + steps * 0.05) * w * win(-1, TB + 0.3, 0.3)
-        sfx += windb * (0.010 + 0.004 * c) * w
-        if sky == "night":
-            sfx += crick * 0.018 * w
-        elif c >= 1:
-            sfx += birds * min(0.004 + 0.003 * c, 0.02) * w
-    elif s == "P":
-        sfx += jet * 0.03 * w
-    elif s in "RKTQU":
+    night = sky == "night"
+    if s_ == "BE":
+        sfx += (waves * 0.034 + windb * 0.006) * w + (crick * 0.01 * w if night else 0)
+    elif s_ == "HA":
+        sfx += (water * 0.012 + waves * 0.012 + windb * 0.008) * w
+    elif s_ == "SA":
+        sfx += (fire * 0.012 + windb * 0.006 + crick * 0.02) * w
+    elif s_ == "FI":
+        sfx += windb * 0.012 * w + (crick * 0.014 if sky == "sunset" else birds * 0.01) * w
+    elif s_ == "RE":
+        sfx += muffled * 0.03 * w
+    elif s_ == "EC":
+        sfx += windb * 0.012 * w + (crick * 0.016 if night else birds * 0.008) * w
+    elif s_ == "HG":
         sfx += hum * 0.02 * w
-        if s == "K": sfx += drips * 0.04 * w
-        if s == "U": sfx += (water * 0.012 + drips * 0.03) * w
-        if s == "Q": sfx += water * 0.008 * w
-    elif s == "D":
-        sfx += water * 0.04 * w
-    elif s == "W":   # v2 explainer diagrams: a quiet studio tone + the flowing water / rain they show (space drone for the orbit)
-        sfx += (drone * 0.01 if sky == "space" else hum * 0.008 + water * 0.01) * w
-    elif s in "ISG":
-        sfx += (waves * 0.03 + windb * 0.008) * w
-    elif s in "EX":
-        sfx += drone * 0.012 * w
-    elif s == "V":
+    elif s_ in ("HM", "T"):
+        sfx += hum * 0.012 * w + (clock * 0.05 * w if s_ == "T" else 0)
+    elif s_ == "DS":
+        sfx += windb * 0.016 * w
+    elif s_ == "PR":
+        sfx += (drone * 0.02 + waves * 0.03) * w
+    elif s_ == "C":
+        sfx += (traffic * 0.022 + windb * 0.006) * w
+    elif s_ in ("W", "E"):
+        sfx += (drone * 0.010 if sky in ("space", "void") else hum * 0.008) * w
+    elif s_ == "V":
         sfx += drone * 0.006 * w
-    elif s == "N":
-        sfx += (windb * 0.012 + hum * 0.012) * w
-    elif s == "L":
-        sfx += hum * 0.008 * w
-    else:   # Y B F M Z H: open air, wild
-        sfx += windb * 0.014 * w + (birds * 0.012 * w if s in "YBFMH" and sky not in ("night",) else 0)
-        if sky == "night":
-            sfx += crick * 0.018 * w
 
 # ================================================================= narration: placed exactly at events.json, never retimed
 vo = np.zeros(N)
