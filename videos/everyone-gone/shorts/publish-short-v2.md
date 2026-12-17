@@ -27,7 +27,7 @@ Full video: What If Every Human Disappeared Tomorrow? (linked above)
 #whatif #science #shorts
 ```
 
-**SEO tags** (253 characters):
+**SEO tags** (219 characters):
 ```
 what if every human disappeared,what if humans disappeared,world without humans,what happens if humans disappear,earth without people,what if,science,shorts,planes on autopilot,power grid,cities go dark,animated science
 ```
