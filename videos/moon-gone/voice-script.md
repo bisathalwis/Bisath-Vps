@@ -47,8 +47,8 @@ Owls, though? Owls are fine. Their eyes are built for near darkness.
 In the ocean, billions of tiny animals rise to the surface every night to feed. In the Arctic winter, scientists found they follow the Moon's light.
 Some dung beetles use moonlight to roll their ball in a straight line. On moonless nights, they have to navigate by the Milky Way.
 And baby sea turtles, when they hatch, crawl toward the brightest horizon. That's usually the sea, reflecting the sky.
-People used to plan around moonlight too. The bright harvest Moon let farmers keep working after sunset.
 Darker nights make the beach-front lights of towns even more of a trap.
+People used to plan around moonlight too. The bright harvest Moon let farmers keep working after sunset.
 Quick question. If you could keep one thing in the night sky, the Moon or the stars, which would you pick? Tell me in the comments.
 Okay. Next stop: one month.
 
@@ -74,7 +74,7 @@ Astronauts left reflectors on the Moon, and scientists still bounce lasers off t
 That's how we know the Moon is drifting away by about three point eight centimetres a year.
 And remember the astronauts' bootprints from last time? The ones that would outlast everything we built?
 They're gone too. Along with the flags, the rovers and every footprint we ever left up there.
-Which brings us to the clock.
+And some people think the Moon was also our shield.
 
 Plus one hundred years.
 A lot of people think the Moon protects us from asteroids, like a shield.

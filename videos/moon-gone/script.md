@@ -73,8 +73,8 @@
 | In the ocean, billions of tiny animals rise to the surface every night to feed. In the Arctic winter, scientists found they follow the Moon's light. | 🎬 **Explainer:** a deep-blue water column with a cloud of tiny glowing specks drifting up toward a moonlit surface, then milling about as the light goes. Tag "ZOOPLANKTON". |
 | Some dung beetles use moonlight to roll their ball in a straight line. On moonless nights, they have to navigate by the Milky Way. | 🎬 A dung beetle on its ball, a faint arrow of polarized moonlight, then the Milky Way taking over. Its path wobbles a little. |
 | And baby sea turtles, when they hatch, crawl toward the brightest horizon. That's usually the sea, reflecting the sky. | A beach at night: hatchlings scrambling out of the sand. |
-| People used to plan around moonlight too. The bright harvest Moon let farmers keep working after sunset. | A field at dusk: an old farm cart, a lantern being lit as the dark sky takes over. |
 | Darker nights make the beach-front lights of towns even more of a trap. | Some hatchlings turn toward glowing hotel lights instead (plain buildings). You gently turn a few around toward the sea. |
+| People used to plan around moonlight too. The bright harvest Moon let farmers keep working after sunset. | A field at dusk: an old farm cart, a lantern being lit as the dark sky takes over. |
 | Quick question. If you could keep one thing in the night sky, the Moon or the stars, which would you pick? Tell me in the comments. | You look straight at the camera, holding the remote. A comment icon pops up, then fades out. |
 | Okay. Next stop: one month. | Press ⏩. |
 
@@ -103,7 +103,7 @@
 | That's how we know the Moon is drifting away by about three point eight centimetres a year. | 🎬 The Moon slides outward a little; a ruler shows "3.8 CM / YEAR". It fades out. The laser now goes on into empty space. |
 | And remember the astronauts' bootprints from last time? The ones that would outlast everything we built? | 🎬 A grey bootprint in lunar dust, from the last video. |
 | They're gone too. Along with the flags, the rovers and every footprint we ever left up there. | 🎬 The bootprint, a little rover and a plain flagpole (no flag design) fade away with the Moon. |
-| Which brings us to the clock. | Press ⏩. |
+| And some people think the Moon was also our shield. | Press ⏩. |
 
 ### 5b. +100 years: the asteroid myth (5:30–6:30)
 | Line | On screen |
