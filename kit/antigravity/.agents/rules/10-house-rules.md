@@ -247,3 +247,22 @@ The user saw glitchy frames, glitchy transitions and "dead space" in v1, and ask
 - **Real whips.** A whip join is a real 3D camera swing (accelerate away from the outgoing shot, arrive from the opposite side) with 12 motion-blur sub-frames, never a striped 2D smear of copies. A white or dark join fully covers at least two frames, so the change of place is never seen through the flash. Motion-blur sub-frames never cross a join.
 - **Check every frame, in order (`tools/frame_qa.py`).** Spot-checking single frames missed v1's bug because it depended on render order. After every full render run `python3 frame_qa.py <frames> <shots.json>` (shots from `window.shots()`); it flags black/flat frames, jumps outside joins, hard joins and dead stretches. Zero flags before encoding, or explain each one.
 - **Long renders in a cloud session must keep the session busy.** The container is reclaimed soon after nothing in the session is running (renders died three times on 16 Dec 2026). Start the render detached (`setsid nohup … & disown`), keep a background watcher running for the whole render and re-arm it before its 2-hour limit; after any restart, render only the missing frames.
+
+## 11. Check before you build, and no flicker (standing rules from 17 Dec 2026: "Dont make these mistakes agin. And dont add flikering visuals in to video.")
+- **No flickering visuals, ever.**
+  - Nothing may change randomly from frame to frame: no per-frame noise, grain jumps, tape-tracking bands, scanline crawl, strobing lights or jittery glows.
+  - Any noise or texture effect is smooth in time (it drifts or eases; its random values change no faster than about 4 times a second, interpolated between).
+  - White or dark flashes are at most 3 per second (photosensitivity safety), and each one eases in and out; never two flashes within 0.5 s.
+  - Lights that "go out" fade or step once; they never blink on and off.
+  - The fast-forward effect of everyone-gone v2 used tape bands, noise and scanlines; future videos keep the time tunnel, the streaks and the counter, but **without** the tape bands, the noise and the scanlines.
+  - Catch: `frame_qa.py` flags flicker (a frame much brighter or darker than both of its neighbours). Zero flicker flags allowed. A one-frame bloom pop (a tiny bright highlight flaring the glow) is repaired with `tools/deflicker.py <frames> <qa_report.json>`, then frame QA is run again.
+- **Before writing a shot, check that its line can be seen.** For each line, write down the exact thing the viewer must see (the flood, the pump, the falling station) and check it on the storyboard still, at phone size. If you can't point at it, the shot isn't done.
+- **Every icon and overlay lasts as long as its effect,** and overlays never cover each other or the host's face. Check the frames at the start, middle and end of each effect.
+- **The host always acts.** Every shot gives the host an action tied to the line (point, react, press, pick up, walk). A shot with the host standing still is a bug.
+- **Voice joins are checked by ear and by text.** After cutting, transcribe the joined voice and diff it against the script: no repeated or missing words. Every cut gets a 10–20 ms fade, so nothing clicks.
+- **Sound levels are measured, not guessed.** Each sound-effect group sits 8–15 dB under the voice where it plays; check the level of each group on the mix before encoding.
+- **Limits are checked before delivery, not after:** YouTube tags at most 500 characters, title at most 100, description at most 5,000; repo files under 60 MB.
+- **Ask before making extras.** Shorts, cut-downs and alternate versions are made only when the creator asks.
+- **Tell `frame_qa.py` the join kinds** (pass the whip, white and dark joins in the shot list), so intended whips aren't flagged and a real glitch can't hide among them.
+- **Test scripts on a tiny input before the real run** (one segment, one second), so a silent failure costs seconds, not an hour.
+

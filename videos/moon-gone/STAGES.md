@@ -1,0 +1,10 @@
+# What If the Moon Disappeared Tomorrow? Stages
+
+The channel's second long video (16:9, about 8 minutes), a sequel to *What If Every Human Disappeared Tomorrow?* Each stage waits for your OK before the next one starts.
+
+| # | Stage | Deliverable | Status |
+|---|---|---|---|
+| 1 | Script | `script.md` (about 1,250 spoken words, 9 chapters, the remote returns) | ⏳ Waiting for your approval |
+| 2 | Voice-over | You record it in AI Studio (Rasalgethi); I cut silence and clean it into `voice.md` + `voice/full.mp3` (speed unchanged), with a transcript diff against the script | — |
+| 3 | Storyboard | `storyboard.jpg` + `camera-path.md`; every line's visual pointed at, at phone size | — |
+| 4 | Video | `moon-gone.mp4` + `publish.md` + `thumbnail.jpg`; frame QA with zero flags (including flicker). No Shorts unless you ask. | — |

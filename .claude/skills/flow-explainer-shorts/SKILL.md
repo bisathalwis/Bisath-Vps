@@ -624,6 +624,8 @@ After the everyone-gone v1 review the user asked for: no glitchy frames or trans
 - **Camera:** keys never mutated (copies), a glide-out past the last key, real 3D whips with 12 blur sub-frames, white/dark joins fully covering two frames, and sub-frames never crossing a join.
 - **Frame QA:** run `kit/antigravity/tools/frame_qa.py` on every full render, in order, before encoding. Zero flags.
 - **Long renders in a cloud session must keep the session busy.** The container is reclaimed soon after nothing in the session is running (renders died three times on 16 Dec 2026). Start the render detached (`setsid nohup … & disown`), keep a background watcher running for the whole render and re-arm it before its 2-hour limit; after any restart, render only the missing frames.
+- **No flickering visuals.** No per-frame random noise, tape bands, scanlines or strobing; effects change smoothly; flashes at most 3 a second, eased. `frame_qa.py` flags flicker, and zero is allowed.
+- **Check before you build** (house rules §11): every line's visual is pointed at on the storyboard; overlays last as long as their effect; the host always acts; voice joins are diffed against the script; sound groups are measured; platform limits are checked before delivery; no extras (Shorts) unless asked; scripts are tested on a tiny input first.
 
 ## Final self-check before delivering
 

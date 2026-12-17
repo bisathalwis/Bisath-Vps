@@ -138,6 +138,13 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
    - Fix: a sofa built to the measured body; feet planted on the raycast terrain plus the measured sole depth; cables on the rendered ground; hands beside props; a two-step hand path.
    - Catch: the **contact test** in `render.js check` (SINK, below ground, FLOATS) on all frames, with 0 allowed. A deliberately sunk pose must make it fail.
 
+36. **Everyone-gone (first long video): mistakes the creator had to point out.** Repeated words and crackles at voice joins; empty, prop-less shots; a host who stood still; the subway flood not visible; the ⏩ icon vanishing before its effect ended; glitchy joins and a camera bug; "dead space" where the named thing wasn't on screen; explanations without animations; a robotic host.
+   Cause: shots were built from the script without checking each line against what's visible, and checks came after the render. Fix: v2 (explainer cutaways, real whips, smoothed host, frame QA). Catch: house rules §10 and §11 (line-to-visual check on the storyboard, voice transcript diff, frame QA).
+37. **Everyone-gone: mistakes caught in production.** The render died 3 times (the cloud container was reclaimed while the session was idle); preview and mix scripts failed silently or crashed on their first real run; explainer sound effects mixed 27–35 dB under the voice (inaudible); the speed counter covered the ⏩ icon; a 117 MB MP4 (over GitHub's limit); YouTube tags at 534 characters (over the 500 limit) pushed before checking; 4 Shorts made without asking.
+   Fix: detached render plus a re-armed watcher; scripts tested on a tiny input first; sound groups measured; overlays checked at the start, middle and end; limits checked before delivery; extras only on request. Catch: house rules §11.
+38. **"dont add flikering visuals in to video"** (17 Dec 2026). The v2 fast-forward effect used per-frame noise, tape-tracking bands and scanlines.
+   Fix: no frame-to-frame random change in any effect; flashes at most 3 a second and eased. Catch: the flicker check in `frame_qa.py`.
+
 ## Template for new entries
 
 ```
