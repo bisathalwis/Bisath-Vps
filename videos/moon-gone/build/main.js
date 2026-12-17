@@ -319,6 +319,7 @@ function ffFX(g, t) {
   }
 }
 function fmtSpeed(x) {
+  for (const [v, n] of [[1e18, 'QUINTILLION'], [1e15, 'QUADRILLION'], [1e12, 'TRILLION']]) if (x >= v) return `${(x / v).toFixed(x >= 10 * v ? 0 : 1)} ${n}`;
   if (x >= 1e9) return `${(x / 1e9).toFixed(x >= 1e10 ? 0 : 1)} BILLION`;
   if (x >= 1e6) return `${(x / 1e6).toFixed(x >= 1e7 ? 0 : 1)} MILLION`;
   return Math.round(x).toLocaleString('en-US');

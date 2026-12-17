@@ -35,10 +35,13 @@ export function makeMapPhone() {
 }
 // a big puffy winter coat, held by its collar (its hook point is the local origin)
 export function makeCoat() {
-  const g = new THREE.Group(); const m = new THREE.MeshPhysicalMaterial({ color: '#c0392b', roughness: 0.55, sheen: 0.5, clearcoat: 0.2 });
-  for (let i = 0; i < 5; i++) { const b = mesh(g, new THREE.SphereGeometry(0.24, 18, 12), m, [0, -0.12 - i * 0.16, 0]); b.scale.set(1.1 - i * 0.02, 0.42, 0.5); }
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const b = mesh(g, new THREE.SphereGeometry(0.085, 12, 8), m, [s * 0.3, -0.18 - i * 0.15, 0.02]); b.scale.set(1, 1.1, 1); }
-  mesh(g, new THREE.TorusGeometry(0.11, 0.05, 8, 18), std('#e8e2d6', { roughness: 1 }), [0, -0.05, 0]).rotation.x = Math.PI / 2;
+  // a winter parka held by its collar: a flat quilted body, two hanging sleeves, a fur-trimmed hood
+  const g = new THREE.Group(); const m = new THREE.MeshPhysicalMaterial({ color: '#3e5a44', roughness: 0.7, sheen: 0.6, sheenColor: new THREE.Color('#8aa890'), map: canvasTex(64, 128, (x, w, h) => { x.fillStyle = '#3e5a44'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,0.28)'; for (let i = 1; i < 8; i++) x.fillRect(0, i * 16, w, 2); x.fillStyle = 'rgba(220,220,210,0.8)'; x.fillRect(w / 2 - 1, 0, 2, h); }) });
+  const bodyG = new THREE.BoxGeometry(0.5, 0.72, 0.1, 6, 8, 2); { const p = bodyG.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 0.86 + 0.14 * (0.36 - y) / 0.72; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * (1 + 0.5 * Math.cos(p.getX(i) * 5))); } bodyG.computeVertexNormals(); }
+  mesh(g, bodyG, m, [0, -0.43, 0]);
+  for (const sx of [-1, 1]) { const sl = mesh(g, new THREE.CylinderGeometry(0.055, 0.07, 0.62, 12), m, [sx * 0.29, -0.4, 0]); sl.rotation.z = sx * 0.08; }
+  const hood = mesh(g, new THREE.SphereGeometry(0.14, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), m, [0, -0.05, -0.05]); hood.scale.set(1.2, 0.7, 0.8); hood.rotation.x = Math.PI;
+  mesh(g, new THREE.TorusGeometry(0.12, 0.035, 8, 20), std('#d8d0c0', { roughness: 1 }), [0, -0.07, 0.0]).rotation.x = Math.PI / 2;
   return g;
 }
 // a laser reflector: a grey panel of small prisms on legs
@@ -138,7 +141,7 @@ export function buildMoonSets(ctx) {
     mesh(g, new THREE.PlaneGeometry(160, 2.2), new THREE.MeshStandardMaterial({ color: '#2a3a20', roughness: 1, transparent: true, opacity: 0.7 }), [0, -4.9, 0.02], { cast: false });
     const MUDY = -3.6;
     const mudG = new THREE.PlaneGeometry(400, 300, 160, 120).rotateX(-Math.PI / 2); { const p = mudG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) - 150; p.setZ(i, z); p.setY(i, MUDY + 0.25 * fbm(x * 0.06, z * 0.06, 4, 8) + Math.max(0, -z - 30) * -0.02); } mudG.computeVertexNormals(); }
-    const mud = mesh(g, mudG, new THREE.MeshPhysicalMaterial({ map: noiseTex('#3a3024', 0.18, 6, 256, 60), roughness: 0.35, clearcoat: 0.5 }), [0, 0, 0]); mud.userData.ground = true;
+    const mud = mesh(g, mudG, new THREE.MeshPhysicalMaterial({ map: noiseTex('#3a3024', 0.18, 6, 256, 60), roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5 }), [0, 0, 0]); mud.userData.ground = true;
     const mudAt = (x, z) => MUDY + 0.25 * fbm(x * 0.06, z * 0.06, 4, 8) + Math.max(0, -z - 30) * -0.02;
     const water = makeWater({ w: 600, d: 500, color: '#2a4248', rough: 0.07, flow: [0.003, 0.006] }); water.position.set(0, -1, -250); g.add(water);
     // the tide board on the wall: metres 0 to 4
@@ -153,7 +156,7 @@ export function buildMoonSets(ctx) {
     for (const x of [-20, 0, 20]) { mesh(g, new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), std('#2a2e34', { metalness: 0.6 }), [x, 2.1, 3]); mesh(g, new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#ffd8a0', emissiveIntensity: 0.6 }), [x, 4.3, 3], { cast: false }); }
     ['#e8d8b0', '#b8d0e0', '#f0c8a8', '#d8e0c8', '#f4f0e8', '#c8b0c8'].forEach((c, i) => { const h = makeFarmhouse({ w: 6, d: 5, h: 5 + (i % 3), base: c, seed: 20 + i }).g; h.position.set(-32 + i * 12.5, 0, 22); g.add(h); });
     const crateM = new THREE.MeshStandardMaterial({ map: noiseTex('#6a5038', 0.25, 3, 128, 10), roughness: 0.9 });
-    for (const [x, z, s] of [[5, 2.4, 0.8], [5.9, 2.5, 0.7], [5.4, 2.6, 0.6], [-9, 3, 0.9]]) mesh(g, new THREE.BoxGeometry(s, s, s), crateM, [x, s / 2 + (x === 5.4 ? 0.8 : 0), z]);
+    for (const [x, z, s] of [[11, 2.4, 0.8], [11.9, 2.5, 0.7], [11.4, 2.6, 0.6], [-9, 3, 0.9]]) mesh(g, new THREE.BoxGeometry(s, s, s), crateM, [x, s / 2 + (x === 11.4 ? 0.8 : 0), z]);
     // the rock pool and its crab, a shorebird on the mud
     const POOL = v3(-14, 0, -6.5);
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, o = makeRock(0.35 + 0.15 * Math.sin(i * 3), 90 + i); o.position.set(POOL.x + Math.cos(a) * 1.5, mudAt(POOL.x, POOL.z) - 0.05, POOL.z + Math.sin(a) * 1.1); g.add(o); }
@@ -170,7 +173,7 @@ export function buildMoonSets(ctx) {
       boats.forEach(({ b, x, z, yaw }, i) => { const floatY = tide - 0.35, bed = mudAt(x, z) - 0.05, gr = floatY < bed ? 1 : 0, k = clamp((bed - floatY) / 0.4, 0, 1); b.position.y = Math.max(bed, floatY + 0.03 * Math.sin(t * 0.9 + i)); b.rotation.set(0.01 * Math.sin(t * 0.7 + i) * (1 - k), yaw, (0.14 * (i % 2 ? 1 : -1)) * k + 0.015 * Math.sin(t * 0.8 + i * 2) * (1 - k)); void gr;
         b.updateMatrixWorld(); const bow = v3(0, 1.2, 2.6).applyMatrix4(b.matrixWorld).sub(O.HA), top = v3(x + 1, 0.4, 0.5); const mid = bow.clone().lerp(top, 0.5); mid.y = Math.min(bow.y, top.y) - 0.6; ropes[i].geometry.setFromPoints([bow, mid, top]); });
       // the crab waits at the pool edge, then sidesteps; the bird walks the uncovered mud and pecks
-      const cx = POOL.x + 1.3 + 0.25 * ease(st.lt ?? 0, 1.5, 3), cz = POOL.z + 0.6; crab.position.set(cx, mudAt(cx, cz) + 0.02, cz); crab.rotation.y = 0.5; crab.userData.walk(ease(st.lt ?? 0, 1.5, 3) * 3);
+      const cx = POOL.x + 1.75 + 0.25 * ease(st.lt ?? 0, 1.5, 3), cz = POOL.z + 0.95; crab.position.set(cx, mudAt(cx, cz) + 0.02, cz); crab.rotation.y = 0.5; crab.userData.walk(ease(st.lt ?? 0, 1.5, 3) * 3);
       const bx = POOL.x + 4 + 0.45 * (st.lt ?? 0), bz = POOL.z + 1.2; bird.position.set(bx, mudAt(bx, bz), bz); bird.rotation.y = Math.PI / 2; const pk = Math.max(0, Math.sin((st.lt ?? 0) * 2.1)) ** 4; bird.userData.step((st.lt ?? 0) * 1.4, pk);
       const ang = st.spinA ?? t * 0.6; rotors.forEach((r, i) => { r.rotation.z = ang + i; }); foam.material.opacity = 0.7 * (st.flow ?? 1);
       const f = st.focus === 'pool' ? ['the crab', W('HA', cx, mudAt(cx, cz) + 0.05, cz)] : st.focus === 'barrage' ? ['the barrage', W('HA', 0, -3, BZ)] : st.focus === 'board' ? ['the tide board', W('HA', 3, tide, 0)] : null;
@@ -196,7 +199,8 @@ export function buildMoonSets(ctx) {
     // lions in the grass (eyes catch the firelight), zebras further out, an owl in the near acacia, the dung beetle
     const lions = [[-7, -10, 0.5], [-3.5, -12, 0.2], [1.5, -11, -0.3]].map(([x, z, yaw], i) => { const a = makeAnimal('lion', 70 + i); a.root.position.set(x, 0, z); a.root.rotation.y = yaw; g.add(a.root); const eyes = [-1, 1].map(() => { const s = haloSprite('rgba(220,255,140,0.95)', 'rgba(200,255,120,0)'); g.add(s); return s; }); return { a, x, z, yaw, eyes }; });
     const zebras = [[10, -22, -1.4], [13, -25, -1.1], [16, -21, -1.6], [8.5, -27, -0.9]].map(([x, z, yaw], i) => { const a = makeAnimal('zebra', 80 + i); a.root.position.set(x, 0, z); a.root.rotation.y = yaw; g.add(a.root); return { a, x, z, yaw }; });
-    const owl = makeOwl(); owl.position.set(-5.5 + 0.9, 3.05, -3.5 + 0.4); owl.rotation.y = 0.6; g.add(owl);
+    const SNAG = v3(-3.4, 0, -2.0); { const sn = mesh(g, new THREE.CylinderGeometry(0.07, 0.13, 2.3, 9), std('#4a3a2c', { roughness: 1 }), [SNAG.x, 1.15, SNAG.z]); sn.rotation.z = 0.05; const br = mesh(g, new THREE.CylinderGeometry(0.03, 0.05, 0.8, 7), std('#4a3a2c', { roughness: 1 }), [SNAG.x - 0.22, 1.9, SNAG.z]); br.rotation.z = 0.9; }
+    const owl = makeOwl(); owl.position.set(SNAG.x + 0.05, 2.3, SNAG.z); owl.rotation.y = 0.45; g.add(owl);
     const beetle = makeBeetle(); g.add(beetle); const ball = makeDungBall(0.024); g.add(ball);
     const arrowM = new THREE.MeshBasicMaterial({ color: '#cfe0ff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
     const arrow = new THREE.Group(); g.add(arrow); at0(arrow);
@@ -208,7 +212,7 @@ export function buildMoonSets(ctx) {
       fireL.intensity = 14 * (1 + 0.04 * Math.sin(t * 1.3));   // a slow breathing glow, never a flicker
       const res = { focus: [], actors: [] };
       lions.forEach(({ a, eyes }, i) => { a.update(t, { walk: 0, look: 0.15 * Math.sin(t * 0.4 + i), headDown: 0.18 }); a.root.updateMatrixWorld(true); const P = a.P; const fwd = v3(0, 0, 1).applyQuaternion(a.root.quaternion);
-        eyes.forEach((s, k) => { const side = v3(1, 0, 0).applyQuaternion(a.root.quaternion).multiplyScalar((k ? 1 : -1) * 0.07); s.position.copy(a.root.position).addScaledVector(fwd, P.L * 0.62 + P.hd * 0.9).add(side).add(v3(0, P.H * 0.92, 0)); s.scale.setScalar(0.16 * (st.eyes ?? 1)); s.material.opacity = st.eyes ?? 1; }); res.actors.push([`lion ${i}`, a.root, {}]); });
+        eyes.forEach((s, k) => { const side = v3(1, 0, 0).applyQuaternion(a.root.quaternion).multiplyScalar((k ? 1 : -1) * 0.07); s.position.copy(a.root.position).addScaledVector(fwd, P.L * 0.62 + P.hd * 0.9).add(side).add(v3(0, P.H * 0.92, 0)); s.scale.setScalar(0.06 * (st.eyes ?? 1)); s.material.opacity = st.eyes ?? 1; }); res.actors.push([`lion ${i}`, a.root, {}]); });
       zebras.forEach(({ a, x, z, yaw }, i) => { const sh = (st.uneasy ?? 0) * 0.25 * Math.sin(t * 0.9 + i * 1.7); a.root.position.set(x + sh * Math.sin(yaw), 0, z + sh * Math.cos(yaw)); a.update(t, { walk: (st.uneasy ?? 0) * 0.25, phase: t * 0.4 + i, look: (st.uneasy ?? 0) * 0.5 * Math.sin(t * 0.7 + i), headDown: 0.1 }); res.actors.push([`zebra ${i}`, a.root, {}]); });
       if (owl.userData.head) owl.userData.head.rotation.y = st.owlTurn ?? 0;
       // the beetle: on its ball, pushing backwards along the path (straight with moonlight, wobbly without)
@@ -288,7 +292,7 @@ export function buildMoonSets(ctx) {
   // ================================================================ EC: the eclipse hill (people with eclipse glasses; at night: the blood-Moon sky)
   {
     const g = mk('EC', 'haze');
-    const hy = (x, z) => 3.5 * Math.exp(-(x * x + z * z) / 900) + 1.2 * fbm(x * 0.02, z * 0.02, 4, 33) - 0.6;
+    const hy0 = (x, z) => 3.5 * Math.exp(-(x * x + z * z) / 900) + 1.2 * fbm(x * 0.02, z * 0.02, 4, 33), H00 = hy0(0, 0); const hy = (x, z) => hy0(x, z) - H00;   // the hilltop (where the people stand) at y 0
     const hill = makeHeightField(hy, { size: 900, seg: 220, maps: fieldMaps(120), rep: 120 }); hill.userData.ground = true; g.add(hill);
     const gr = makeGrassField({ count: 30000, radius: 26, centre: v3(0, 0, 0), seed: 61, hue: [0.2, 0.28], sat: [0.35, 0.5], lum: [0.26, 0.4], avoid: [] });
     { const Mx = new THREE.Matrix4(), p = v3(), q = new THREE.Quaternion(), s = v3(); for (let i = 0; i < gr.count; i++) { gr.getMatrixAt(i, Mx); Mx.decompose(p, q, s); p.y = hy(p.x, p.z); Mx.compose(p, q, s); gr.setMatrixAt(i, Mx); } gr.instanceMatrix.needsUpdate = true; } g.add(gr);
@@ -305,7 +309,8 @@ export function buildMoonSets(ctx) {
     S.EC.update = (t, st) => {
       const res = { focus: [], actors: [] }; const sun = st.sunDir || v3(0, 0.5, -1);
       people.forEach((p, i) => { const yaw = Math.atan2(sun.x, sun.z) + (i - 2.5) * 0.06; const off = i === 0 ? (st.lower ?? 0) : 0;
-        p.place(t, { hip: W('EC', p.x, 0, p.z), floor: O.EC.y + hy(p.x, p.z), yaw, expr: off > 0.5 ? 'deadpan' : 'neutral', look: (st.night ? v3(0, 40, -100) : sun.clone().multiplyScalar(80)).add(O.EC).add(v3(p.x, 1.6, p.z)), arms: i === 0 ? bl(UP, DN, off) : undefined, energy: 0.6 });
+        p.place(t, { hip: v3(p.x, 0, p.z), floor: hy(p.x, p.z),   // local: the people live inside the EC group
+        yaw, expr: off > 0.5 ? 'deadpan' : 'neutral', look: (st.night ? v3(0, 40, -100) : sun.clone().multiplyScalar(80)).add(O.EC).add(v3(p.x, 1.6, p.z)), arms: i === 0 ? bl(UP, DN, off) : undefined, energy: 0.6 });
         p.H.root.updateMatrixWorld(true);
         if (i === 0) { p.H.arms.L.hand.root.add(p.gl); p.gl.position.set(0, -0.06, 0.05); p.gl.rotation.set(0, 0, 0); }
         else { p.H.head.add(p.gl); p.gl.position.set(0, 0.02, 0.105); p.gl.rotation.set(0, 0, 0); }

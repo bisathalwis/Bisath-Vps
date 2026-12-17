@@ -3,7 +3,7 @@
 // Pure functions of t (no per-frame randomness: house rule §11). Scales are exaggerated where the real ones would be
 // invisible, and the shot's tags say so.
 import * as THREE from 'three';
-import { v3, clamp, smooth, lerp, ramp, mesh, std, mulberry, canvasTex } from '../core.js';
+import { v3, clamp, smooth, lerp, ramp, mesh, std, mulberry, canvasTex, noiseTex } from '../core.js';
 import { makePlanet } from '../realworld.js';
 import { makeMoonBall, haloSprite } from './props.js';
 
@@ -257,18 +257,23 @@ function shieldDia() {
 // ================================================================ 12. craters: Earth's air burns rocks up; the airless Moon keeps every scar
 function cratersDia() {
   const g = new THREE.Group(); sky(g, 23);
-  const earth = makePlanet(14, 3); earth.position.set(-5, -15.5, 0); g.add(earth);
-  const moonG = new THREE.Mesh(new THREE.SphereGeometry(14, 96, 64), new THREE.MeshStandardMaterial({ color: '#9a9690', roughness: 1 })); moonG.position.set(9, -15.5, 0); g.add(moonG);
-  const scar = mesh(g, new THREE.RingGeometry(0.25, 0.42, 28), new THREE.MeshStandardMaterial({ color: '#d8d4cc', roughness: 1, transparent: true, opacity: 0 }), [9, -1.49, 0], { cast: false }); scar.rotation.x = -Math.PI / 2; scar.userData.noOcclude = true;
-  const pit = mesh(g, new THREE.CircleGeometry(0.26, 24), new THREE.MeshStandardMaterial({ color: '#4a4844', roughness: 1, transparent: true, opacity: 0 }), [9, -1.48, 0], { cast: false }); pit.rotation.x = -Math.PI / 2; pit.userData.noOcclude = true;
+  // whole bodies, side by side: Earth (with its air) and the airless Moon
+  const earth = makePlanet(4, 3); earth.position.set(-6, 0, 0); g.add(earth);
+  const air = new THREE.Mesh(new THREE.SphereGeometry(4.45, 64, 32), new THREE.MeshBasicMaterial({ color: '#7ab0ff', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending })); air.position.copy(earth.position); air.userData.noOcclude = true; g.add(air);
+  const MC = v3(6, 0, 0), MR = 3;
+  const moonG = new THREE.Mesh(new THREE.SphereGeometry(MR, 96, 64), new THREE.MeshStandardMaterial({ color: '#a8a49c', roughness: 1, map: noiseTex('#a09c94', 0.22, 12, 256, 8) })); moonG.position.copy(MC); g.add(moonG);
+  const nrm = v3(-0.5, 0.6, 0.62).normalize(), hit = MC.clone().addScaledVector(nrm, MR + 0.01);
+  const scar = mesh(g, new THREE.RingGeometry(0.22, 0.38, 28), new THREE.MeshStandardMaterial({ color: '#e0dcd4', roughness: 1, transparent: true, opacity: 0, side: THREE.DoubleSide }), [hit.x, hit.y, hit.z], { cast: false }); scar.lookAt(hit.clone().add(nrm)); scar.userData.noOcclude = true;
+  const pit = mesh(g, new THREE.CircleGeometry(0.23, 24), new THREE.MeshStandardMaterial({ color: '#4a4844', roughness: 1, transparent: true, opacity: 0, side: THREE.DoubleSide }), [hit.x, hit.y, hit.z], { cast: false }); pit.position.addScaledVector(nrm, 0.005); pit.lookAt(hit.clone().add(nrm)); pit.userData.noOcclude = true;
   const rocks = [0, 1].map(() => { const r = mesh(g, new THREE.DodecahedronGeometry(0.16, 0), std('#6a5a4a'), [0, 0, 0], { cast: false }); r.userData.noOcclude = true; return r; });
   const fire = haloSprite('rgba(255,200,120,0.95)', 'rgba(255,120,40,0)'); g.add(fire);
+  const burnAt = v3(-2.6, 3.3, 0.6), r1From = v3(11.5, 5.5, 2);
   return { g, update(t, s) {
     const a = ease(t, s.t0 + 0.3, s.t0 + 2.6), b = ease(t, s.t1 ?? s.t0 + 0.6, (s.t1 ?? s.t0 + 0.6) + 1.6);
-    rocks[0].position.set(lerp(-1, -4.6, a), lerp(5, -0.6, a), 0); rocks[0].scale.setScalar(Math.max(0.001, 1 - ease(a, 0.55, 1))); fire.position.copy(rocks[0].position); fire.scale.setScalar(2.2 * ease(a, 0.35, 0.6) * (1 - ease(a, 0.9, 1))); fire.material.opacity = 1;
-    rocks[1].position.set(lerp(12.6, 9, b), lerp(5, -1.4, b), 0); rocks[1].visible = b < 0.999;
+    rocks[0].position.set(lerp(1, burnAt.x, a), lerp(7, burnAt.y, a), lerp(0.6, burnAt.z, a)); rocks[0].scale.setScalar(Math.max(0.001, 1 - ease(a, 0.6, 1))); fire.position.copy(rocks[0].position); fire.scale.setScalar(1.6 * ease(a, 0.45, 0.7) * (1 - ease(a, 0.92, 1))); fire.material.opacity = 1;
+    rocks[1].position.lerpVectors(r1From, hit, b); rocks[1].visible = b < 0.999;
     scar.material.opacity = b > 0.999 ? 1 : 0; pit.material.opacity = b > 0.999 ? 1 : 0;
-    return [['EARTH: AIR BURNS ROCKS UP', v3(-4.6, -0.4, 0), s.lab(0), -60, -150], ['THE MOON: NO AIR', v3(10.5, 2.5, 0), s.lab(1), 0, -80], ['NO WEATHER: THE SCAR STAYS', v3(9, -1.45, 0), s.lab(2), 60, -130]];
+    return [['EARTH: AIR BURNS ROCKS UP', burnAt.clone(), s.lab(0), -60, -110], ['THE MOON: NO AIR', v3(6, 3.1, 0), s.lab(1), 0, -70], ['NO WEATHER: THE SCAR STAYS', hit.clone(), s.lab(2), 80, 110]];
   } };
 }
 

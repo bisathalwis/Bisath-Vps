@@ -39,7 +39,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const remote = makeRemote(); host.arms.R.hand.root.add(remote); remote.position.set(0, -0.085, 0.02); remote.rotation.set(Math.PI / 2, 0, 0);
   const phone = makeMapPhone(); host.arms.L.hand.root.add(phone); phone.position.set(0, -0.09, 0.03); phone.rotation.set(-0.2, 0, 0);
   const coat = makeCoat(); host.arms.L.hand.root.add(coat); coat.position.set(0, -0.06, 0.02);
-  const TB = 12;   // the crowd walks (they never vanish in this video)
+  const TB = 60;   // the crowd walks (they never vanish in this video)
   function makePlacer(H) {
     const SAMP = [];
     H.root.traverse((m) => { if (!m.isMesh || !m.geometry?.attributes?.position) return; const mat = Array.isArray(m.material) ? m.material[0] : m.material; if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return; if (m.parent === remote || [phone, coat].some((x) => { for (let p = m.parent; p; p = p.parent) if (p === x) return true; return false; })) return; const n = m.geometry.attributes.position.count, st = Math.max(1, Math.floor(n / 40)); const idx = []; for (let i = 0; i < n; i += st) idx.push(i); SAMP.push([m, idx]); });
@@ -67,7 +67,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // ---------------------------------------------------------------- skies and light
   const SK = {
     day: physSky({ elev: 38, az: 135, turbidity: 3, rayleigh: 1.8 }),
-    night: physSky({ elev: -6, az: 250, turbidity: 2, rayleigh: 1.2 }),
+    night: physSky({ elev: -11, az: 250, turbidity: 2, rayleigh: 1.2 }),
     high: physSky({ elev: 22, az: 110, turbidity: 2, rayleigh: 1.4 }),
     haze: physSky({ elev: 30, az: 150, turbidity: 8, rayleigh: 2.2 }),
     overcast: physSky({ elev: 30, az: 160, turbidity: 18, rayleigh: 3.5, mie: 0.02 }),
@@ -108,11 +108,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const skyMoon = makeMoonBall(1, { glow: 1.25 }); scene.add(skyMoon); skyMoon.material.fog = false;
   const moonHalo = haloSprite('rgba(220,230,255,0.55)', 'rgba(220,230,255,0)'); moonHalo.material.fog = false; scene.add(moonHalo);
   const stars = new THREE.Group(); scene.add(stars); const starPts = starfield(stars, { n: 6000, r0: 1700, r1: 1900, seed: 77 });
+  starPts.material.size = 3.4;   // stars must read on a 1080p frame
   const starMats = []; stars.traverse((o) => { if (o.material) { o.material.transparent = true; o.material.fog = false; o.material.depthWrite = false; starMats.push([o.material, o === starPts ? 1 : 0.8]); } });
   const meteor = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.05, 160, 8).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe8c0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); meteor.userData.noOcclude = true; scene.add(meteor);
 
   let LBL = [];
-  const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB, crowdBlocks: null });
+  const SET = buildSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer, TB, crowdBlocks: (ct, p) => ct < 11 && ((Math.abs(p.x) > 6.4 && Math.abs(p.z) > 6.4) || Math.hypot(p.x - 16, p.z + 3.5) < 2.5) });
   Object.assign(SET, buildMoonSets({ scene, O, PRE: PRESETS, makeHuman, makePlacer }));
   for (const k of ['P', 'R', 'D', 'N', 'Q', 'U', 'K', 'Y', 'B', 'L', 'I', 'F', 'S', 'G', 'M', 'Z', 'H', 'X']) if (SET[k]) { SET[k].g.visible = false; }
   const VX = SET.extraV(SET.V.g);
@@ -186,7 +187,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       host: (lt, t) => beHost(lt, t, { yaw: Math.PI - 0.15 + 0.15 * ease(lt, 1.6, 2.4) * 0, expr: lt < 1.6 ? 'worried' : 'deadpan', look: lt < 1.4 ? v3(0, 40, -60) : null, camLook: lt >= 1.4, arms: armsAt(lt, [[0, 'pocket'], [1.6, 'shrug'], [3.0, 'pocket']]), noRemote: true, noGest: lt < 1.6 }) },
     // the three glimpses ahead (a fast look into the future)
     { t: at('n2') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, 6, 3.2, 6, -3, -3.2, -9, 44), K(3.6, 2, 2.6, 5, -6, -3.4, -10, 42)], st: { tide: -3.3 } },
-    { t: at('n3') - 0.25, set: 'SA', sky: 'night', join: 'white', keys: [K(0, -2.6, 0.9, -6.2, -3.5, 0.85, -12, 30), K(2.7, -2.9, 0.88, -7.0, -3.5, 0.85, -12, 26)], st: { stars: 1, eyes: 1, focus: 'lions' } },
+    { t: at('n3') - 0.25, set: 'SA', sky: 'night', join: 'white', keys: [K(0, -1.5, 1.0, 3.0, -2.6, 0.9, -11, 26), K(2.7, -1.7, 0.98, 1.8, -2.6, 0.9, -11, 22)], st: { stars: 1, eyes: 1, focus: 'lions' } },
     { t: at('n4') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [K(0, 40, 30, 260, 0, 0, 0, 40), K(5.6, 20, 20, 220, 0, 0, 0, 38)], st: (lt) => ({ tilt: lerp(0.41, 0.95, ease(lt, 0.4, 5.4)), focus: 'earth' }) },
     { t: at('n5') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 0.6, 1.4, -1.9, 0.05, 1.3, 0, 34), K(4.2, 0.55, 1.45, -1.6, 0.05, 1.35, 0, 32)],
       st: () => ({ stars: 0.95 }),
@@ -197,14 +198,14 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n9') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('light', 0, 0, 2.4, 17, 0, 0, 0, 44), KW('light', 6.3, 1.5, 1.4, 14.5, 0.5, 0, 0, 44), KW('light', 9.6, -3.5, 1.0, 11.5, -3, 0, 0, 44)],
       st: (lt, t) => ({ dia: 'light', fp: [0, 0, 0], cut: wordOf('n10', 'then') - 0.4, lab: labs(t, [[at('n9') + 0.6, end('n9')], [at('n9') + 0.9, wordOf('n10', 'then') + 1.2], [wordOf('n9', 'so') + 0.2, end('n9') + 0.2], [wordOf('n10', 'last'), wordOf('n10', 'then')]]) }) },
     { t: wordOf('n10', 'then') - 0.3, set: 'C', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 6.2, 1.5, 12.6, 0.5, 3.4, -4, 40), K(5.6, 5.6, 1.5, 11.6, 0.5, 3.0, -4, 38)],
-      st: (lt, t) => { const f = 1 - ease(t, wordOf('n10', 'lights') - 0.1, wordOf('n10', 'lights') + 0.4); return { ct: lt + 9, age: 0, lights: 1, tod: 'night', traffic: false, ...MOON_UP(f, { stars: lerp(0.7, 0.3, f), moonDir: [-0.15, 0.32, -1] }) }; } },
+      st: (lt, t) => { const f = 1 - ease(t, wordOf('n10', 'lights') - 0.1, wordOf('n10', 'lights') + 0.4); return { ct: lt + 0.5, age: 0, lights: 1, tod: 'night', traffic: false, ...MOON_UP(f, { stars: lerp(0.7, 0.3, f), moonDir: [-0.15, 0.32, -1] }) }; } },
     { t: at('n11') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [K(0, 60, 90, 760, 85, 0, 75, 40), K(5.7, 120, 110, 840, 85, 0, 75, 40)], st: { eMoon: 1, focus: 'earth' } },
     { t: at('n12') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('bary', 0, 0, 13, 9, 3, 0, 0, 44), KW('bary', 5.9, 1, 9, 11, 2.5, 0, 0, 42), KW('bary', 9.9, -2, 7, 12, 0, 0.5, 0, 44)],
       st: (lt, t) => ({ dia: 'bary', fp: [0, 0, 0], gone: wordOf('n13', 'gone') - 0.1, drift: 0.35, lab: labs(t, [[at('n12') + 1.5, end('n12')], [wordOf('n12', 'four'), end('n12') + 0.4], [at('n12') + 2.6, wordOf('n13', 'gone')], [wordOf('n13', 'loop'), end('n13') + 0.4]]) }) },
     { t: at('n14') - 0.25, set: 'BE', sky: 'night', join: 'dark', keys: [K(0, -2.6, 1.3, 4.2, 0.4, 1.9, -2, 40), K(5.6, -1.8, 1.4, 3.4, 0.3, 1.8, -2, 38)],
       st: (lt) => ({ stars: lerp(0.5, 1.15, ease(lt, 0.6, 3.5)) }),
       host: (lt, t) => beHost(lt, t, { yaw: Math.PI + 0.6 - 0.9 * ease(lt, 1.0, 3.2), expr: lt < 3.6 ? 'worried' : 'neutral', look: lt < 3.6 ? v3(-6 + 6 * ease(lt, 0.5, 3), 30, -40) : null, arms: armsAt(lt, [[0, 'remote'], [3.6, 'phone'], [4.6, 'torch']]), phone: lt > 3.5 ? { screen: 0.6, torch: ease(lt, 4.7, 5.0) } : null, noGest: true, camLook: false }) },
-    { t: at('n15') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: Math.PI / 2, keys: [K(0, -0.42, 1.62, 0.35, 0.06, 1.25, 0.05, 30), K(4.4, -0.4, 1.66, 0.3, 0.06, 1.28, 0.05, 28)],
+    { t: at('n15') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: Math.PI / 2, keys: [K(0, 1.3, 1.55, -1.7, 0, 1.45, 0, 36), K(4.4, 1.1, 1.55, -1.5, 0, 1.47, 0, 32)],
       st: () => ({ stars: 1.1 }), ap: 0.0012,
       host: (lt, t) => beHost(lt, t, { yaw: Math.PI / 2 - 0.4, expr: lt < 1.4 ? 'worried' : 'smile', lookAt: 'phone', arms: A.phone, phone: { screen: 1, torch: 0 }, noGest: true, nod: lt > 1.6 && lt < 2.3 ? 0.12 * Math.sin((lt - 1.6) / 0.7 * Math.PI) : 0 }) },
     { t: at('n16') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 1.4, 1.6, 2.2, 0, 1.5, 0, 36), K(2.4, 1.6, 1.9, 2.6, -1, 0.2, -10, 44), K(4.6, 1.5, 2.0, 2.5, -1, -0.4, -16, 46)],
@@ -215,37 +216,37 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n18') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('tides', 0, 0, 14, 7, 0, 0, 0, 46), KW('tides', 6.5, 2, 9, 12, 1.5, 0, 0, 44), KW('tides', 11.2, 6, 6, 11, 2.5, 0, 0.5, 44), KW('tides', 18.8, -3, 9, 12, -2, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'tides', fp: [0, 0, 0], spin: 0.45, mk: 1 - ease(t, wordOf('n20', 'without'), wordOf('n20', 'shrink') + 0.3) * 0.999, sk: ease(t, wordOf('n21', 'sun') - 0.2, wordOf('n21', 'sun') + 0.5), sunAng: Math.PI / 2, gauge: t > at('n19') - 0.2 ? 1 : 0, arrows: t < at('n19') ? 1 : 0,
         lab: labs(t, [[wordOf('n18', 'harder'), end('n18') + 0.3], [wordOf('n18', 'weaker'), end('n18') + 0.3], [at('n19') + 0.6, end('n21')], [wordOf('n21', 'half'), end('n21') + 0.5], [], [wordOf('n19', 'two'), end('n19') + 0.3]]) }) },
-    { t: at('n22') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, 6.2, 1.6, 3.4, 3.2, 0.2, -0.4, 40), K(2.8, 5.6, 1.4, 2.8, 3.0, -0.3, 0, 40)], st: (lt) => ({ tide: lerp(-3.3, -2.9, ease(lt, 0, 2.6)), focus: 'board' }),
+    { t: at('n22') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, 7.4, 1.7, 4.6, 3.2, 0.0, -0.4, 48), K(2.8, 6.8, 1.55, 4.0, 3.0, -0.3, 0, 46)], st: (lt) => ({ tide: lerp(-3.3, -2.9, ease(lt, 0, 2.6)), focus: 'board' }),
       host: (lt, t) => ({ hip: v3(3.6, 0, 1.0), yaw: Math.PI + 0.15, expr: lt < 1.4 ? 'neutral' : 'deadpan', look: lt < 1.6 ? v3(3, -2.4, 0) : null, camLook: lt >= 1.6, lean: lt < 1.6 ? 0.12 : 0, arms: armsAt(lt, [[0, 'remote'], [0.3, 'pointDown'], [1.6, 'shrugR'], [2.6, 'remote']]), noGest: true }) },
     { t: at('n23') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('tides', 0, -6, 7, 11, -2, 0, 0, 46), KW('tides', 5.5, 3, 8, 12, 0, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'tides', fp: [0, 0, 0], spin: 0.3, mk: Math.max(1 - ease(t, wordOf('n23', 'gone') - 0.1, wordOf('n23', 'gone') + 0.4), ease(t, wordOf('n23', 'line') - 0.2, wordOf('n23', 'line') + 0.4)), sk: 1, sunAng: 0, gauge: 0, arrows: 0,
         lab: labs(t, [[], [], [], [], [at('n23') + 0.3, wordOf('n23', 'gone') - 0.2], []]) }) },
     { t: wordOf('n23', 'line') + 0.9, set: 'W', sky: 'space', join: 'cont', keys: [KW('tides', 0, 3, 8, 12, 0, 0, 0, 46), KW('tides', 2.4, 4, 7, 12.5, 0, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'tides', fp: [0, 0, 0], spin: 0.3, mk: 1, sk: 1, sunAng: 0, gauge: 0, arrows: 0, lab: labs(t, [[], [], [], [], [wordOf('n23', 'pull') - 0.4, end('n23') + 0.3], []]) }) },
-    { t: at('n24') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, -11.2, -2.9, -4.4, -13, -3.4, -6.4, 34), K(4.8, -10.3, -3.0, -4.6, -12, -3.4, -6.0, 32)], st: { tide: -3.3, focus: 'pool' }, ap: 0.0011 },
-    { t: at('n25') - 0.25, set: 'HA', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 30, 4, -150, 0, -3, -230, 40), K(4.9, 14, 3, -168, 0, -3, -230, 38)], st: (lt, t) => { const a = wordOf('n25', 'lose'); const w0 = 1.6, w1 = 0.25; const x = t - (at('n25') - 0.25); const tl = Math.max(0, t - a), k = 1.2; return { tide: -3.3, focus: 'barrage', spinA: w0 * x - (w0 - w1) * (tl - k * (1 - Math.exp(-tl / k))), flow: 1 - 0.75 * ease(t, a, a + 2.5) }; } },
+    { t: at('n24') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, -11.2, -2.9, -4.4, -13, -3.4, -6.4, 34), K(4.8, -10.3, -3.0, -4.6, -12, -3.4, -6.0, 32)], st: { tide: -4.3, focus: 'pool' }, ap: 0.0011 },
+    { t: at('n25') - 0.25, set: 'HA', sky: 'dawn', join: 'whip', dir: 0, keys: [K(0, 30, 4, -150, 0, -3, -230, 40), K(4.9, 14, 3, -168, 0, -3, -230, 38)], st: (lt, t) => { const a = wordOf('n25', 'lose'); const w0 = 1.6, w1 = 0.25; const x = t - (at('n25') - 0.25); const tl = Math.max(0, t - a), k = 1.2; return { tide: -4.3, focus: 'barrage', spinA: w0 * x - (w0 - w1) * (tl - k * (1 - Math.exp(-tl / k))), flow: 1 - 0.75 * ease(t, a, a + 2.5) }; } },
     { t: at('n26') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('mix', 0, 0, 1.2, 14, 0, 0.3, 0, 46), KW('mix', 9.8, 2.5, 0.8, 12, 1.5, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'mix', fp: [0, 0, 0], speed0: 1, speed1: 0.45, slowAt: wordOf('n27', 'weaker'), lab: labs(t, [[at('n26') + 0.4, end('n26')], [wordOf('n26', 'heat') - 0.6, end('n27')], [wordOf('n26', 'heat') - 0.3, end('n27')], [wordOf('n27', 'nobody'), end('n27') + 0.3]]) }) },
     { t: at('n28') - 0.25, set: 'HA', sky: 'dawn', join: 'white', keys: [K(0, 1.4, 1.5, 6.2, 3.5, 1.3, 1.0, 36), K(2.9, 1.6, 1.55, 5.6, 3.5, 1.4, 1.0, 34)], st: { tide: -3.0 },
       host: (lt, t) => ({ hip: v3(3.6, 0, 1.0), yaw: -0.6, expr: lt < 1.2 ? 'neutral' : 'sly', camLook: true, arms: armsAt(lt, [[0, 'remote'], [0.4, 'openL'], [1.6, 'remote'], [2.1, 'remoteHi']]), noGest: true }) },
     // ---------------------------------------------------------------- +1 NIGHT: the savanna with no Moon
     { t: TP[2] + 0.25, set: 'SA', sky: 'night', join: 'whip', dir: 0, ch: '+1 NIGHT', keys: [K(0, 6, 1.4, 9, -2, 3.5, -14, 50), K(4.0, 4.6, 1.5, 7.4, -2, 2.8, -12, 48)], st: { stars: 1.2, eyes: 0.6 } },
-    { t: at('n30') - 0.25, set: 'SA', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -2.2, 0.8, -5.0, -3, 0.9, -12, 34), K(1.7, -2.0, 0.85, -5.6, -3, 0.9, -12, 32)], st: { stars: 1.2, eyes: 1, focus: 'lions' } },
+    { t: at('n30') - 0.25, set: 'SA', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 1.5, 1.1, 2.5, -2.6, 0.9, -11, 24), K(1.7, 1.3, 1.1, 2.0, -2.6, 0.9, -11, 21)], st: { stars: 1.2, eyes: 1, focus: 'lions' } },
     { t: at('n31') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('lions', 0, 0, 0.6, 14, 0, 0.2, 0, 46), KW('lions', 9.2, 1.5, 0.2, 12.5, 1.2, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'lions', fp: [0, 0, 0], grow: at('n31') + 1.5, lab: labs(t, [[wordOf('n31', 'full') - 0.2, end('n31')], [wordOf('n31', 'bright'), end('n31') + 0.2], [wordOf('n31', 'dark') - 0.3, end('n31') + 0.2]]) }) },
     { t: at('n32') - 0.25, set: 'SA', sky: 'night', join: 'white', keys: [K(0, 2.4, 1.5, 4.6, -0.6, 1.2, 0, 40), K(3.2, 1.6, 1.45, 4.0, -0.9, 1.1, 0.5, 38)], st: (lt) => ({ stars: 1.2, eyes: 0.8, uneasy: 0.5 }),
       host: (lt, t) => ({ hip: v3(lerp(0.4, -0.35, ease(lt, 0.6, 2.2)), 0, lerp(0.2, 0.75, ease(lt, 0.6, 2.2))), yaw: lerp(-2.6, -2.2, ease(lt, 0.6, 2.2)), walk: lt > 0.6 && lt < 2.2 ? 0.6 : 0, phase: lerp(0, 1.6, ease(lt, 0.6, 2.2)), expr: 'worried', look: v3(-3, 0.9, -11), arms: armsAt(lt, [[0, 'remote'], [2.3, 'heart']]), noGest: true }) },
-    { t: at('n33') - 0.25, set: 'SA', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -3.9, 3.1, -1.2, -4.6, 3.3, -3.1, 30), K(4.0, -4.0, 3.15, -1.5, -4.6, 3.32, -3.1, 28)], st: (lt) => ({ stars: 1.2, owlTurn: lerp(-1.4, 0.2, ease(lt, 1.2, 2.2)), focus: 'owl' }), ap: 0.001 },
+    { t: at('n33') - 0.25, set: 'SA', sky: 'night', join: 'whip', dir: 0, keys: [K(0, -2.4, 1.85, 0.0, -3.35, 2.42, -2.0, 30), K(4.0, -2.55, 1.9, -0.3, -3.35, 2.43, -2.0, 27)], st: (lt) => ({ stars: 1.2, owlTurn: lerp(-1.4, 0.2, ease(lt, 1.2, 2.2)), focus: 'owl' }), ap: 0.001 },
     { t: at('n34') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('plank', 0, 0, -1, 12, 0, 0, 0, 46), KW('plank', 8.2, 1.2, 1.5, 10.5, 1, 1.5, 0, 46)],
       st: (lt, t) => ({ dia: 'plank', fp: [0, 2, 0], lostAt: end('n34') + 0.2, lab: labs(t, [[at('n34') + 0.8, end('n34')], [wordOf('n34', 'surface'), wordOf('n34', 'in')], [wordOf('n34', 'arctic'), end('n34') + 0.2]]) }) },
     { t: at('n35') - 0.25, set: 'SA', sky: 'night', join: 'white', keys: [K(0, 2.15, 0.07, 3.35, 2.45, 0.03, 3.2, 34), K(3.6, 2.42, 0.075, 3.38, 2.62, 0.03, 3.2, 32)], st: (lt) => ({ stars: 1.2, arrow: 1 - ease(lt, 3.0, 3.6), wobble: 0, focus: 'beetle' }), ap: 0.0002 },
-    { t: wordOf('n35', 'moonless') - 0.3, set: 'SA', sky: 'night', join: 'whip', dir: -Math.PI / 2, keys: [K(0, 2.6, 0.1, 3.5, 2.6, 3, -2, 40), K(2.6, 2.6, 0.1, 3.5, 2.2, 8, -3, 56)], st: { stars: 1.4 } },
-    { t: wordOf('n35', 'milky') + 0.25, set: 'SA', sky: 'night', join: 'whip', dir: Math.PI / 2, keys: [K(0, 2.75, 0.07, 3.36, 2.95, 0.03, 3.22, 32), K(1.8, 2.85, 0.075, 3.36, 3.05, 0.03, 3.22, 32)], st: (lt) => ({ stars: 1.2, arrow: 0, wobble: 1, focus: 'beetle', lt: lt + 5 }), ap: 0.0002 },
+    { t: wordOf('n35', 'moonless') - 0.3, set: 'SA', sky: 'night', join: 'whip', dir: -Math.PI / 2, keys: [K(0, 2.6, 0.1, 3.5, 2.6, 5, -2, 40), K(2.6, 2.6, 0.1, 3.5, 2.2, 8, -3, 56)], st: { stars: 1.4 } },
+    { t: wordOf('n35', 'milky') + 0.25, set: 'SA', sky: 'night', join: 'whip', dir: Math.PI / 2, keys: [K(0, 2.45, 0.08, 3.42, 2.85, 0.03, 3.2, 32), K(1.8, 2.5, 0.08, 3.44, 2.9, 0.03, 3.2, 32)], st: (lt) => ({ stars: 1.2, arrow: 0, wobble: 1, focus: 'beetle', lt: lt + 5 }), ap: 0.0002 },
     { t: at('n36') - 0.25, set: 'BE', sky: 'night', join: 'white', keys: [K(0, 3.2, 0.22, -0.6, 2.4, 0.02, -2.4, 34), K(6.3, 2.6, 0.2, -1.4, 2.4, 0.0, -3.6, 34)], st: (lt) => ({ stars: 1.1, hatch: lt + 0.2 }), ap: 0.0009 },
-    { t: at('n37') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 1.0, 1.5, 1.6, 3.6, 0.2, -1.8, 44), K(3.7, 0.9, 1.4, 0.9, 3.6, 0.1, -2.0, 44)], st: (lt) => ({ stars: 1.1, hatch: lt + 6.4, lure: 0.55, fix: 1, fixAge: lt - 1.3 }),
+    { t: at('n37') - 0.25, set: 'BE', sky: 'night', join: 'whip', dir: 0, keys: [K(0, 1.0, 1.5, 1.6, 3.6, 0.5, -1.8, 44), K(3.7, 0.9, 1.4, 0.9, 3.6, 0.4, -2.0, 44)], st: (lt) => ({ stars: 1.1, hatch: lt + 6.4, lure: 0.55, fix: 1, fixAge: lt - 1.3 }),
       host: (lt, t) => beHost(lt, t, { hip: v3(3.3, 0, -0.9), floor: gyB(3.3, -0.9), yaw: Math.PI * 0.6, expr: lt < 1.2 ? 'worried' : 'smile', look: v3(3.9, 0, -1.6), lean: 0.3 * ease(lt, 0.8, 1.3) * (1 - ease(lt, 2.8, 3.4)), arms: armsAt(lt, [[0, 'remote'], [0.9, 'reach'], [2.9, 'remote']]), noGest: true }) },
     { t: at('n38') - 0.25, set: 'FI', sky: 'sunset', join: 'white', keys: [K(0, 6, 1.6, 7, -4, 2.4, -14, 46), K(6.2, 4.4, 1.5, 5, -3, 2.2, -14, 44)],
-      st: (lt) => ({ lamp: ease(lt, 2.4, 3.6), window: ease(lt, 3, 4.5), ...MOON_UP(0.95, { moonDir: [-0.55, 0.09, -1], moonR: 52, moonCol: '#ffc98a', moonlight: undefined }), focus: 'lantern' }) },
+      st: (lt) => ({ lamp: ease(lt, 2.4, 3.6), window: ease(lt, 3, 4.5), ...MOON_UP(0.95, { moonDir: [-0.25, 0.17, -1], moonR: 85, moonCol: '#ffc98a', moonlight: undefined }), focus: 'lantern' }) },
     { t: at('n39') - 0.25, set: 'FI', sky: 'sunset', join: 'whip', dir: 0, keys: [K(0, -0.4, 1.55, 3.0, 0.4, 1.5, 0, 36), K(6.9, -0.25, 1.58, 2.5, 0.35, 1.52, 0, 34)], st: { lamp: 1, window: 1 },
       host: (lt, t) => ({ hip: v3(0.3, 0, 0), yaw: -0.15, expr: lt < 3.2 ? 'sly' : 'smile', camLook: true, arms: armsAt(lt, [[0, 'remote'], [0.4, 'one'], [1.4, 'openL'], [3.0, 'chin'], [4.6, 'pointDown'], [6.2, 'remote']]), noGest: true, tilt: lt > 3 && lt < 4.6 ? 0.12 : 0 }) },
     { t: at('n40') - 0.25, set: 'FI', sky: 'sunset', join: 'whip', dir: 0, keys: [K(0, 1.4, 1.55, 2.6, 0.3, 1.5, 0, 34), K(2.6, 1.2, 1.6, 2.2, 0.3, 1.55, 0, 32)], st: { lamp: 1, window: 1 },
@@ -257,24 +258,24 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n43') - 0.25, set: 'HM', sky: 'indoor', join: 'white', keys: [K(0, 0.9, 1.6, -1.0, 0.7, 1.52, -2, 34), K(4.9, 0.85, 1.58, -1.2, 0.7, 1.52, -2, 32)], st: (lt, t) => ({ icons: 1 - ease(t, wordOf('n43', 'those'), end('n43') - 0.2), focus: 'calendar' }), ap: 0.0009 },
     { t: at('n44') - 0.25, set: 'HM', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 0.9, 1.5, 1.6, -1.2, 1.35, -1.8, 40), K(2.9, 0.7, 1.5, 1.3, -1.0, 1.35, -1.8, 38)], st: { icons: 0, focus: 'costume' },
       host: (lt, t) => ({ hip: v3(-0.4, 0, -0.9), yaw: 0.2, expr: lt < 1.4 ? 'deadpan' : 'smile', camLook: lt > 0.8, look: lt <= 0.8 ? v3(-1.55, 1.4, -2) : null, arms: armsAt(lt, [[0, 'remote'], [0.2, 'pointL'], [1.2, 'shrugR'], [2.4, 'remote']]), noGest: true, tilt: lt > 1.2 && lt < 2.4 ? 0.12 : 0 }) },
-    { t: at('n45') - 0.25, set: 'RE', sky: 'reef', join: 'white', keys: [K(0, 2, 12, 12, 0, 0, -2, 48), K(2.1, 1.5, 4.5, 7.5, 0, 0.6, -1, 46)], st: { spawn: 'none' } },
-    { t: at('n46') - 0.25, set: 'RE', sky: 'reef', join: 'cont', keys: [K(0, 1.5, 4.5, 7.5, 0, 0.6, -1, 46), K(3.2, 1.2, 2.2, 6.0, 0, 1.2, -1, 46), K(7.2, -1.5, 1.4, 4.6, 0, 2.2, -2, 48)], st: () => ({ spawn: 'sync', s0: at('n46') + 2.2 }) },
+    { t: at('n45') - 0.25, set: 'RE', sky: 'reef', join: 'white', keys: [K(0, 2, 12, 12, 0, -1.6, -2, 48), K(2.1, 1.5, 4.5, 7.5, 0, 0.3, 0.6, 46)], st: { spawn: 'none' } },
+    { t: at('n46') - 0.25, set: 'RE', sky: 'reef', join: 'cont', keys: [K(0, 1.5, 4.5, 7.5, 0, 0.3, 0.6, 46), K(3.2, 1.2, 2.2, 6.0, 0, 1.2, -1, 46), K(7.2, -1.5, 1.4, 4.6, 0, 1.35, -2, 48)], st: () => ({ spawn: 'sync', s0: at('n46') + 2.2 }) },
     { t: at('n47') - 0.25, set: 'W', sky: 'studio', join: 'white', keys: [KW('cues', 0, 0, 0.5, 14, 0, 0.5, 0, 46), KW('cues', 5.2, 0.6, 0.6, 12.5, 0, 0.6, 0, 46)],
       st: (lt, t) => ({ dia: 'cues', fp: [0, 0, 0], a0: wordOf('n47', 'moonlight') - 0.2, a1: wordOf('n47', 'water') - 0.2, spawn: end('n47') - 0.6, lab: labs(t, [[wordOf('n47', 'moonlight'), end('n47') + 0.2], [wordOf('n47', 'water'), end('n47') + 0.2], [end('n47') - 0.5, end('n47') + 0.3]]) }) },
     { t: at('n48') - 0.25, set: 'RE', sky: 'reef', join: 'white', keys: [K(0, 2.6, 1.6, 4.4, 0, 1.4, 0, 44), K(5.2, 1.6, 1.4, 3.6, 0, 1.3, 0.5, 42)], st: () => ({ spawn: 'scatter', s0: at('n48') - 6, focus: 'loner' }) },
     { t: at('n49') - 0.25, set: 'BE', sky: 'night', join: 'dark', keys: [K(0, -1.8, 1.0, 2.8, 0, 2.2, -6, 40), K(5.4, -1.3, 1.15, 2.2, 0, 2.0, -6, 38)], st: { stars: 1.1 },
       host: (lt, t) => beHost(lt, t, { yaw: Math.PI - 0.2 + 1.0 * ease(lt, 2.6, 3.4), expr: lt < 2.6 ? 'sad' : 'sly', look: lt < 2.6 ? v3(0, 40, -60) : null, camLook: lt >= 2.9, arms: armsAt(lt, [[0, 'remote'], [3.2, 'remoteHi']]), noGest: true }) },
     // ---------------------------------------------------------------- +1 YEAR: no more eclipses; the mirrors; the bootprints
-    { t: TP[4] + 0.25, set: 'EC', sky: 'haze', join: 'whip', dir: 0, ch: '+1 YEAR', keys: (() => { const s = sunHaze, hx = s.x / Math.hypot(s.x, s.z), hz = s.z / Math.hypot(s.x, s.z); return [K(0, hx * 7 - hz * 2, 2.6, hz * 7 + hx * 2, 0, 1.5, 0, 42), K(4.2, hx * 5.5 - hz * 1, 2.2, hz * 5.5 + hx * 1, 0, 1.6, 0, 40)]; })(), st: { focus: 'people' } },
+    { t: TP[4] + 0.25, set: 'EC', sky: 'haze', join: 'whip', dir: 0, ch: '+1 YEAR', keys: (() => { const s = sunHaze, hx = s.x / Math.hypot(s.x, s.z), hz = s.z / Math.hypot(s.x, s.z); return [K(0, hx * 7 - hz * 2, 2.6, hz * 7 + hx * 2, 0, 1.5, 0, 42), K(4.2, hx * 5.5 - hz * 1, 2.2, hz * 5.5 + hx * 1, 0, 1.6, 0, 40)]; })(), st: { focus: 'people', sunDir: sunHaze } },
     { t: at('n51') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('eclipse', 0, -2, 4, 17, -2, 0, 0, 44), KW('eclipse', 4.2, 1, 3, 14, 1, 0, 0, 44)],
       st: (lt, t) => ({ dia: 'eclipse', fp: [0, 0, 0], lab: labs(t, [[at('n51') + 0.4, end('n51')], [wordOf('n51', 'moon') - 0.1, end('n51')], [at('n51') + 0.8, end('n51')], [end('n51') - 1.2, end('n51') + 0.3]]) }) },
-    { t: at('n52') - 0.25, set: 'EC', sky: 'haze', join: 'white', keys: (() => { const s = sunHaze, hx = s.x / Math.hypot(s.x, s.z), hz = s.z / Math.hypot(s.x, s.z); return [K(0, hx * 3.2 + hz * 1.6, 1.7, hz * 3.2 - hx * 1.6, -1.2, 1.6, -0.6, 36), K(2.4, hx * 2.8 + hz * 1.4, 1.7, hz * 2.8 - hx * 1.4, -1.2, 1.6, -0.6, 34)]; })(), st: (lt) => ({ lower: ease(lt, 0.9, 1.6), focus: 'people' }) },
+    { t: at('n52') - 0.25, set: 'EC', sky: 'haze', join: 'white', keys: (() => { const s = sunHaze, hx = s.x / Math.hypot(s.x, s.z), hz = s.z / Math.hypot(s.x, s.z); return [K(0, hx * 3.2 + hz * 1.6, 1.7, hz * 3.2 - hx * 1.6, -1.2, 1.6, -0.6, 36), K(2.4, hx * 2.8 + hz * 1.4, 1.7, hz * 2.8 - hx * 1.4, -1.2, 1.6, -0.6, 34)]; })(), st: (lt) => ({ lower: ease(lt, 0.9, 1.6), focus: 'people', sunDir: sunHaze }) },
     { t: at('n53') - 0.25, set: 'EC', sky: 'night', join: 'dark', keys: [K(0, 4, 1.6, 9, 0, 6, -10, 50), K(3.1, 3.4, 1.4, 8, 0, 8, -10, 52)], st: (lt) => ({ night: true, stars: 1.2, moon: 0.75 * (1 - ease(lt, 1.0, 2.6)), moonDir: [0, 0.4, -1], moonCol: '#c8442a' }) },
     { t: at('n54') - 0.25, set: 'E', sky: 'space', join: 'white', keys: [K(0, 20, 20, 140, 0, 0, 0, 44), K(2.9, 120, 40, 420, 170, 12, 150, 40)], st: { focus: 'earth' } },
     { t: at('n55') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('laser', 0, -3, 2, 14, -2, 0, 0, 46), KW('laser', 5.4, 2, 2, 13, 2, 0, 0, 46), KW('laser', 9.6, 3, 1.5, 13, 3, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'laser', fp: [0, 0, 0], drift: at('n56') + 0.4, gone: end('n56') - 0.9, lab: labs(t, [[wordOf('n55', 'lasers'), end('n55') + 0.2], [wordOf('n55', 'reflectors'), end('n55') + 0.4], [wordOf('n56', 'three'), end('n56') - 0.9], [end('n56') - 0.6, end('n56') + 0.3]]) }) },
     { t: at('n57') - 0.25, set: 'V', sky: 'moon', join: 'white', keys: [K(0, 0.9, 0.7, 1.1, 0, 0, 0, 38), K(4.9, 0.7, 0.6, 0.9, 0, 0, 0, 36)] },
-    { t: at('n58') - 0.25, set: 'V', sky: 'moon', join: 'whip', dir: 0, keys: [K(0, 3.5, 1.6, 4, -2.5, 0.6, -6, 42), K(5.6, 5, 2.4, 6, -2.5, 0.8, -7, 44)], expo: (lt) => 1 - 0.97 * ease(lt, 3.2, 5.3) },
+    { t: at('n58') - 0.25, set: 'V', sky: 'moon', join: 'whip', dir: 0, keys: [K(0, 3.5, 1.6, 4, -2.5, 0.2, -6, 42), K(5.6, 5, 2.4, 6, -2.5, 0.35, -7, 44)], expo: (lt) => 1 - 0.97 * ease(lt, 3.2, 5.3) },
     { t: at('n59') - 0.25, set: 'EC', sky: 'night', join: 'dark', keys: [K(0, 1.6, 1.55, 3.2, 0, 1.5, 0, 36), K(2.6, 1.3, 1.6, 2.7, 0, 1.55, 0, 34)], st: { night: true, stars: 1.2 },
       host: (lt, t) => ({ hip: v3(0.2, 0, 1.4), floor: SET.EC.groundY(0.2, 1.4), yaw: 0.3, expr: lt < 1.2 ? 'sly' : 'excited', camLook: true, arms: armsAt(lt, [[0, 'remote'], [0.4, 'openL'], [1.4, 'remote'], [1.9, 'remoteHi']]), noGest: true }) },
     // ---------------------------------------------------------------- +100 YEARS: the shield myth; the stepping stone
@@ -283,7 +284,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       st: (lt, t) => ({ dia: 'shield', fp: [3.2, 0.6, 1.2], mode: 'myth', lab: labs(t, [[at('n61') + 0.3, end('n61') + 0.2]]) }) },
     { t: at('n62') - 0.25, set: 'W', sky: 'space', join: 'cont', keys: [KW('shield', 0, 2, 2, 12, 2, 0.5, 0.5, 44), KW('shield', 6.4, 0, 5, 18, 1, 0, 0, 46)],
       st: (lt, t) => ({ dia: 'shield', fp: [0, 0, 0], mode: 'real', crack: at('n62') + 1.4, lab: labs(t, [[], [wordOf('n62', 'tiny') - 0.2, wordOf('n62', 'it') + 0.6], [wordOf('n62', 'blocks'), end('n62') + 0.3]]) }) },
-    { t: at('n63') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('craters', 0, 2, 1.5, 15, 2, 0.5, 0, 46), KW('craters', 7.4, 3, 1.2, 13, 3, 0.2, 0, 46)],
+    { t: at('n63') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('craters', 0, 0, 1, 16, 0, 0.6, 0, 46), KW('craters', 7.4, 2.6, 1.2, 12, 2.6, 0.9, 0, 44)],
       st: (lt, t) => ({ dia: 'craters', fp: [2, 0, 0], t1: wordOf('n63', 'no') - 0.4, lab: labs(t, [[wordOf('n63', 'air') - 0.6, end('n63')], [wordOf('n63', 'no'), end('n63')], [wordOf('n63', 'weather'), end('n63') + 0.3]]) }) },
     { t: at('n64') - 0.25, set: 'HG', sky: 'indoor', join: 'white', keys: [K(0, 7, 1.8, 9, 1, 2.2, -2, 42), K(4.6, 5.6, 1.7, 7.4, 1, 2.2, -2, 40)], st: { off: 0, focus: 'lander' },
       host: (lt, t) => ({ hip: v3(2.4, 0, 3.0), yaw: Math.PI + 0.35 - 0.9 * ease(lt, 2.2, 3.0), expr: lt < 2.4 ? 'proud' : 'smile', look: lt < 2.4 ? v3(0, 3, -3) : null, camLook: lt >= 2.6, arms: armsAt(lt, [[0, 'remote'], [0.6, 'pointL'], [2.2, 'remote']]), noGest: true }) },
@@ -302,9 +303,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
     { t: at('n72') - 0.25, set: 'W', sky: 'space', join: 'white', keys: [KW('brake', 0, 2, 4, 12, 0.5, 1.5, 0, 44), KW('brake', 6.7, 0, 3.5, 13, 0, 1.5, 0, 44)],
       st: (lt, t) => ({ dia: 'brake', fp: [0, 1, 0], hours: 24, ferns: 1e9, gone: at('n72') + 0.2, lift: at('n72') + 0.8, lab: labs(t, [[], [], [], [at('n72') + 1.2, end('n72') + 0.2], [wordOf('n72', 'less') - 0.6, end('n72') + 0.3]]) }) },
     { t: at('n73') - 0.25, set: 'T', sky: 'indoor', join: 'white', keys: [K(0, 1.5, 1.6, 1.1, -0.6, 0.75, -1.9, 40), K(5.3, 1.3, 1.5, 0.8, -0.7, 0.75, -1.9, 38)],
-      host: (lt, t) => ({ hip: v3(0, 0, 0), yaw: 0, pitch: -1.45, floor: 0.76, expr: lt < 1.0 ? 'neutral' : 'annoyed', look: lt < 2.4 ? v3(-1.55, 0.7, -2.15).add(O.T) : null, camLook: lt >= 2.4, arms: A.lie, noGest: true, talk: 0 }) },
+      host: (lt, t) => ({ hip: v3(0, 0, -0.75), yaw: 0, pitch: -1.45, floor: 0.76, expr: lt < 1.0 ? 'neutral' : 'annoyed', look: lt < 2.4 ? v3(-1.55, 0.7, -2.15).add(O.T) : null, camLook: lt >= 2.4, arms: A.lie, noGest: true, talk: 0 }) },
     { t: at('n74') - 0.25, set: 'T', sky: 'indoor', join: 'whip', dir: 0, keys: [K(0, 1.4, 1.55, 0.9, -0.2, 0.9, -1.6, 38), K(3.3, 1.3, 1.5, 0.8, -0.2, 0.95, -1.6, 36)],
-      host: (lt, t) => ({ hip: v3(0, 0, 0), yaw: 0, pitch: -1.45, floor: 0.76, expr: lt < 1.4 ? 'deadpan' : 'sly', camLook: true, arms: armsAt(lt, [[0, 'lie'], [1.0, 'remoteHi']]), noGest: true }) },
+      host: (lt, t) => ({ hip: v3(0, 0, -0.75), yaw: 0, pitch: -1.45, floor: 0.76, expr: lt < 1.4 ? 'deadpan' : 'sly', camLook: true, arms: armsAt(lt, [[0, 'lie'], [1.0, 'remoteHi']]), noGest: true }) },
     // ---------------------------------------------------------------- +100 MILLION YEARS: the tilt
     { t: TP[7] + 0.25, set: 'E', sky: 'space', join: 'whip', dir: 0, ch: '+100 MILLION YEARS', keys: [K(0, 0, 10, 290, 0, 0, 0, 40), K(4.6, 20, 5, 250, 0, 0, 0, 38)], st: (lt) => ({ tilt: lerp(0.41, 0.7, ease(lt, 0.5, 4)), focus: 'earth' }) },
     { t: at('n76') - 0.25, set: 'W', sky: 'void', join: 'white', keys: [KW('seasons', 0, 0, 7, 12, 0, 0, 0, 46), KW('seasons', 4.1, 3, 5, 12, 0.5, 0, 0, 46)],
@@ -327,7 +328,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     // ---------------------------------------------------------------- back to today: the Moon is there; look up, say thanks; then the loop
     { t: at('n87') - 0.25, set: 'BE', sky: 'night', join: 'white', keys: [K(0, 1.3, 1.2, 2.4, -0.6, 2.6, -6, 40), K(3.2, 1.1, 1.3, 2.0, -0.5, 2.8, -6, 38)], st: () => MOON_UP(1, { stars: 0.3 }),
       host: (lt, t) => beHost(lt, t, { expr: lt < 1.4 ? 'smile' : 'proud', look: v3(0, 0, 0).addScaledVector(MOOND, 60).add(v3(0, 1.6, 0)), nod: lt > 2.0 && lt < 2.7 ? 0.18 * Math.sin((lt - 2.0) / 0.7 * Math.PI) : 0, arms: armsAt(lt, [[0, 'remote'], [1.6, 'heart'], [2.9, 'remote']]), noGest: true }) },
-    { t: LP, set: 'BE', sky: 'night', join: 'whip', dir: 0, loop: true, keys: [K(LP - DUR, 0.9, 1.5, -2.3, 0, 1.55, 0, 34), K(-3.0, 1.2, 1.45, -1.4, 0.1, 1.5, 0, 36), K(-1.4, 2.4, 1.15, 2.4, -0.7, 2.6, -6, 40), ...F1],
+    { t: LP, set: 'BE', sky: 'night', join: 'whip', dir: 0, loop: true, keys: [K(LP - DUR, 0.9, 1.5, -2.3, 0, 1.55, 0, 34), K(-3.0, 1.2, 1.45, -1.4, 0.1, 1.5, 0, 36), K(-2.2, 2.0, 1.4, 1.0, -0.2, 1.7, -1.5, 40), K(-1.4, 2.4, 1.15, 2.4, -0.7, 2.6, -6, 40), ...F1],
       st: (lt, t) => MOON_UP(1, { stars: 0.3 }),
       host: (lt, t) => { const ht = t - DUR; return beHost(lt, t, { yaw: lerp(Math.PI - 0.1, Math.PI - 0.5, ease(ht, -3.4, -1.6)), expr: ht < -3.4 ? 'excited' : 'neutral', camLook: ht < -3.4, look: ht >= -3.4 ? v3(0, 0, 0).addScaledVector(MOOND, 60).add(v3(0, 1.6, 0)) : null, arms: armsAt(lt, [[0, 'remote'], [0.3, 'pointDown'], [2.6, 'remote'], [DUR - LP - 2.2, 'pocket']]), noRemote: ht > -1.4, noGest: true }); } },
 
