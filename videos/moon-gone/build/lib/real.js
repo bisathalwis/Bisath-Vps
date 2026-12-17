@@ -325,12 +325,17 @@ export function makeFilmComposer(renderer, scene, camera, W, H, { ao = true, dof
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
   const comp = new EffectComposer(renderer, rt);
   comp.addPass(new RenderPass(scene, camera));
+  // a NaN, infinite or extreme pixel (a hot specular in half float) spreads through AO, DOF and the bloom mips as a soft square that pops for one frame: tame it first
+  const sane = () => new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); if (any(isnan(c)) || any(isinf(c))) c = vec4(0.0, 0.0, 0.0, 1.0); gl_FragColor = vec4(min(c.rgb, vec3(24.0)), c.a); }' });
+  comp.addPass(sane());
   let gtao = null, bokeh = null;
   if (ao) { gtao = new GTAOPass(scene, camera, W, H); gtao.output = GTAOPass.OUTPUT.Default; gtao.blendIntensity = 0.9; gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1 }); comp.addPass(gtao); }
   if (dof) { bokeh = new BokehPass(scene, camera, { focus: 4, aperture: 0.0016, maxblur: 0.006 }); comp.addPass(bokeh); }
   // soft sprites (smoke, sparks, glows) would print as solid squares in the depth-only renders of AO and DOF: hide them there
   const skipFlagged = (pass) => { if (!pass) return; const r = pass.render.bind(pass); pass.render = (...a) => { const hid = []; scene.traverse((o) => { if (o.userData.noDepth && o.visible) { o.visible = false; hid.push(o); } }); r(...a); hid.forEach((o) => { o.visible = true; }); }; };
   skipFlagged(gtao); skipFlagged(bokeh);
+  comp.addPass(sane());
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.45, 0.45, 1.6); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   const finish = new ShaderPass({
