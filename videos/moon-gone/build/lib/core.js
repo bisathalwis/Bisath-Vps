@@ -242,7 +242,7 @@ export function mesh(parent, geo, mat, pos = [0, 0, 0], { cast = true, recv = tr
   m.position.set(pos[0], pos[1], pos[2]);
   m.castShadow = cast; m.receiveShadow = recv;
   if (name) m.name = name;
-  parent.add(m);
+  if (parent) parent.add(m);
   return m;
 }
 export const sph = (r, sx = 1, sy = 1, sz = 1, ws = 24, hs = 18) => { const g = new THREE.SphereGeometry(r, ws, hs); g.scale(sx, sy, sz); return g; };

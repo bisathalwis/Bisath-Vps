@@ -14,14 +14,16 @@ const K = {
   deer:   { L: 1.25, H: 1.15, l: 0.75, hd: 0.13, sn: 0.16, ear: 0.13, tl: 0.14, c: '#9a6a42', b: '#e8dccb', fl: 0, bush: 0, slim: 1 },
   cat:    { L: 0.48, H: 0.3, l: 0.16, hd: 0.085, sn: 0.035, ear: 0.05, tl: 0.42, c: '#c07838', b: '#f0d8b8', fl: 0, bush: 0.1, stripes: 1 },
   rat:    { L: 0.2, H: 0.09, l: 0.04, hd: 0.04, sn: 0.035, ear: 0.022, tl: 0.2, c: '#6a625a', b: '#a49a90', fl: 0, bush: 0, thin: 1 },
+  lion:   { L: 1.75, H: 1.05, l: 0.5, hd: 0.2, sn: 0.15, ear: 0.07, tl: 0.85, c: '#b98a4c', b: '#dcc29a', fl: 0, bush: 0.15, mane: '#6a4a26' },
+  zebra:  { L: 1.5, H: 1.35, l: 0.78, hd: 0.15, sn: 0.26, ear: 0.12, tl: 0.42, c: '#ecebe4', b: '#f4f2ea', fl: 0, bush: 0, slim: 1, stripes: 'rgba(16,16,18,0.92)' },
   mouse:  { L: 0.1, H: 0.045, l: 0.02, hd: 0.022, sn: 0.016, ear: 0.016, tl: 0.09, c: '#8a7a6a', b: '#c8bcb0', fl: 0, bush: 0, thin: 1 },
 };
 const _fur = new Map();
 function furMat(c, seed, stripes) {
-  const k = `${c}|${seed % 3}|${stripes ? 1 : 0}`;
+  const k = `${c}|${seed % 3}|${stripes || 0}`;
   if (_fur.has(k)) return _fur.get(k);
   const map = noiseTex(c, 0.12, seed % 3 + 5, 256, stripes ? 0 : 40);
-  if (stripes) { const cv = map.image; const g = cv.getContext('2d'); g.fillStyle = 'rgba(90,40,10,0.45)'; for (let i = 0; i < 14; i++) g.fillRect(0, i * 18 + 4, cv.width, 7); map.needsUpdate = true; }
+  if (stripes) { const cv = map.image; const g = cv.getContext('2d'); g.fillStyle = typeof stripes === 'string' ? stripes : 'rgba(90,40,10,0.45)'; const nS = typeof stripes === 'string' ? 22 : 14; for (let i = 0; i < nS; i++) g.fillRect(0, i * (256 / nS) + 3, cv.width, typeof stripes === 'string' ? 6 : 7); map.needsUpdate = true; }
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: 0.95, sheen: 0.8, sheenRoughness: 0.6, sheenColor: new THREE.Color(c).offsetHSL(0, -0.1, 0.15) });
   _fur.set(k, m); return m;
 }
@@ -87,6 +89,7 @@ export function makeAnimal(kind = 'wolf', seed = 1, { to = null } = {}) {
     if (P.fl > 0.02) for (const [x, y, z, s] of [[0, 0.1, 0.12, 1.3], [0, 0.05, -0.15, 1.1], [0, 0.28, 0.02, 0.9]]) puffs.push(mesh(body, new THREE.IcosahedronGeometry(bodyR * s * P.fl, 2), belly, [x, y * P.L, z * P.L]));
     if (P.fl > 0.02) { puffs.push(mesh(head, new THREE.IcosahedronGeometry(P.hd * 0.8 * P.fl, 2), belly, [0, P.hd * 0.75, 0])); for (const L2 of legs) puffs.push(mesh(L2.knee, new THREE.IcosahedronGeometry(bodyR * 0.32 * P.fl, 1), belly, [0, -(body.position.y - bodyR * 0.3) * 0.36, 0])); }
     if (P.fl > 0.02) puffs.push(mesh(tail[2], new THREE.IcosahedronGeometry(bodyR * 0.45 * P.fl, 2), belly, [0, 0, -P.tl / 3]));
+    if (P.mane) { const mm = furMat(P.mane, seed + 2); const mn = mesh(head, new THREE.IcosahedronGeometry(P.hd * 1.55, 3), mm, [0, -P.hd * 0.1, -P.hd * 0.35]); mn.scale.set(1.05, 1.1, 0.85); const mn2 = mesh(neck, new THREE.IcosahedronGeometry(bodyR * 0.85, 3), mm, [0, nl * 0.45, nl * 0.3]); mn2.scale.set(0.95, 1.15, 1); }
     parts = { g, body, neck, head, legs, tail, P, bodyR };
   }
   let built = -1;
