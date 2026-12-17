@@ -1,6 +1,6 @@
 # Publish pack: What If the Moon Disappeared Tomorrow? (long video, 7:18)
 
-**The file:** FILE_INFO
+**The file:** `moon-gone.mp4`, 1920×1080 (16:9), 30 fps, 7:18 (438.3 s), 51 MB (the high-quality copy is 232 MB, sent in chat). Audio −16.0 LUFS, true peak −2.8 dBTP, measured on the MP4. Frame QA: 0 flicker, 0 hard joins.
 
 **The format:** the channel's second long video, a sequel to *What If Every Human Disappeared Tomorrow?* At midnight the Moon vanishes. You stand on a night beach with the TV remote, and each ⏩ press jumps forward: +1.3 seconds, +6 hours, +1 night, +1 month, +1 year, +100 years, +1 million years, +100 million years. The last press rewinds 4.5 billion years to the night the Moon was born.
 - **The hook (first 25 s):** the Moon fades out with no explosion and no crash. Then three promises: the tide that won't come in, the lions that get braver, and the planet that could tip over. Each one pays off later.
