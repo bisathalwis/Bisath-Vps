@@ -395,7 +395,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     skyMoon.visible = moonHalo.visible = ma > 0.004;
     if (ma > 0.004) { const p = O[s.set].clone().addScaledVector(mdir, MDIST); skyMoon.position.copy(p); skyMoon.scale.setScalar(st.moonR ?? 34); skyMoon.material.opacity = ma; skyMoon.material.emissiveIntensity = 1.25; skyMoon.material.emissive.set(st.moonCol || '#ffffff'); skyMoon.material.color.set(st.moonCol || '#ffffff'); skyMoon.rotation.set(0.3, 2.2, 0);
       moonHalo.position.copy(p); moonHalo.scale.setScalar((st.moonR ?? 34) * 9); moonHalo.material.opacity = 0.75 * ma; moonHalo.material.color.set(st.moonCol || '#ffffff'); }
-    if (st.moonlight !== undefined) { sd.copy(mdir); key.intensity *= lerp(0.18, 1, st.moonlight); hemi.intensity *= lerp(0.45, 1, st.moonlight); }
+    if (st.moonlight !== undefined) { sd.copy(mdir); key.intensity *= lerp(0.03, 1, st.moonlight); /* no Moon, no moonlit glints on the sea */ hemi.intensity *= lerp(0.45, 1, st.moonlight); }
     // stars: faint while the Moon is up, many more once it is gone
     const sa = st.stars ?? 0; stars.visible = sa > 0.004; stars.position.copy(O[s.set]); for (const [m, k] of starMats) m.opacity = sa * k;
     // a meteor (the +100 years opening): a soft streak gliding across, faded in and out
