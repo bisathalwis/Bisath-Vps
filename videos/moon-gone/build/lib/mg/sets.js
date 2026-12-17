@@ -151,7 +151,7 @@ export function buildMoonSets(ctx) {
     // bollards, lamps, houses, crates
     for (let x = -30; x <= 30; x += 7.5) { mesh(g, new THREE.CylinderGeometry(0.16, 0.2, 0.55, 12), std('#2a2a2c', { metalness: 0.5, roughness: 0.4 }), [x, 0.27, 0.6]); }
     for (const x of [-20, 0, 20]) { mesh(g, new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8), std('#2a2e34', { metalness: 0.6 }), [x, 2.1, 3]); mesh(g, new THREE.SphereGeometry(0.2, 12, 8), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#ffd8a0', emissiveIntensity: 0.6 }), [x, 4.3, 3], { cast: false }); }
-    ['#e8d8b0', '#b8d0e0', '#f0c8a8', '#d8e0c8', '#f4f0e8', '#c8b0c8'].forEach((c, i) => { const h = makeFarmhouse({ w: 6, d: 5, h: 5 + (i % 3), base: c, seed: 20 + i }); h.position.set(-32 + i * 12.5, 0, 22); g.add(h); });
+    ['#e8d8b0', '#b8d0e0', '#f0c8a8', '#d8e0c8', '#f4f0e8', '#c8b0c8'].forEach((c, i) => { const h = makeFarmhouse({ w: 6, d: 5, h: 5 + (i % 3), base: c, seed: 20 + i }).g; h.position.set(-32 + i * 12.5, 0, 22); g.add(h); });
     const crateM = new THREE.MeshStandardMaterial({ map: noiseTex('#6a5038', 0.25, 3, 128, 10), roughness: 0.9 });
     for (const [x, z, s] of [[5, 2.4, 0.8], [5.9, 2.5, 0.7], [5.4, 2.6, 0.6], [-9, 3, 0.9]]) mesh(g, new THREE.BoxGeometry(s, s, s), crateM, [x, s / 2 + (x === 5.4 ? 0.8 : 0), z]);
     // the rock pool and its crab, a shorebird on the mud
@@ -231,7 +231,7 @@ export function buildMoonSets(ctx) {
     const g = mk('FI', 'sunset');
     const ground = mesh(g, new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), surfaceMat(fieldMaps(140)), [0, 0, 0]); ground.userData.ground = true;
     const wheat = makeGrassField({ count: 60000, radius: 40, centre: v3(0, 0, -14), seed: 51, hue: [0.11, 0.14], sat: [0.45, 0.6], lum: [0.4, 0.55], tall: 3.2, avoid: [[0, 0, 3.2], [2.6, -1.2, 2.4], [-14, -20, 6]] }); g.add(wheat);
-    const house = makeFarmhouse({ w: 8, d: 6, h: 5, base: '#e8dcc4', seed: 9 }); house.position.set(-14, 0, -20); house.rotation.y = 0.4; g.add(house);
+    const house = makeFarmhouse({ w: 8, d: 6, h: 5, base: '#e8dcc4', seed: 9 }).g; house.position.set(-14, 0, -20); house.rotation.y = 0.4; g.add(house);
     const winL = new THREE.PointLight('#ffc070', 0, 14, 1.6); winL.position.set(-12, 2.2, -16.5); g.add(winL);
     const cart = makeCart(); cart.position.set(2.6, 0, -1.2); cart.rotation.y = -0.5; g.add(cart);
     const lantern = makeLantern(); lantern.position.set(1.9, 1.24, -0.3); g.add(lantern);

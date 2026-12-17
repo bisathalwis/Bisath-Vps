@@ -269,21 +269,21 @@ export function renderFrame(i) {
 
 // v2.1 (user, 16 Dec 2026: "when fast forwarding add some effects"): the time-rush around every ⏩ press.
 // From 1.3 s before the press (while the clock races) to 2.6 s after it: a time tunnel (zoom-blur copies pulled
-// toward the centre, pushed out when rewinding), a thin colour fringe, tape-tracking bands rolling down the frame,
-// faint scanlines, streaks flying out from the centre, and a speed counter under the big ⏩ that climbs to the true
+// toward the centre, pushed out when rewinding), a thin colour fringe, streaks flying out from the centre, and a speed counter under the big ⏩ that climbs to the true
 // speed of that jump (the time skipped / the ~2.5 s it takes on screen). The camera itself stays smooth (no shake).
 const FF_FX = { T0: -1.3, T1: 2.6 };
 let _ffInfo = null;
 function ffInfo() {
   if (_ffInfo) return _ffInfo;
   const TP = (W0.debug && W0.debug.TP) || [], SH = (W0.debug && W0.debug.SH) || [];
-  const UNIT = { HOUR: 3600, HOURS: 3600, DAY: 86400, DAYS: 86400, YEAR: 31557600, YEARS: 31557600 };
-  let prev = 0;   // every chapter counts from the day everyone vanished, so a jump is the difference
+  const UNIT = { SECOND: 1, SECONDS: 1, HOUR: 3600, HOURS: 3600, NIGHT: 86400, DAY: 86400, DAYS: 86400, MONTH: 2629800, YEAR: 31557600, YEARS: 31557600 };
+  const MUL = { THOUSAND: 1e3, MILLION: 1e6, BILLION: 1e9 };
+  const secOf = (ch) => { const m = /([\d,.]+)\s+(?:(THOUSAND|MILLION|BILLION)\s+)?([A-Z]+)/.exec(ch || ''); return m ? parseFloat(m[1].replace(/,/g, '')) * (MUL[m[2]] || 1) * (UNIT[m[3]] || 0) : null; };
+  let prev = 0;   // every chapter counts from the moment the Moon vanished, so a jump is the difference
   _ffInfo = TP.map((tp, i) => {
     const sh = SH.find((x) => x.t >= tp - 0.01 && x.ch);
-    const m = sh && /\+([\d,]+)\s+([A-Z]+)/.exec(sh.ch);
-    const rew = i === TP.length - 1;
-    const sec = rew ? 0 : m ? parseFloat(m[1].replace(/,/g, '')) * (UNIT[m[2]] || 0) : prev;
+    const rew = !!(sh && sh.ch.startsWith('⏪'));
+    const v = secOf(sh && sh.ch); const sec = v === null ? prev : rew ? -v : v;
     const speed = Math.abs(sec - prev) / 2.5; prev = sec;
     return { tp, rew, speed };
   });
@@ -305,15 +305,7 @@ function ffFX(g, t) {
       g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.28 * k; g.drawImage(tint, dx, 0);
     }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    // 3. tape-tracking bands rolling down (a slice of the picture slipped sideways, with a bright noisy edge)
-    for (let b = 0; b < 2; b++) {
-      const y = (((u + 1.3) * (0.55 + 0.25 * b) + b * 0.47) % 1) * H, h = 22 + 18 * b, sx = (b ? -1 : 1) * 26 * k * (0.6 + 0.4 * Math.sin(u * 23 + b));
-      g.globalAlpha = 0.85 * k; g.drawImage(tmp, 0, y, W, h, sx, y, W, h);
-      g.globalAlpha = 0.16 * k; g.fillStyle = '#ffffff';
-      for (let x = 0; x < W; x += 9) { const r = Math.sin(x * 12.9898 + Math.floor(u * 30) * 78.233 + b) * 43758.5453; if (r - Math.floor(r) > 0.62) g.fillRect(x, y + h - 3, 7, 2); }
-    }
-    // 4. faint scanlines
-    g.globalAlpha = 0.07 * k; g.fillStyle = '#000000'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5);
+    // (house rule §11, 17 Dec 2026: no tape bands, noise or scanlines: they flicker frame to frame)
     // 5. streaks flying out from the centre (inward when rewinding), kept to the outer ring so the subject stays clear
     g.strokeStyle = '#ffffff'; g.lineCap = 'round';
     for (let s = 0; s < 34; s++) {
