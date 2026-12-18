@@ -18,6 +18,8 @@
 2. `For 1.3 Seconds, Nobody Would Notice the Moon Was Gone`
 3. `What If the Moon Vanished Tonight?`
 
+**Thumbnail (Short cover):** upload `shorts/short-thumbnail.jpg` (1080×1920). In the YouTube app's Short upload screen, tap the cover, then "Add" or "Upload" (custom Short covers are an app feature; if it isn't offered, pick the frame closest to 0:05). It uses the long video's thumbnail style, sized for vertical, with the words in the top third, clear of the Shorts buttons.
+
 **Related video:** set it to *What If the Moon Disappeared Tomorrow?* (the long video), the most important step.
 
 **Description:**

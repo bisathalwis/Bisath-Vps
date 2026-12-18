@@ -273,3 +273,4 @@ The user saw glitchy frames, glitchy transitions and "dead space" in v1, and ask
 - Cut with the episode's own script (`make_short*.py` in the long video's `build/`, e.g. `videos/moon-gone/build/make_short.py`). There's no re-render and no voice change. Start and end on spoken lines, and keep every join inside the long video's own flash, whip or dark dip.
 - Pick the crop shot by shot so the host and the thing being explained stay in frame. Trim the long video's corner chapter badge rather than cutting it in half.
 - Upload step: set the Short's "Related video" to the long video.
+- Every Short also gets its own vertical cover (1080×1920, from 18 Dec 2026: "make sure to create thumbnails for the shorts too"): `tools/short_thumbnail.py` on a CLEAN still. Big white and yellow words in the top third, a red pill, the host in the middle, and nothing over the face or in the bottom 20 %. Check the `_grid.jpg` at small size.
