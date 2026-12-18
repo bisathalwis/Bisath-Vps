@@ -5,6 +5,6 @@ A vertical Short (9:16), about 45–50 s. Each stage waits for your OK before th
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md`: about 135 words, the slap-and-POP cold open, an open question, the "already happening" twist, and a vote where a like means press it and a comment means NO | ✅ Approved (18 Dec 2026) |
-| 2 | Voice-over | You record it in AI Studio (Rasalgethi). I cut silence and clean it (speed unchanged), with a transcript diff. Result: `voice.md` + `voice/full.mp3` | ⏳ Waiting for your recording |
+| 2 | Voice-over | You record it in AI Studio (Rasalgethi). I cut silence and clean it (speed unchanged), with a transcript diff. Result: `voice.md` + `voice/full.mp3` | ⏳ Cleaned (53.7 s, all 139 words, speed unchanged), waiting for your approval |
 | 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | — |
 | 4 | Video | `mosquitoes-gone.mp4` + `publish.md` + 3 test covers | — |
