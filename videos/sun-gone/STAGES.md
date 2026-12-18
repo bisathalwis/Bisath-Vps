@@ -5,7 +5,7 @@ The channel's third long video (16:9, about 6½ minutes), in the series after *E
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` (about 1,090 spoken words, 9 stops, the remote returns, 4 Short cut points marked ✂️) | ✅ Approved (18 Dec 2026) |
-| 2 | Voice-over | You record it in AI Studio (Rasalgethi); I cut silence and clean it (speed unchanged), with a transcript diff against the script. Text to read: `voice-script.md` (4 parts) | ⏳ Waiting for your recording |
+| 2 | Voice-over | You record it in AI Studio (Rasalgethi); I cut silence and clean it (speed unchanged), with a transcript diff against the script. Text to read: `voice-script.md` (4 parts). Result: `voice.md` + `voice/full.mp3` (7:18) | 👀 Ready for your review |
 | 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | — |
 | 4 | Video | `sun-gone.mp4` + `publish.md` + `thumbnail.jpg`; frame QA with zero flags (including flicker) | — |
 | 5 | Shorts | 4 vertical Shorts cut from the finished video + a publish pack each | — |
