@@ -5,7 +5,7 @@
 - **Open question:** "wait till you see who misses them", answered 20 s later.
 - **Twist:** it's already happening (Florida, 2021).
 - **The vote:** the like button is the vote ("Like if you'd press it. Comment NO if you wouldn't.").
-- **Length:** 53.7 s (1080×1920, 30 fps). Final size and loudness are in STAGES.md.
+- **Length:** 53.7 s (1080×1920, 30 fps, 1,610 frames). 36.9 MB. Loudness −16.0 LUFS, true peak −2.8 dBFS (measured on the MP4). Frame QA: 0 flags.
 - **The look:** photo textures, detailed mosquito models, captions on top, and joins only by whips, white flashes and dark dips.
 - **Loop:** the button press flashes white straight into frame 1, the mosquito on your arm.
 
