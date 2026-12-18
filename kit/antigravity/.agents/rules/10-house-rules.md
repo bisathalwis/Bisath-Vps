@@ -274,3 +274,19 @@ The user saw glitchy frames, glitchy transitions and "dead space" in v1, and ask
 - Pick the crop shot by shot so the host and the thing being explained stay in frame. Trim the long video's corner chapter badge rather than cutting it in half.
 - Upload step: set the Short's "Related video" to the long video.
 - Every Short also gets its own vertical cover (1080×1920, from 18 Dec 2026: "make sure to create thumbnails for the shorts too"): `tools/short_thumbnail.py` on a CLEAN still. Big white and yellow words in the top third, a red pill, the host in the middle, and nothing over the face or in the bottom 20 %. Check the `_grid.jpg` at small size.
+
+## 13. Lessons from the first long video's analytics (18 Dec 2026)
+
+L1 (*Every Human Disappeared*) after about 25 hours:
+- 2.5K impressions, 93 % of them from Suggested;
+- **1.7 % click-through** (the target is 3.5–4 %);
+- **19 % average view duration** (1:36 of 8:04): most viewers left around 1:49 and never reached the best parts.
+
+- **Thumbnails win in the Suggested sidebar, at about 168×94 px.**
+  - **What goes in:** one bright focal idea, 2–3 huge words, high contrast. No mid-grey or dark scenes and no small host.
+  - **Make 3 versions for every long video**, each built on a different idea (before and after, the most striking world, the host's face), for YouTube's *Test & Compare*. Check them in a grid at phone size.
+- **Retention:** the first 2 minutes get the best visuals and the fastest pace.
+  - Put a strong payoff before 1:30.
+  - The hook promises payoffs; it never gives away the ending twist.
+  - Add one quick, natural "hit Like if…" right after a strong payoff, roughly in the first third.
+- **After upload:** read the retention graph (it's ready about 2 days after upload) and log the second where viewers leave in `videos/WHAT-IF.md`.
