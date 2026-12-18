@@ -6,7 +6,7 @@
 - 0:00 the hook: "Tonight, at exactly midnight, the Moon disappeared. No explosion. No crash. It's just… gone."
 - 0:09 three teasers: the tide that won't come in, the lions that get braver, and the planet that could tip over.
 - 0:21 the remote, then ⏩ +1.3 seconds: "For the first second, nobody noticed." The diagram shows moonlight's 1.3 s trip.
-- 0:41 the end: "The last light it ever reflected is still on its way. Then… lights out." The picture dips to black, so the loop restarts on the dark beach. A red **FULL VIDEO ON THE CHANNEL** tag shows for the last 3 s.
+- 0:41 the end: "The last light it ever reflected is still on its way. Then… lights out." The picture dips to black, so the loop restarts on the dark beach. A red **FULL VIDEO ON THE CHANNEL** tag shows for the last 30 s (from 0:16).
 - **The layout:** the crop is chosen shot by shot, so the host, the Moon, and the Earth and Moon in the diagram all stay in frame. The same shot sits blurred above and below, the captions appear word by word, and there's no title text on frame 1. The long video's corner chapter labels are trimmed off, because a vertical crop would cut them in half.
 
 ---

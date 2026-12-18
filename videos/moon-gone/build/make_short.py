@@ -8,7 +8,7 @@ Layout (1080x1920): a crop of the 16:9 frame chosen per shot (the host stands fa
 shot; the light-trip diagram needs Earth and Moon both in), scaled to 1080 wide and centred, with the same
 frame blurred and darkened behind it. The top 135 px are trimmed so the long video's
 chapter badges never show half-cut. Captions are the long video's burned-in ones. A red
-"FULL VIDEO ON THE CHANNEL" tag fades in for the last 3 s. No title text on frame 1.
+"FULL VIDEO ON THE CHANNEL" tag fades in for the last 30 s. No title text on frame 1.
 Loudness -16 LUFS, true peak <= -2 dBTP, measured on the MP4.
     python3 make_short.py   -> ../shorts/short-moon-gone.mp4
 """
@@ -29,7 +29,7 @@ t0, t1 = 0.0, 46.0                       # the next shot's white flash starts on
 vo_end = E["n10"] + L["n10"]["duration"]  # "...Then... lights out." ends here
 # (start s, crop x, crop width): the crop is scaled to 1080 wide
 CROPS = [(0.0, 230, 1080), (5.37, 420, 1080), (34.29, 160, 1600), (44.49, 420, 1080)]
-TAG_T = t1 - 3.0
+TAG_T = t1 - 30.0   # house rule: the tag shows for the last 30 s
 TOP = 135
 BLACK_T = 45.55
 

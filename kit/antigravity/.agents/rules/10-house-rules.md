@@ -267,3 +267,9 @@ The user saw glitchy frames, glitchy transitions and "dead space" in v1, and ask
 - **Tell `frame_qa.py` the join kinds** (pass the whip, white and dark joins in the shot list), so intended whips aren't flagged and a real glitch can't hide among them.
 - **Test scripts on a tiny input before the real run** (one segment, one second), so a silent failure costs seconds, not an hour.
 
+
+## 12. Shorts cut from long videos (standing rule from 18 Dec 2026: "add the full video on channel on the short for last 30s on the both shorts and future shorts we cut from long videos")
+- Every Short cut from a long video shows a red **FULL VIDEO ON THE CHANNEL** tag for its **last 30 seconds**. It fades in over 0.4 s, sits centred in the blurred band below the picture (y ≈ 1590 in 1080×1920), and never covers the face or the captions.
+- Cut with the episode's own script (`make_short*.py` in the long video's `build/`, e.g. `videos/moon-gone/build/make_short.py`). There's no re-render and no voice change. Start and end on spoken lines, and keep every join inside the long video's own flash, whip or dark dip.
+- Pick the crop shot by shot so the host and the thing being explained stay in frame. Trim the long video's corner chapter badge rather than cutting it in half.
+- Upload step: set the Short's "Related video" to the long video.

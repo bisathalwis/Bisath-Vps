@@ -4,7 +4,7 @@ The opening minute: the hook, the remote, +1 hour (planes, cars, the grid), endi
 "Within hours, whole cities start going dark." Every join inside it is the long video's own flash or whip.
 
 Layout (1080x1920): the middle 1080x1080 of the 16:9 frame, 1:1 pixels (no upscaling), captions burned in at
-its bottom edge. Above and below: the same shot, blurred and darkened. In the last 3 s a small
+its bottom edge. Above and below: the same shot, blurred and darkened. In the last 30 s a small
 "FULL VIDEO ON THE CHANNEL" tag fades in below the picture (no title text on frame 1).
 Loudness is set to -16 LUFS / true peak <= -2 dBTP, measured on the MP4.
     python3 make_short_v2.py   -> ../shorts/short-v2-everyone-gone.mp4
@@ -29,7 +29,7 @@ def meter(mp4):
 
 t0 = max(0.0, E[A] - 0.2); t1 = E[B] + L[B]["duration"] + 0.8
 f0, n, dur = int(round(t0 * 30)), int(round((t1 - t0) * 30)), t1 - t0
-ts = dur - 3.0
+ts = dur - 30.0   # house rule: the tag shows for the last 30 s
 tag = (f"drawtext=fontfile={FONT}:text='FULL VIDEO ON THE CHANNEL':fontsize=46:fontcolor=white:"
        f"box=1:boxcolor=0xE53935@0.95:boxborderw=22:x=(w-text_w)/2:y=1590:"
        f"alpha='if(lt(t,{ts:.2f}),0,min(1,(t-{ts:.2f})/0.4))'")

@@ -6,7 +6,7 @@
 - 0:00 the hook: "This morning, at nine o'clock, every human on Earth disappeared. Everyone. Except me."
 - 0:07 three teasers: the lights go out, the subway turns into a river, and the last proof of us won't even be on this planet.
 - 0:18 the remote, then ⏩ +1 hour: planes on autopilot, cars stopped bumper to bumper, the power grid tripping.
-- 1:00 the end: "Within hours, whole cities start going dark." A red **FULL VIDEO ON THE CHANNEL** tag shows for the last 3 s.
+- 1:00 the end: "Within hours, whole cities start going dark." A red **FULL VIDEO ON THE CHANNEL** tag shows for the last 30 s (from 0:31).
 - **The layout:** the centre of the 16:9 frame at full sharpness, the same shot blurred above and below, captions word by word, and no title text on frame 1. Every join is the long video's own flash or whip.
 
 ---
