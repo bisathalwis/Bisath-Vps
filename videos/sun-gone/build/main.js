@@ -276,14 +276,14 @@ let _ffInfo = null;
 function ffInfo() {
   if (_ffInfo) return _ffInfo;
   const TP = (W0.debug && W0.debug.TP) || [], SH = (W0.debug && W0.debug.SH) || [];
-  const UNIT = { SECOND: 1, SECONDS: 1, HOUR: 3600, HOURS: 3600, NIGHT: 86400, DAY: 86400, DAYS: 86400, MONTH: 2629800, YEAR: 31557600, YEARS: 31557600 };
+  const UNIT = { SEC: 1, SECOND: 1, SECONDS: 1, MIN: 60, MINUTE: 60, MINUTES: 60, WEEK: 604800, WEEKS: 604800, HOUR: 3600, HOURS: 3600, NIGHT: 86400, DAY: 86400, DAYS: 86400, MONTH: 2629800, YEAR: 31557600, YEARS: 31557600 };
   const MUL = { THOUSAND: 1e3, MILLION: 1e6, BILLION: 1e9 };
-  const secOf = (ch) => { const m = /([\d,.]+)\s+(?:(THOUSAND|MILLION|BILLION)\s+)?([A-Z]+)/.exec(ch || ''); return m ? parseFloat(m[1].replace(/,/g, '')) * (MUL[m[2]] || 1) * (UNIT[m[3]] || 0) : null; };
+  const secOf = (ch) => { if (/TODAY/.test(ch || '')) return 0; const re = /([\d,.]+)\s+(?:(THOUSAND|MILLION|BILLION)\s+)?([A-Z]+)/g; let m, v = null; while ((m = re.exec(ch || ''))) v = (v || 0) + parseFloat(m[1].replace(/,/g, '')) * (MUL[m[2]] || 1) * (UNIT[m[3]] || 0); return v; };   // sums '8 MIN 20 SEC'
   let prev = 0;   // every chapter counts from the moment the Moon vanished, so a jump is the difference
   _ffInfo = TP.map((tp, i) => {
     const sh = SH.find((x) => x.t >= tp - 0.01 && x.ch);
     const rew = !!(sh && sh.ch.startsWith('⏪'));
-    const v = secOf(sh && sh.ch); const sec = v === null ? prev : rew ? -v : v;
+    const v = secOf(sh && sh.ch); const sec = v === null ? prev : rew && /AGO/.test(sh.ch) ? -v : v;   // a rewind can still land after the event (⏪ 42,000 YEARS)
     const speed = Math.abs(sec - prev) / 2.5; prev = sec;
     return { tp, rew, speed };
   });

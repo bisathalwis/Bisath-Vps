@@ -116,15 +116,17 @@ export function buildSets(ctx) {
       const age = st.age ?? 0;
       setCityAge(age, st.lights ?? (st.tod === 'night' ? 1 : 0), st.cut ?? 1);
       over.userData.update(age);
-      dress?.update(age, { night: st.tod === 'night' ? 1 : 0, power: st.power ?? 1, cam: st.cam });
+      dress?.update(age, { night: st.night ?? (st.tod === 'night' ? 1 : 0), power: st.power ?? 1, cam: st.cam });
       const res = { focus: [], actors: [] };
       // crowd: ct = crowd clock (negative before the loop point), visible between reappear and the blink
       const ct = st.ct ?? -99, TB = ctx.TB;
       crowd.forEach((c, i) => {
         const on = ct > (st.back ?? -0.6) + i * 0.02 && ct < TB + i * 0.015;
-        const pos = c.start.clone().addScaledVector(c.d, c.speed * ct);
+        // the Sun video: at st.stop everyone slows to a halt (0.7 s) and looks up at the black sky
+        const sp = st.stop ?? 1e9, sk = smooth(clamp((ct - sp - i * 0.07) / 0.7, 0, 1)), ce = ct < sp + i * 0.07 ? ct : sp + i * 0.07 + 0.35 * (1 - Math.exp(-(ct - sp - i * 0.07) / 0.35));
+        const pos = c.start.clone().addScaledVector(c.d, c.speed * ce);
         c.H.root.visible = on;
-        if (on) { c.place(t, { hip: pos, yaw: Math.atan2(c.d.x, c.d.z), walk: 1, phase: (c.speed * ct) / (1.42 * c.H.P.height / 1.8), expr: 'neutral' }); res.actors.push([`person ${i}`, c.H.root, { air: false }]); }
+        if (on) { const up = st.lookUp ? pos.clone().add(v3(c.d.x * 4 + Math.sin(i * 2.1) * 3, 1.6 + 9, c.d.z * 4 + Math.cos(i * 1.7) * 3)).add(O.C) : null; c.place(t, { hip: pos, yaw: Math.atan2(c.d.x, c.d.z), walk: 1 - sk, phase: (c.speed * ce) / (1.42 * c.H.P.height / 1.8), expr: sk > 0.3 && st.lookUp ? 'shock' : 'neutral', look: sk > 0.2 ? up : null }); res.actors.push([`person ${i}`, c.H.root, { air: false }]); }
         const fp = c.start.clone().addScaledVector(c.d, c.speed * TB);
         const gone = ct >= TB + i * 0.015 && !st.noClothes;
         c.clothes.visible = gone; c.clothes.position.copy(fp); c.clothes.rotation.y = i;
@@ -134,10 +136,10 @@ export function buildSets(ctx) {
       });
       // traffic: drives until the blink, then coasts to a stop (driverless)
       for (const k of traffic) {
-        const tt = Math.min(ct, TB) + (ct > TB ? 1.6 * (1 - Math.exp(-(ct - TB) / 1.6)) : 0);
+        const tc = st.tct ?? ct, tt = Math.min(tc, TB) + (tc > TB ? 1.6 * (1 - Math.exp(-(tc - TB) / 1.6)) : 0);   // tct: the Sun video's own traffic clock (cars brake at noon)
         const d = k.v * tt; k.c.visible = st.traffic !== false && age < 0.05;
         if (k.alongZ) { k.c.position.set(k.x, 0, k.z + d); k.c.rotation.y = k.v > 0 ? -Math.PI / 2 : Math.PI / 2; } else { k.c.position.set(k.x + d, 0, k.z); k.c.rotation.y = k.v > 0 ? 0 : Math.PI; }
-        k.c.userData.lights(st.tod === 'night' ? 1 : 0);
+        k.c.userData.lights(st.night ?? (st.tod === 'night' ? 1 : 0));
       }
       for (const c of line) { c.visible = st.line !== false && age < 0.6; c.userData.paint.roughness = 0.35 + age; c.userData.paint.color.offsetHSL(0, 0, 0); }
       // traffic lights keep cycling for nobody (until the power goes)
