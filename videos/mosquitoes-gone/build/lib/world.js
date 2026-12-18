@@ -21,7 +21,8 @@
 //  26.09 O  a male at the orchid: nectar; the pollinium on his eye; MOSQUITO POLLINATOR ................... whip 30.04
 //  30.04 P  dive under the pond: larvae, a fish gulps one ................................................. whip 32.38
 //  32.38 A  the Arctic: a swarm cloud, birds swooping through: FOOD ....................................... whip 35.64
-//  35.64 P  dragonflies, moths (at the lantern) and midges fill the gap: SCIENTISTS THINK
+//  35.64 P  a dragonfly hovers at the lens: SCIENTISTS THINK ........................................... whip 38.55
+//  38.55 P  moths at the lantern ("other insects would fill the gap")
 //  39.80 P  you turn to camera: "here's the twist" ........................................................ white 43.62
 //  43.62 L  a sunny street: the release box opens: FLORIDA, 2021 / ONLY ONE SPECIES ...................... whip 47.83
 //  47.83 P  the red button on the stump: PRESS IT / NO = DON'T; you press; POP ......................... white 53.45 = frame 1
@@ -34,11 +35,11 @@ import { buildPond, buildBedroom, buildMacro, buildSkinCut, buildVillage, buildL
 import { makeSpark, popSpark } from './mq/props.js';
 
 // ---------------------------------------------------------------- timeline
-const J = { R: 6.10, M: 10.12, X: 13.08, V: 16.47, P2: 18.62, E: 22.84, O: 26.09, U: 30.04, A: 32.38, P3: 35.64, L: 43.62, P4: 47.83, LP: 53.45 };
+const J = { R: 6.10, M: 10.12, X: 13.08, V: 16.47, P2: 18.62, E: 22.84, O: 26.09, U: 30.04, A: 32.38, P3: 35.64, MO: 38.55, L: 43.62, P4: 47.83, LP: 53.45 };
 const SJ = [
   { t: J.R, kind: 'whip', dir: 0 }, { t: J.M, kind: 'whip', dir: Math.PI / 2 }, { t: J.X, kind: 'white', pre: 0.15, post: 0.28 },
   { t: J.V, kind: 'dark', pre: 0.2, post: 0.4 }, { t: J.P2, kind: 'dark', pre: 0.25, post: 0.3 }, { t: J.E, kind: 'dark', pre: 0.2, post: 0.3 },
-  { t: J.O, kind: 'whip', dir: 0 }, { t: J.U, kind: 'whip', dir: Math.PI / 2 }, { t: J.A, kind: 'whip', dir: 0 }, { t: J.P3, kind: 'whip', dir: Math.PI },
+  { t: J.O, kind: 'whip', dir: 0 }, { t: J.U, kind: 'whip', dir: Math.PI / 2 }, { t: J.A, kind: 'whip', dir: 0 }, { t: J.P3, kind: 'whip', dir: Math.PI }, { t: J.MO, kind: 'whip', dir: Math.PI },
   { t: J.L, kind: 'white', pre: 0.2, post: 0.3 }, { t: J.P4, kind: 'whip', dir: 0 }, { t: J.LP, kind: 'white', pre: 0.4, post: 0.22 },
 ];
 export const JOINS = [];
@@ -129,6 +130,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ the sets
   const P = buildPond(mk('P'));
+  P.water.material.envMap = ENV.dusk; P.water.material.envMapIntensity = 0.28; P.water.material.roughness = 0.1; P.water.material.needsUpdate = true;   // its own dim reflection (scene env made it a white sheet)
   const R = buildBedroom(mk('R'));
   const M = buildMacro(mk('M'));
   const X = buildSkinCut(mk('X'));
@@ -177,16 +179,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // the orchid flower: where the male hovers
   OR.fl.c.updateMatrixWorld(true); SETS.O.updateMatrixWorld(true);
   const FLC = OR.fl.c.localToWorld(v3(0.02, 0.03, 0));
-  const UW = P.WU.clone();
+  const UW = P.WU.clone(); const LV = P.LARV[0].g.position.clone();
   const SEGK = [[
     // ---- frame 1: macro on the mosquito, your hand comes in; pull back to the pond as the swarm pops; you grin
-    K(0.0, mq(0.012, 0.02, 0.085), mq(0, 0.004, 0), 30), K(1.6, mq(0.008, 0.017, 0.066), mq(0, 0.005, 0), 30),
-    K(2.0, mq(0.02, 0.05, 0.16), mq(0, 0.02, 0), 32), K(2.75, Pw(0.55, 1.5, 2.35), Pw(0.25, 1.35, -1.6), 38), K(3.6, Pw(0.42, 1.55, 1.85), Pw(0.12, 1.42, -0.6), 36),
+    K(0.0, mq(0.012, 0.02, 0.085), mq(0, 0.004, 0), 30), K(1.35, mq(0.008, 0.017, 0.066), mq(0, 0.005, 0), 30),
+    K(1.9, mq(0.06, 0.2, 0.5), mq(-0.02, 0.06, 0), 36), K(2.3, mq(0.15, 0.4, 1.0), mq(-0.05, 0.25, -0.1), 38), K(2.75, Pw(0.55, 1.5, 2.35), Pw(0.25, 1.35, -1.6), 38), K(3.6, Pw(0.42, 1.55, 1.85), Pw(0.12, 1.42, -0.6), 36),
     K(6.1, Pw(0.25, 1.6, 1.3), Pw(0.02, 1.52, 0), 34),
   ], [
     // ---- R: 3 a.m.
     K(6.1, Rw(-0.6, 1.3, 0.55), Rw(0, 1.25, -1.6), 42), K(7.5, Rw(-0.3, 1.32, -0.25), Rw(0.02, 1.3, -1.62), 40),
-    K(8.5, Rw(0.55, 1.05, -0.4), Rw(0.55, 0.95, -1.62), 38), K(10.12, Rw(0.82, 0.92, -0.62), Rw(0.66, 0.84, -1.62), 36),
+    K(8.4, Rw(0.1, 1.22, -0.4), Rw(0.12, 1.15, -1.6), 38), K(9.2, Rw(0.6, 0.98, -0.6), Rw(1.0, 0.68, -1.5), 36), K(10.12, Rw(0.85, 0.82, -0.95), Rw(1.14, 0.64, -1.52), 32),
   ], [
     // ---- M: the macro mosquito
     K(10.12, Mw(0.2, 0.48, 2.3), Mw(0.1, 0.3, 0), 30), K(11.2, Mw(0.35, 0.42, 1.85), Mw(0.15, 0.3, 0), 30), K(12.1, Mw(1.05, 0.3, 1.55), Mw(0.25, 0.3, 0), 30), K(13.08, Mw(1.5, 0.22, 0.75), Mw(0.35, 0.22, 0), 30),
@@ -201,27 +203,29 @@ export function buildWorld(renderer, EVENTS, LINES) {
     K(18.62, Pw(-0.95, 1.45, 2.0), Pw(0.0, 1.45, 0), 36), K(20.6, Pw(-0.72, 1.5, 1.6), Pw(0.0, 1.48, 0), 35), K(22.84, Pw(-0.45, 1.58, 1.1), Pw(0.0, 1.55, 0), 33),
   ], [
     // ---- E: female vs male
-    K(22.84, Ew(0, 0.95, 3.5), Ew(0, 0.32, 0), 32), K(24.4, Ew(-0.15, 0.8, 2.9), Ew(-0.1, 0.32, 0), 32), K(26.09, Ew(-0.85, 0.62, 1.95), Ew(-1.0, 0.3, 0.2), 32),
+    K(22.84, Ew(0.2, 2.9, 4.4), Ew(0, 0.25, -0.1), 34), K(24.4, Ew(0.1, 2.6, 3.9), Ew(-0.05, 0.25, 0), 34), K(25.3, Ew(-0.25, 1.7, 3.2), Ew(-0.35, 0.25, 0.75), 34), K(26.09, Ew(-0.3, 1.35, 2.75), Ew(-0.4, 0.18, 0.95), 33),
   ], [
     // ---- O: the orchid
-    K(26.09, FLC.clone().add(v3(0.3, 0.05, 0.8)), FLC.clone().add(v3(0, -0.04, 0)), 28), K(28.0, FLC.clone().add(v3(-0.05, 0.08, 0.72)), FLC.clone().add(v3(0, -0.03, 0)), 28), K(29.3, FLC.clone().add(v3(-0.35, 0.1, 0.62)), FLC.clone().add(v3(0.05, 0.0, 0)), 28), K(30.04, FLC.clone().add(v3(-0.45, 0.35, 0.7)), FLC.clone().add(v3(0.2, 0.3, 0)), 30),
+    K(26.09, FLC.clone().add(v3(0.62, 0.1, 0.32)), FLC.clone().add(v3(0, -0.03, 0.045)), 30), K(28.0, FLC.clone().add(v3(0.48, 0.05, 0.16)), FLC.clone().add(v3(0, -0.03, 0.045)), 28), K(29.3, FLC.clone().add(v3(0.42, 0.04, 0.1)), FLC.clone().add(v3(0, -0.02, 0.05)), 28), K(30.04, FLC.clone().add(v3(0.2, 0.16, 0.5)), FLC.clone().add(v3(0.1, 0.15, 0.25)), 30),
   ], [
     // ---- U: dive under the pond
-    K(30.04, Pw(UW.x + 0.45, 0.62, UW.z + 0.75), Pw(UW.x, UW.y, UW.z), 40), K(30.32, Pw(UW.x + 0.18, 0.06, UW.z + 0.42), Pw(UW.x, UW.y - 0.05, UW.z), 40),
-    K(30.55, Pw(UW.x + 0.08, UW.y - 0.1, UW.z + 0.36), Pw(UW.x, UW.y - 0.075, UW.z), 40), K(32.38, Pw(UW.x - 0.08, UW.y - 0.12, UW.z + 0.3), Pw(UW.x - 0.06, UW.y - 0.08, UW.z), 40),
+    K(30.04, Pw(UW.x + 0.45, 0.62, UW.z + 0.75), Pw(UW.x, UW.y, UW.z), 40), K(30.32, Pw(LV.x + 0.2, 0.06, LV.z + 0.42), Pw(LV.x + 0.03, LV.y - 0.05, LV.z), 40),
+    K(30.55, Pw(LV.x + 0.1, LV.y - 0.13, LV.z + 0.36), Pw(LV.x + 0.03, LV.y - 0.045, LV.z), 40), K(32.38, Pw(LV.x - 0.04, LV.y - 0.14, LV.z + 0.3), Pw(LV.x - 0.03, LV.y - 0.05, LV.z), 40),
   ], [
     // ---- A: the Arctic
     K(32.38, Aw(0.6, 0.55, 6.5), Aw(-0.6, 1.5, -6), 42), K(34.0, Aw(0.9, 0.65, 5.2), Aw(-0.8, 1.6, -6), 40), K(35.64, Aw(1.3, 0.7, 4.3), Aw(-0.9, 1.7, -6), 38),
   ], [
     // ---- P: new insects; you turn: the twist
-    K(35.64, Pw(-1.25, 1.55, 1.8), Pw(0.8, 1.2, -4.0), 40), K(37.2, Pw(-0.4, 1.2, 0.3), Pw(1.6, 0.9, -3.2), 40), K(38.6, Pw(-0.95, 1.35, 0.85), Pw(-1.05, 1.1, 0.35), 38),
-    K(39.9, Pw(0.3, 1.6, 1.45), Pw(0.0, 1.54, 0), 36), K(41.5, Pw(0.22, 1.62, 1.15), Pw(0.0, 1.57, 0), 34), K(43.62, Pw(0.12, 1.64, 0.78), Pw(0.0, 1.6, 0), 32),
+    K(35.64, Pw(1.9, 1.4, 0.9), Pw(1.0, 0.9, -3.5), 40), K(36.6, Pw(1.75, 1.1, -1.2), Pw(1.3, 0.82, -2.85), 36), K(37.5, Pw(1.47, 0.86, -2.33), Pw(1.25, 0.72, -2.85), 32), K(38.55, Pw(1.4, 0.87, -2.25), Pw(1.25, 0.72, -2.85), 31),
+  ], [
+    // ---- P: moths at the lantern, then you turn: the twist
+    K(38.55, Pw(-0.72, 1.17, 0.88), Pw(-1.05, 1.06, 0.37), 36), K(39.35, Pw(-0.5, 1.25, 1.2), Pw(-0.85, 1.1, 0.33), 37), K(40.0, Pw(0.3, 1.6, 1.45), Pw(0.0, 1.54, 0), 36), K(41.5, Pw(0.22, 1.62, 1.15), Pw(0.0, 1.57, 0), 34), K(43.62, Pw(0.12, 1.64, 0.78), Pw(0.0, 1.6, 0), 32),
   ], [
     // ---- L: the release
-    K(43.62, Lw(1.5, 1.05, 3.1), Lw(0.4, 1.0, 1.1), 40), K(44.7, Lw(1.05, 0.95, 2.4), Lw(0.4, 1.0, 1.15), 40), K(46.0, Lw(1.25, 0.85, 2.9), Lw(0.2, 1.9, -0.5), 42), K(47.83, Lw(1.4, 0.8, 3.3), Lw(-0.2, 2.6, -2.5), 44),
+    K(43.62, Lw(1.6, 1.25, 3.3), Lw(0.4, 1.0, 1.15), 40), K(44.7, Lw(0.95, 1.15, 2.05), Lw(0.4, 1.0, 1.15), 38), K(46.0, Lw(1.15, 0.95, 2.6), Lw(0.25, 1.6, 0.4), 42), K(47.83, Lw(1.4, 0.85, 3.2), Lw(-0.1, 2.4, -1.8), 44),
   ], [
     // ---- P: the button
-    K(47.83, Pw(0.4, 1.02, 1.85), Pw(0.05, 1.18, 0.3), 38), K(50.0, Pw(0.28, 1.04, 1.6), Pw(0.05, 1.2, 0.3), 37), K(52.2, Pw(0.18, 1.05, 1.42), Pw(0.05, 1.12, 0.45), 35), K(53.45, Pw(0.15, 1.04, 1.36), Pw(0.05, 1.08, 0.5), 35),
+    K(47.83, Pw(0.45, 1.38, 2.35), Pw(0.05, 1.3, 0.3), 40), K(50.0, Pw(0.32, 1.36, 2.1), Pw(0.05, 1.31, 0.3), 38), K(52.2, Pw(0.22, 1.35, 1.95), Pw(0.05, 1.32, 0.35), 37), K(53.45, Pw(0.18, 1.35, 1.9), Pw(0.05, 1.32, 0.4), 37),
   ]];
   // the loop tail (t >= LP plays frame 1 at t - DUR)
   const LK = [K(-0.6, mq(0.016, 0.024, 0.1), mq(0, 0.004, 0), 30), K(0, mq(0.012, 0.02, 0.085), mq(0, 0.004, 0), 30)];
@@ -301,7 +305,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const late = ht >= J.P3;
     P.DRAG.forEach((d, i) => { d.g.visible = late; if (!late) return; const a = (t - J.P3) * (0.45 + 0.1 * i) + i * 1.6; const c = v3(P.POND.cx, 0, P.POND.cz); const rx = 3.0 + 0.6 * i, rz = 2.1 + 0.4 * i; const p = v3(c.x + Math.cos(a) * rx, 0.55 + 0.25 * i + 0.1 * Math.sin(t * 2 + i), c.z + Math.sin(a) * rz); d.g.position.copy(p); d.g.rotation.set(0, -a - Math.PI / 2 + 0.2 * Math.sin(t * 3 + i), 0.15 * Math.sin(t * 5 + i)); d.flap(t, i); });
     // one dragonfly comes close to camera at 37.2-38.4 (hovering over the shore)
-    if (late && ht > 36.6 && ht < 38.8) { const d = P.DRAG[0]; const u = ease(ht, 36.6, 37.6); const hov = v3(1.25, 0.78, -2.85); d.g.position.lerp(hov, u); d.g.position.y += 0.02 * Math.sin(t * 6); d.g.rotation.set(0, 2.4 + 0.1 * Math.sin(t * 2), 0); }
+    if (late && ht > 36.4 && ht < 38.8) { const d = P.DRAG[0]; const u = ease(ht, 36.4, 37.3); const hov = v3(1.25, 0.78, -2.85); d.g.position.lerp(hov, u); d.g.position.y += 0.02 * Math.sin(t * 6); d.g.rotation.set(0, 2.4 + 0.1 * Math.sin(t * 2), 0); }
     const lamp = v3(-1.05, 1.1, 0.37);
     P.MOTH.forEach((m, i) => { m.g.visible = late; if (!late) return; const a = t * (2.2 + 0.4 * i) + i * 2; m.g.position.set(lamp.x + Math.cos(a) * (0.16 + 0.05 * i), lamp.y + 0.05 * Math.sin(t * 3 + i), lamp.z + Math.sin(a) * (0.16 + 0.05 * i)); m.g.rotation.y = -a; m.flap(t, i); });
     P.MIDGE.visible = late;
@@ -344,7 +348,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
       }
     }
     if (shot === 3) {
-      if (ht < 39.8) { yaw = -0.35; lookAt = ht < 38.2 ? P.DRAG[0].g.position.clone().add(O.P) : v3(-1.05, 1.15, 0.37); }
+      if (ht < 39.8) { yaw = -0.35; lookAt = ht < J.MO ? P.DRAG[0].g.position.clone().add(O.P) : v3(-1.05, 1.15, 0.37); }
       else { yaw = -0.35 * (1 - ease(ht, 39.8, 40.5)); }
     }
     if (shot === 4) { lookAt = ht < 48.6 || ht > 51.4 ? v3(0.05, 0.95, 0.62) : cam.position.clone(); }
@@ -362,8 +366,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     if (ht < 2.0) C.push(['the mosquito', MP0.clone(), null, 0.85]);
     else if (shot === 1 && ht < 2.9) C.push(['you', headW(), host.root]);
     else C.push(['you', headW(), host.root]);
-    if (shot === 3 && ht >= 36.6 && ht < 38.2) C.splice(0, 9, ['the dragonfly', P.DRAG[0].g.position.clone(), P.DRAG[0].g]);
-    if (shot === 3 && ht >= 38.2 && ht < 39.6) C.splice(0, 9, ['the moths', v3(-1.05, 1.1, 0.37), null]);
+    if (shot === 3 && ht < J.MO) C.splice(0, 9, ['the dragonfly', P.DRAG[0].g.position.clone(), P.DRAG[0].g]);
+    if (shot === 3 && ht >= J.MO && ht < 39.9) C.splice(0, 9, ['the moths', v3(-1.05, 1.1, 0.37), null]);
     if (shot === 4) C.push(['the button', v3(0.05, 0.97, 0.62), P.BUTTON.g]);
     const r = ht < 2.0 ? { focus: [C[0]], fd: cam.position.distanceTo(C[0][1]) } : shot === 4 ? { focus: [C[0], C[1]], fd: cam.position.distanceTo(ht < 51 ? C[0][1] : C[1][1]) } : nearest(C, cam);
     return r;
@@ -390,7 +394,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     const lk = ht < 7.3 ? cam.position.clone() : ht < 8.2 ? R.BED.clone().add(O.R).add(v3(-1.2 + 2.4 * ease(ht, 7.4, 8.1), 1.6, 0.5)) : cam.position.clone();
     placeH(t, { hip: HR.clone().add(O.R), yaw: 0, floor: R.mattTop + O.R.y, sit: 0.0001, legsOut: true, expr: exprAt(EXR, ht), look: lk, arms, blink: shut, tilt: ht > 6.74 && ht < 7.2 ? SIDE * 0.12 * Math.sin(Math.PI * ramp(ht, 6.74, 7.2)) : 0, lean: -0.06 - 0.1 * ease(ht, 8.3, 9.0), energy: 0.7 });
     const clk = R.NS.clone().add(O.R).add(v3(-0.06, 0.6, 0.06));
-    return ht < 8.6 ? { focus: [['you', headW(), host.root]], fd: cam.position.distanceTo(headW()) } : { focus: [['the clock', clk, R.CLOCK.g]], fd: cam.position.distanceTo(clk) };
+    return ht < 8.95 ? { focus: [['you', headW(), host.root]], fd: cam.position.distanceTo(headW()) } : { focus: [['the clock', clk, R.CLOCK.g]], fd: cam.position.distanceTo(clk) };
   }
   // ---- M (the macro)
   M.MQ.head.rotation.z = -0.6;
@@ -434,19 +438,19 @@ export function buildWorld(renderer, EVENTS, LINES) {
     E.F.setFed(ease(ht, 24.7, 25.4));
     E.drop.visible = ht > 23.38; if (E.drop.visible) { E.drop.position.copy(E.F.tipW()).sub(O.E); E.drop.scale.setScalar(Math.max(0.001, pop(ht, 23.38, 0.3)) * (1 - 0.6 * ease(ht, 24.7, 25.2))); }
     E.EGGS.forEach((e, i) => { const t0 = 25.55 + i * 0.03; e.visible = ht > t0; if (e.visible) e.scale.setScalar(Math.max(0.001, pop(ht, t0, 0.2))); });
-    label('♀ BITES', E.F.headW().add(v3(-0.1, 0.55, 0)), ease(ht, 23.38, 23.6));
-    label('♂ NEVER BITES', E.Mm.headW().add(v3(0.1, 0.55, 0)), ease(ht, 23.9, 24.12));
-    label('BLOOD → EGGS', Ew(-1.35, 0.12, 0.58), ease(ht, 25.6, 25.8), -70);
+    label('♀ BITES', E.F.headW().add(v3(-0.1, 0.3, 0)), ease(ht, 23.38, 23.6));
+    label('♂ NEVER BITES', E.Mm.headW().add(v3(-0.25, 0.08, 0.2)), ease(ht, 23.9, 24.12));
+    label('BLOOD → EGGS', Ew(-0.42, 0.1, 1.3), ease(ht, 25.6, 25.8), -70);
     const pf = E.F.headW(), pm2 = E.Mm.headW();
     return ht < 24.6 ? nearest([['the female', pf, E.F.g], ['the male', pm2, E.Mm.g]], cam) : { focus: [['the female', pf, E.F.g]], fd: cam.position.distanceTo(pf) };
   }
   // ---- O (the orchid): the male hovers at the flower, drinks, gets the pollinium, flies off
   function updOrchid(t, ht, cam) {
     const off = ease(ht, 29.35, 30.04);
-    const base = FLC.clone().add(v3(0.22, -0.14, 0.05));
-    const p = base.clone().add(v3(0.02 * Math.sin(t * 3), 0.012 * Math.sin(t * 4.3), 0.01 * Math.sin(t * 2.1))).add(v3(0.45 * off, 0.55 * off * off, 0.25 * off));
+    const base = FLC.clone().add(v3(0.0, -0.035, 0.075));
+    const p = base.clone().add(v3(0.008 * Math.sin(t * 3), 0.005 * Math.sin(t * 4.3), 0.004 * Math.sin(t * 2.1))).add(v3(0.15 * off, 0.35 * off * off, 0.3 * off));
     OR.MQ.g.position.copy(p).sub(O.O);
-    OR.MQ.g.rotation.set(0, Math.PI + 0.25 - 0.6 * off, -0.35 + 0.5 * off);
+    OR.MQ.g.rotation.set(0, Math.PI / 2 + 0.15 + 0.5 * off, -0.3 + 0.55 * off);
     OR.MQ.setWings(t, 1);
     OR.MQ.head.rotation.z = -0.45 + 0.1 * Math.sin(t * 2);
     OR.POL.visible = ht > 28.69;
@@ -460,7 +464,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const AD = Array.from({ length: A.SW.count }, () => [ar() - 0.5, ar(), ar() - 0.5, 1 + ar() * 2, ar() * 6.28]);
   function updArctic(t, ht, cam) {
     A.SW.userData.set((i, tt) => { const [x, y, z, f, ph] = AD[i]; const rad = 1.2 + 1.6 * y; return [ASC.x + x * rad * 2 + 0.15 * Math.sin(tt * f + ph), 0.3 + y * 3.4 + 0.12 * Math.sin(tt * f * 1.3 + ph), ASC.z + z * rad * 2 + 0.15 * Math.cos(tt * f + ph), 1, ph]; }, t);
-    A.HAZE.forEach((s, i) => { s.position.set(ASC.x + 0.8 * Math.sin(i * 2.1), 0.8 + i * 0.32, ASC.z + 0.6 * Math.cos(i * 1.7)); s.scale.setScalar(3.4 + 0.5 * Math.sin(i)); s.material.opacity = 0.2 + 0.05 * Math.sin(t + i); s.material.rotation = i + t * 0.05; });
+    A.HAZE.forEach((s, i) => { s.position.set(ASC.x + 0.8 * Math.sin(i * 2.1), 0.8 + i * 0.32, ASC.z + 0.6 * Math.cos(i * 1.7)); s.scale.setScalar(3.4 + 0.5 * Math.sin(i)); s.material.opacity = 0.36 + 0.06 * Math.sin(t + i); s.material.rotation = i + t * 0.05; });
     A.BIRDS.forEach((b, i) => {
       const t0 = 32.2 + i * 0.4, u = (ht - t0) / 2.4;
       const a = v3(-7 + i, 2.2 + 0.4 * i, -9 + i * 0.6), c = v3(6 - i * 0.5, 1.6 + 0.3 * (i % 2), -3 - i * 0.4);
@@ -491,12 +495,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
 
   // ================================================================ lights per set
-  const FOG = { P: new THREE.FogExp2('#8a7a7a', 0.012), U: new THREE.FogExp2('#2a5a4c', 5.5), A: new THREE.FogExp2('#c8d4dc', 0.004), L: new THREE.FogExp2('#d8e0e8', 0.004), V: new THREE.FogExp2('#c89070', 0.02) };
+  const FOG = { P: new THREE.FogExp2('#8a7a7a', 0.012), U: new THREE.FogExp2('#2a5a4c', 1.1), A: new THREE.FogExp2('#c8d4dc', 0.004), L: new THREE.FogExp2('#d8e0e8', 0.004), V: new THREE.FogExp2('#c89070', 0.02) };
   function lights(set, t, ht, cam) {
     rim.intensity = 0; scene.backgroundIntensity = 1; scene.backgroundBlurriness = 0; scene.backgroundRotation.set(0, 0, 0); scene.environmentRotation.set(0, 0, 0);
     if (set === 'P') {
       const under = cam.position.y < P.WY - 0.002 && ht >= J.U && ht < J.A;
-      scene.background = under ? new THREE.Color('#2a5a4c') : PH.sky_dusk; scene.backgroundRotation.set(0, 2.2, 0); scene.environment = ENV.dusk; scene.environmentRotation.set(0, 2.2, 0); scene.environmentIntensity = under ? 0.5 : 0.75; scene.fog = under ? FOG.U : FOG.P;
+      scene.background = under ? new THREE.Color('#2a5a4c') : PH.sky_dusk; scene.backgroundRotation.set(0, 2.2, 0); scene.environment = ENV.dusk; scene.environmentRotation.set(0, 2.2, 0); scene.environmentIntensity = under ? 0.5 : 0.6; scene.backgroundIntensity = under ? 1 : 0.75; scene.fog = under ? FOG.U : FOG.P;
       hemi.color.set('#ffd8c0'); hemi.groundColor.set('#4a3a30'); hemi.intensity = 0.35;
       placeDir(key, Pw(-6, 3.2, -9), Pw(0, 1, 0), 6, 0.5, 40); key.intensity = 2.4; key.color.set('#ffa868');   // the low sun behind, a warm rim
       placeDir(fill, Pw(3, 3, 6), Pw(0, 1.2, 0)); fill.intensity = 0.55; fill.color.set('#a8b8e8');
@@ -521,7 +525,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     } else if (set === 'V') {
       scene.background = PH.sky_dawn; scene.backgroundRotation.set(0, 0.4, 0); scene.environment = ENV.dawn; scene.environmentIntensity = 0.35; scene.fog = null;
       hemi.color.set('#ffd0a8'); hemi.groundColor.set('#5a3020'); hemi.intensity = 0.3;
-      key.intensity = 0; fill.intensity = 0.15; fill.color.set('#ffb890'); placeDir(fill, Vw(0, 1.5, 3), Vw(0.5, 0.5, -1.2));
+      key.intensity = 0; fill.intensity = 0.45; fill.color.set('#ffb890'); placeDir(fill, Vw(0, 1.5, 3), Vw(0.5, 0.5, -1.2));
     } else if (set === 'E') {
       scene.background = new THREE.Color('#060a06'); scene.environment = ENV.arctic; scene.environmentIntensity = 0.45; scene.fog = null;
       hemi.color.set('#e8f4e0'); hemi.groundColor.set('#1a2a12'); hemi.intensity = 0.35;
@@ -637,7 +641,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { P: 1.15, R: 1.9, M: 1.1, X: 1.15, V: 1.35, E: 1.15, O: 1.05, A: 0.95, L: 0.95 }[s]; },
+    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); return { P: 0.95, R: 1.9, M: 1.1, X: 1.15, V: 1.7, E: 1.15, O: 1.05, A: 0.95, L: 0.85 }[s]; },
     bloom: () => [1.2, 0.3, 0.5],
     post: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); const macro = s === 'P' && ht < 2.0 && ht >= -1; return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: macro ? 0.0009 : s === 'M' || s === 'E' || s === 'O' ? 0.0025 : s === 'A' || s === 'L' ? 0.0005 : 0.0013 }; },
     vignette: 0.2,

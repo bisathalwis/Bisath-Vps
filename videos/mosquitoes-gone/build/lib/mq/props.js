@@ -295,17 +295,17 @@ export function makeBird(s = 0.2) {
 // ---------------------------------------------------------------- the blunt-leaf orchid (Platanthera obtusata): pale green flowers on a spike
 export function makeOrchid(s = 1) {
   const g = new THREE.Group();
-  const green = new THREE.MeshPhysicalMaterial({ color: '#b8d08a', roughness: 0.45, sheen: 0.8, sheenColor: new THREE.Color('#f0ffd0'), transmission: 0.25, thickness: 0.2, side: THREE.DoubleSide, clearcoat: 0.3 });
+  const green = new THREE.MeshPhysicalMaterial({ color: '#d4e49a', roughness: 0.45, sheen: 0.8, sheenColor: new THREE.Color('#f8ffe0'), transmission: 0.1, thickness: 0.2, side: THREE.DoubleSide, clearcoat: 0.3 });
   const stemM = new THREE.MeshStandardMaterial({ color: '#5a7a34', roughness: 0.55 });
   const leafTex = canvasTex(128, 512, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#3a5a20'); gr.addColorStop(0.5, '#6a9a3a'); gr.addColorStop(1, '#3a5a20'); x.fillStyle = gr; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(200,230,150,0.35)'; x.lineWidth = 2; for (let i = 0; i < 7; i++) { x.beginPath(); x.moveTo(w / 2 + (i - 3) * 6, h); x.quadraticCurveTo(w / 2 + (i - 3) * 12, h / 2, w / 2 + (i - 3) * 3, 0); x.stroke(); } });
   const leafM = new THREE.MeshPhysicalMaterial({ map: leafTex, roughness: 0.4, clearcoat: 0.5, sheen: 0.5, sheenColor: new THREE.Color('#c0e080'), side: THREE.DoubleSide });
   const H = 1.6 * s;
   mesh(g, tube([v3(0, 0, 0), v3(0.02 * s, H * 0.4, 0), v3(-0.02 * s, H * 0.8, 0), v3(0, H, 0)], [0.025 * s, 0.022 * s, 0.018 * s, 0.012 * s], 8), stemM);
   // the single blunt basal leaf
-  const lg = new THREE.PlaneGeometry(0.28 * s, 0.9 * s, 4, 12); const lp = lg.attributes.position; for (let i = 0; i < lp.count; i++) { const y = lp.getY(i) / (0.9 * s) + 0.5, x = lp.getX(i); lp.setX(i, x * Math.sin(Math.PI * Math.min(1, y * 1.1)) ** 0.6); lp.setZ(i, 0.25 * s * y * y - 0.4 * x * x / s); } lg.computeVertexNormals(); lg.translate(0, 0.45 * s, 0);
+  const lg = new THREE.PlaneGeometry(0.28 * s, 0.9 * s, 4, 12); const lp = lg.attributes.position; for (let i = 0; i < lp.count; i++) { const y = lp.getY(i) / (0.9 * s) + 0.5, x = lp.getX(i); lp.setX(i, x * Math.max(0, Math.sin(Math.PI * Math.min(1, y * 1.1))) ** 0.6); lp.setZ(i, 0.25 * s * y * y - 0.4 * x * x / s); } lg.computeVertexNormals(); lg.translate(0, 0.45 * s, 0);
   const leaf = mesh(g, lg, leafM, [0, 0.02, 0]); leaf.rotation.set(-1.0, 0.6, 0);
   const flowers = [];
-  const petal = (w, l, curl) => { const pg = new THREE.PlaneGeometry(w, l, 4, 8); const pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i) / l + 0.5, x = pp.getX(i); pp.setX(i, x * Math.sin(Math.PI * Math.min(1, y * 1.05 + 0.05)) ** 0.7); pp.setZ(i, curl * y * y * l - 2 * x * x / w * 0.15 * l); } pg.computeVertexNormals(); pg.translate(0, l / 2, 0); return pg; };
+  const petal = (w, l, curl) => { const pg = new THREE.PlaneGeometry(w, l, 4, 8); const pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) { const y = pp.getY(i) / l + 0.5, x = pp.getX(i); pp.setX(i, x * Math.max(0, Math.sin(Math.PI * Math.min(1, y * 1.05 + 0.05))) ** 0.7); pp.setZ(i, curl * y * y * l - 2 * x * x / w * 0.15 * l); } pg.computeVertexNormals(); pg.translate(0, l / 2, 0); return pg; };
   for (let i = 0; i < 6; i++) {
     const u = i / 5, f = new THREE.Group(); const ang = i * 2.4;
     f.position.set(Math.cos(ang) * 0.06 * s, H * (0.58 + 0.38 * u), Math.sin(ang) * 0.06 * s); f.rotation.y = -ang; g.add(f);
@@ -341,7 +341,7 @@ export function makeNet({ top = 1.9, bottom = 0.45, rTop = 0.12, w = 1.0, d = 1.
   }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, e = c + 1; I.push(a, c, b, b, c, e); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setIndex(I); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#f4f2ec', alphaMap: tex, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, roughness: 0.9 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: '#e8e6e0', alphaMap: tex, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, roughness: 0.9 }));
   m.userData.noOcclude = true; m.renderOrder = 3; return m;
 }
 
