@@ -65,7 +65,7 @@ In the sea, it's the same. Tiny plankton need sunlight. Fish eat plankton. Bigge
 But here's a myth. We don't run out of air.
 There's so much oxygen in the air already, it would last us thousands of years. Cold, yes. Hungry, yes. But not choking.
 Okay. Quick question. If the Sun vanished, where would you hide? A volcano, the deep sea, or a nuclear bunker? Tell me in the comments.
-Because some people really would survive. And I know where. ⏩
+Because some people really would survive. And I know where.
 
 Plus one month.
 Up here, everyone is burning whatever they can to stay warm. Power grids are pushed to the limit.
