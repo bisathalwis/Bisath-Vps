@@ -13,10 +13,10 @@ All four are 1080×1920 (9:16), 30 fps, cut from the finished long video (frame 
 
 | # | File | Length | Size | Loudness | From the long video |
 |---|---|---|---|---|---|
-| 1 | `short1-nobody-noticed.mp4` | S1_DUR | S1_MB | S1_LU | 0:00–0:59 |
-| 2 | `short2-ghost-planets.mp4` | S2_DUR | S2_MB | S2_LU | 1:56–2:42 |
-| 3 | `short3-snows-air.mp4` | S3_DUR | S3_MB | S3_LU | 5:59–6:49 |
-| 4 | `short4-who-survives.mp4` | S4_DUR | S4_MB | S4_LU | 5:12–5:55 |
+| 1 | `short1-nobody-noticed.mp4` | 59.0 s | 22.5 MB | −15.7 LUFS / −3.4 dBTP | 0:00–0:59 |
+| 2 | `short2-ghost-planets.mp4` | 45.6 s | 13.8 MB | −16.0 LUFS / −4.2 dBTP | 1:56–2:42 |
+| 3 | `short3-snows-air.mp4` | 49.6 s | 16.8 MB | −16.4 LUFS / −3.2 dBTP | 5:59–6:49 |
+| 4 | `short4-who-survives.mp4` | 42.2 s | 13.6 MB | −15.8 LUFS / −3.5 dBTP | 5:12–5:55 |
 
 **Posting order:** 1, 2, 4, 3, about 2 days apart, starting 1–2 days after the long video. Short 1 is the strongest hook, so it goes first; Short 3 is the most surprising, so it's saved for when the long video has had time to rank.
 
