@@ -1,6 +1,6 @@
 # Publish pack: What If the Sun Disappeared Tomorrow? (long video, 7:18)
 
-**The file:** `sun-gone.mp4`, 1920×1080 (16:9), 30 fps, 7:18 (438.0 s), SIZE_MB MB (the high-quality copy is HQ_MB MB, sent in chat). Audio LUFS_I LUFS, true peak TP_DB dBTP, measured on the MP4. Frame QA: QA_LINE.
+**The file:** `sun-gone.mp4`, 1920×1080 (16:9), 30 fps, 7:18 (438.0 s), 51.3 MB (the high-quality copy is 264 MB, sent in chat). Audio −16.0 LUFS, true peak −3.0 dBTP, measured on the MP4. Frame QA: all 13,140 frames checked, 0 flicker, 0 jumps, 0 missing frames. The flagged joins are whips (motion-blurred, as intended), and the flagged dark frames are the planned "one giant black ball" view from the space station.
 
 **The format:** the channel's third long video, after *What If Every Human Disappeared Tomorrow?* and *What If the Moon Disappeared Tomorrow?* At exactly 12:00 noon the Sun vanishes, and for 8 minutes nobody notices. You stand at a city crossing with the TV remote, and each ⏩ press jumps forward: +8 min 20 s, +1 hour, +1 day, +1 week, +1 month, +1 year and +1 million years. Then ⏪ back to +42,000 years, and finally ⏪ back to today.
 - **The hook (first 25 s):** "nobody noticed", then three promises: as cold as your freezer in a week, air falling as snow, and Earth thrown out into the dark. Each one pays off later.

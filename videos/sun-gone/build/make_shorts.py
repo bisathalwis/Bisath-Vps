@@ -3,9 +3,9 @@
 Each Short is one continuous stretch of the long video, starting and ending on a shot edge, so every join
 inside it is the long video's own flash or whip. Cuts follow the script's scissors marks:
   1 short1-nobody-noticed : 0:00.0-0:59.0  hook, teasers, remote, the 8-minute light trip, the sky goes black
-  2 short2-ghost-planets  : 1:56.0-2:41.8  moonlight, Jupiter and Saturn still shining, solar 0 W, GPS, ISS
+  2 short2-ghost-planets  : 1:56.3-2:41.8  moonlight, Jupiter and Saturn still shining, solar 0 W, GPS, ISS
   3 short3-snows-air      : 5:59.4-6:49.0  air falls as snow, silence, rogue planet, 42,000 years, star goes out
-  4 short4-who-survives   : 5:12.3-5:54.7  -73 C, Earth's heat, Iceland, shelters, ocean lid, deep-sea vents
+  4 short4-who-survives   : 5:12.5-5:54.7  -73 C, Earth's heat, Iceland, shelters, ocean lid, deep-sea vents
 
 Layout (1080x1920): a crop of the 16:9 frame chosen per shot (1080 wide, or wider for the diagrams), scaled
 to 1080 wide and centred over the same frame blurred and darkened. The top 135 px are trimmed so the long
@@ -29,11 +29,11 @@ C, WIDE = (420, 1080), (160, 1600)
 SHORTS = {
     1: ("short1-nobody-noticed", 0.0, 59.0,
         [(0, C), (3.13, WIDE), (5.86, C), (29.93, WIDE), (34.72, C), (42.17, WIDE), (50.22, C)]),
-    2: ("short2-ghost-planets", 116.0, 161.8,
+    2: ("short2-ghost-planets", 116.25, 161.8,
         [(0, C), (127.29, WIDE), (137.51, C)]),
     3: ("short3-snows-air", 359.4, 409.0,
         [(0, C), (371.54, WIDE), (377.1, C), (381.12, WIDE), (388.57, C), (391.09, WIDE)]),
-    4: ("short4-who-survives", 312.3, 354.7,
+    4: ("short4-who-survives", 312.5, 354.7,
         [(0, C), (324.37, (310, 1300)), (330.96, WIDE)]),
 }
 name, t0, t1, CROPS = SHORTS[int(sys.argv[1])]
@@ -101,7 +101,7 @@ p.stdin.close(); p.wait()
 def enc(gain):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-ss", f"{f0 / 30:.3f}", "-t", f"{dur:.3f}", "-i", str(MIX),
                     "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-                    "-af", f"volume={gain:.2f}dB,afade=t=in:d=0.1,afade=t=out:st={dur - 0.45:.3f}:d=0.45",
+                    "-af", f"volume={gain:.2f}dB,afade=t=in:d=0.02,afade=t=out:st={dur - 0.45:.3f}:d=0.45",
                     "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-shortest", str(out)], check=True)
 
 
