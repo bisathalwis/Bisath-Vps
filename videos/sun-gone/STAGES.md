@@ -1,0 +1,11 @@
+# What If the Sun Disappeared Tomorrow? Stages
+
+The channel's third long video (16:9, about 6½ minutes), in the series after *Every Human Disappeared* and *The Moon Disappeared*. Shorts are cut from it after the video is done. Each stage waits for your OK before the next one starts.
+
+| # | Stage | Deliverable | Status |
+|---|---|---|---|
+| 1 | Script | `script.md` (about 1,090 spoken words, 9 stops, the remote returns, 4 Short cut points marked ✂️) | ⏳ Ready for your review |
+| 2 | Voice-over | You record it in AI Studio (Rasalgethi); I cut silence and clean it (speed unchanged), with a transcript diff against the script | — |
+| 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | — |
+| 4 | Video | `sun-gone.mp4` + `publish.md` + `thumbnail.jpg`; frame QA with zero flags (including flicker) | — |
+| 5 | Shorts | 4 vertical Shorts cut from the finished video + a publish pack each | — |
