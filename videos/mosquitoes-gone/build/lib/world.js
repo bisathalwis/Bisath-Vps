@@ -206,7 +206,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     K(22.84, Ew(0.2, 2.9, 4.4), Ew(0, 0.25, -0.1), 34), K(24.4, Ew(0.1, 2.6, 3.9), Ew(-0.05, 0.25, 0), 34), K(25.3, Ew(-0.25, 1.7, 3.2), Ew(-0.35, 0.25, 0.75), 34), K(26.09, Ew(-0.3, 1.35, 2.75), Ew(-0.4, 0.18, 0.95), 33),
   ], [
     // ---- O: the orchid
-    K(26.09, FLC.clone().add(v3(0.62, 0.1, 0.32)), FLC.clone().add(v3(0, -0.03, 0.045)), 30), K(28.0, FLC.clone().add(v3(0.48, 0.05, 0.16)), FLC.clone().add(v3(0, -0.03, 0.045)), 28), K(29.3, FLC.clone().add(v3(0.42, 0.04, 0.1)), FLC.clone().add(v3(0, -0.02, 0.05)), 28), K(30.04, FLC.clone().add(v3(0.2, 0.16, 0.5)), FLC.clone().add(v3(0.1, 0.15, 0.25)), 30),
+    K(26.09, FLC.clone().add(v3(0.8, 0.14, 0.42)), FLC.clone().add(v3(0, -0.05, 0.04)), 30), K(28.0, FLC.clone().add(v3(0.66, 0.08, 0.24)), FLC.clone().add(v3(0, -0.04, 0.045)), 28), K(29.3, FLC.clone().add(v3(0.58, 0.06, 0.16)), FLC.clone().add(v3(0, -0.03, 0.05)), 28), K(30.04, FLC.clone().add(v3(0.2, 0.16, 0.5)), FLC.clone().add(v3(0.1, 0.15, 0.25)), 30),
   ], [
     // ---- U: dive under the pond
     K(30.04, Pw(UW.x + 0.45, 0.62, UW.z + 0.75), Pw(UW.x, UW.y, UW.z), 40), K(30.32, Pw(LV.x + 0.2, 0.06, LV.z + 0.42), Pw(LV.x + 0.03, LV.y - 0.05, LV.z), 40),
