@@ -85,8 +85,8 @@
 |---|---|
 | Plus one week. | Counter "+1 WEEK". The park, white and frozen. |
 | One estimate says Earth's average surface is now below minus eighteen degrees Celsius. | 🎬 A big thermometer drops past "−18 °C". |
-| You'd expect a blizzard. But it barely snows. With no Sun, almost no water evaporates, so there's nothing to make new clouds. | Clear black sky over the frozen park; a few last flakes drift down, then stop. |
 | That's the temperature inside your freezer. The whole planet. | A frozen lake; a duck standing on the ice, confused. An open freezer door shows the same "−18 °C". |
+| You'd expect a blizzard. But it barely snows. With no Sun, almost no water evaporates, so there's nothing to make new clouds. | Clear black sky over the frozen park; a few last flakes drift down, then stop. |
 | Without new plants, food runs out fast. Farms can't grow anything. | A dark field of dead crops under snow; an empty greenhouse. |
 | In the sea, it's the same. Tiny plankton need sunlight. Fish eat plankton. Bigger fish eat those. | 🎬 **Explainer:** a food chain lighting up: plankton, small fish, big fish, a seal. Then the bottom link goes dark, and the chain fades upwards. |
 | But here's a myth. We don't run out of air. | You take a deep breath, slightly worried, then relieved. |
@@ -137,7 +137,7 @@
 | To an alien looking our way, a star just… went out. And a few tiny, frozen worlds wandered off into the dark. | 🎬 From far away: a field of stars, one goes dark; faint dots drift away from it. |
 | So, the good news. This can't actually happen. The Sun can't just vanish. | You, back in your suit, looking at the camera. |
 | And it has about five billion years of fuel left. | 🎬 The Sun, glowing again. Tag "~5 BILLION YEARS LEFT". |
-| So next time you're sunbathing, remember: that warm feeling left the Sun eight minutes ago. | You lie back on the grass, squinting up, arms behind your head. |
+| So next time you're sunbathing, remember: that warm feeling left the Sun eight minutes ago. | You, in the frozen dark, holding up a hand as if feeling for warmth that isn't there. |
 | Which would you rather lose: the Sun, the Moon, or every other human? Tell me below. | You hold the remote towards the camera. |
 | Rewind. | You press ⏪. Everything rushes backwards: the snow lifts, the sky turns blue… |
 | Today, at exactly twelve o'clock… | …back to the sunny park at noon, the same as frame 1. The video loops. |
