@@ -56,7 +56,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
-| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Script waiting for your approval | — | — | — |
+| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Script approved; waiting for your voice recording | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
 | L3 (long video) | What If the Sun Disappeared Tomorrow? (`sun-gone`, 16:9, about 6½ min, then 4 Shorts cut from it) | Video (7:18) + 4 Shorts ready to upload | — | — | — |
