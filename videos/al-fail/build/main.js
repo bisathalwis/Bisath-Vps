@@ -240,8 +240,12 @@ export function renderFrame(i) {
     const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.12), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.14)));
     if (a < 0.01 || Math.abs(t - j.t) > 0.5) continue;
     const tmp = smearCanvas(); const tg = tmp.getContext('2d'); tg.globalAlpha = 1; tg.drawImage(out2d, 0, 0);
-    const n = 12, L = a * W * 0.34, dx = Math.cos(j.dir ?? 0), dy = Math.sin(j.dir ?? 0);
+    const L = a * W * 0.34, n = 12, dx = Math.cos(j.dir ?? 0), dy = Math.sin(j.dir ?? 0);
+    // two passes of 12 copies (wide, then one step wide): a continuous smear with no visible steps and no 8-bit darkening
     for (let k = 0; k < n; k++) { const o = (k / (n - 1) - 0.5) * L; g.globalAlpha = 1 / (k + 1); g.drawImage(tmp, o * dx, o * dy); }
+    tg.globalAlpha = 1; tg.drawImage(out2d, 0, 0);
+    const st = L / (n - 1);
+    for (let k = 0; k < n; k++) { const o = (k / (n - 1) - 0.5) * st; g.globalAlpha = 1 / (k + 1); g.drawImage(tmp, o * dx, o * dy); }
     g.globalAlpha = 1;
     g.fillStyle = `rgba(255,255,255,${0.12 * a})`; g.fillRect(0, 0, W, H);
   }

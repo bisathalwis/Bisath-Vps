@@ -11,7 +11,7 @@
 - **Twist:** the real 2023 A/L numbers. Failing is normal, and you can sit it again.
 - **The last laugh:** "She still threw the other slipper." It flashes white straight into frame 1.
 - **The comment question:** "What would YOUR Amma do? 👇" People tell their own results-day stories.
-- **Length:** 49.5 s (1080×1920, 30 fps, 1,484 frames). MP4_STATS
+- **Length:** 49.5 s (1080×1920, 30 fps, 1,484 frames). 51.5 MB. Loudness −16.0 LUFS, true peak −2.7 dBFS (measured on the MP4). Frame QA: 0 flags.
 - **The look:** photo textures, a Sri Lankan house and garden, captions on top, and joins only by whips, white flashes and dark dips. Props are in the contact check, with 0 pass-throughs.
 
 **Keywords:** there is no keyword data, because the vidIQ credits are used up until 2 Jan 2027. These were chosen by hand:
