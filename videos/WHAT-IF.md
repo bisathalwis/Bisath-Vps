@@ -56,7 +56,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
-| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Video delivered (19 Dec 2026), ready to upload | — | — | — |
+| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded (first 11 h: 2.4× our usual views) | 3.5K | **76.9 %** (best yet) | — (likes not in screenshots) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
@@ -100,6 +100,15 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
   - Big-Brain household "genius plan" openers lose about two thirds of viewers immediately.
   - Shocking events and "They Laughed" stories hold 65–74 %.
 - **Next episodes:** "They Laughed" stories and shocking "what if everyone/everything" events, with the strange thing already happening big on frame 1, and searchable titles. Pause household genius plans.
+
+**Update (19 Dec 2026, mosquito Short after 11 hours, from your Studio screenshots):**
+- 3,561 views in 11 hours, 2.4× our other Shorts, and YouTube says it "got shared more". +6 subscribers.
+- **76.9 % stayed to watch: our best ever** (men 74 %, earth 72 %, rocket 64.9 %). The slap-and-POP frame 1 works.
+- 32.0 watch hours over 3.5K views is about 33 s per view (≈61 % of 53.7 s). Over the 2.2K engaged views it's about 52 s each, so people who stay watch nearly all of it, and some loop it.
+- 93.5 % of views come from the Shorts feed, so the feed is testing it on wider audiences. The view curve is still climbing steeply at hour 11, so it has passed the 1.1K–1.5K wall.
+- Search: "mosquito" 7.5 %. Two off-topic terms ("air dry clay ideas for kids", "caterpillar to butterfly") and 37.5 % of watch time on TV suggest families and children watching together on a TV.
+- Retention graph, likes and comments are still processing. Log them in 2 days (house rule 13).
+- **What worked:** a big shock event, the strange thing happening on frame 1, an everyday enemy everyone knows (mosquitoes), a clear yes/no vote, and the best visuals early.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
