@@ -117,6 +117,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
   const placeH = makePlacer(host), placeA = makePlacer(amma), placeD = makePlacer(dad), placeU = makePlacer(aunty);
   const headOf = (H) => H.head.getWorldPosition(v3());
+  const GRIP = [];   // [name, actor, side, target]: a hand that must reach a held prop (checked below)
   const handOf = (H, s = 'R') => { H.root.updateMatrixWorld(true); return H.arms[s].hand.root.getWorldPosition(v3()); };
   const REST = [0.06, 0.12, 0.3, 0];
   const ARMS = {
@@ -156,7 +157,6 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const CAR = makeCar('#c9ced6', 2); CAR.rotation.y = Math.PI / 2; SETS.H.add(CAR);
   { const fs = mesh(SETS.H, new THREE.BoxGeometry(0.5, 0.5, 0.42), new THREE.MeshStandardMaterial({ color: '#6a3a1a', roughness: 0.5 }), [0, 0, 0]); fs.position.copy(Hs.TC).addScaledVector(v3(Math.sin(-0.64), 0, Math.cos(-0.64)), 0.78); fs.position.y = Hs.VY + 0.257; fs.rotation.y = -0.64; fs.userData.ground = true; }
   const STOOL = mesh(SETS.H, new THREE.BoxGeometry(0.42, 0.45, 0.42), new THREE.MeshStandardMaterial({ color: '#3a6ab0', roughness: 0.6 }), [6.78, 0.225, 3.3]); STOOL.userData.ground = true;
-  for (const o of [SLA, SLB, SHEET, NP.g, BINO, FRAME, BAG, PIL, PLATE]) o.traverse((m) => { if (m.isMesh) m.userData.noOcclude = true; });
   const SPK = [makeSpark(), makeSpark(), makeSpark()]; SPK.forEach((s) => scene.add(s));
   const BUMP = mesh(null, new THREE.SphereGeometry(0.02, 16, 12), new THREE.MeshPhysicalMaterial({ color: '#9a5a40', roughness: 0.5, sheen: 0.2 }), [0, 0, 0], { cast: false });
   { placeH(0, { hip: v3(0, 0, 0), yaw: 0, arms: ARMS.rest, still: true }); const hp = headOf(host); BUMP.position.copy(hp).add(v3(-SIDE * 0.04, 0.085, 0.1)); scene.add(BUMP); host.head.attach(BUMP); }
@@ -192,7 +192,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   ], [
     // ---- the boundary wall: the aunty, the frame, the car
     K(12.58, Hw(4.2, 1.72, 5.2), Hw(6.6, 1.7, 3.4), 40), K(14.4, Hw(4.3, 1.75, 5.1), Hw(6.65, 1.82, 3.4), 38), K(16.6, Hw(4.5, 1.85, 4.9), Hw(6.72, 1.88, 3.35), 34),
-    K(18.6, Hw(4.6, 1.9, 4.9), Hw(6.9, 1.75, 3.5), 34), K(19.5, Hw(4.0, 2.9, 6.2), Hw(8.3, 0.9, 3.9), 50), K(20.22, Hw(3.95, 2.95, 6.3), Hw(8.3, 0.9, 3.8), 50),
+    K(18.6, Hw(4.6, 1.9, 4.9), Hw(6.9, 1.75, 3.5), 34), K(19.5, Hw(9.0, 2.7, 11.8), Hw(6.4, 1.1, 4.2), 44), K(20.22, Hw(9.0, 2.75, 12.0), Hw(6.4, 1.1, 4.1), 44),
   ], [
     // ---- the front door: banished
     K(20.22, Hw(1.8, 1.5, 5.8), Hw(0.2, 1.3, 1.2), 38), K(21.4, Hw(1.6, 1.5, 5.45), Hw(0.1, 1.35, 1.0), 36),
@@ -244,16 +244,16 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ flights
   // slipper A, frame 1: slow motion, from just past your head straight at the lens (passes at ~2.3 s)
-  const SA0 = v3(0.62, 1.7, 4.2), SA1 = v3(0.85, 1.42, 6.6);
+  const SA0 = v3(0.5, 1.28, 4.7), SA1 = v3(0.85, 1.42, 6.6);
   const slipA = (ht) => { const u = Math.max(0, (ht + 0.6) / 3.0) ** 1.8; const p = SA0.clone().lerp(SA1, u); return { p, rot: [0.6 + u * 2.2, 0.3 + u * 1.4, 0.2 + u * 3.0], vis: u < 1 }; };
   // slipper B: out of the door, around the left pillar, into the side of your head (5.95), then it drops
   const HEADY = (() => { placeH(0, { hip: HP, yaw: 0, arms: ARMS.rest, still: true }); return headOf(host); })();
-  const SBP = [v3(0.25, 1.55, 0.7), v3(-0.6, 1.55, 1.6), v3(-1.6, 1.52, 2.15), v3(-1.85, 1.5, 2.85), v3(-1.2, 1.55, 3.45), v3(-0.2, 1.62, 3.75), HEADY.clone().add(v3(-SIDE * 0.1, 0.05, 0.02))];
-  const SBREST = v3(1.05, 0.012, 3.15);
+  const SBP = [v3(0.25, 1.55, 0.7), v3(-0.6, 1.55, 1.6), v3(-1.6, 1.52, 2.15), v3(-1.85, 1.5, 2.85), v3(-1.2, 1.55, 3.45), v3(-0.2, 1.62, 3.75), HEADY.clone().add(v3(-SIDE * 0.37, 0.1, 0.06))];
+  const SBREST = v3(0.9 - SIDE * 0.7, 0.012, 3.85);
   // the night throw: out of the lit door, wide right, then around into your forehead in the kennel (46.75)
   const HEADK = (() => { placeH(0, { hip: HPK, yaw: 0, floor: 0.06, sit: 0.0001, legsOut: true, arms: ARMS.hug, still: true }); return headOf(host); })();
-  const SCP = [v3(0.25, 1.55, 0.7), v3(1.2, 1.7, 2.6), v3(1.3, 1.5, 4.8), v3(0.4, 1.2, 6.5), v3(-0.9, 1.0, 6.4), HEADK.clone().add(v3(0, 0.03, 0.12))];
-  const SCREST = HPK.clone().add(v3(0.32, 0.075, 0.55));
+  const SCP = [v3(0.25, 1.55, 0.7), v3(1.9, 1.7, 2.75), v3(1.3, 1.5, 4.8), v3(0.4, 1.2, 6.5), v3(-0.9, 1.0, 6.4), HEADK.clone().add(v3(0, 0.06, 0.24))];
+  const SCREST = HPK.clone().add(v3(-0.3, 0.075, 0.95));
 
   // ================================================================ per-set updates
   let LBL = [];
@@ -327,7 +327,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     }
     // rub your head after each bonk (IK)
     if ((ht > 6.0 && ht < J.T) || (ht > 47.0)) {
-      const hd = (ht > 47.0 ? HEADK : HEADY).clone(); const tg = hd.clone().add(v3(-SIDE * 0.06, 0.1, 0.09)); tg.x += 0.012 * Math.sin(t * 14);
+      const hd = (ht > 47.0 ? HEADK : HEADY).clone(); const tg = hd.clone().add(v3(-SIDE * 0.07, 0.1, 0.2)); tg.x += 0.012 * Math.sin(t * 14);
       const k = ht > 47.0 ? ease(ht, 47.0, 47.35) : ease(ht, 6.0, 6.3);
       if (ht > 47.0) { const base = hd.clone().add(v3(-SIDE * 0.25, -0.55, 0.22)); arms = { L: arms.L, R: { fk: [1.4, 0.3, 2.2, 0], grip: 0.4, target: base.lerp(tg, k), pole: hd.clone().add(v3(-SIDE * 0.6, -0.4, -0.3)) } }; }
       else arms = { L: arms.L, R: { fk: [1.4, 0.3, 2.2, 0], grip: 0.4, target: RESTR.clone().lerp(tg, k), pole: hd.clone().add(v3(-SIDE * 0.6, -0.4, -0.3)) } };
@@ -336,7 +336,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     BUMP.visible = (ht > 5.95 && ht < J.N) || ht > 46.75; BUMP.scale.setScalar(Math.max(0.001, ht > 46.75 ? 1.25 * pop(ht, 46.75, 0.3) : pop(ht, 5.95, 0.3)));
     // the result sheet: in your right hand, held over your head, until you are banished
     SHEET.visible = ht < J.D;
-    if (SHEET.visible) { const hd = handOf(host, 'R'); const hh = handOf(host, 'L'); SHEET.position.copy(hd).lerp(hh, ht < 2.45 ? 0.5 : 0).add(v3(0, ht < 2.45 ? 0.08 : -0.05, ht < 2.45 ? 0.02 : 0.05)); SHEET.rotation.set(ht < 2.45 ? -1.35 : -0.2, yaw, 0); }
+    if (SHEET.visible) { const hd = handOf(host, 'R'); const hh = handOf(host, 'L'); SHEET.position.copy(hd).lerp(hh, ht < 2.45 ? 0.5 : 0).add(v3(0, ht < 2.45 ? 0.12 : -0.17, ht < 2.45 ? 0.02 : 0.06)); SHEET.rotation.set(ht < 2.45 ? -1.35 : -0.2, yaw, 0); }
     // ---------------- Amma
     const ammaOn = ht < J.N || ht >= 45.0;
     amma.root.visible = false;
@@ -347,17 +347,19 @@ export function buildWorld(renderer, EVENTS, LINES) {
     }
     // slippers
     const a = slipA(ht);
+    // a held slipper sticks straight out of Amma's fist, away from her chest, so it never passes through her head or arm
+    const holdSlipper = (S) => { const h = handOf(amma, 'R'); const ch = headOf(amma).add(v3(0, -0.4, 0)); const d = h.clone().sub(ch).normalize(); S.position.copy(h).addScaledVector(d, 0.185); S.quaternion.setFromUnitVectors(v3(0, 0, 1), d); };
     SLA.visible = false;
     if (ht < 2.6 && a.vis) { SLA.visible = true; SLA.position.copy(a.p); SLA.rotation.set(...a.rot); }
     if (ht >= 45.0) {
       SLA.visible = true;
-      if (ht < 45.75) { SLA.position.copy(handOf(amma, 'R')).add(v3(0, 0.05, 0)); SLA.rotation.set(1.2, 0.3, 0.2); }
+      if (ht < 45.75) { holdSlipper(SLA); }
       else if (ht < 46.75) { const u = smooth(ramp(ht, 45.75, 46.75)) * 0.75 + ramp(ht, 45.75, 46.75) * 0.25; SLA.position.copy(catmull(SCP, u)); SLA.rotation.set(t * 9, t * 4, t * 2); }
-      else { const u = ease(ht, 46.75, 47.15); const p0 = SCP[SCP.length - 1]; SLA.position.copy(p0.clone().lerp(SCREST, u)); SLA.position.y = lerp(p0.y, SCREST.y, u * u) + 0.12 * Math.sin(Math.PI * u); SLA.rotation.set(lerp(2, 0, u), 0.5, lerp(1, 0, u)); }
+      else { const u = ease(ht, 46.75, 47.25); const p0 = SCP[SCP.length - 1]; SLA.position.copy(catmull([p0, p0.clone().add(v3(0, 0.12, 0.3)), SCREST.clone().add(v3(0, 0.25, 0.05)), SCREST], u)); SLA.rotation.set(lerp(2, 0, u), 0.5, lerp(1, 0, u)); }
     }
     SLB.visible = ht < J.N;
     if (SLB.visible) {
-      if (ht < 4.75) { SLB.position.copy(handOf(amma, 'R')).add(v3(0, 0.05, 0)); SLB.rotation.set(1.2, 0.3, 0.2); SLB.visible = ht > 2.4 || ht < 0; if (ht < 2.4 && ht >= 0) SLB.visible = false; }
+      if (ht < 4.75) { holdSlipper(SLB); SLB.visible = ht > 2.8; }
       else if (ht < 5.95) { const u = ramp(ht, 4.75, 5.95); SLB.position.copy(catmull(SBP, u * 0.85 + smooth(u) * 0.15)); SLB.rotation.set(0.3, t * 7, 0.4 * Math.sin(t * 5)); }
       else { const u = ease(ht, 5.95, 6.35); const p0 = SBP[SBP.length - 1]; SLB.position.copy(p0.clone().lerp(SBREST, u)); SLB.position.y = lerp(p0.y, SBREST.y, u * u) + 0.15 * Math.sin(Math.PI * u); SLB.rotation.set(0, 0.8 + u * 2, 0); }
     }
@@ -368,13 +370,14 @@ export function buildWorld(renderer, EVENTS, LINES) {
       // the newspaper: open in front of his face, folded 8.65-10.8 (slowly), lowered to his lap 10.6-11.5
       const fk = ease(ht, 8.65, 10.8), low = ease(ht, 10.4, 11.4);
       NP.fold(fk);
-      const c = NPOPEN.clone().addScaledVector(DADF, 0.4 - 0.08 * low).add(v3(0, -0.06 - 0.4 * low, 0));
+      const c = NPOPEN.clone().addScaledVector(DADF, 0.43 - 0.08 * low).add(v3(0, -0.06 - 0.4 * low, 0)).addScaledVector(v3(Math.cos(-0.64), 0, -Math.sin(-0.64)), 0.15 * fk);   // the folded half stays centred on him
       NP.g.position.copy(c); NP.g.rotation.set(0.12 + 0.9 * low, -0.64, 0, 'YXZ'); NP.g.visible = true; NP.g.updateMatrixWorld(true);
-      const eA = NP.R.localToWorld(v3(0.27, -0.02, 0)), eB = NP.L.localToWorld(v3(-0.27, -0.02, 0));
+      const eA = NP.R.localToWorld(v3(0.27 - 0.14 * Math.sin(Math.PI * fk), -0.02, 0)), eB = NP.L.localToWorld(v3(-0.27, -0.02, 0));
       // the hand on the +x side (paper local) holds the folding page
       const left = SIDE > 0 ? eA : eB, right = SIDE > 0 ? eB : eA;
       const hd = NPOPEN;
       const darms = { L: { fk: [0.9, 0.3, 1.6, 0], grip: 0.85, target: left, pole: hd.clone().add(v3(0, -0.8, 0)).addScaledVector(DADF, -0.3) }, R: { fk: [0.9, 0.3, 1.6, 0], grip: 0.85, target: right, pole: hd.clone().add(v3(0, -0.8, 0)).addScaledVector(DADF, -0.3) } };
+      GRIP.push(['Thaththa', dad, 'L', left], ['Thaththa', dad, 'R', right]);
       placeD(t, { hip: DADP, yaw: -0.64, floor: VY + 0.512, sit: 0.0001, legsOut: true, expr: exprAt(EXD, ht), look: ht < 10.6 ? NP.g.position.clone() : cam.position.clone(), arms: darms, energy: 0.5, nod: ht < 10.4 ? 0.05 : 0, lean: -0.12 });
     }
     // ---------------- the aunty (the wall shot)
@@ -387,37 +390,40 @@ export function buildWorld(renderer, EVENTS, LINES) {
       const hd = headOf(aunty); const F = v3(-1, 0, 0);
       let uarms = ARMS.rest;
       if (ht < 16.45) {
-        BINO.visible = true; BINO.position.copy(hd).addScaledVector(F, 0.11).add(v3(0, 0.0, 0)); BINO.rotation.set(0, -Math.PI / 2, 0);
-        const sL = BINO.localToWorld(v3(-0.04, -0.02, -0.03)), sR = BINO.localToWorld(v3(0.04, -0.02, -0.03));
+        BINO.visible = true; BINO.position.copy(hd).addScaledVector(F, 0.2).add(v3(0, 0.01 - 0.6 * ease(ht, 16.15, 16.45), 0)); BINO.rotation.set(0, -Math.PI / 2, 0);
+        const sL = BINO.localToWorld(v3(-0.085, -0.01, -0.02)), sR = BINO.localToWorld(v3(0.085, -0.01, -0.02));
         const l = SIDE > 0 ? sR : sL, r = SIDE > 0 ? sL : sR;
         uarms = { L: { fk: [1.4, 0.3, 2.2, 0], grip: 0.85, target: l, pole: hd.clone().add(v3(0.3, -0.6, 0)) }, R: { fk: [1.4, 0.3, 2.2, 0], grip: 0.85, target: r, pole: hd.clone().add(v3(0.3, -0.6, 0)) } };
+        GRIP.push(['the aunty', aunty, 'L', l], ['the aunty', aunty, 'R', r]);
       } else {
-        const k = pop(ht, 16.6, 0.35);
-        FRAME.visible = ht > 16.5; FRAME.position.copy(hd).add(v3(-0.2, -0.33 + 0.2 * k, 0.32)); FRAME.rotation.set(0, -0.95, 0); FRAME.scale.setScalar(Math.max(0.001, k));
-        const sL = FRAME.localToWorld(v3(-0.19, -0.05, 0)), sR = FRAME.localToWorld(v3(0.19, -0.05, 0));
+        const k = ease(ht, 16.45, 16.9), kp = pop(ht, 16.85, 0.35);
+        FRAME.visible = true; FRAME.position.copy(hd).add(v3(-0.22, lerp(-0.54, 0.25, k) + 0.04 * kp + 0.015 * Math.sin(t * 5), 0)); FRAME.rotation.set(0, -1.25, 0.04 * Math.sin(t * 3.1)); FRAME.scale.setScalar(1);
+        const sL = FRAME.localToWorld(v3(-0.205, -0.04, 0)), sR = FRAME.localToWorld(v3(0.205, -0.04, 0));
         const l = SIDE > 0 ? sR : sL, r = SIDE > 0 ? sL : sR;
-        uarms = { L: { fk: [0.9, 0.3, 1.4, 0], grip: 0.85, target: l, pole: hd.clone().add(v3(0.4, -0.9, 0)) }, R: { fk: [0.9, 0.3, 1.4, 0], grip: 0.85, target: r, pole: hd.clone().add(v3(0.4, -0.9, 0)) } };
+        const pl = (q) => q.clone().add(v3(0.25, -0.45, Math.sign(q.z - hd.z) * 0.45));
+        uarms = { L: { fk: [0.9, 0.3, 1.4, 0], grip: 0.85, target: l, pole: pl(l) }, R: { fk: [0.9, 0.3, 1.4, 0], grip: 0.85, target: r, pole: pl(r) } };
+        GRIP.push(['the aunty', aunty, 'L', l], ['the aunty', aunty, 'R', r]);
       }
       placeU(t, { ...pre, arms: uarms, look: ht < 16.4 ? headOf(host) : cam.position.clone() });
     }
     // ---------------- the car (19.24) and its sparkle
     CAR.visible = !night && ht > 18.4 && ht < J.N;
-    if (CAR.visible) { const u = ease(ht, 18.4, 19.24); CAR.position.set(8.3, 0, lerp(16, 3.8, u)); }
-    { const v = popSpark(SPK[2], ht, 19.3, 0.9); if (v) SPK[2].position.set(8.3, 1.75, 4.0); }
+    if (CAR.visible) { const u = ease(ht, 18.4, 19.24); CAR.position.set(7.35, 0, lerp(16, 6.2, u)); }
+    { const v = popSpark(SPK[2], ht, 19.3, 0.9); if (v) SPK[2].position.set(7.35, 1.75, 4.0); }
     // ---------------- the pillow and the bag (out of the door), then by the kennel at night
     PIL.visible = ht >= 20.28 && ht < 44.08 ? ht < J.B : false;
     if (PIL.visible) {
-      if (ht < J.N) { const u = ramp(ht, 20.28, 20.78); const a2 = v3(0.1, 1.25, 0.6), b2 = v3(0.45, 0.09, 3.75); const p = a2.clone().lerp(b2, u); p.y = lerp(a2.y, b2.y, u) + 1.1 * Math.sin(Math.PI * u) * (1 - u * 0.3); if (u >= 1) p.y = b2.y; PIL.position.copy(p); PIL.rotation.set(0.3 * (1 - u), u * 3.2, 0.25 * Math.sin(u * 7) * (1 - u)); }
-      else { PIL.position.copy(HPK).add(v3(-0.48, 0.135, 0.05)); PIL.rotation.set(0, 1.3, 0.12); }
+      if (ht < J.N) { const u = ramp(ht, 20.28, 20.78); const a2 = v3(0.1, 1.35, 0.95), b2 = v3(0.45, 0.09, 3.75); const p = a2.clone().lerp(b2, u); p.y = lerp(a2.y, b2.y, u) + 1.1 * Math.sin(Math.PI * u) * (1 - u * 0.3); if (u >= 1) p.y = b2.y; PIL.position.copy(p); PIL.rotation.set(0.3 * (1 - u), u * 3.2, 0.25 * Math.sin(u * 7) * (1 - u)); }
+      else { PIL.position.copy(HPK).add(v3(-0.45, 0.165, 0.0)); PIL.rotation.set(0, 1.45, 0); PIL.scale.setScalar(0.8); }
     }
     BAG.visible = ht >= 20.5 && (ht < J.B || ht >= J.N2);
     if (BAG.visible) {
-      if (ht < J.N) { const u = ramp(ht, 20.5, 21.0); const a2 = v3(0.15, 1.3, 0.6), b2 = v3(1.75, 0.2, 3.95); const p = a2.clone().lerp(b2, u); p.y = lerp(a2.y, b2.y, u) + 1.2 * Math.sin(Math.PI * u); if (u >= 1) p.y = b2.y + 0.05 * Math.max(0, Math.sin((ht - 21.0) * 18)) * Math.exp(-(ht - 21.0) * 8); BAG.position.copy(p); BAG.rotation.set(0.4 * Math.sin(u * 9) * (1 - u), u * 4.5, 0); }
+      if (ht < J.N) { const u = ramp(ht, 20.5, 21.0); const a2 = v3(0.15, 1.35, 0.95), b2 = v3(-0.35, 0.2, 4.15); const p = a2.clone().lerp(b2, u); p.y = lerp(a2.y, b2.y, u) + 1.2 * Math.sin(Math.PI * u); if (u >= 1) p.y = b2.y + 0.05 * Math.max(0, Math.sin((ht - 21.0) * 18)) * Math.exp(-(ht - 21.0) * 8); BAG.position.copy(p); BAG.rotation.set(0.4 * Math.sin(u * 9) * (1 - u), u * 4.5, 0); }
       else { BAG.position.copy(KP).add(v3(1.05, 0.2, 0.75)); BAG.rotation.set(0, -0.5, 0.1); }
     }
     // ---------------- dinner (night 2): the plate slides into the kennel
     PLATE.visible = ht >= 44.3;
-    if (PLATE.visible) { const u = ease(ht, 44.35, 44.9); PLATE.position.copy(v3(-0.4, 0.003, 7.2).lerp(HPK.clone().add(v3(0.08, 0.063, 0.78)), u)); PLATE.position.y = u > 0.8 ? lerp(0.003, 0.063, ramp(u, 0.8, 1)) : 0.003; PLATE.rotation.set(0, u * 2.4, 0); }
+    if (PLATE.visible) { const u = ease(ht, 44.35, 44.9); PLATE.position.copy(v3(-0.4, 0.003, 7.2).lerp(HPK.clone().add(v3(0.4, 0.063, 0.68)), u)); PLATE.position.y = lerp(0.003, 0.064, smooth(ramp(u, 0.55, 0.7))); PLATE.rotation.set(0, u * 2.4, 0); }
     // focus
     const C = [];
     if (ht < 2.3) C.push(['the slipper', SLA.position.clone(), SLA, 0.9]);
@@ -486,6 +492,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
 
   function update(t, camera) {
+    GRIP.length = 0;
     const ht = t >= J.LP ? t - DUR : t;
     const set = setOf(ht);
     for (const k of SETK) SETS[k].visible = k === set;
@@ -504,8 +511,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
     if (amma.root.visible) actors.push(['Amma', amma.root, { air: false }]);
     if (dad.root.visible) actors.push(['Thaththa', dad.root, { air: false }]);
     if (aunty.root.visible && ht > 14.35) actors.push(['the aunty', aunty.root, { air: false }]);
+    // moving props: nothing may pass through anything (held props touching their holder's hand are listed as HELD)
+    for (const o of [SLA, SLB, SHEET, NP.g, BINO, FRAME, BAG, PIL, PLATE]) o.userData.prop = true;   // held props: a hand on them is a GRIP
+    for (const [n, o] of [['slipper A', SLA], ['slipper B', SLB], ['the sheet', SHEET], ['the newspaper', NP.g], ['the binoculars', BINO], ['the frame', FRAME], ['the bag', BAG], ['the pillow', PIL], ['the plate', PLATE], ['the car', CAR]]) if (o.visible) actors.push([n, o, { air: true }]);
     window.__cam = camera;
-    return { subjects: [], focus: r.focus, focusDist: r.fd, actors };
+    const ik = GRIP.filter(([, A]) => A.root.visible).map(([n, A, sd, q]) => [n, sd, handOf(A, sd).distanceTo(q)]).filter((e) => e[2] > 0.05).map(([n, sd, d]) => `${n} ${sd} hand misses its prop by ${(d * 100).toFixed(0)} cm`);
+    return { subjects: [], focus: r.focus, focusDist: r.fd, actors, ik };
   }
 
   // ================================================================ the 2D overlay

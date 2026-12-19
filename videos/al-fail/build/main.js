@@ -275,6 +275,7 @@ function bodyPoints(root) {
   const pts = [];
   root.traverse((m) => {
     if (!m.isMesh || !m.geometry?.attributes?.position) return;
+    let inHand = false; for (let q = m; q && q !== root.parent; q = q.parent) if (q.userData.isHand) inHand = true;
     for (let p = m; p; p = p.parent) if (!p.visible) return;
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return;   // contact shadow, lenses
@@ -283,7 +284,7 @@ function bodyPoints(root) {
     if (!idx) { idx = []; const n = Math.min(24, pos.count), st = pos.count / n; for (let k = 0; k < n; k++) idx.push(Math.floor(k * st)); _samp.set(m.geometry, idx); }
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld);
-    for (const i of idx) { const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const d = c.clone().sub(v); const L = d.length(); if (L > 0.015) v.addScaledVector(d, 0.015 / L); pts.push(v); }
+    for (const i of idx) { const v = new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const d = c.clone().sub(v); const L = d.length(); if (L > 0.015) v.addScaledVector(d, 0.015 / L); v.inHand = inHand; pts.push(v); }
   });
   return pts;
 }
@@ -304,9 +305,11 @@ function contact(name, root, list, opt) {
     ray.near = 0; ray.far = Infinity;
     ray.set(p, UPV); const up = ray.intersectObject(m, false).length; if (!(up & 1)) continue;
     ray.set(p, DNV); const dn = ray.intersectObject(m, false).length; if (!(dn & 1)) continue;
-    count.set(m, (count.get(m) || 0) + 1);
+    const prop = (() => { for (let q = m; q; q = q.parent) if (q.userData.prop) return true; return false; })();
+    const key = (p.inHand && prop) || (opt && opt.air && (() => { for (let q = m; q; q = q.parent) if (q.userData.isHand) return true; return false; })()) ? 'G' : 'S';
+    const k2 = key + '|' + m.uuid; if (!count.has(k2)) count.set(k2, [m, 0]); count.get(k2)[1]++;
   }
-  for (const [m, n] of count) res.push(`${name} SINKS into ${label(m)} (${n} pts)`);
+  for (const [k2, [m, n]] of count) { if (k2[0] === 'G') { if (opt && opt.grips) opt.grips.push(`${name} GRIPS ${label(m)} (${n} pts)`); } else res.push(`${name} SINKS into ${label(m)} (${n} pts)`); }
   // ground: the 16 lowest points against the rendered ground straight below them
   const grounds = [];
   W0.scene.traverse((o) => { if (o.isMesh && o.userData.ground) { for (let p = o; p; p = p.parent) if (!p.visible) return; grounds.push(o); } });
@@ -330,6 +333,7 @@ export function check(i) {
   W0.scene.updateMatrixWorld(true);
   const list = occluders(W0.scene);
   const out = { t: +t.toFixed(2), occl: [], clip: [], ik: [], miss: [] };
+  if (info.ik) out.ik.push(...info.ik);
   for (const [name, p, root] of info.subjects || []) {
     const d = p.clone().sub(camera.position);
     const dist = d.length();
@@ -363,7 +367,8 @@ export function check(i) {
   // Points over every body mesh (pulled 1.5 cm inward, so touching is fine) must not be inside any nearby solid mesh
   // (ray parity up AND down), and the lowest points must not be below the rendered ground (meshes flagged userData.ground).
   out.sink = [];
-  for (const [name, root, opt] of info.actors || []) out.sink.push(...contact(name, root, list, opt || {}));
+  out.grip = [];
+  for (const [name, root, opt] of info.actors || []) out.sink.push(...contact(name, root, list, { ...(opt || {}), grips: out.grip }));
   // camera smoothness: angular speed (deg/s) of the view direction
   const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
   out.angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);

@@ -78,6 +78,7 @@ async function worker(port, frames, fn) {
     const fast = results.filter((r) => r.angv > 160).map((r) => `${r.t}:${r.angv}`);
     if (fast.length) console.log("fast turns (deg/s):", fast.join(" "));
     for (const r of bad) console.log(r.f, r.t, [...(r.sink || []).map((c) => 'SINK ' + c), ...(r.miss || []).map((c) => 'MISS ' + c), ...r.occl, ...r.clip.map((c) => 'CLIP ' + c), ...r.ik.map((c) => 'IK ' + c)].join(' | '));
+    console.log(`${results.filter((r) => (r.grip || []).length).length} frames with a hand gripping a held prop (GRIP, not a pass-through)`);
     console.log(`${bad.length} problem frames of ${results.length}`);
   }
   server.close();

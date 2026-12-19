@@ -81,7 +81,8 @@ export function makeFrame() {
   });
   const g = new THREE.Group();
   box(g, 0.36, 0.44, 0.025, std('#6a3a1a', { roughness: 0.4, metalness: 0.1 }), [0, 0, 0]);
-  mesh(g, new THREE.PlaneGeometry(0.3, 0.38), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 }), [0, 0, 0.0135], { cast: false });
+  const pic = mesh(g, new THREE.PlaneGeometry(0.3, 0.38), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6 }), [0, 0, 0.0135], { cast: false });
+  pic.userData.noOcclude = true;   // an open plane lying on the box face: the closed box is the solid the contact check tests
   return g;
 }
 export function makeBag() {
@@ -263,7 +264,7 @@ export function buildHouse(G) {
   box(nb, 6, 3.2, 6, (() => { const m = phMat('painted_plaster_wall', [3, 1.5], { color: '#f2b48a' }); m.map = null; return m; })(), [0, 1.6, 0]);
   const nr = box(nb, 6.8, 0.08, 6.8, tileM, [0, 3.5, 0]); nr.rotation.z = 0.12;
   for (const z of [-1.5, 1.5]) { mesh(nb, new THREE.PlaneGeometry(1.0, 1.2), std('#28323c', { roughness: 0.15, metalness: 0.4 }), [-3.01, 1.7, z], { cast: false }).rotation.y = -Math.PI / 2; }
-  mesh(G, new THREE.PlaneGeometry(3.2, 12).rotateX(-Math.PI / 2), phMat('concrete_pavement', [2, 6]), [8.3, 0.012, 4.5], { cast: false });
+  mesh(G, new THREE.PlaneGeometry(3.2, 12).rotateX(-Math.PI / 2), phMat('concrete_pavement', [2, 6]), [7.35, 0.012, 4.5], { cast: false });
   // the front wall + gate, the lane, trees beyond
   box(G, 12.4, 1.2, 0.2, bw, [0, 0.6, 11.5]); for (const x of [-1.2, 1.2]) box(G, 0.4, 1.6, 0.4, bw, [x, 0.8, 11.5]);
   const gate = std('#2a3a2a', { metalness: 0.6, roughness: 0.4 }); for (let i = 0; i < 12; i++) mesh(G, new THREE.CylinderGeometry(0.012, 0.012, 1.3, 6), gate, [-1.0 + i * 0.18, 0.65, 11.5]);

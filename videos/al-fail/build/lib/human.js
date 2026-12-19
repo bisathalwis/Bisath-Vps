@@ -710,7 +710,7 @@ export function makeHuman(preset, seed = 1) {
     if (!short) M(el, new THREE.CylinderGeometry(0.037, 0.035, 0.03, 16), O.kind === 'sweater' ? topMat : shirtMat, [0, -0.25, 0]);
     const wr = J(el, [0, -0.265, 0]);
     M(wr, new THREE.CylinderGeometry(0.024, 0.026, 0.04, 14), skin, [0, 0.0, 0]);
-    const hand = makeHand(wr, skin, s); hand.side = s;
+    const hand = makeHand(wr, skin, s); hand.side = s; hand.root.userData.isHand = true;   // the contact check reports hand-on-held-prop as GRIP, not SINK
     hand.root.rotation.y = s * -Math.PI / 2 * 0.9; // palms face the thighs
     return { sh, el, wr, hand };
   };
