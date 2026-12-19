@@ -210,7 +210,7 @@ function subframes(t) {
   const dp = a.pos.distanceTo(b.pos) / Math.max(0.5, a.pos.distanceTo(a.look));
   const da = a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize());
   const v = Math.max(dp / 0.02, da / 0.01);
-  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 ? 5 : 4;
+  return v > 10 ? 24 : v > 6 ? 16 : v > 2.5 ? 4 : v > 1 ? 3 : 2;   // fast render: fewer samples on calm shots, full (more) on whips so the blur stays smooth
 }
 
 export function renderFrame(i) {
