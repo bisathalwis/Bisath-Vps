@@ -4,7 +4,7 @@ Episode 20, a first-person family comedy with a true twist (real exam numbers). 
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` (about 130 words, first person, slapstick family comedy + true twist) | ⏳ Waiting for your approval |
-| 2 | Voice-over | `voice.md`, `voice/full.mp3` (your AI Studio recording, cut and cleaned; speed unchanged) | — |
+| 1 | Script | `script.md` (about 130 words, first person, slapstick family comedy + true twist) | ✅ Approved (you sent the WAV) |
+| 2 | Voice-over | `voice.md`, `voice/full.mp3` (49.5 s, your AI Studio recording, cut and cleaned; speed unchanged) | ⏳ Waiting for your approval |
 | 3 | Storyboard | `storyboard.jpg` + `camera-path.md` | — |
 | 4 | Video | `al-fail.mp4` + `publish.md` + 3 test covers | — |
