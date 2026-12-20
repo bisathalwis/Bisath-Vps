@@ -1,0 +1,322 @@
+// Episode 21 props: the elephant mosquito (Toxorhynchites), its predatory larva, and the rearing room.
+// All procedural and deterministic, matching the episode 18 prop conventions (feet on y = 0, ~1.0*s body length).
+//
+// Accuracy notes (facts checked 20 Dec 2026, see ../../script.md):
+//  - Toxorhynchites is a large, metallic iridescent mosquito whose adults take NO blood: they feed on nectar, sap,
+//    honeydew and fruit juices. Its proboscis is strongly curved DOWN and back, and cannot be used to pierce skin.
+//    That curve is the single most recognisable thing about it, so it is modelled large and read clearly in profile.
+//  - The larva is a predator of other mosquito larvae; it is big, stout and reddish-purple, and seizes prey.
+//  - Nothing here is drawn from a photograph; it is all built from primitives.
+import * as THREE from 'three';
+import { v3, mulberry, canvasTex, mesh } from '../core.js';
+import { tube, makeLeg, noOcc } from './props.js';
+
+// ---------------------------------------------------------------- materials
+let _T = null;
+function toxMats() {
+  if (_T) return _T;
+  // metallic scales: deep blue-green with violet glints, much shinier than the Aedes scale map
+  const scaleCol = canvasTex(256, 256, (g, w, h) => {
+    const r = mulberry(21); g.fillStyle = '#0d1a1c'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3000; i++) {
+      const x = r() * w, y = r() * h, k = r();
+      const c = k < 0.45 ? `rgba(${20 + 40 * r()},${90 + 70 * r()},${100 + 60 * r()},` : k < 0.8 ? `rgba(${30 + 50 * r()},${40 + 40 * r()},${110 + 70 * r()},` : `rgba(${120 + 60 * r()},${60 + 40 * r()},${140 + 60 * r()},`;
+      g.fillStyle = c + (0.25 + 0.3 * r()) + ')';
+      g.beginPath(); g.ellipse(x, y, 3.6, 1.7, 0.2 + r() * 0.6, 0, 7); g.fill();
+    }
+  }, { repeat: [3, 3] });
+  const scaleNrm = canvasTex(256, 256, (g, w, h) => {
+    const r = mulberry(22); g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3000; i++) { const x = r() * w, y = r() * h; g.fillStyle = `rgba(${150 + 60 * r()},${110 + 40 * r()},255,0.55)`; g.beginPath(); g.ellipse(x, y, 3.6, 1.7, 0.25, 0, 7); g.fill(); }
+  }, { repeat: [3, 3], srgb: false });
+  const body = new THREE.MeshPhysicalMaterial({
+    map: scaleCol, normalMap: scaleNrm, normalScale: new THREE.Vector2(0.7, 0.7), color: '#ffffff',
+    roughness: 0.3, metalness: 0.15, sheen: 1, sheenColor: new THREE.Color('#2f6f74'), sheenRoughness: 0.25,
+    clearcoat: 0.7, clearcoatRoughness: 0.22, iridescence: 0.85, iridescenceIOR: 1.5, iridescenceThicknessRange: [180, 560],
+  });
+  const leg = new THREE.MeshPhysicalMaterial({ color: '#101c20', roughness: 0.32, metalness: 0.1, sheen: 1, sheenColor: new THREE.Color('#3a7a80'), clearcoat: 0.6, iridescence: 0.5 });
+  // the silvery lateral tufts on the abdomen tip
+  const tuft = new THREE.MeshPhysicalMaterial({ color: '#cfe3e6', roughness: 0.4, sheen: 1, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: 0.3, iridescence: 0.4, transparent: true, opacity: 0.92 });
+  const eyeN = canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = 'rgb(128,128,255)'; g.fillRect(0, 0, w, h); const R = 6;
+    for (let y = 0, row = 0; y < h + R; y += R * 1.5, row++) for (let x = (row % 2) * R * 0.87; x < w + R; x += R * 1.73) {
+      const gr = g.createRadialGradient(x - 1.5, y - 1.5, 0, x, y, R);
+      gr.addColorStop(0, 'rgb(100,100,255)'); gr.addColorStop(0.7, 'rgb(150,150,255)'); gr.addColorStop(1, 'rgb(128,128,230)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 0.92, 0, 7); g.fill();
+    }
+  }, { repeat: [5, 3], srgb: false });
+  const eye = new THREE.MeshPhysicalMaterial({ color: '#0e1414', normalMap: eyeN, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.06, iridescence: 0.75, iridescenceIOR: 1.65, sheen: 0.5, sheenColor: new THREE.Color('#1d6a52') });
+  const wingTex = canvasTex(512, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const outline = (pad = 0) => { g.beginPath(); g.moveTo(4, h / 2); g.bezierCurveTo(w * 0.25, -pad + 6, w * 0.82, 4 - pad, w - 5, h * 0.40); g.bezierCurveTo(w - 2, h * 0.60, w * 0.75, h - 8 + pad, w * 0.3, h - 24 + pad); g.bezierCurveTo(w * 0.12, h - 32, 10, h * 0.60, 4, h / 2); g.closePath(); };
+    g.fillStyle = 'rgba(205,225,235,0.20)'; outline(); g.fill();
+    g.strokeStyle = 'rgba(24,34,36,0.9)'; g.lineWidth = 2.2;
+    const vein = (pts) => { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); };
+    vein([6, 64, 120, 32, 300, 20, 502, 48]); vein([6, 64, 140, 48, 320, 42, 506, 56]); vein([30, 64, 200, 60, 380, 62, 500, 64]);
+    vein([60, 66, 220, 76, 400, 84, 496, 72]); vein([90, 70, 240, 94, 380, 102, 472, 90]); vein([200, 60, 230, 94]); vein([300, 42, 330, 64]);
+    g.strokeStyle = 'rgba(32,44,46,0.85)'; g.lineWidth = 3; outline(); g.stroke();
+    const r = mulberry(23); g.strokeStyle = 'rgba(60,90,95,0.5)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 170; i++) { const u = i / 170; const x = w * 0.3 + u * (w * 0.68), y = h - 24 + 16 * u - 12 * u * u; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + 6 + r() * 4); g.stroke(); }
+  });
+  const wing = new THREE.MeshPhysicalMaterial({ map: wingTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [280, 820], clearcoat: 1, color: '#ffffff' });
+  const hair = new THREE.LineBasicMaterial({ color: '#20383a', transparent: true, opacity: 0.85 });
+  _T = { body, leg, tuft, eye, wing, hair };
+  return _T;
+}
+
+// ---------------------------------------------------------------- the elephant mosquito (Toxorhynchites)
+// ~1.7x the Aedes body, metallic, with the signature down-curved proboscis that cannot bite.
+// Returns { g, wings: [L, R], setFly(t, k), headW, probTip() }
+export function makeElephantMosquito({ s = 1, seed = 31 } = {}) {
+  const M = toxMats();
+  const g = new THREE.Group();
+  const B = new THREE.Group(); g.add(B); B.scale.setScalar(s * 1.7);
+  const H0 = 0.40;                                  // body height above the feet (it stands taller than Aedes)
+  const r = mulberry(seed);
+
+  // thorax: humped and glossy
+  const th = mesh(B, new THREE.SphereGeometry(0.135, 40, 28), M.body, [0.1, H0 + 0.05, 0]); th.scale.set(1.25, 1.1, 0.95);
+  // scutellum
+  const sc = mesh(B, new THREE.SphereGeometry(0.055, 20, 14), M.body, [-0.03, H0 + 0.08, 0]); sc.scale.set(1, 0.7, 1.3);
+
+  // head + big compound eyes
+  const head = new THREE.Group(); head.position.set(0.29, H0 + 0.02, 0); B.add(head);
+  mesh(head, new THREE.SphereGeometry(0.062, 24, 18), M.body, [0, 0, 0]);
+  for (const z of [-1, 1]) { const e = mesh(head, new THREE.SphereGeometry(0.058, 32, 24), M.eye, [0.016, 0.006, z * 0.032]); e.scale.set(0.95, 1.1, 0.82); }
+
+  // THE feature: a thick proboscis curving down and sharply back under the head. Blunt tip, no piercing stylets.
+  const pr = [v3(0.045, -0.015, 0), v3(0.125, -0.085, 0), v3(0.15, -0.175, 0), v3(0.105, -0.24, 0), v3(0.04, -0.252, 0)];
+  const prob = new THREE.Group(); head.add(prob);
+  mesh(prob, tube(pr, [0.016, 0.013, 0.011, 0.009, 0.0075], 12), M.leg);
+  mesh(prob, new THREE.SphereGeometry(0.0085, 12, 9), M.leg, [0.04, -0.252, 0]);     // blunt, rounded tip
+  // long shaggy palps, held forward alongside the curve
+  for (const z of [-1, 1]) {
+    const pp = [v3(0.05, -0.004, z * 0.014), v3(0.15, -0.03, z * 0.026), v3(0.25, -0.03, z * 0.04), v3(0.33, -0.012, z * 0.05)];
+    mesh(head, tube(pp, [0.0105, 0.0095, 0.008, 0.0055], 8), M.leg);
+    const P = [];
+    for (let i = 1; i < 14; i++) { const u = i / 14, c = pp[0].clone().lerp(pp[3], u); for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2 + r(); const d = v3(0.004, Math.cos(a), Math.sin(a)).multiplyScalar(0.026 * (0.6 + 0.6 * r())); P.push(c.x, c.y, c.z, c.x + d.x, c.y + d.y, c.z + d.z); } }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const hl = new THREE.LineSegments(hg, M.hair); hl.userData.noOcclude = true; head.add(hl);
+  }
+  // plumose antennae
+  for (const z of [-1, 1]) {
+    const a0 = v3(0.05, 0.035, z * 0.018), a1 = v3(0.19, 0.145, z * 0.075), a2 = v3(0.31, 0.215, z * 0.12);
+    mesh(head, new THREE.SphereGeometry(0.019, 12, 10), M.leg, [a0.x, a0.y, a0.z]);
+    mesh(head, tube([a0, a1, a2], [0.0045, 0.0032, 0.0019], 6), M.leg);
+    const P = [];
+    for (let i = 1; i <= 13; i++) {
+      const u = i / 14, c = u < 0.5 ? a0.clone().lerp(a1, u * 2) : a1.clone().lerp(a2, (u - 0.5) * 2);
+      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + r(); const d = v3(0, Math.cos(a), Math.sin(a)).multiplyScalar(0.07 * (0.7 + 0.5 * r()) * (1.1 - u * 0.5)); d.x += 0.018; P.push(c.x, c.y, c.z, c.x + d.x, c.y + d.y, c.z + d.z); }
+    }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const hl = new THREE.LineSegments(hg, M.hair); hl.userData.noOcclude = true; head.add(hl);
+  }
+
+  // abdomen: tapering, banded sheen, with the silvery lateral tufts at the tip
+  // abdomen: long, slender and tapering, lifted slightly, as a mosquito's is (a ball-chain reads as a fly)
+  const abd = new THREE.Group(); abd.position.set(-0.05, H0 + 0.045, 0); B.add(abd);
+  const ap = [v3(0, 0, 0), v3(-0.18, 0.012, 0), v3(-0.38, 0.03, 0), v3(-0.58, 0.042, 0), v3(-0.74, 0.038, 0), v3(-0.84, 0.022, 0)];
+  mesh(abd, tube(ap, [0.085, 0.082, 0.072, 0.056, 0.036, 0.015], 18), M.body);
+  // faint segment rings so it still reads as segmented up close
+  for (let i = 1; i <= 6; i++) {
+    const u = i / 7, c = new THREE.CatmullRomCurve3(ap).getPoint(u);
+    const rr = 0.085 * (1 - u * 0.72) + 0.004;
+    const r2 = mesh(abd, new THREE.TorusGeometry(rr, 0.0055, 6, 20), M.leg, [c.x, c.y, c.z], { cast: false });
+    r2.rotation.y = Math.PI / 2; r2.rotation.x = 0.06;
+  }
+  // the lateral scale tufts at the tip: fine hairs, not paddles
+  for (const z of [-1, 1]) {
+    const P = [], o = v3(-0.8, 0.02, z * 0.018);
+    for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; const L2 = 0.055 + 0.03 * Math.cos(a * 2);
+      P.push(o.x, o.y, o.z, o.x - L2 * 0.5, o.y + L2 * Math.sin(a) * 0.5, o.z + z * L2 * (0.5 + 0.5 * Math.abs(Math.cos(a)))); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const hl = new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ color: '#b9d2d6', transparent: true, opacity: 0.8 }));
+    hl.userData.noOcclude = true; abd.add(hl);
+  }
+
+  // legs: six, iridescent, the hind pair held up and out with a tuft on the tarsus
+  const legs = [];
+  const hip = [0.07, 0.0, -0.09];
+  for (let i = 0; i < 3; i++) for (const z of [-1, 1]) {
+    const out = 0.3 + i * 0.1, back = -i * 0.13, up = i === 2 ? 0.3 : 0.0;
+    const pts = [
+      v3(hip[i], H0 + 0.01, z * 0.06),
+      v3(hip[i] + 0.06 + back * 0.3, H0 + 0.1 + up * 0.4, z * (0.16 + out * 0.22)),
+      v3(hip[i] + back * 0.9, H0 - 0.08 + up * 0.9, z * (0.3 + out * 0.5)),
+      v3(hip[i] + back * 1.9, up > 0 ? H0 + 0.52 : 0.002, z * (0.5 + out * 0.95)),
+    ];
+    const lg = makeLeg(B, pts, 0.013, M, false);
+    if (i === 2) {   // hind tarsal tuft: a small brush of hairs, not a white paddle
+      const P = [], o = pts[3];
+      for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; P.push(o.x, o.y, o.z, o.x + 0.045 * Math.cos(a), o.y + 0.03 + 0.03 * Math.sin(a), o.z + z * 0.03); }
+      const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      const hl = new THREE.LineSegments(hg, new THREE.LineBasicMaterial({ color: '#cfe3e6', transparent: true, opacity: 0.85 }));
+      hl.userData.noOcclude = true; lg.add(hl);
+    }
+    legs.push(lg);
+  }
+
+  // wings: longer and broader than Aedes, held out at rest
+  const wings = [];
+  for (const z of [-1, 1]) {
+    const pivot = new THREE.Group(); pivot.position.set(0.02, H0 + 0.1, z * 0.05); B.add(pivot);
+    const w = mesh(pivot, new THREE.PlaneGeometry(0.66, 0.19), M.wing, [-0.3, 0, 0], { cast: false });
+    // tilted ~35 deg off horizontal and swept back, so the wing always catches light instead of vanishing edge-on
+    w.rotation.set(Math.PI / 2 - z * 0.0, 0, 0); w.userData.noOcclude = true;
+    pivot.rotation.set(z * 0.62, z * 0.34, 0.17);
+    wings.push(pivot);
+  }
+
+  noOcc(g);
+  const probTip = () => prob.localToWorld(v3(0.04, -0.252, 0));
+  return {
+    g, wings, headW: () => head.getWorldPosition(v3()), probTip,
+    // k = 0 at rest, 1 in flight
+    setFly(t, k = 0) {
+      const f = Math.sin(t * 46) * k;
+      wings.forEach((p, i) => { const z = i ? 1 : -1; p.rotation.z = z * (0.06 + 0.95 * f * k); p.rotation.y = z * (0.3 - 0.25 * k); });
+      B.rotation.z = -0.07 * k + 0.012 * Math.sin(t * 2.3);
+      B.position.y = 0.012 * Math.sin(t * 3.1) * (1 - k);
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the predatory larva
+// Stout, reddish-purple and translucent, with a big head and grasping mouth brushes. strike(t, t0) lunges and snaps.
+// Returns { g, wiggle(t, k), strike(t, t0), mouthW() }
+export function makePredatorLarva({ s = 0.016, seed = 41 } = {}) {
+  const g = new THREE.Group();
+  const root = new THREE.Group(); g.add(root); root.scale.setScalar(s);
+  // deep maroon and matte: a translucent animal, not a glossy toy
+  const skin = new THREE.MeshPhysicalMaterial({ color: '#8d4149', roughness: 0.58, transmission: 0.22, thickness: 0.6, clearcoat: 0.25, clearcoatRoughness: 0.5, transparent: true, opacity: 0.97, sheen: 0.45, sheenColor: new THREE.Color('#b8707a') });
+  const dark = new THREE.MeshPhysicalMaterial({ color: '#5b2029', roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.45 });
+  const gut = new THREE.MeshPhysicalMaterial({ color: '#2a0d14', roughness: 0.5, transparent: true, opacity: 0.55 });
+  const brushM = new THREE.LineBasicMaterial({ color: '#6d3a42', transparent: true, opacity: 0.55 });
+  const r = mulberry(seed);
+
+  // head: broad, with two grasping mouth brushes that close
+  const headG = new THREE.Group(); headG.position.set(0, -1.05, 0); root.add(headG);
+  const head = mesh(headG, new THREE.SphereGeometry(0.2, 20, 14), dark, [0, 0, 0]); head.scale.set(1.2, 0.92, 1.1);
+  for (const z of [-1, 1]) mesh(headG, new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshPhysicalMaterial({ color: '#120509', roughness: 0.2, clearcoat: 1 }), [0.07, 0.04, z * 0.09]);
+  const jaws = [];
+  for (const z of [-1, 1]) {
+    // the jaws project clearly AHEAD of the head, so the brushes never read as loose hairs floating beside it
+    const j = new THREE.Group(); j.position.set(0.17, -0.03, z * 0.07); headG.add(j);
+    mesh(j, tube([v3(0, 0, 0), v3(0.12, -0.02, -z * 0.015), v3(0.23, -0.07, -z * 0.035)], [0.038, 0.028, 0.013], 9), dark);
+    const P = [];
+    for (let i = 1; i < 11; i++) {
+      const u = i / 11, c = v3(0.023 * i, -0.006 * i - 0.004 * i * i * 0.4, -z * 0.035 * u * u);
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2 + r() * 0.8;
+        P.push(c.x, c.y, c.z, c.x + 0.03 * Math.cos(a), c.y + 0.062 * Math.sin(a) * (0.5 + u), c.z + z * 0.05 * (0.3 + 0.7 * Math.abs(Math.cos(a)))); } }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const hl = new THREE.LineSegments(hg, brushM); hl.userData.noOcclude = true; j.add(hl);
+    jaws.push({ j, z });
+  }
+
+  // thorax: wide
+  const thx = mesh(root, new THREE.SphereGeometry(0.2, 24, 16), skin, [0, -0.78, 0]); thx.scale.set(1.0, 1.45, 1.0);
+  mesh(root, new THREE.SphereGeometry(0.105, 14, 10), gut, [0, -0.78, 0], { cast: false });
+
+  // a chain of fat abdominal segments so it can bend
+  const chain = []; let parent = new THREE.Group(); parent.position.set(0, -0.66, 0); root.add(parent);
+  for (let i = 0; i < 8; i++) {
+    const sg = new THREE.Group(); sg.position.set(0, i === 0 ? 0 : 0.115, 0); parent.add(sg);
+    const rr = 0.115 * (1 - i * 0.055);
+    const m = mesh(sg, new THREE.SphereGeometry(rr, 16, 12), skin, [0, 0.05, 0]); m.scale.set(1.05, 0.82, 1.05);
+    if (i < 6) mesh(sg, new THREE.SphereGeometry(rr * 0.5, 10, 8), gut, [0, 0.05, 0], { cast: false });
+    const P = [];
+    for (const z of [-1, 1]) for (let q = 0; q < 5; q++) { const a = -0.5 + q * 0.3; P.push(0, 0.05, 0, z * 0.13 * Math.cos(a), 0.05 + 0.1 * Math.sin(a), z * 0.055 + 0.05 * Math.cos(a * 2)); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    const hl = new THREE.LineSegments(hg, brushM); hl.userData.noOcclude = true; sg.add(hl);
+    chain.push(sg); parent = sg;
+  }
+  // the short stubby siphon and tail fan
+  mesh(parent, new THREE.CylinderGeometry(0.045, 0.06, 0.14, 10), dark, [0.03, 0.12, 0]);
+  for (const z of [-1, 1]) { const f = mesh(parent, new THREE.SphereGeometry(0.07, 10, 8), skin, [-0.04, 0.12, z * 0.05]); f.scale.set(0.5, 0.9, 1.5); }
+
+  noOcc(g);
+  return {
+    g,
+    mouthW: () => headG.localToWorld(v3(0.2, -0.16, 0)),
+    wiggle(t, k = 1) {
+      const ph = seed * 1.3;
+      chain.forEach((sg, i) => { sg.rotation.z = k * 0.2 * Math.sin(t * 6.5 + ph - i * 0.6); });
+      headG.rotation.z = k * 0.14 * Math.sin(t * 6.5 + ph + 0.8);
+    },
+    // a lunge: wind back, snap forward, jaws close
+    strike(t, t0, d = 0.5) {
+      const u = Math.min(1, Math.max(0, (t - t0) / d));
+      const wind = Math.sin(Math.PI * Math.min(1, u * 3)) * (u < 0.33 ? 1 : 0);
+      const lunge = u < 0.33 ? 0 : Math.sin(Math.PI * ((u - 0.33) / 0.67));
+      root.position.y = 0.0;
+      headG.rotation.z = -0.5 * wind + 0.35 * lunge;
+      root.rotation.z = 0.22 * wind - 0.16 * lunge;
+      const close = u < 0.4 ? 0 : Math.min(1, (u - 0.4) / 0.25) * (1 - Math.max(0, (u - 0.85) / 0.15));
+      jaws.forEach(({ j, z }) => { j.rotation.y = z * (0.55 - 0.75 * close); j.rotation.z = -0.3 * close; });
+      return lunge;
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the rearing room
+// A bright, clean insectary: pale walls, a long bench, steel racks of white water trays, ceiling light panels.
+// Built to read in a fast whip: strong horizontal rack lines and glinting water.
+// Returns { g, trays: [mesh], light }
+export function makeRearingRoom({ w = 7, d = 9, h = 3.1, seed = 51 } = {}) {
+  const g = new THREE.Group();
+  const r = mulberry(seed);
+  const wallTex = canvasTex(512, 512, (x, W2, H2) => {
+    x.fillStyle = '#e9edef'; x.fillRect(0, 0, W2, H2);
+    const rr = mulberry(52);
+    for (let i = 0; i < 2200; i++) { x.fillStyle = `rgba(${180 + 50 * rr()},${188 + 50 * rr()},${192 + 50 * rr()},0.3)`; x.fillRect(rr() * W2, rr() * H2, 2, 2); }
+  }, { repeat: [2, 2] });
+  const wall = new THREE.MeshPhysicalMaterial({ map: wallTex, color: '#ffffff', roughness: 0.82 });
+  const floorTex = canvasTex(512, 512, (x, W2, H2) => {
+    x.fillStyle = '#b9c0c2'; x.fillRect(0, 0, W2, H2);
+    const rr = mulberry(53);
+    for (let i = 0; i < 3000; i++) { x.fillStyle = `rgba(${150 + 70 * rr()},${158 + 70 * rr()},${160 + 70 * rr()},0.35)`; x.beginPath(); x.arc(rr() * W2, rr() * H2, 1 + rr() * 2.5, 0, 7); x.fill(); }
+    x.strokeStyle = 'rgba(120,130,132,0.5)'; x.lineWidth = 3;
+    for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * W2 / 4, 0); x.lineTo(i * W2 / 4, H2); x.stroke(); x.beginPath(); x.moveTo(0, i * H2 / 4); x.lineTo(W2, i * H2 / 4); x.stroke(); }
+  }, { repeat: [3, 4] });
+  const floor = mesh(g, new THREE.PlaneGeometry(w, d), new THREE.MeshPhysicalMaterial({ map: floorTex, roughness: 0.45, clearcoat: 0.3 }), [0, 0, 0], { cast: false });
+  floor.rotation.x = -Math.PI / 2;
+  const back = mesh(g, new THREE.PlaneGeometry(w, h), wall, [0, h / 2, -d / 2], { cast: false });
+  for (const sx of [-1, 1]) { const s2 = mesh(g, new THREE.PlaneGeometry(d, h), wall, [sx * w / 2, h / 2, 0], { cast: false }); s2.rotation.y = -sx * Math.PI / 2; }
+  const ceil = mesh(g, new THREE.PlaneGeometry(w, d), new THREE.MeshPhysicalMaterial({ color: '#f2f5f6', roughness: 0.9 }), [0, h, 0], { cast: false }); ceil.rotation.x = Math.PI / 2;
+
+  // ceiling light panels
+  const panelM = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) {
+    const p = mesh(g, new THREE.PlaneGeometry(1.5, 0.42), panelM, [i * 2.1, h - 0.02, k * 2.6], { cast: false, recv: false });
+    p.rotation.x = Math.PI / 2; p.userData.noOcclude = true;
+  }
+
+  // steel racks with white trays of water
+  const steel = new THREE.MeshPhysicalMaterial({ color: '#aeb6ba', roughness: 0.3, metalness: 0.85 });
+  const trayM = new THREE.MeshPhysicalMaterial({ color: '#f4f6f7', roughness: 0.42, clearcoat: 0.4 });
+  const waterM = new THREE.MeshPhysicalMaterial({ color: '#6fa89d', roughness: 0.06, metalness: 0, transmission: 0.82, thickness: 0.05, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true });
+  const trays = [];
+  for (const sx of [-1, 1]) {
+    const rack = new THREE.Group(); rack.position.set(sx * 1.78, 0, -0.4); g.add(rack);
+    for (const px of [-0.42, 0.42]) for (const pz of [-2.7, 2.7]) mesh(rack, new THREE.BoxGeometry(0.05, 2.35, 0.05), steel, [px, 1.175, pz]);
+    for (let lv = 0; lv < 4; lv++) {
+      const y = 0.42 + lv * 0.6;
+      mesh(rack, new THREE.BoxGeometry(0.92, 0.035, 5.5), steel, [0, y, 0]);
+      for (let tz = -2; tz <= 2; tz++) {
+        const t = mesh(rack, new THREE.BoxGeometry(0.78, 0.1, 0.92), trayM, [0, y + 0.07, tz * 1.05]);
+        const wtr = mesh(rack, new THREE.BoxGeometry(0.72, 0.012, 0.86), waterM, [0, y + 0.115, tz * 1.05], { cast: false });
+        wtr.userData.noOcclude = true;
+        trays.push({ tray: t, water: wtr, at: () => rack.localToWorld(v3(0, y + 0.12, tz * 1.05)) });
+      }
+    }
+  }
+  // a bench along the back with a few jars
+  mesh(g, new THREE.BoxGeometry(w - 2.2, 0.08, 0.7), new THREE.MeshPhysicalMaterial({ color: '#dfe4e6', roughness: 0.35, clearcoat: 0.5 }), [0, 0.92, -d / 2 + 0.4]);
+  for (const px of [-1.5, -0.6, 0.5, 1.4]) {
+    const jh = 0.2 + r() * 0.1;
+    const j = mesh(g, new THREE.CylinderGeometry(0.075, 0.075, jh, 18), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0.9, thickness: 0.1, ior: 1.5, transparent: true, clearcoat: 1 }), [px, 0.96 + jh / 2, -d / 2 + 0.4]);
+    j.userData.noOcclude = true;
+  }
+  const light = { pos: v3(0, h - 0.3, 0.5), color: '#eef6f8' };
+  return { g, trays, light };
+}
