@@ -145,6 +145,18 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
 38. **"dont add flikering visuals in to video"** (17 Dec 2026). The v2 fast-forward effect used per-frame noise, tape-tracking bands and scanlines.
    Fix: no frame-to-frame random change in any effect; flashes at most 3 a second and eased. Catch: the flicker check in `frame_qa.py`.
 
+39. **Episode 22 (spiders-gone), Stage 3: eight faults that only showed up in rendered frames.**
+   - *Legs read as cardboard tubes.* `makeLeg()` builds a limb from three 8-sided cylinders with sphere joints. Fine at normal scale, faceted mush in macro. Fix: one smooth `tube()` swept through root → knee → mid → foot with 14 radial segments. Catch: render any new animal at its tightest camera distance before anything else.
+   - *A dark material rendered pale grey.* `sheen` on a `MeshPhysicalMaterial` adds a bright layer over the base colour; under AgX tone mapping plus a bright key, a `#1d1208` body came out bone white. Fix: sheen at most 0.06 on dark chitin, none on legs or the face plate. Catch: if a colour change has no effect in frame, the base colour is not what you are seeing — bisect with a plain `MeshStandardMaterial` in a loud colour.
+   - *A prop placed 5 km away.* Sets live at large XYZ offsets. `FLY.g` is a child of `SETS.W`, so writing a **world** position into `.position` double-offsets it. Fix: set-local coordinates for children, `getWorldPosition()` for labels and focus. Catch: the same bug hit the host in the garden the same day — any `X.g.position.copy(Xw(...))` on a set child is wrong.
+   - *The balance was wider than a 9:16 frame.* Fix: beam 1.62 → 1.18, hang 0.78 → 0.56. Catch: measure explainer props against the frame, not against the room.
+   - *The host stood inside the hall table*, 190 body points inside the top. Fix: the button moved to the near corner of the table and the host beside it, both inside the 0.555 m arm-IK reach. Catch: the contact check, with props included.
+   - *A held shoe passed through the thigh* when the arm hung down, and through the chest when it was raised. One fixed offset cannot do both. Fix: the hold offset changes with the pose.
+   - *A crop billboard passed through the lens* (0.021 m, inside the 0.03 m near plane). Fix: the planting loop keeps a 0.62 m corridor clear along the camera's dive. Catch: `render.js check` prints the closest geometry per frame — compare it with the camera's near plane, not with zero.
+   - *The last two seconds were a frozen hold.* Fix: the thumb hesitates and the dome warms up. Catch: `pace_check.py`, which flagged a 1.94 s gap.
+
+40. **Reading the focus check honestly.** "Subject out of frame" fires when the *declared* subject is off-screen, so a shot that moves from one subject to another must re-declare it. Renaming the subject per shot took episode 22 from 599 problem frames to 174, and the 18 that remain are two deliberate 0.3 s macro moves. Do not silence the check by pointing it at nothing — point it at whatever is actually on screen, and if that is nothing, the shot is the problem.
+
 ## Template for new entries
 
 ```

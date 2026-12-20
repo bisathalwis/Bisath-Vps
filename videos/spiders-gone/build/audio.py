@@ -1,14 +1,13 @@
-"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If Mosquitoes Stopped Drinking Blood?" (49.79 s, loops).
+"""Music + SFX (numpy) mixed with your AI Studio narration, for "What If Every Spider Disappeared?" (55.71 s, loops).
 
-The ending (the white flash into frame 1) and the hook (0 .. 3.72) are ONE continuous cue split across the end and the
+The ending (the white flash into frame 1) and the hook (0 .. 7.66) are ONE continuous cue split across the end and the
 start of the video, so the loop is seamless. Story cues are in video time.
 
-Our own theme, carried over from episode 18: a curious, slightly mischievous soft felt piano tune, Am - F - C - G
-at 100 BPM. A colour per place: the dusk pond (crickets, her whine on your arm, the needle folding, the flower);
-the leaf studio (a shimmer on the strand, gold dings, the blood drop, egg pops, a wooden thunk for plain protein);
-the water at night (soft laps, raft pops); the orchid (morning birds, a bigger, slower wingbeat); under the pond
-(muffled water, bubbles, the strike); the rearing room (a quiet fluorescent hum, a trolley, water in trays);
-the fingertip (a held breath); the buttons (a hover, the press, POP).
+Our own theme, carried over from episodes 18 and 21: a curious, slightly mischievous soft felt piano tune,
+Am - F - C - G at 100 BPM. A colour per place: the evening hallway (a quiet house tone, the shoe, the empty board);
+the garden path (crickets, a breeze, the web that is not there); the explainer studio (ticks, gold dings, pan pours,
+a brass beam); the dew web (one high shimmer, the fly, the whole web ringing); the crop field (a sky of wings that
+swells and never stops); the sunlit wall (warm air, small feet, the pounce); the buttons (a hover, no press).
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
 Clean limiter; no fade (the end loops into the start). The voice is never stretched or pitch-shifted.
@@ -29,7 +28,7 @@ N = int(round(SR * DUR))
 V = EVENTS["vo"]
 rng = np.random.default_rng(1818)
 t = np.arange(N) / SR
-J = dict(A=3.72, B=8.02, C=17.55, D=21.75, E2=33.08, F=37.00, G=40.02, H=42.30, LP=49.62)   # joins, mirror lib/world.js J
+J = dict(A=7.66, B=10.93, C=16.41, D=20.33, E2=24.48, F=32.47, G=40.24, H=46.98, LP=55.54)   # joins, mirror lib/world.js J
 LP = J["LP"]
 J1 = J["A"]   # the first whip: the end of the loop cue
 LOUD = {"n0": 1.0}   # dB: as in split_voice.py
@@ -592,99 +591,107 @@ def wings(t0, t1, buf, f=32, g=0.03, seed=7):
 music = np.zeros(N)
 sfx = np.zeros(N)
 
-# ---- P: you at the pond, and the viewer's question (3.72 .. 8.02)
+# ================================================================= 7.66 .. 55.54 (0 .. 7.66 lives in the loop cue below)
+# ---- G: down the garden path, past the corner where a web used to hang (7.66 .. 10.93)
 whip(J["A"], sfx)
-cricket(4.9, sfx, 0.014); cricket(6.6, sfx, 0.012)
-tagpop(4.35, sfx, 76)                                                                       # A VIEWER ASKED
-music += pad(J["A"] + 0.1, J["B"] - 0.25, 0.65) * win(J["A"], J["B"], 0.18)
-place(music, piano(72, 1.2, 0.4), 5.6, 0.14)
-place(music, chord([45, 57, 60, 64], 1.6, 0.45), 6.9, 0.2)                                  # could we?
+for i in range(5):
+    cricket(7.9 + i * 0.62, sfx, 0.013)
+music += pad(J["A"] + 0.1, J["B"] - 0.25, 0.6) * win(J["A"], J["B"], 0.18)
+unpoof(9.25, sfx, 0.10)                                                                     # you walk through where it hung
+place(music, piano(69, 1.2, 0.4), 9.3, 0.14)
 place(sfx, whoosh(0.7, 0.8, 400, 3000), J["B"] - 0.6, 0.28)                                 # into the white flash
-# ---- E: the DNA strand (8.02 .. 10.72)
-place(sfx, fft_filter(tone(41 * np.array([1, 1.004]), 2.6), hi=300) * env(int(2.6 * SR), 0.4, 0.5), J["B"], 0.045)
-place(sfx, sparkle(0.9, 88), 8.15, 0.035)                                                   # the strand turns
-place(sfx, ding(86, 0.8, 1.0), 9.5, 0.05)                                                   # one rung lights gold
-tagpop(10.0, sfx, 79)                                                                       # ALREADY IN THE DNA
-place(music, chord([48, 60, 64, 67, 72], 1.6, 0.5), 9.5, 0.24)
-# ---- E: only the females bite (10.72 .. 13.96)
-tagpop(11.0, sfx, 76)
-place(sfx, S(thump(300, 100, 50) * 0.3, noiseband(0.05, 600, 2400, 0.002, 0.04)), 11.02, 0.055)   # the blood drop
-place(sfx, tone(np.geomspace(180, 520, int(0.7 * SR)), 0.7) * env(int(0.7 * SR), 0.05, 0.2), 11.9, 0.035)   # her abdomen fills
-for i in range(14):
-    pop_(12.5 + i * 0.03, sfx, 72 + (i % 5) * 2, 0.018)                                     # the eggs
-tagpop(12.7, sfx, 79)
-music += pad(10.8, 13.8, 0.6) * win(10.7, 13.9, 0.15)
-# ---- E: blood is just protein (13.96 .. 17.55)
-place(sfx, S(thump(220, 70, 40) * 0.35, noiseband(0.06, 400, 1600, 0.002, 0.05)), 13.96, 0.07)   # the drop sets into a block
-tagpop(14.3, sfx, 72)
-place(music, chord([50, 57, 62, 66], 1.4, 0.45), 13.96, 0.2)
-place(sfx, whine(1.4, 500, 1.0, seed=6, glide=560), 15.6, 0.03)                             # she walks past it
-music += groove(14.4, J["C"] - 0.2, "stacc", 0.65, drums=True, mel=True, step=0.5, k0=0) * win(14.3, J["C"], 0.1)
-# ---- E: three in a hundred (17.55 .. 21.75)
+
+# ---- S: the grid of ~53,000 species, about 25 of them red (10.93 .. 16.41)
+place(sfx, fft_filter(tone(41 * np.array([1, 1.004]), 2.4), hi=300) * env(int(2.4 * SR), 0.4, 0.5), J["B"], 0.04)
+for i in range(16):
+    tick(2200 - i * 40, 0.02)
+    place(sfx, tick(2200 - i * 40, 0.02), 11.55 + i * 0.045, 0.012)                         # the grid settles into place
+place(sfx, ding(86, 0.9, 1.0), 12.70, 0.055)                                                # one cell lights red
+place(sfx, ding(90, 0.7, 1.0), 12.86, 0.030)
+tagpop(13.60, sfx, 79)                                                                      # ABOUT 25 OF ~53,000
+place(music, chord([48, 60, 64, 67, 72], 1.8, 0.5), 12.70, 0.24)
+music += swell(14.2, J["C"] - 0.15, [45, 57, 60, 64], 0.024)
+
+# ---- G: back at the porch, you shrug (16.41 .. 20.33)
 whip(J["C"], sfx)
-for i in range(3):
-    place(sfx, ding(84 + i * 3, 0.7, 1.0), 18.4 + i * 0.1, 0.045)                           # three light gold
-tagpop(19.6, sfx, 79)                                                                       # ~3 IN 100
-place(music, chord([45, 57, 64, 69], 2.0, 0.55), 18.4, 0.26)
-music += swell(19.0, J["D"] - 0.1, [45, 57, 60, 64], 0.022)
-# ---- P: the egg rafts on the water (21.75 .. 29.57)
-sfx += fft_filter(rng.normal(0, 1, N), lo=60, hi=900) * 0.014 * win(J["D"], 29.5, 0.25)     # water laps at the lens
-place(sfx, S(noiseband(0.1, 300, 1400, 0.003, 0.08)), 22.3, 0.05)                           # raft one settles
-tagpop(22.5, sfx, 76)
-place(sfx, S(noiseband(0.1, 300, 1400, 0.003, 0.08)), 23.4, 0.05)                           # raft two
-tagpop(23.6, sfx, 72)
-place(music, chord([48, 60, 64, 67], 1.6, 0.5), 22.5, 0.2)
-for i in range(14):
-    place(sfx, S(noiseband(0.07, 320, 1500, 0.002, 0.06)), 25.9 + i * 0.22, 0.03)           # raft after raft
-    pop_(25.9 + i * 0.22, sfx, 69 + (i % 6) * 2, 0.014)
-music += groove(25.8, 28.9, "stacc", 0.8, drums=True, mel=True, step=0.5, k0=4) * win(25.7, 29.0, 0.1)
-cricket(24.6, sfx, 0.012); cricket(27.3, sfx, 0.012)
-# ---- P: the twist (29.57 .. 33.08)
-music += swell(29.0, 31.4, [45, 52, 57, 60], 0.034)
-place(music, chord([45, 57, 60, 64, 69], 1.8, 0.6), 29.57, 0.28)                            # Here's the twist.
-place(sfx, thump(55, 35, 9), 29.57, 0.14)
-place(sfx, whoosh(0.7, 0.8, 400, 3000), J["E2"] - 0.6, 0.28)                                # into the white flash
-# ---- O: the elephant mosquito at the orchid (33.08 .. 37.00)
-for i in range(6):
-    bird(33.4 + i * 0.52, sfx, 0.01)
-place(sfx, whine(3.5, 300, 1.0, seed=4), 33.15, 0.03)                                       # a bigger, slower wingbeat
-music += groove(J["E2"] + 0.1, J["F"] - 0.2, "music_box", 0.75, drums=False, mel=True, step=0.5, k0=0) * win(J["E2"], J["F"], 0.08)
-tagpop(34.2, sfx, 79)                                                                       # TOXORHYNCHITES
-place(sfx, sparkle(0.6, 86), 35.32, 0.04)                                                   # the pollen sticks to its eye
-tagpop(36.2, sfx, 76)
-# ---- P: under the water (37.00 .. 40.02)
+for i in range(4):
+    cricket(16.9 + i * 0.75, sfx, 0.012)
+place(music, chord([45, 57, 60, 64], 1.6, 0.45), 17.20, 0.20)                               # the shrug
+tagpop(18.30, sfx, 76)                                                                      # SCARED OF NOTHING
+place(sfx, noiseband(0.22, 180, 900, 0.02, 0.18), 19.30, 0.022)                             # your hands drop to your sides
+music += pad(17.4, J["D"] - 0.2, 0.55) * win(17.3, J["D"], 0.15)
+
+# ---- W: macro, the dew-beaded web (20.33 .. 24.48)   [a dark dip, so the sound drops with it]
+place(sfx, S(thump(48, 30, 8)), J["D"], 0.09)                                               # into the dark dip
+place(sfx, sparkle(1.2, 92), 20.95, 0.045)                                                  # the dew catches the light
+place(sfx, sparkle(0.8, 88), 21.45, 0.028)
+place(music, chord([50, 62, 66, 69], 2.0, 0.45), 20.80, 0.20)
+place(sfx, buzz(0.9, 240, 1.0, seed=11, glide=300), 21.30, 0.030)                           # the fly comes in
+place(sfx, S(noiseband(0.05, 700, 3000, 0.002, 0.04), thump(190, 60, 44) * 0.3), 22.00, 0.07)   # it hits the silk
+bell(22.03, sfx, 5, 0.035)                                                                  # the whole web rings
+place(sfx, buzz(1.4, 230, 1.0, seed=12, wob=14.0), 22.10, 0.022)                            # it struggles, then stops
+tagpop(23.30, sfx, 72)                                                                      # 400-800 MILLION TONNES
+place(music, chord([45, 57, 64, 69], 1.8, 0.5), 22.40, 0.24)
+
+# ---- S: the weighing scales (24.48 .. 32.47)
+whip(J["E2"], sfx)
+tinypops(25.30, 27.30, 26, sfx, 0.016, seed=21)                                             # insects pour into the left pan
+place(sfx, rustle(1.9, 1.0, 1.2, seed=22) * 0.0, 0)                                         # (rustle kept out: too hissy here)
+for i in range(10):
+    pop_(26.40 + i * 0.16, sfx, 67 + (i % 6) * 2, 0.013)                                    # people fill the right pan
+tagpop(27.60, sfx, 76)                                                                      # EVERY HUMAN ALIVE: ~300 MT
+music += groove(25.4, 28.6, "stacc", 0.7, drums=True, mel=True, step=0.5, k0=0) * win(25.3, 28.7, 0.1)
+creak(28.80, sfx, 0.55, 0.06)                                                               # the beam gives
+place(sfx, thump(58, 36, 10), 28.89, 0.14)                                                  # and tips
+place(music, chord([45, 57, 60, 64, 69], 2.0, 0.6), 28.89, 0.28)
+place(sfx, S(noiseband(0.22, 160, 900, 0.01, 0.18)), 29.80, 0.05)                           # the insect pan lands
+tagpop(31.00, sfx, 79)                                                                      # MORE THAN ALL OF US
+music += swell(29.6, J["F"] - 0.15, [45, 52, 57, 60], 0.030)
+
+# ---- F: the crop field at dusk, and the sky fills (32.47 .. 40.24)
 whip(J["F"], sfx)
-splash(37.05, sfx, 0.12)
-sfx += fft_filter(rng.normal(0, 1, N), lo=40, hi=260) * 0.03 * win(37.1, J["G"], 0.1)       # muffled underwater
-for k in range(8):
-    bubble(37.3 + k * 0.22 + 0.05 * np.sin(k), sfx, 0.02)
-place(sfx, whoosh(0.3, 0.6, 200, 1200), 38.14, 0.12)                                        # it winds back
-gulp(38.2, sfx, 0.16)                                                                       # the strike
-crunch(38.24, sfx, 0.05)
-tagpop(38.6, sfx, 76)                                                                       # HUNDREDS EACH
-place(music, chord([45, 53, 57, 60], 1.4, 0.5), 38.2, 0.22)
-# ---- L: the rearing room (40.02 .. 42.30)
-whip(J["G"], sfx)
-sfx += fft_filter(rng.normal(0, 1, N), lo=90, hi=420) * 0.012 * win(J["G"], J["H"], 0.12)   # a quiet fluorescent room tone
-place(sfx, noiseband(0.5, 1200, 3800, 0.08, 0.3), 40.2, 0.012)                               # the strip lights
-clank(40.9, sfx, 0.07)                                                                      # a trolley, somewhere
-tagpop(41.4, sfx, 79)                                                                       # HARRIS COUNTY, TEXAS
-music += pad(J["G"] + 0.1, J["H"] - 0.1, 0.6) * win(J["G"], J["H"], 0.12)
-# ---- P: it lands on your finger (42.30 .. 45.05)
-whip(J["H"], sfx)
-place(sfx, whine(1.1, 300, 1.0, seed=7, glide=250) * env(int(1.1 * SR), 0.05, 0.5), 42.35, 0.05)   # she settles
-cricket(43.4, sfx, 0.012)
-place(music, chord([48, 60, 64, 67, 72], 1.8, 0.5), 43.3, 0.22)                             # it doesn't bite
-tagpop(43.3, sfx, 76)
-# ---- P: the two buttons (45.05 .. 49.62)
-music += groove(45.1, 48.5, "stacc", 0.8, drums=True, mel=True, step=0.5, k0=8) * win(45.0, 48.6, 0.08)
-tagpop(45.9, sfx, 79)                                                                       # 👍 = REWIRE
-tagpop(46.9, sfx, 72)                                                                       # 💬 ERASE = DELETE
-clock(47.6, 48.55, sfx, 0.025, 0.25)                                                        # your thumb hovers
-click(48.6, sfx, 0.18)                                                                      # PRESS
-poof(48.64, sfx, 0.16)
-boom(48.66, sfx, 0.12)
-place(music, chord([48, 60, 64, 67], 1.0, 0.5), 48.6, 0.2)
+sfx += wind(32.6, J["G"], 0.016, seed=31)                                                   # open air over the crop
+place(sfx, buzz(2.6, 160, 1.0, seed=32, wob=3.0) * np.linspace(0.15, 1.0, int(2.6 * SR)), 33.20, 0.030)   # the first of them
+place(sfx, buzz(4.2, 185, 1.0, seed=33, wob=2.2), 34.30, 0.055)                             # the sky fills and stays full
+tagpop(35.40, sfx, 76)                                                                      # NOTHING ELSE EATS THEM
+music += groove(33.0, 36.2, "stacc", 0.75, drums=True, mel=True, step=0.5, k0=4) * win(32.9, 36.3, 0.1)
+place(sfx, whine(2.2, 300, 1.0, seed=34, glide=250), 37.10, 0.035)                          # down to the one on the leaf
+place(sfx, noiseband(0.16, 240, 1100, 0.01, 0.13), 38.40, 0.022)                            # it turns its head
+tagpop(39.30, sfx, 79)                                                                      # THE ONE YOU HATE MOST
+place(music, chord([45, 53, 57, 60], 1.8, 0.5), 37.30, 0.22)
+place(sfx, whoosh(0.7, 0.8, 400, 3000), J["G"] - 0.6, 0.28)                                 # into the white flash
+
+# ---- A: the sunlit wall by the lake (40.24 .. 46.98)
+sfx += fft_filter(rng.normal(0, 1, N), lo=70, hi=380) * 0.010 * win(J["G"], J["H"], 0.14)   # warm still air off the water
+for i in range(6):
+    place(sfx, tick(900 + i * 60, 0.016), 41.05 + i * 0.085, 0.009)                         # eight small feet
+music += pad(J["G"] + 0.1, 43.6, 0.6) * win(J["G"], 43.8, 0.14)
+place(sfx, sparkle(0.7, 92), 42.35, 0.030)                                                  # the light finds its eyes
+tagpop(43.20, sfx, 79)                                                                      # EVARCHA CULICIVORA
+place(music, chord([48, 60, 64, 67, 72], 1.8, 0.5), 42.30, 0.22)
+place(sfx, blip(76, 0.08), 44.70, 0.020)                                                    # the flat one
+place(sfx, blip(81, 0.08), 45.40, 0.024)                                                    # the angled one
+tagpop(44.90, sfx, 76)                                                                      # IT PICKS THE ANGLED ONES
+place(sfx, whoosh(0.28, 0.5, 220, 1300), 45.72, 0.10)                                       # the crouch winds up
+place(sfx, S(whoosh(0.16, 0.7, 500, 3200), thump(150, 70, 50) * 0.35), 46.00, 0.13)         # the pounce
+music += swell(45.6, J["H"] - 0.1, [45, 57, 60, 64], 0.026)
+place(sfx, whoosh(0.6, 0.85, 400, 3000), J["H"] - 0.5, 0.26)                                # into the white flash
+
+# ---- H: the hallway again, the shoe goes down, the button (46.98 .. 55.54)
+sfx += fft_filter(rng.normal(0, 1, N), lo=60, hi=300) * 0.008 * win(J["H"], DUR + 1, 0.2)   # the quiet house
+place(sfx, noiseband(0.35, 150, 800, 0.03, 0.26), 47.80, 0.024)                             # your arm comes down
+place(sfx, S(noiseband(0.07, 200, 1200, 0.003, 0.06), thump(90, 50, 30) * 0.3), 48.60, 0.075)   # the shoe on the runner
+place(music, chord([50, 57, 62, 66], 1.6, 0.45), 48.60, 0.20)
+place(sfx, noiseband(0.3, 120, 700, 0.02, 0.24), 49.45, 0.016)                              # you look at the empty board
+poof(50.18, sfx, 0.16)                                                                      # the button arrives
+place(sfx, ding(79, 0.8, 1.0), 50.22, 0.045)
+music += groove(50.4, 53.6, "stacc", 0.75, drums=True, mel=True, step=0.5, k0=8) * win(50.3, 53.7, 0.1)
+place(sfx, noiseband(0.4, 180, 900, 0.04, 0.3), 51.40, 0.020)                               # your thumb comes in
+clock(52.60, 54.10, sfx, 0.024, 0.28)                                                       # it hovers, and waits
+tagpop(53.60, sfx, 79)                                                                      # LIKE = STILL PRESS IT
+tagpop(54.00, sfx, 72)                                                                      # COMMENT NO = LEAVE THEM
+place(sfx, S(tone(np.geomspace(120, 300, int(1.1 * SR)), 1.1) * env(int(1.1 * SR), 0.5, 0.5)), 54.10, 0.028)   # the dome warms up
+place(music, chord([45, 57, 60, 64, 69], 1.8, 0.55), 54.20, 0.26)
 place(sfx, whoosh(0.6, 0.85, 400, 3000), J["LP"] - 0.5, 0.26)                               # into the white flash
 
 # ================================================================= the loop cue: the flash + the hook (frame 1 .. the first whip)
@@ -693,25 +700,27 @@ U = lambda c: c - C0
 LU = U(J1)
 lmus = np.zeros(N)
 lsfx = np.zeros(N)
-place(lsfx, whine(1.6, 580, 1.0, seed=5, glide=610) * env(int(1.6 * SR), 0.05, 0.6), U(-0.15), 0.055)   # her needle, probing
-place(lsfx, noiseband(0.12, 500, 2200, 0.004, 0.1), U(0.78), 0.03)                          # the needle folds back
-place(lsfx, blip(69, 0.09), U(1.35), 0.035)                                                 # she gives up
-place(lsfx, whine(1.6, 620, 1.0, seed=6, glide=700) * env(int(1.6 * SR), 0.02, 0.5), U(1.88), 0.05)   # she lifts off
-place(lsfx, sparkle(0.45, 90), U(2.98), 0.035)                                              # she reaches the flower
-for i in range(3):
-    cricket(U(0.6 + i * 1.2), lsfx, 0.013)
-place(lmus, chord([45, 57, 60, 64], 1.4, 0.45), U(0.05), 0.2)                               # a mosquito just landed
-place(lmus, piano(70, 1.1, 0.45), U(1.35), 0.18)                                            # ...and refused
-place(lmus, chord([48, 60, 64, 67, 72], 1.8, 0.55), U(2.6), 0.26)                           # she goes to the flower
+lsfx += fft_filter(np.random.default_rng(41).normal(0, 1, N), lo=60, hi=300) * 0.008        # the same quiet house through the seam
+place(lmus, chord([45, 57, 60, 64], 1.6, 0.5), U(0.02), 0.22)                               # frame 1
+place(lsfx, whoosh(0.5, 0.7, 350, 2600), U(0.72), 0.16)                                     # the shoe swings
+place(lsfx, blip(67, 0.07), U(1.05), 0.016)                                                 # it is already gone
+place(lsfx, S(noiseband(0.06, 500, 2600, 0.002, 0.05), thump(120, 70, 46) * 0.4), U(1.28), 0.17)   # the shoe on bare board
+place(lsfx, whoosh(0.35, 0.5, 300, 2000), U(1.92), 0.10)                                    # it lifts away
+place(lsfx, sparkle(0.9, 90), U(2.90), 0.030)                                               # the three window webs dissolve
+place(lmus, piano(72, 1.2, 0.42), U(3.60), 0.16)                                            # you turn to camera
+tagpop(U(4.40), lsfx, 76)                                                                   # NO MORE WEBS
+place(lmus, piano(68, 1.4, 0.40), U(5.40), 0.15)                                            # the grin dies
+place(lmus, chord([45, 52, 57, 60], 1.8, 0.45), U(6.60), 0.20)                              # you look at the shoe
+lmus += pad(U(2.2), U(7.5), 0.55) * win(U(2.1), U(7.6), 0.3)
 iU = int(round(-C0 * SR)); iLU = int(round(LU * SR))
 for buf, loop in ((music, lmus), (sfx, lsfx)):
     fo = min(int(0.15 * SR), iU); buf[N - iU: N - iU + fo] *= np.linspace(1, 0, fo); buf[N - iU + fo:] = 0
     buf[N - iU:] += loop[: iU]
     place(buf, loop[iU: iLU + int(2 * SR)], 0.0)
 
-# ---- room tones: crickets and a soft breeze at the pond (through the seam)
-pond = np.clip(win(-1, J["A"], 0.2) + win(J["A"], J["B"], 0.2) + win(J["D"], J["E2"], 0.2) + win(J["H"], DUR + 1, 0.2), 0, 1)
-sfx += wind(-1, DUR + 1, 0.012, seed=13) * pond
+# ---- room tone: a soft breeze over the garden path only
+garden = np.clip(win(J["A"], J["B"], 0.2) + win(J["C"], J["D"], 0.2), 0, 1)
+sfx += wind(-1, DUR + 1, 0.012, seed=13) * garden
 
 
 def box_same(x, n):

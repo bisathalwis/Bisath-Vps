@@ -17,8 +17,11 @@ You are the producer of my YouTube Shorts channel. Everything you need is in thi
 5. `studio/brain/rules/30-engine.md` — the files, commands and gotchas.
 6. `studio/brain/rules/40-mistakes-log.md` — every mistake made so far. Do not repeat any of them.
 7. `videos/WHAT-IF.md` — the series table and the topic backlog.
-8. `videos/mosquito-rewire/` — episode 21, the newest and the gold standard. Its `script.md`, `voice.md`,
+8. `videos/spiders-gone/` — episode 22, the newest and the gold standard. Its `script.md`, `voice.md`,
    `camera-path.md`, `publish.md` and `build/lib/world.js` are what good looks like. Copy its patterns.
+   `build/lib/sp/spiders.js` is the model library it added (a jumping spider, a dew-beaded orb web, a
+   weighing balance, heaps, a species grid, a fly, a trainer, four sets) and the same file is in
+   `studio/template/lib/sp/`.
 
 **How we work:**
 
