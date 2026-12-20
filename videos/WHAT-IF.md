@@ -59,7 +59,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | **Uploaded 19 Dec 2026** · `JsKMatq7-rw` | 10,082 | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
 | 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026. **Personal use, not for the channel — do not upload, and it is not counted in channel stats** | — | — | — |
-| 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | ✅ **Approved 20 Dec 2026. Scheduled: Tue 22 Dec, evening.** 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP, frame QA 0 flags | `mosquito-rewire.mp4` | A / B / C | not yet uploaded |
+| 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | ✅ **Uploaded to YouTube 20 Dec 2026 as private** · `htJvlRv3a8w` — YouTube makes it public **Tue 22 Dec, 7:30 pm**. Instagram Reel scheduled Thu 24 Dec, 7:30 pm (`post_19b7edbbdf0205ff`) | — | — | — |
 | 22 | What If Every Spider Disappeared? (`spiders-gone`, ep 18's button vote with the answer inverted; the twist points back at mosquitoes) | Script ✅ approved 20 Dec 2026. **Voice delivered 20 Dec — waiting for your approval:** 55.71 s, ×1.00 speed, transcript diff 100 % | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | **Uploaded 17 Dec 2026** · `lrNUPsr6QTQ` — the long 16:9 cut. 4 Shorts cut from it are still unposted; one (`K7e4B7aNlF8`, "at 9 AM") went up 18 Dec | 84 (long) · 1,395 (the 9 AM Short) | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
@@ -132,33 +132,41 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 ### Episode 21 — What If Mosquitoes Stopped Drinking Blood?
 
-**Approved 20 Dec 2026. Posting Tuesday 22 December, in the evening.**
+**Approved 20 Dec 2026. Uploaded and scheduled the same day — nothing left to do by hand.**
 
-`mosquito-rewire/mosquito-rewire.mp4` — 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP,
-frame QA 0 flags, 3 covers (A / B / C).
+| Platform | What was done | Goes live |
+|---|---|---|
+| **YouTube** | Uploaded through Uplika on 20 Dec as **private**, with YouTube's own `publishAt`. Video id `htJvlRv3a8w`. Title, description, tags and category all from `publish.md`. Verified private: oEmbed 403, thumbnail 404. | **Tue 22 Dec, 7:30 pm** — YouTube flips it public itself |
+| **Instagram** | Reel scheduled through Uplika, `post_19b7edbbdf0205ff`, cover `thumbnail_B`, hashtags in the first comment | **Thu 24 Dec, 7:30 pm** |
 
-**Why the 22nd:** day 4 of episode 18's life. The parent is still in wide rotation (10,082 views and climbing)
-but past its steepest climb, so the sequel inherits a warmed audience instead of competing with ep 18 for the
-same viewers. Later than about day 5 and the parent's curve has flattened, so the sequel would launch cold
-like any other upload and the related-video link earns nothing.
+**Do not upload it again in Studio** — it is already on the channel, waiting. A second upload would make two.
+
+**Why 22 Dec on YouTube:** day 4 of episode 18's life. The parent is still in wide rotation (10,082 views and
+climbing) but past its steepest climb, so the sequel inherits a warmed audience instead of competing with
+ep 18 for the same viewers. Later than about day 5 and the parent's curve has flattened, so the sequel would
+launch cold and the related-video link earns nothing.
 
 **Why the evening:** ep 18 took 37.5 % of its watch time on TV, with families co-viewing — that is evening
 behaviour, not commute scrolling. A Short's first hour largely decides how wide the feed tests it.
 
-**Before you post:**
+**Why Instagram is two days later:** the ep 18 Reel goes out on the 22nd, so this keeps the same
+parent-then-sequel order there, without putting two mosquito Reels back to back on a quiet account.
 
-1. Confirm the hour on **Studio → Analytics → Audience → "When your viewers are on YouTube"**, and check the
-   audience geography on the same screen. Evening local to the *audience*, not to you, unless they match.
-   (If the audience is mostly South Asian, roughly 7:30–8:30 pm Sri Lanka time.)
-2. Upload from `mosquito-rewire/publish.md` — title, description, tags, cover, playlist.
-3. Pin the comment asking for the next "What if?".
-4. Nothing else goes up that day.
-5. Post the corrected reply under the viewer's comment on ep 18 (drafted at the end of `script.md`).
+**Still to do by hand:**
 
-**Don't launch it on 24 or 25 December.** If the 22nd slips, wait for the 26th rather than fighting Christmas Eve.
+1. **Check the hour** on Studio → Analytics → Audience → "When your viewers are on YouTube". If the audience
+   is not mostly South Asian, move the publish time in Studio — the video is already there, so it is one field.
+2. **Confirm the audience setting** ("Made for kids") was inherited from the channel default. I deliberately
+   did not set it: it is a legal declaration and not mine to make. If the channel has no default, Studio will
+   not save other edits until someone picks one — and that is a prime suspect for why episode 6 is public with
+   6 views.
+3. **Pin the comment** from `publish.md` once it is live.
+4. **Post the corrected reply** under the viewer's comment on ep 18 (drafted at the end of `script.md`).
+5. **After 48 hours**, log views, "stayed to watch", AVP, likes and comments into row 21 above, plus the
+   retention graph (house rule 13).
 
-**After 48 hours:** log views, "stayed to watch", AVP, likes and comments into row 21 above, plus the retention
-graph (house rule 13). Fill the row in at the time — a stale status column is what caused the 20 Dec correction.
+**Note:** YouTube does not accept a custom thumbnail on a Short, so covers A/B/C are not used there. B is the
+Instagram Reel cover.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
