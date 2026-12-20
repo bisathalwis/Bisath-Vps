@@ -1,3 +1,7 @@
+> **Superseded.** The current studio is `studio/` at the repo root: it has the newest engine
+> (episode 21), the updated rulebook, and tested `setup.sh`, `doctor.sh`, `new-episode.sh` and
+> `make.sh`. Start at `studio/README.md`. Everything below is kept only for history.
+
 # Flow Shorts Kit
 
 > **For Google Antigravity, use `whatif-studio-antigravity.zip`** (built by `build_antigravity_zip.sh` from `kit/antigravity/`). It is the current setup: the "What if?" lane, the creator as the 3D host, the creator's own voice-overs, and the full rulebook and mistakes log. The older kit below predates all of that.

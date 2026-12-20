@@ -2,3 +2,6 @@ __pycache__/
 videos/*/build/_work/
 videos/*/build/node_modules
 videos/*/shorts/_*.mp4
+studio/template/node_modules
+studio/_smoke/
+studio/episodes/*/build/_work/
