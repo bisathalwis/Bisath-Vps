@@ -1,5 +1,7 @@
 # Publish pack: What If I Failed My A/L Exam? (49.5 s, loops)
 
+> ⚠️ **Not being uploaded.** The creator made this episode for personal use (20 Dec 2026). Everything below is kept for reference only; ignore the upload checklist unless that changes.
+
 **The format:** episode 20 of the "What if?" series, a first-person family comedy with a true twist.
 - **Opening:** a slow-motion slipper flies at the lens on frame 1. It works with the sound off.
 - **The comedy:**

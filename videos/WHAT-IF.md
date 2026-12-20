@@ -58,7 +58,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
 | 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded. **Our best video so far** | 7.4K | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
-| 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026 (al-fail.mp4 + publish.md + 3 covers) | — | — | — |
+| 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026. **Personal use, not for the channel — do not upload, and it is not counted in channel stats** | — | — | — |
 | 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | Script v1 waiting for approval (20 Dec 2026) | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |

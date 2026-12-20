@@ -290,3 +290,10 @@ L1 (*Every Human Disappeared*) after about 25 hours:
   - The hook promises payoffs; it never gives away the ending twist.
   - Add one quick, natural "hit Like if…" right after a strong payoff, roughly in the first third.
 - **After upload:** read the retention graph (it's ready about 2 days after upload) and log the second where viewers leave in `videos/WHAT-IF.md`.
+
+## 14. Ask who the video is for, at Stage 1 (standing rule from 20 Dec 2026: "I dont upload A/l video. Its just made for my personal use")
+- **Not every episode is for the channel.** Episode 20 (`al-fail`) was made for the creator personally, and it is never uploaded.
+- **So at Stage 1, with the script, ask one question: is this for the channel, or personal?** Do not assume.
+- **If it is personal:** skip the SEO work. No keyword table, no title options, no tags, no hashtags, no pinned comment, no 3 test covers, no upload checklist. Deliver the MP4 and a short note on what was made. One cover is plenty if the creator wants a still.
+- **Never chase a personal video for an upload**, and never ask for its retention, likes or comments. It is not part of the channel's numbers, and including it would poison the analytics the next episode is planned from.
+- **Why this rule exists:** episode 20 got a full publish pack, SEO tags and 3 test covers that will never be used, and then the creator was asked twice to upload it. Both were wasted work built on an assumption that one question would have settled.
