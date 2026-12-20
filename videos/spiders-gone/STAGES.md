@@ -9,8 +9,8 @@ Staged approval: nothing moves to the next stage until you approve the one befor
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ **Approved 20 Dec 2026** — 14 lines, 138 words |
-| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, fades), `voice.md` + `voice/full.mp3` | ⏳ **Waiting for your approval** — delivered 20 Dec 2026: 55.71 s, all 14 lines, ×1.00 speed throughout, transcript diff 100 % / 0 differences |
-| 3 | Storyboard | World, camera path, `storyboard.jpg` + `camera-path.md`, contact check 0 pass-throughs | — |
+| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, fades), `voice.md` + `voice/full.mp3` | ✅ **Approved 20 Dec 2026** — 55.71 s, all 14 lines, ×1.00 speed throughout, transcript diff 100 % / 0 differences |
+| 3 | Storyboard | World, camera path, `storyboard.jpg` + `camera-path.md`, contact check 0 pass-throughs | ⏳ **Ready for your approval 20 Dec 2026** — 6 sets, 9 joins, 42-frame storyboard; contact check 0 pass-throughs (props included), 0 IK failures, 0 occlusions, nothing inside the near plane; pace 1.13 changes/s, longest gap 1.41 s |
 | 4 | Video | `spiders-gone.mp4` + `publish.md` + 3 test covers | — |
 
 **Reuse:** the vertical CGI engine from episodes 18 and 21 carries over — the macro-insect rig, the garden and pond sets, the photo textures, the vote buttons and the caption system. **New builds needed at Stage 3:** a dew-beaded web (shader plus geometry), the jumping spider (*Evarcha culicivora* — big forward eyes, copper fuzz, a real pounce), the weighing-pan explainer, and the insect-swarm multiply over the crop field.

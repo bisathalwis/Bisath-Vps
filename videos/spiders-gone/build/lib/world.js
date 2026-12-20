@@ -1,76 +1,85 @@
-// "What If Mosquitoes Stopped Drinking Blood?" — episode 21 (vertical Short, 49.8 s, the user's own voice, loops).
-// The sequel to episode 18, from a viewer's comment. The CGI look: Poly Haven photo materials + real HDR skies
-// (lib/ph.js), AgX, AO, depth of field, bloom, grain. Places, joined only inside whip smears, white flashes or
-// dark dips (no hard cuts):
-//   P  the pond at dusk (frame 1's forearm macro, you, the egg rafts on the water, under the water, the stump)
-//   E  the leaf studio (the DNA strand, the female and her eggs, blood as plain protein, the grid of a hundred)
-//   O  the blunt-leaf orchid (the elephant mosquito)     L  the rearing room (racks of trays)
+// "What If Every Spider Disappeared?" — episode 22 (vertical Short, 55.71 s, the user's own voice, loops).
+// The episode 18 mechanism with the answer inverted: you get the wish, and the bill arrives. The CGI look:
+// Poly Haven photo materials + real HDR skies (lib/ph.js), AgX, AO, depth of field, bloom, grain. Places,
+// joined only inside whip smears, white flashes or dark dips (no hard cuts):
+//   H  your hallway at dusk (frame 1's skirting board, the shoe, the window webs, the button at the end)
+//   G  the garden path at dusk (the porch corner with nothing in it)
+//   S  the explainer studio (the species grid, the weighing scales)
+//   W  the dew-beaded orb web, macro (a fly hits it)
+//   F  the crop field at dusk (the insects come back)      A  the sunlit wall by the lake (the jumping spider)
 // Everything is a pure function of t (house rule §11: nothing flickers).
 //
-// time map (events.json, 49.79 s, loops)
-//   0.00 P  frame 1: macro, her needle probes your arm, folds back, and she leaves for a flower ......... whip  3.72
-//   3.72 P  you at the pond: the viewer's question ("could we rewire them?") ........................... white  8.02
-//   8.02 E  the DNA strand; one rung lights: ALREADY IN THE DNA
-//  10.72 E  the female, the red drop, the eggs: only females bite
-//  13.96 E  the drop becomes a plain protein block; she flies past it ................................... whip 17.55
-//  17.55 E  the grid of a hundred; three light gold: ~3 IN 100 .......................................... dark 21.75
-//  21.75 P  two egg rafts on the water: ~100 with no blood against ~120
-//  25.77 P  raft after raft: blood lets her do it again
-//  29.57 P  you turn to camera: "here's the twist" ..................................................... white 33.08
-//  33.08 O  the elephant mosquito at the orchid: nectar only, pollen on its eye ........................ whip 37.00
-//  37.00 P  under the water: its larva takes the wrigglers around it ................................... whip 40.02
-//  40.02 L  the rearing room: along the racks of trays ................................................. whip 42.30
-//  42.30 P  it lands on your finger and does not bite
-//  45.05 P  the two buttons on the stump: REWIRE / ERASE; your thumb presses green .................... white 49.62 = frame 1
+// Two hard constraints from STAGES.md, carried into every tag and every shot:
+//   - Evarcha culicivora selects malaria VECTORS by their resting posture. No tag says "infected", and nothing
+//     here claims the spider controls malaria.
+//   - Spiders are shot beautiful, not creepy: dew, backlight, a slow leg, handsome eyes. Nothing is crushed on
+//     screen — the pop happens a frame before the shoe lands. The fear lives in the host's acting, not the animal.
+//
+// time map (events.json, 55.71 s, loops)
+//   0.00 H  frame 1: the shoe already swinging at a spider on the skirting board; it pops a frame early
+//   2.30 H  the camera pulls back: you, the shoe, your grin dying; the window webs dissolve ............. whip  7.66
+//   7.66 G  down the garden path, through the porch corner where a web hung ............................ white 10.93
+//  10.93 S  the grid of spider species; one lights red ................................................. whip 16.41
+//  16.41 G  back at the porch: you shrug, "now here's the bill" ........................................ dark 20.33
+//  20.33 W  macro: the dew-beaded orb web; a fly hits it and the whole web rings ....................... whip 24.48
+//  24.48 S  the weighing scales: insects against every human alive; the insect pan goes down ........... whip 32.47
+//  32.47 F  the crop field fills with insects, then one huge still mosquito ........................... white 40.24
+//  40.24 A  the sunlit wall by the lake: the jumping spider, the two resting postures, the pounce ...... white 46.98
+//  46.98 H  back in the hallway: you put the shoe down, then the button ............................... white 55.54 = frame 1
 import * as THREE from 'three';
-import { v3, lerp, smooth, smoother, ramp, mulberry, clamp, mesh } from './core.js';
+import { v3, lerp, smooth, ramp, mulberry, clamp, mesh, canvasTex } from './core.js';
 import { makeHuman, exprAt, PRESETS } from './human.js';
 import { idle, saccade, armsJitter, filterArms } from './alive.js';
-import { PH } from './ph.js';
-import { buildPond, buildLeafStudio, buildOrchid, makeMosquito } from './mq/sets.js';
-import { makeSpark, popSpark } from './mq/props.js';
-import { makeElephantMosquito, makePredatorLarva, makeRearingRoom, makeEggRaft, makeHelix, makeIconGrid, makeVoteButtons, makeFlower } from './mq/rewire.js';
+import { PH, phMat } from './ph.js';
+import { buildLeafStudio, makeMosquito } from './mq/sets.js';
+import { makeSpark, popSpark, makeButton, makeSwarm } from './mq/props.js';
+import {
+  makeJumpingSpider, makeDewWeb, makeScales, makeInsectHeap, makeCrowdHeap,
+  makeSpiderGrid, makeFly, makeShoe, buildHallway, buildCropField, buildLakeWall, buildGardenPath,
+} from './sp/spiders.js';
 
-// ---------------------------------------------------------------- timeline (episode 21; times from the approved take)
-const J = { A: 3.72, B: 8.02, C: 17.55, D: 21.75, E2: 33.08, F: 37.00, G: 40.02, H: 42.30, LP: 49.62 };
+// ---------------------------------------------------------------- timeline (episode 22; times from the approved take)
+const J = { A: 7.66, B: 10.93, C: 16.41, D: 20.33, E2: 24.48, F: 32.47, G: 40.24, H: 46.98, LP: 55.54 };
 const SJ = [
   { t: J.A, kind: 'whip', dir: 0 },
-  { t: J.B, kind: 'white', pre: 0.14, post: 0.26 },
-  { t: J.C, kind: 'whip', dir: Math.PI / 2 },
-  { t: J.D, kind: 'dark', pre: 0.2, post: 0.32 },
-  { t: J.E2, kind: 'white', pre: 0.18, post: 0.3 },
-  { t: J.F, kind: 'whip', dir: Math.PI },
-  { t: J.G, kind: 'whip', dir: Math.PI / 2 },
-  { t: J.H, kind: 'whip', dir: 0 },
+  { t: J.B, kind: 'white', pre: 0.16, post: 0.28 },
+  { t: J.C, kind: 'whip', dir: Math.PI },
+  { t: J.D, kind: 'dark', pre: 0.22, post: 0.34 },
+  { t: J.E2, kind: 'whip', dir: Math.PI / 2 },
+  { t: J.F, kind: 'whip', dir: 0 },
+  { t: J.G, kind: 'white', pre: 0.18, post: 0.32 },
+  { t: J.H, kind: 'white', pre: 0.16, post: 0.3 },
   { t: J.LP, kind: 'white', pre: 0.34, post: 0.2 },
 ];
 export const JOINS = [];
 export const BEATS = [
-  [0, 'frame 1: macro, her needle on your arm'], [0.75, 'the needle bends'], [1.35, 'it retracts'], [1.9, 'she lifts off'], [2.5, 'the camera follows her'], [3.1, 'she lands on the flower and drinks'],
-  [3.72, 'whip: you at the pond'], [4.3, 'the comment card'], [5.6, 'you read it'], [6.8, 'you shrug: could we?'],
-  [8.02, 'white: the DNA strand'], [8.7, 'it turns'], [9.5, 'one rung lights gold'], [10.0, 'ALREADY THERE tag'],
-  [10.72, 'the female + the red drop'], [11.6, 'EP. 18 callback card'], [12.4, 'the drop flows to the eggs'],
-  [13.96, 'the drop becomes a PROTEIN block'], [14.9, 'she ignores it'], [15.9, 'she flies past'],
-  [17.55, 'whip: the grid of 100'], [18.4, 'three light gold'], [19.6, '~3 IN 100 tag'], [20.8, 'push in on the three'],
-  [21.75, 'dark: two egg rafts on the water'], [22.5, 'NO BLOOD ~100'], [23.6, 'BLOOD ~120'], [24.6, 'they are nearly the same'],
-  [25.77, 'raft after raft after raft'], [27.0, 'the water fills'], [28.2, 'pull back wide'],
-  [29.57, 'you turn to camera'], [31.0, 'push in'], [32.2, 'closer'],
-  [33.08, 'white: the elephant mosquito on the orchid'], [34.2, 'TOXORHYNCHITES'], [35.3, 'pollen sticks to its eye'], [36.2, 'NEVER BITES'],
-  [37.00, 'whip: under the water'], [37.6, 'the predator winds back'], [38.2, 'it strikes'], [39.0, 'HUNDREDS EACH'],
-  [40.02, 'whip: the rearing room'], [40.7, 'along the racks'], [41.4, 'HARRIS COUNTY, TEXAS'],
-  [42.30, 'whip: it lands on your finger'], [43.2, 'you hold still'], [44.1, 'it does not bite'], [44.6, 'you grin'],
-  [45.05, 'the two buttons'], [45.9, 'REWIRE tag'], [46.9, 'ERASE tag'], [48.0, 'your thumb hovers'], [49.62, 'white: frame 1'],
+  [0, 'frame 1: the shoe already swinging at the spider'], [0.6, 'the spider lifts a front leg'], [1.05, 'it pops — a frame before the shoe lands'],
+  [1.28, 'the shoe hits bare skirting board'], [1.9, 'the shoe lifts away'], [2.30, 'the camera pulls back: you, the hallway, the window'],
+  [2.9, 'the three window webs dissolve'], [3.6, 'you turn to camera'], [4.4, 'NO MORE WEBS tag'], [5.4, 'your grin dies'], [6.6, 'you look at the shoe'],
+  [7.66, 'whip: down the garden path'], [8.4, 'the porch corner'], [9.2, 'you pass through where a web hung'], [10.0, 'the ghost web fades out'],
+  [10.93, 'white: the grid of spider species'], [11.8, 'the grid turns'], [12.7, 'one cell lights red'], [13.6, '~25 OF ~53,000 tag'], [15.0, 'push in on the one'],
+  [16.41, 'whip: back at the porch'], [17.2, 'you shrug'], [18.3, 'SCARED OF NOTHING tag'], [19.3, 'your hands drop'],
+  [20.33, 'dark: macro, the dew-beaded web'], [21.2, 'the dew catches the light'], [22.0, 'a fly hits the web'], [22.4, 'the whole web rings'], [23.3, '400-800 MT A YEAR tag'],
+  [24.48, 'whip: the weighing scales, both pans level'], [25.3, 'insects pour into the left pan'], [26.4, 'people fill the right pan'], [27.6, '~300 MILLION T tag'],
+  [28.89, 'the beam tips'], [29.8, 'the insect pan goes all the way down'], [31.0, 'MORE THAN ALL OF US tag'], [31.8, 'push in on the low pan'],
+  [32.47, 'whip: the crop field at dusk, empty'], [33.3, 'the first insects arrive'], [34.4, 'the sky fills'], [35.4, 'NOTHING ELSE EATS THEM tag'],
+  [36.38, 'push through the swarm'], [37.4, 'one huge still mosquito'], [38.4, 'it turns its head'], [39.3, 'THE ONE YOU HATE MOST tag'],
+  [40.24, 'white: the sunlit wall by the lake'], [41.2, 'the jumping spider steps into the light'], [42.2, 'its face, the two big eyes'], [43.2, 'EVARCHA CULICIVORA tag'],
+  [44.60, 'two mosquitoes on the wall: one flat, one angled'], [45.2, 'the spider picks the angled one'], [45.7, 'the crouch'], [46.0, 'the pounce'],
+  [46.98, 'white: back in the hallway'], [47.8, 'you lower the shoe'], [48.6, 'you put it down'], [49.4, 'you look at the empty skirting board'],
+  [50.18, 'the button'], [51.4, 'your thumb comes in'], [52.6, 'it stops over the dome'], [53.6, 'LIKE / COMMENT NO tags'], [54.5, 'the thumb hesitates and the dome glows'], [55.54, 'white: frame 1'],
 ];
-const SETK = ['P', 'E', 'O', 'L'];
-const O = { P: v3(0, 0, 0), E: v3(5000, 0, 0), O: v3(-5000, 0, 0), L: v3(0, 0, 5000) };
-const setOf = (h) => (h < J.B ? 'P' : h < J.D ? 'E' : h < J.E2 ? 'P' : h < J.F ? 'O' : h < J.G ? 'P' : h < J.H ? 'L' : 'P');
+const SETK = ['H', 'G', 'S', 'W', 'F', 'A'];
+const O = { H: v3(0, 0, 0), G: v3(5000, 0, 0), S: v3(-5000, 0, 0), W: v3(0, 0, 5000), F: v3(0, 0, -5000), A: v3(10000, 0, 0) };
+const setOf = (h) => (h < J.A ? 'H' : h < J.B ? 'G' : h < J.C ? 'S' : h < J.D ? 'G' : h < J.E2 ? 'W' : h < J.F ? 'S' : h < J.G ? 'F' : h < J.H ? 'A' : 'H');
 const D2R = Math.PI / 180;
 const pop = (t, t0, d = 0.25) => { const u = clamp((t - t0) / d, 0, 1); return u <= 0 ? 0 : u >= 1 ? 1 : 1 + Math.sin(u * Math.PI) * 0.35 * (1 - u) + (smooth(u) - 1); };
 const ease = (t, a, b) => smooth(ramp(t, a, b));
+
 export function buildWorld(renderer, EVENTS, LINES) {
   const DUR = EVENTS.scene_end;
   JOINS.length = 0; JOINS.push(...SJ);
-  const VO = EVENTS.vo;
+  void LINES;
   const scene = new THREE.Scene();
   const SETS = {}; const mk = (k) => { const g = new THREE.Group(); g.position.copy(O[k]); scene.add(g); SETS[k] = g; return g; };
   const hemi = new THREE.HemisphereLight('#fff4e4', '#6a5a48', 0.5); scene.add(hemi);
@@ -115,174 +124,181 @@ export function buildWorld(renderer, EVENTS, LINES) {
   const placeH = makePlacer(host);
   const headW = () => host.head.getWorldPosition(v3());
   const handW = (s = 'R') => { host.root.updateMatrixWorld(true); return host.arms[s].hand.root.getWorldPosition(v3()); };
-  const talkAt = () => 0;   // you are the narrator: the voice is over the picture (no lip-sync)
-  void talkAt;
   const REST = [0.06, 0.12, 0.3, 0];
   const ARMS = {
     rest: { L: { fk: REST, grip: 0.35 }, R: { fk: REST, grip: 0.35 } },
     shrug: { L: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 }, R: { fk: [0.45, 0.55, 1.5, 0], grip: 0.0, spread: 1 } },
     palms: { L: { fk: [0.75, 0.32, 1.05, -0.4], grip: 0.05, spread: 1 }, R: { fk: [0.75, 0.32, 1.05, -0.4], grip: 0.05, spread: 1 } },
     finger: { L: { fk: REST, grip: 0.35 }, R: { fk: [1.25, 0.12, 2.15, 0], grip: 0.85, point: 1 } },
-    hips: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 } },
-    look: { L: { fk: [0.1, 0.55, 1.6, 0], grip: 0.5 }, R: { fk: [0.3, 0.2, 1.3, 0], grip: 0.4 } },
-    bedRest: { L: { fk: [0.35, 0.3, 0.55, 0], grip: 0.3 }, R: { fk: [0.35, 0.3, 0.55, 0], grip: 0.3 } },
     present: { L: { fk: [0.65, 0.35, 0.65, -0.5], grip: 0.05, spread: 1 }, R: { fk: [0.55, 0.15, 1.1, 0], grip: 0.3 } },
+    // the shoe hand: down and across for the swing, then up and closed to hold it
+    swing: { L: { fk: [0.2, 0.4, 1.1, 0], grip: 0.4 }, R: { fk: [2.05, 0.55, 0.85, 0], grip: 0.95 } },
+    hold: { L: { fk: [0.2, 0.35, 1.0, 0], grip: 0.4 }, R: { fk: [1.05, 0.30, 1.25, 0], grip: 0.95 } },
+    down: { L: { fk: [0.1, 0.2, 0.6, 0], grip: 0.4 }, R: { fk: [0.35, 0.18, 0.45, 0], grip: 0.9 } },
   };
-  // ================================================================ the sets
-  const P = buildPond(mk('P'));
-  P.water.material.envMap = ENV.dusk; P.water.material.envMapIntensity = 0.28; P.water.material.roughness = 0.1; P.water.material.needsUpdate = true;
-  const E = buildLeafStudio(mk('E'));
-  const OR = buildOrchid(mk('O'));
-  const RM = makeRearingRoom({}); mk('L').add(RM.g);
-  const L = { RM };
-  const W = (k, x, y, z) => O[k].clone().add(v3(x, y, z));
 
-  // ---------------------------------------------------------------- P: your poses + the mosquito on your forearm
-  const HP = v3(0, 0, 0);
-  const SIDE = (() => { placeH(0, { hip: HP, yaw: 0, arms: ARMS.rest, still: true }); return Math.sign(handW('L').x); })();   // +1 if your left hand is at +x when you face +z
-  const LHAND = v3(SIDE * 0.02, 1.06, 0.36), RUP = v3(-SIDE * 0.28, 1.52, 0.3);
-  const poseF1 = (t) => ({ L: { fk: [0.5, 0.15, 1.4, 0], grip: 0.25, target: LHAND, pole: v3(SIDE * 0.7, 0.9, -0.2), wrist: -0.15 }, R: { fk: [2.2, 0.3, 1.2, 0], grip: 0.05, spread: 1, target: RUP.clone(), pole: v3(-SIDE * 0.8, 1.2, -0.4) } });
-  placeH(0, { hip: HP, yaw: 0, arms: poseF1(0), still: true, expr: exprAt([[0, 'annoyed']], 0) });
-  // find the top of the forearm (skin) by a ray straight down, then fix the mosquito to the forearm bone
-  const elb = host.arms.L.el, hnd = host.arms.L.hand.root;
-  const ep = elb.getWorldPosition(v3()), hp = hnd.getWorldPosition(v3());
-  const mid = ep.clone().lerp(hp, 0.58);
-  const ray = new THREE.Raycaster(mid.clone().add(v3(0, 0.3, 0)), v3(0, -1, 0), 0, 0.6);
-  const hit = ray.intersectObject(host.root, true).find((h) => h.object.isMesh && !(h.object.material && h.object.material.transparent));
-  const MQ0 = makeMosquito({ male: false, s: 0.0115, seed: 2 });
-  scene.add(MQ0.g);
-  const MP0 = hit ? hit.point.clone() : mid.clone().add(v3(0, 0.035, 0));
-  const nrm = hit ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : v3(0, 1, 0);
-  { const fwd = hp.clone().sub(ep).normalize(); const up = nrm.clone().normalize(); const fx = fwd.clone().sub(up.clone().multiplyScalar(fwd.dot(up))).normalize(); const z = new THREE.Vector3().crossVectors(fx, up).normalize(); const m4 = new THREE.Matrix4().makeBasis(fx, up, z); MQ0.g.quaternion.setFromRotationMatrix(m4); MQ0.g.position.copy(MP0); MQ0.g.updateMatrixWorld(true); }
-  elb.attach(MQ0.g);   // from now on it rides the forearm
-  MQ0.head.rotation.z = -0.55;   // proboscis down into the skin
-  // reference hand / head positions (so IK targets hand over to FK poses without a jump)
-  placeH(0, { hip: HP, yaw: 0, arms: ARMS.rest, still: true }); const RESTL = handW('L'), RESTR = handW('R');
-  const PALM = v3(-SIDE * 0.16, 1.28, 0.42);
-  const MSPARK = makeSpark(); scene.add(MSPARK);
-  const SLAPAT = MP0.clone().add(v3(0, 0.045, 0));
-  // the swarm over the water: a mating dance; everyone pops between 1.95 and 2.85
-  const SC = v3(0.9, 1.55, -5.4); const swr = mulberry(17);
-  const SWD = Array.from({ length: P.SW.count }, (_, i) => ({ r: [swr() - 0.5, swr() - 0.5, swr() - 0.5], f: 1.5 + swr() * 2.5, ph: swr() * 6.28, tp: 1.95 + 0.9 * swr() }));
-  const swPos = (i, t) => { const d = SWD[i]; return v3(SC.x + d.r[0] * 2.4 + 0.25 * Math.sin(t * d.f + d.ph), SC.y + d.r[1] * 1.1 + 0.18 * Math.sin(t * d.f * 1.3 + d.ph * 2), SC.z + d.r[2] * 1.6 + 0.25 * Math.cos(t * d.f * 0.9 + d.ph)); };
-  const SPK = P.SPARK.map((s, k) => { const i = Math.floor(k * P.SW.count / P.SPARK.length); return [s, i]; });
-  // ================================================================ episode 21 props
-  MQ0.head.rotation.z = -0.12;                                   // she is only probing: the needle never goes in
-  // P: the garden flower she gives up and feeds on instead
-  const FLW = makeFlower({ s: 0.7, col: '#f3dca6' });
-  FLW.g.position.set(0.30, 0.70, 0.45); FLW.g.rotation.y = -0.5; SETS.P.add(FLW.g);
-  FLW.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-  // P: once she lifts off the arm a free body takes over (MQ0 rides the forearm bone)
-  const MQF = makeMosquito({ male: false, s: 0.0115, seed: 3 }); SETS.P.add(MQF.g); MQF.g.visible = false;
-  // P: the egg rafts on the water — two to compare, then raft after raft
-  const RW = v3(0.42, P.WY + 0.003, -2.30);
-  const RAFT = Array.from({ length: 16 }, (_, i) => {
-    const r = makeEggRaft({ n: i < 2 ? 120 : 96, s: 0.34, seed: 61 + i });
-    const a = i * 2.39996, rr = i < 2 ? 0 : 0.06 + 0.055 * Math.sqrt(i);
-    r.g.position.set(RW.x + (i === 1 ? 0.085 : Math.cos(a) * rr), RW.y, RW.z + (i === 1 ? 0 : Math.sin(a) * rr * 0.75));
-    r.g.rotation.y = a * 0.4; r.g.visible = false; SETS.P.add(r.g);
-    r.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-    return r;
-  });
-  // P: the predator larva under the water, among episode 18's wrigglers
-  const PLV = makePredatorLarva({ s: 0.030, seed: 41 });
-  PLV.g.position.copy(P.LARV[0].g.position).add(v3(0.05, -0.004, 0.02));
-  PLV.g.rotation.set(0, 0.25, -0.95); SETS.P.add(PLV.g);
-  PLV.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-  // four of episode 18's wrigglers move in close, so the predator is seen among its prey
-  [[0.026, 0.016], [-0.019, 0.030], [0.008, -0.026], [-0.030, -0.012]].forEach(([dx, dz], i) => {
-    const l = P.LARV[i + 1]; if (!l) return;
-    l.g.position.set(PLV.g.position.x + dx, P.WY - 0.004, PLV.g.position.z + dz);
-    l.g.rotation.set(0, 1.1 * i, 0.25 * (i % 2 ? 1 : -1));
-  });
-  // P: the elephant mosquito that lands on your finger, and the two buttons on the stump
-  const BIG = makeElephantMosquito({ s: 0.013, seed: 33 }); SETS.P.add(BIG.g); BIG.g.visible = false;
-  P.BUTTON.g.visible = false;
-  const VB = makeVoteButtons({ s: 1 });
-  VB.g.position.set(P.STUMP.x, 0.822, P.STUMP.z); VB.g.rotation.y = 0.35; SETS.P.add(VB.g);
-  VB.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-  // E: the DNA strand, the plain-protein block and the grid of a hundred
-  const HX = makeHelix({ turns: 3, h: 1.15, rad: 0.16, rungs: 26 });
-  HX.g.position.set(0, 0.62, 0); SETS.E.add(HX.g);
-  HX.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-  const PBLK = new THREE.Group(); PBLK.position.set(-0.05, 0.28, 0.62); SETS.E.add(PBLK);
-  { const bm = new THREE.MeshPhysicalMaterial({ color: '#d8c08a', roughness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25, transmission: 0.12, thickness: 0.08 });
-    const b = mesh(PBLK, new THREE.BoxGeometry(0.085, 0.085, 0.085), bm, [0, 0, 0]); b.userData.prop = true;
-    for (const [dx, dy, dz] of [[0.052, 0.03, 0.01], [-0.045, -0.018, 0.04], [0.01, 0.055, -0.045]]) { const s2 = mesh(PBLK, new THREE.SphereGeometry(0.013, 14, 10), bm, [dx, dy, dz]); s2.userData.prop = true; } }
-  PBLK.visible = false;
-  const GRID = makeIconGrid({ n: 100, cols: 10, gap: 0.1 });
-  GRID.g.position.set(0, 0.98, 0); SETS.E.add(GRID.g); GRID.g.visible = false;
-  // O: the elephant mosquito at the orchid (episode 18's small male steps aside)
-  OR.MQ.g.visible = false;
-  const TOX = makeElephantMosquito({ s: 0.07, seed: 31 }); SETS.O.add(TOX.g);
-  TOX.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
-  // the fingertip she lands on at 42.4 (measured once, so the camera keys can aim at it)
-  placeH(0, { hip: HP, yaw: 0.22, arms: ARMS.finger, still: true });
-  const FING = handW('R').add(v3(0.03, 0.012, 0.055));
-  placeH(0, { hip: HP, yaw: 0, arms: ARMS.rest, still: true });
+  // ================================================================ the sets
+  const Hs = buildHallway(mk('H'));
+  buildGardenPath(mk('G'));
+  const Ss = buildLeafStudio(mk('S'));
+  Ss.F.g.visible = false; Ss.Mm.g.visible = false;          // episode 21's two mosquitoes stay out of this one
+  const Fs = buildCropField(mk('F'));
+  const As = buildLakeWall(mk('A'));
+  mk('W');
+  const W = (k, x, y, z) => O[k].clone().add(v3(x, y, z));
+  const Hw = (x, y, z) => W('H', x, y, z), Gw = (x, y, z) => W('G', x, y, z), Sw = (x, y, z) => W('S', x, y, z);
+  const Ww = (x, y, z) => W('W', x, y, z), Fw = (x, y, z) => W('F', x, y, z), Aw = (x, y, z) => W('A', x, y, z);
+
+  // ---------------------------------------------------------------- H: the spider, the shoe, the side table, the button
+  // the spider sits on the top bead of the skirting board on the left-hand wall
+  const SPOT = v3(-1.255, 0.162, -1.62);
+  const SPH = makeJumpingSpider({ s: 0.012, seed: 101 });
+  SPH.g.position.copy(SPOT); SPH.g.rotation.y = Math.PI / 2 - 0.95;   // out from the wall and a little toward us
+  SETS.H.add(SPH.g);
+  const SPK_H = makeSpark(); scene.add(SPK_H); SPK_H.visible = false;
+  const SHOE = makeShoe({ s: 1 }); SETS.H.add(SHOE.g);
+  // a small side table at the near end, for the shoe and the button
+  const TBL = new THREE.Group(); TBL.position.set(0.72, 0, -0.55); SETS.H.add(TBL);
+  { const wm = phMat('wood_floor', [1, 1], { color: '#8a6a46' });
+    mesh(TBL, new THREE.BoxGeometry(0.52, 0.035, 0.40), wm, [0, 1.020, 0]);
+    mesh(TBL, new THREE.BoxGeometry(0.46, 0.028, 0.34), wm, [0, 0.420, 0]);
+    for (const [dx, dz] of [[-0.22, -0.16], [0.22, -0.16], [-0.22, 0.16], [0.22, 0.16]]) mesh(TBL, new THREE.CylinderGeometry(0.019, 0.016, 1.02, 10), wm, [dx, 0.51, dz]);
+    TBL.traverse((m) => { if (m.isMesh) m.userData.prop = true; }); }
+  const BTN = makeButton(0.95);
+  BTN.g.position.set(0.58, 1.0375, -0.675); BTN.g.rotation.y = -0.45; SETS.H.add(BTN.g);
+  BTN.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
+  BTN.g.visible = false;
+
+  // ---------------------------------------------------------------- G: the ghost of a web in the porch corner
+  const GWEB = makeDewWeb({ r: 0.46, radials: 14, rings: 6, seed: 171, dew: false });
+  GWEB.g.position.set(-0.82, 2.08, -4.14); GWEB.g.rotation.set(0.12, 0.26, 0.14);
+  GWEB.g.scale.set(0.72, 0.60, 0.72); SETS.G.add(GWEB.g);
+
+  // ---------------------------------------------------------------- S: the species grid and the weighing scales
+  const GRID = makeSpiderGrid({ n: 120, cols: 12, gap: 0.1 });
+  GRID.g.position.set(0, 1.02, 0); SETS.S.add(GRID.g); GRID.g.visible = false;
+  const SCL = makeScales({ s: 1 });
+  SETS.S.add(SCL.g); SCL.g.visible = false;
+  const BUGS = makeInsectHeap({ n: 240, rad: 0.25, s: 1, seed: 121 });
+  const PPL = makeCrowdHeap({ n: 160, rad: 0.23, s: 1, seed: 131 });
+  SCL.pans.left.holder.add(BUGS.g); SCL.pans.right.holder.add(PPL.g);
+
+  // ---------------------------------------------------------------- W: the dew web, macro, backlit
+  const WEB = makeDewWeb({ r: 0.24, radials: 20, rings: 10, seed: 181, dew: true });
+  WEB.g.position.set(0, 0.30, 0); SETS.W.add(WEB.g);
+  { const stemM = new THREE.MeshStandardMaterial({ color: '#4a5a28', roughness: 0.8 });
+    for (const sx of [-1, 1]) { const s = mesh(SETS.W, new THREE.CylinderGeometry(0.006, 0.009, 0.72, 8), stemM, [sx * 0.265, 0.33, -0.01]); s.rotation.z = sx * 0.07; s.userData.prop = true; }
+    const bd = mesh(SETS.W, new THREE.PlaneGeometry(6, 4), new THREE.MeshBasicMaterial({
+      map: canvasTex(256, 256, (x, w, h) => { const g2 = x.createRadialGradient(w * 0.62, h * 0.42, 6, w / 2, h / 2, w * 0.66); g2.addColorStop(0, '#9a6a34'); g2.addColorStop(0.45, '#2e2a22'); g2.addColorStop(1, '#0a0c0a'); x.fillStyle = g2; x.fillRect(0, 0, w, h); }), fog: false,
+    }), [0, 0.6, -1.6], { cast: false });
+    bd.userData.noOcclude = true; }
+  const FLY = makeFly({ s: 0.10, seed: 151 }); SETS.W.add(FLY.g);
+
+  // ---------------------------------------------------------------- F: the swarm over the crop field, and one mosquito
+  const SWG = makeSwarm(1400, 0.17, '#1a1510'); SETS.F.add(SWG);
+  const SWCOUNT = SWG.count ?? 1400;
+  const swr = mulberry(37);
+  const SWD = Array.from({ length: SWCOUNT }, () => ({ r: [swr() - 0.5, swr(), swr() - 0.5], f: 0.8 + swr() * 2.2, ph: swr() * 6.28, tp: 33.0 + 1.9 * swr() }));
+  const MQ1 = makeMosquito({ male: false, s: 0.135, seed: 11 });
+  MQ1.g.position.set(0.44, 0.955, -1.31); MQ1.g.rotation.set(0, -1.15, 0); SETS.F.add(MQ1.g);
+  MQ1.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
+  MQ1.g.visible = false;
+
+  // ---------------------------------------------------------------- A: the jumping spider and the two resting postures
+  const JS = makeJumpingSpider({ s: 0.0198, seed: 211 });
+  JS.g.position.set(-0.055, 0.72, 0.075); JS.g.rotation.y = 0.35; SETS.A.add(JS.g);
+  // two mosquitoes resting on the wall: one flat against it, one at the angle Anopheles holds
+  const MQ_FLAT = makeMosquito({ male: false, s: 0.030, seed: 12 });
+  MQ_FLAT.g.position.set(0.055, 0.722, 0.070); MQ_FLAT.g.rotation.set(0, -1.5, 0.02); SETS.A.add(MQ_FLAT.g);
+  const MQ_ANG = makeMosquito({ male: false, s: 0.030, seed: 13 });
+  MQ_ANG.g.position.set(0.012, 0.718, 0.070); MQ_ANG.g.rotation.set(0, -1.5, -0.80); SETS.A.add(MQ_ANG.g);   // ~45 deg, head down
+  for (const q of [MQ_FLAT, MQ_ANG]) q.g.traverse((m) => { if (m.isMesh) m.userData.prop = true; });
+
+  // ================================================================ host reference positions
+  // placeH writes host.root.position in WORLD space, so every hip is a world position
+  const HPH = Hw(-0.62, 0, -1.28);                 // hallway: beside the skirting board
+  const HPG = Gw(-0.22, 0, -2.55);                 // garden: just in front of the porch beam
+  const HPB = Hw(0.26, 0, -1.02);                  // hallway: at the side table, for the button
+  placeH(0, { hip: HPH, yaw: -1.18, arms: ARMS.swing, still: true });
+  const SWING_HAND = handW('R');
+  placeH(0, { hip: HPH, yaw: 0.10, arms: ARMS.hold, still: true });
+  const HOLD_HAND = handW('R');
+  placeH(0, { hip: HPB, yaw: 0.55, arms: ARMS.finger, still: true });
+  const THUMB = handW('R');
+  host.root.visible = false;
+
   // ================================================================ camera keys [t, pos, look, fov, roll(deg)] (world)
   const K = (t, p, l, fov = 40, roll = 0) => [t, p, l, fov, roll];
-  const Pw = (x, y, z) => W('P', x, y, z), Ew = (x, y, z) => W('E', x, y, z), Ow = (x, y, z) => W('O', x, y, z), Lw = (x, y, z) => W('L', x, y, z);
-  const mq = (x, y, z) => MP0.clone().add(v3(x, y, z));
-  // the orchid flower (set O) and the garden flower she feeds on in the cold open (set P)
-  OR.fl.c.updateMatrixWorld(true); SETS.O.updateMatrixWorld(true);
-  const FLC = OR.fl.c.localToWorld(v3(0.02, 0.03, 0));
-  SETS.P.updateMatrixWorld(true); FLW.g.updateMatrixWorld(true);
-  const FNC = FLW.nectarW();
-  const fw = (x, y, z) => FNC.clone().add(v3(x, y, z));
-  const ow = (x, y, z) => FLC.clone().add(v3(x, y, z));
-  const UW = P.WU.clone(); const LV = P.LARV[0].g.position.clone();
-  const PLP = PLV.g.position.clone().add(v3(-0.025, -0.026, 0.006));   // its head, after the tilt
-  const uw = (x, y, z) => PLP.clone().add(v3(x, y, z));
-  const fg = (x, y, z) => FING.clone().add(v3(x, y, z));
+  const sp = (x, y, z) => Hw(SPOT.x + x, SPOT.y + y, SPOT.z + z);
+  const we = (x, y, z) => Ww(x, 0.30 + y, z);
+  const js = (x, y, z) => Aw(-0.055 + x, 0.7280 + y, 0.075 + z);   // 0.728 is the spider's eye height
+  const bt = (x, y, z) => Hw(0.58 + x, 1.1275 + y, -0.675 + z);
   const SEGK = [[
-    // ---- 0-3.72  frame 1: her needle on your arm bends and pulls away; she lifts off and feeds at a flower
-    K(0.0, mq(0.012, 0.02, 0.085), mq(0, 0.004, 0), 30), K(1.3, mq(0.0105, 0.017, 0.068), mq(0, 0.005, 0), 30),
-    K(2.0, mq(0.03, 0.05, 0.115), mq(0.006, 0.014, 0), 33), K(2.45, fw(-0.075, 0.095, 0.195), fw(-0.145, 0.082, -0.045), 36),
-    K(2.95, fw(0.050, 0.044, 0.112), fw(0, 0.004, 0), 34), K(3.72, fw(0.038, 0.032, 0.085), fw(0, 0.003, 0), 32),
+    // ---- 0-7.66  frame 1: the shoe swings, the spider is already gone; the camera pulls back to you
+    K(0.0, sp(0.0620, 0.0135, 0.0520), sp(0.0045, 0.0062, 0.0015), 30), K(0.85, sp(0.0530, 0.0110, 0.0445), sp(0.0042, 0.0060, 0.0015), 29),
+    K(1.10, sp(0.1500, 0.0700, 0.1340), sp(0.0120, 0.0130, 0.0030), 33),
+    K(1.28, sp(0.3100, 0.2050, 0.3400), sp(0.0300, 0.0260, 0.0060), 38),
+    K(1.90, Hw(0.84, 1.40, 0.48), Hw(-0.46, 1.02, -1.42), 46),
+    K(2.70, Hw(0.88, 1.60, 0.95), Hw(-0.38, 1.32, -1.42), 44),
+    K(3.60, Hw(0.70, 1.54, 0.88), Hw(-0.34, 1.44, -1.34), 38),
+    K(5.20, Hw(0.60, 1.54, 0.62), Hw(-0.36, 1.46, -1.30), 35),
+    K(6.80, Hw(0.52, 1.55, 0.42), Hw(-0.38, 1.46, -1.28), 33), K(7.66, Hw(0.49, 1.555, 0.34), Hw(-0.39, 1.46, -1.28), 32),
   ], [
-    // ---- 3.72-8.02  you at the pond, reading the viewer's question
-    K(3.72, Pw(0.62, 1.52, 2.25), Pw(0.12, 1.46, 0), 39), K(5.3, Pw(0.45, 1.55, 1.92), Pw(0.08, 1.5, 0), 37),
-    K(6.9, Pw(0.3, 1.57, 1.62), Pw(0.04, 1.52, 0), 35), K(8.02, Pw(0.22, 1.58, 1.44), Pw(0.02, 1.53, 0), 34),
+    // ---- 7.66-10.93  down the garden path and through the empty porch corner
+    K(7.66, Gw(0.30, 1.60, 2.40), Gw(-0.25, 1.70, -3.0), 44), K(9.00, Gw(0.05, 1.66, 0.35), Gw(-0.62, 1.84, -3.4), 40),
+    K(10.20, Gw(-0.30, 1.74, -1.60), Gw(-0.76, 1.90, -4.0), 36), K(10.93, Gw(-0.46, 1.78, -2.40), Gw(-0.78, 1.92, -4.15), 34),
   ], [
-    // ---- 8.02-17.55  the studio: the DNA strand, then the female and her eggs, then blood as plain protein
-    K(8.02, Ew(0.70, 0.82, 2.80), Ew(0, 0.64, 0), 36), K(9.4, Ew(-0.45, 0.74, 2.45), Ew(0, 0.62, 0), 34),
-    K(10.3, Ew(-0.75, 0.70, 2.75), Ew(-0.05, 0.56, 0), 35),
-    K(11.3, Ew(0.2, 2.5, 4.0), Ew(0, 0.25, -0.05), 34), K(13.2, Ew(0.0, 2.2, 3.5), Ew(-0.05, 0.25, 0.05), 33),
-    K(14.6, Ew(-0.35, 1.9, 3.2), Ew(-0.2, 0.3, 0.2), 33), K(16.4, Ew(-0.6, 1.7, 2.9), Ew(-0.3, 0.3, 0.35), 33),
-    K(17.55, Ew(-0.7, 1.62, 2.8), Ew(-0.34, 0.3, 0.4), 33),
+    // ---- 10.93-16.41  the grid of spider species; one of them lights red
+    K(10.93, Sw(0.78, 1.26, 2.70), Sw(0, 1.02, 0), 37), K(12.40, Sw(0.20, 1.08, 2.25), Sw(0, 1.02, 0), 35),
+    K(14.00, Sw(-0.14, 0.99, 1.70), Sw(-0.04, 0.94, 0), 32), K(16.41, Sw(-0.20, 0.93, 1.16), Sw(-0.05, 0.87, 0), 29),
   ], [
-    // ---- 17.55-21.75  the grid of a hundred, three of them gold
-    K(17.55, Ew(0.75, 1.20, 2.55), Ew(0, 0.98, 0), 36), K(19.2, Ew(0.18, 1.02, 2.15), Ew(0, 0.98, 0), 34),
-    K(20.6, Ew(-0.14, 0.995, 1.60), Ew(-0.03, 1.00, 0), 31), K(21.75, Ew(-0.18, 0.995, 1.34), Ew(-0.04, 1.00, 0), 29),
+    // ---- 16.41-20.33  back at the porch: you shrug, then hold the shoe up
+    K(16.41, Gw(0.95, 1.54, -0.35), Gw(-0.20, 1.44, -2.55), 38), K(18.20, Gw(0.74, 1.52, -0.78), Gw(-0.21, 1.42, -2.56), 35),
+    K(20.33, Gw(0.60, 1.48, -1.08), Gw(-0.22, 1.38, -2.57), 32),
   ], [
-    // ---- 21.75-33.08  two egg rafts, then raft after raft, then you turn to camera for the twist
-    K(21.75, Pw(0.60, 0.115, -2.00), Pw(0.465, -0.072, -2.30), 36), K(23.4, Pw(0.575, 0.100, -2.04), Pw(0.465, -0.072, -2.30), 34),
-    K(25.0, Pw(0.555, 0.092, -2.07), Pw(0.465, -0.073, -2.30), 33),
-    K(26.6, Pw(0.60, 0.22, -1.90), Pw(0.46, -0.07, -2.33), 40), K(28.4, Pw(0.88, 0.80, -1.30), Pw(0.48, -0.06, -2.45), 48),
-    K(29.6, Pw(0.78, 1.62, 1.5), Pw(0.08, 1.5, 0), 38), K(31.4, Pw(0.5, 1.58, 1.2), Pw(0.04, 1.52, 0), 34),
-    K(33.08, Pw(0.34, 1.57, 0.98), Pw(0.02, 1.53, 0), 31),
+    // ---- 20.33-24.48  macro: the dew web, then the fly hits it
+    K(20.33, we(0.35, 0.30, 1.15), we(0, 0.02, 0), 34), K(21.60, we(0.26, 0.20, 0.80), we(0.02, 0.0, 0), 32),
+    K(22.40, we(0.17, 0.10, 0.46), we(0.060, -0.045, 0), 30), K(24.48, we(0.13, 0.07, 0.34), we(0.070, -0.050, 0), 29),
   ], [
-    // ---- 33.08-37.00  the elephant mosquito at the orchid: profile first, so the curved proboscis reads
-    K(33.08, ow(0.26, 0.34, 0.44), ow(0.03, -0.01, 0.02), 34), K(34.4, ow(0.11, 0.26, 0.36), ow(0.03, -0.01, 0.01), 31),
-    K(35.6, ow(-0.10, 0.24, 0.30), ow(0.01, 0.0, 0.0), 29), K(37.0, ow(-0.19, 0.25, 0.27), ow(0.0, 0.005, 0), 29),
+    // ---- 24.48-32.47  the weighing scales: the beam, then the insect pan going down
+    K(24.48, Sw(1.90, 1.55, 4.55), Sw(0, 0.95, 0), 36), K(26.60, Sw(1.30, 1.30, 3.90), Sw(-0.10, 0.90, 0), 35),
+    K(28.89, Sw(0.70, 1.15, 3.40), Sw(-0.25, 0.82, 0), 34), K(30.60, Sw(-0.20, 0.95, 2.70), Sw(-0.62, 0.58, 0), 33),
+    K(32.47, Sw(-0.55, 0.80, 2.10), Sw(-0.78, 0.45, 0), 31),
   ], [
-    // ---- 37.00-40.02  under the water: the predator takes the wrigglers around it
-    K(37.0, uw(0.030, 0.016, 0.165), uw(0, 0.002, 0), 34), K(38.1, uw(0.024, 0.013, 0.138), uw(0.002, 0.002, 0), 31),
-    K(39.0, uw(0.020, 0.011, 0.118), uw(0.003, 0.001, 0), 29), K(40.02, uw(0.019, 0.013, 0.128), uw(0.002, 0.002, 0), 30),
+    // ---- 32.47-40.24  the crop field fills, then one huge still mosquito
+    K(32.47, Fw(2.60, 1.95, 4.20), Fw(0, 1.30, -1.60), 46), K(34.40, Fw(1.70, 2.20, 2.60), Fw(0.10, 1.70, -2.20), 50),
+    K(36.38, Fw(1.15, 1.55, 0.85), Fw(0.45, 1.12, -1.30), 40),
+    K(38.00, Fw(0.72, 1.16, -0.52), Fw(0.47, 1.06, -1.28), 32), K(40.24, Fw(0.63, 1.11, -0.78), Fw(0.47, 1.05, -1.28), 29),
   ], [
-    // ---- 40.02-42.30  the rearing room: along the racks of trays
-    K(40.02, Lw(0.52, 1.74, 3.70), Lw(-0.90, 1.12, -0.9), 46), K(41.2, Lw(0.30, 1.62, 2.35), Lw(-1.20, 1.02, -1.6), 41),
-    K(42.3, Lw(0.14, 1.52, 1.25), Lw(-1.45, 0.96, -2.1), 37),
+    // ---- 40.24-46.98  the sunlit wall: the spider, its face, the two postures, the pounce
+    // the targets follow the spider as it walks in, or it sits off the left edge at this magnification
+    K(40.24, js(0.102, 0.029, 0.144), js(-0.027, 0.0020, 0.0), 32), K(41.60, js(0.054, 0.014, 0.086), js(-0.010, 0.0016, 0.0), 29),
+    K(42.90, js(0.021, 0.010, 0.051), js(0.0, 0.0014, 0.0), 26),
+    // hold on the face until the line is nearly over, then move off fast: a slow drift across
+    // bare wall left the 44 s frame empty
+    K(44.34, js(0.024, 0.011, 0.056), js(0.0, 0.0014, 0.0), 26),
+    // right in on each resting posture: at 0.3 m the mosquitoes were specks on a brown wall,
+    // and each posture is held still before the move to the next, so neither is ever mid-air
+    K(44.60, Aw(0.030, 0.760, 0.152), Aw(0.050, 0.726, 0.070), 30),
+    K(45.28, Aw(0.028, 0.758, 0.150), Aw(0.050, 0.726, 0.070), 30),
+    K(45.62, Aw(-0.004, 0.766, 0.166), Aw(0.014, 0.722, 0.070), 29),
+    // the landing lands at about x = +0.013, so the last two keys are centred on it
+    K(46.30, Aw(0.006, 0.764, 0.150), Aw(0.010, 0.726, 0.072), 30),
+    K(46.98, Aw(0.018, 0.758, 0.142), Aw(0.016, 0.724, 0.072), 29),
   ], [
-    // ---- 42.30-49.62  it lands on your finger, then the two buttons, then the white flash home
-    K(42.3, fg(0.185, 0.072, 0.062), fg(0, 0.004, 0), 33), K(43.6, fg(0.150, 0.050, 0.046), fg(0, 0.006, 0), 30),
-    K(44.9, Pw(0.46, 1.34, 1.08), Pw(0.10, 1.12, 0.45), 34),
-    K(45.6, Pw(0.40, 1.22, 1.26), Pw(0.08, 0.90, 0.66), 36), K(47.4, Pw(0.33, 1.10, 1.12), Pw(0.07, 0.89, 0.64), 33),
-    K(48.8, Pw(0.28, 1.02, 0.99), Pw(0.06, 0.885, 0.63), 31), K(49.62, Pw(0.25, 0.98, 0.93), Pw(0.055, 0.88, 0.63), 30),
+    // ---- 46.98-55.54  the hallway again: the shoe goes down, then the button
+    K(46.98, Hw(0.72, 1.58, 0.78), Hw(-0.45, 1.42, -1.28), 40),
+    K(47.60, Hw(0.70, 1.44, 0.68), Hw(-0.32, 1.54, -1.24), 42),          // your head sits below the caption band
+    K(48.05, Hw(0.68, 1.12, 0.54), Hw(-0.20, 0.52, -0.93), 44),          // the tilt down follows the shoe, not the floor
+    K(48.60, Hw(0.66, 1.24, 0.42), Hw(-0.26, 0.50, -0.98), 44),
+    K(49.30, Hw(0.76, 1.00, 0.32), Hw(-0.04, 0.24, -0.86), 42),          // hold on the shoe, then rise to the table
+    K(49.85, Hw(1.00, 1.40, 0.60), Hw(0.50, 1.14, -0.58), 38),
+    K(50.18, Hw(1.02, 1.42, 0.62), Hw(0.46, 1.10, -0.50), 38),
+    K(51.80, bt(0.42, 0.34, 0.62), bt(0, 0.020, 0), 34), K(53.60, bt(0.34, 0.26, 0.50), bt(0, 0.025, 0), 32),
+    K(55.54, bt(0.30, 0.22, 0.44), bt(0, 0.028, 0), 31),
   ]];
   // the loop tail (t >= LP plays frame 1 at t - DUR)
-  const LK = [K(-0.6, mq(0.016, 0.024, 0.1), mq(0, 0.004, 0), 30), K(0, mq(0.012, 0.02, 0.085), mq(0, 0.004, 0), 30)];
+  const LK = [K(-0.6, sp(0.0810, 0.0180, 0.0680), sp(0.0045, 0.0062, 0.0015), 30), K(0, sp(0.0620, 0.0135, 0.0520), sp(0.0045, 0.0062, 0.0015), 30)];
   function herm(keys, t, idx) {
     const n = keys.length, V3 = (a) => v3(a[0], a[1], a[2]);
     if (t <= keys[0][0]) return V3(keys[0][idx]);
@@ -302,309 +318,305 @@ export function buildWorld(renderer, EVENTS, LINES) {
     return { pos: herm(ev, t, 1), look: herm(ev, t, 2), fov: fr.x, roll: fr.y * D2R };
   }
   if (SEGK.length !== SJ.length) throw new Error(`camera segments ${SEGK.length} != joins ${SJ.length}`);
-  function segKeys(t) { const i = SJ.filter((j) => t >= j.t).length; return SEGK[Math.min(i, SEGK.length - 1)]; }  const HITS = [1.35, 9.5, 12.4, 13.96, 18.4, 22.5, 25.9, 29.57, 34.2, 38.2, 40.11, 42.37, 45.9, 46.9, 48.6];
+  function segKeys(t) { const i = SJ.filter((j) => t >= j.t).length; return SEGK[Math.min(i, SEGK.length - 1)]; }
+  const HITS = [1.05, 1.28, 4.40, 12.70, 17.20, 22.00, 25.30, 28.89, 33.30, 37.40, 41.20, 46.00, 48.60, 52.60];
   const punch = (x, hits) => hits.reduce((m, h) => { const u = x - h; return Math.max(m, u < 0 ? Math.exp(-((u / 0.07) ** 2)) : Math.exp(-u / 0.32)); }, 0);
-  const SHAKE = [[38.2, 0.14, 0.004], [1.35, 0.1, 0.0018], [49.4, 0.2, 0.006]];
+  const SHAKE = [[1.28, 0.11, 0.0022], [22.00, 0.09, 0.0010], [28.89, 0.16, 0.0048], [46.00, 0.10, 0.0009], [48.60, 0.12, 0.0026], [55.40, 0.20, 0.0060]];
   const shake = (t) => { const v = v3(); for (const [a, d, amp] of SHAKE) { const k = t > a && t < a + d * 4 ? Math.exp(-(t - a) / d) * amp : 0; v.add(v3(Math.sin(t * 91) * k, Math.sin(t * 77 + 1) * k * 0.8, Math.sin(t * 63 + 2) * k * 0.5)); } return v; };
   function camRaw(t) {
     if (t < J.LP) { const c = camKeys(segKeys(t), t); c.fov *= 1 - 0.05 * punch(t, HITS); c.pos.add(shake(t)); return c; }
     return camKeys(LK, t - DUR);
   }
 
-  // ================================================================ per-set updates
-  const proj = (p, cam) => p.clone().project(cam);
-  function nearest(C, cam) {
-    let best = null, bd = 1e9;
-    for (const c of C) { const q = proj(c[1], cam); const d = q.z > 1 ? 1e9 : Math.hypot(q.x, q.y * 0.8); if (d < bd) { bd = d; best = c; } }
-    if (!best) best = C[0]; return { focus: [best], fd: cam.position.distanceTo(best[1]) };
-  }
+  // ================================================================ labels
   let LBL = [];
   const label = (text, p, a, dy = -90) => { if (a > 0.01) LBL.push([text, p.clone(), a, dy]); };
-  function look(k, ht) { return k; }
-  void look;
 
   // ================================================================ lighting per set
-  const FOG = { P: new THREE.FogExp2('#8a7a7a', 0.012), U: new THREE.FogExp2('#2a5a4c', 1.1), L: new THREE.FogExp2('#cfd6d2', 0.05) };
+  const FOG = { H: new THREE.FogExp2('#3a3a46', 0.055), G: new THREE.FogExp2('#4a4454', 0.030), F: new THREE.FogExp2('#6a5a52', 0.020) };
   function lights(set, t, ht, cam) {
     rim.intensity = 0; scene.backgroundIntensity = 1; scene.backgroundBlurriness = 0; scene.backgroundRotation.set(0, 0, 0); scene.environmentRotation.set(0, 0, 0);
-    if (set === 'P') {
-      const under = ht >= J.F && ht < J.G;
-      scene.background = under ? new THREE.Color('#2a5a4c') : PH.sky_dusk; scene.backgroundRotation.set(0, 2.2, 0);
-      scene.environment = ENV.dusk; scene.environmentRotation.set(0, 2.2, 0);
-      scene.environmentIntensity = under ? 0.5 : 0.6; scene.backgroundIntensity = under ? 1 : 0.75;
-      scene.fog = under ? FOG.U : FOG.P;
-      hemi.color.set('#ffd8c0'); hemi.groundColor.set('#4a3a30'); hemi.intensity = 0.35;
-      placeDir(key, Pw(-6, 3.2, -9), Pw(0, 1, 0), 6, 0.5, 40); key.intensity = 2.4; key.color.set('#ffa868');
-      placeDir(fill, Pw(3, 3, 6), Pw(0, 1.2, 0)); fill.intensity = 0.55; fill.color.set('#a8b8e8');
-      placeDir(rim, Pw(4, 2, -5), Pw(0, 1.3, 0)); rim.intensity = 0.8; rim.color.set('#ffc4a0');
-      P.lampL.intensity = 2.2 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3);
-      if (ht >= J.D && ht < 29.6) {
-        // the egg-raft macro sits at water level in the dark: a soft sky bounce so the rafts read
-        hemi.color.set('#cfe0ff'); hemi.groundColor.set('#3a4450'); hemi.intensity = 1.25;
-        scene.environmentIntensity = 1.15;
-        placeDir(fill, Pw(1.5, 1.1, -1.5), Pw(0.46, -0.07, -2.3), 1.2, 0.05, 6); fill.intensity = 2.6; fill.color.set('#dbe8ff');
-        placeDir(rim, Pw(-0.6, 0.55, -3.3), Pw(0.46, -0.07, -2.3), 1.2, 0.05, 6); rim.intensity = 2.2; rim.color.set('#ffd2a8');
-        key.intensity = 1.4;
+    if (set === 'H') {
+      scene.background = new THREE.Color('#10131a'); scene.environment = ENV.dusk; scene.environmentRotation.set(0, 2.4, 0);
+      scene.environmentIntensity = 0.30; scene.fog = FOG.H;
+      hemi.color.set('#cdd8ea'); hemi.groundColor.set('#3a3028'); hemi.intensity = 0.30;
+      placeDir(key, Hw(0.4, 2.6, -5.0), Hw(-0.4, 0.6, -1.8), 3, 0.5, 14); key.intensity = 1.5; key.color.set('#ffc896');
+      placeDir(fill, Hw(1.6, 2.0, 2.2), Hw(0, 1.2, -1.2), 3); fill.intensity = 0.42; fill.color.set('#9fb0cc');
+      placeDir(rim, Hw(-1.4, 1.8, -3.2), Hw(-0.2, 1.3, -1.0), 3); rim.intensity = 0.55; rim.color.set('#ffd2a0');
+      if (ht < 2.1 || ht >= 50.0) {
+        // the two macro moments: a soft bounce so the skirting board and the button read in the dark
+        hemi.intensity = 0.55; scene.environmentIntensity = 0.55;
+        placeDir(fill, Hw(0.6, 1.5, -0.1), Hw(-0.6, 0.6, -1.3), 1.4, 0.05, 5); fill.intensity = 2.1; fill.color.set('#dce8ff');
+        key.intensity = 2.2;
       }
-    } else if (set === 'E') {
-      scene.background = new THREE.Color('#060a06'); scene.environment = ENV.arctic; scene.environmentIntensity = 0.45; scene.fog = null;
-      hemi.color.set('#e8f4e0'); hemi.groundColor.set('#1a2a12'); hemi.intensity = 0.35;
-      placeDir(key, Ew(1.5, 4, 3), Ew(0, 0.3, 0), 3); key.intensity = 3.0; key.color.set('#fff8f0');
-      placeDir(rim, Ew(-2, 1.5, -3), Ew(0, 0.4, 0)); rim.intensity = 2.4; rim.color.set('#a0d8ff');
-      placeDir(fill, Ew(3, 1.2, -2.5), Ew(0, 0.4, 0)); fill.intensity = 1.6; fill.color.set('#ffc890');
-    } else if (set === 'O') {
-      scene.background = PH.sky_day; scene.backgroundBlurriness = 0.3; scene.backgroundRotation.set(0, 1.2, 0);
-      scene.environment = ENV.day; scene.environmentIntensity = 0.75; scene.fog = new THREE.FogExp2('#d8e4c8', 0.03);
-      hemi.color.set('#fff4d8'); hemi.groundColor.set('#3a4a20'); hemi.intensity = 0.4;
-      placeDir(key, Ow(-3, 2.2, -4), Ow(0, 1.2, 0), 2.5); key.intensity = 3.6; key.color.set('#ffd8a0');
-      placeDir(fill, Ow(2, 1.6, 3), Ow(0, 1.2, 0)); fill.intensity = 0.8; fill.color.set('#e0f0ff');
+    } else if (set === 'G') {
+      scene.background = PH.sky_dusk; scene.backgroundRotation.set(0, 2.1, 0); scene.backgroundIntensity = 0.55;
+      scene.environment = ENV.dusk; scene.environmentRotation.set(0, 2.1, 0); scene.environmentIntensity = 0.5; scene.fog = FOG.G;
+      hemi.color.set('#c8bcd8'); hemi.groundColor.set('#3a3428'); hemi.intensity = 0.34;
+      placeDir(key, Gw(-7, 4.0, -12), Gw(0, 1.3, -3), 6, 0.5, 40); key.intensity = 1.8; key.color.set('#ffab74');
+      placeDir(fill, Gw(3, 2.6, 4), Gw(0, 1.3, -2)); fill.intensity = 0.5; fill.color.set('#9fb4e0');
+      placeDir(rim, Gw(2.5, 2.0, -6), Gw(0, 1.4, -2.5)); rim.intensity = 0.9; rim.color.set('#ffc49a');
+    } else if (set === 'S') {
+      scene.background = new THREE.Color('#06080a'); scene.environment = ENV.arctic; scene.environmentIntensity = 0.42; scene.fog = null;
+      hemi.color.set('#e4eef4'); hemi.groundColor.set('#121a20'); hemi.intensity = 0.34;
+      placeDir(key, Sw(1.6, 4.0, 3.0), Sw(0, 0.8, 0), 3); key.intensity = 2.9; key.color.set('#fff8f0');
+      placeDir(rim, Sw(-2.2, 1.6, -3.0), Sw(0, 0.9, 0)); rim.intensity = 2.2; rim.color.set('#a0d8ff');
+      placeDir(fill, Sw(3.0, 1.3, -2.5), Sw(0, 0.9, 0)); fill.intensity = 1.4; fill.color.set('#ffc890');
+    } else if (set === 'W') {
+      // the macro web: backlit, so the dew beads glow and the silk draws itself
+      scene.background = new THREE.Color('#0a0c0c'); scene.environment = ENV.dusk; scene.environmentIntensity = 0.22; scene.fog = null;
+      hemi.color.set('#d8c8a8'); hemi.groundColor.set('#101410'); hemi.intensity = 0.22;
+      placeDir(key, Ww(0.45, 0.62, -1.15), Ww(0, 0.30, 0), 0.8, 0.05, 4); key.intensity = 5.2; key.color.set('#ffcf90');
+      placeDir(rim, Ww(-0.55, 0.52, -0.95), Ww(0, 0.30, 0), 0.8, 0.05, 4); rim.intensity = 3.2; rim.color.set('#cfe4ff');
+      placeDir(fill, Ww(0.30, 0.40, 0.95), Ww(0, 0.30, 0), 0.8, 0.05, 4); fill.intensity = 0.55; fill.color.set('#9fb4cc');
+    } else if (set === 'F') {
+      scene.background = PH.sky_dusk; scene.backgroundRotation.set(0, 0.8, 0); scene.backgroundIntensity = 0.7;
+      scene.environment = ENV.dusk; scene.environmentRotation.set(0, 0.8, 0); scene.environmentIntensity = 0.62; scene.fog = FOG.F;
+      hemi.color.set('#ffd2a8'); hemi.groundColor.set('#443828'); hemi.intensity = 0.38;
+      placeDir(key, Fw(-14, 6.5, -18), Fw(0, 1.1, -2), 8, 0.5, 50); key.intensity = 2.4; key.color.set('#ffb074');
+      placeDir(fill, Fw(5, 3.0, 5), Fw(0, 1.2, -1.5)); fill.intensity = 0.52; fill.color.set('#a8bce8');
+      placeDir(rim, Fw(-6, 2.4, -10), Fw(0.4, 1.1, -1.4)); rim.intensity = 1.5; rim.color.set('#ffc088');
     } else {
-      // L: the rearing room — fluorescent strips overhead, no sky
-      scene.background = new THREE.Color('#141a1c'); scene.environment = ENV.day; scene.environmentIntensity = 0.26; scene.fog = FOG.L;
-      hemi.color.set('#dfeaf0'); hemi.groundColor.set('#3a4046'); hemi.intensity = 0.3;
-      placeDir(key, Lw(1.2, 2.9, 2.2), Lw(-1.2, 1.0, -1.6), 5, 0.3, 14); key.intensity = 0.8; key.color.set('#e8f2f6');
-      placeDir(fill, Lw(-2.4, 2.4, 1.4), Lw(0.4, 1.1, -1.2)); fill.intensity = 0.3; fill.color.set('#cfe2ea');
-      placeDir(rim, Lw(-2.6, 1.6, -3.4), Lw(0.2, 1.2, 0.4)); rim.intensity = 0.5; rim.color.set('#9fc4d4');
+      // A: the mud-brick wall in full sun by the lake
+      scene.background = PH.sky_day; scene.backgroundBlurriness = 0.25; scene.backgroundRotation.set(0, 1.0, 0);
+      scene.environment = ENV.day; scene.environmentIntensity = 0.55; scene.fog = null;
+      hemi.color.set('#fff6e2'); hemi.groundColor.set('#6a5a3a'); hemi.intensity = 0.45;
+      placeDir(key, Aw(2.6, 2.4, 1.9), Aw(0, 0.74, 0), 1.2, 0.1, 8); key.intensity = 3.6; key.color.set('#fff2d8');
+      placeDir(fill, Aw(-1.8, 1.2, 1.4), Aw(0, 0.74, 0), 1.2, 0.1, 8); fill.intensity = 0.85; fill.color.set('#cfe4ff');
+      placeDir(rim, Aw(-0.9, 1.0, -0.8), Aw(0, 0.74, 0), 1.2, 0.1, 6); rim.intensity = 1.6; rim.color.set('#ffe2b0');
     }
-    void cam;
+    void t; void cam;
   }
 
   // ================================================================ per-set updates
-  const EX_OPEN = [[0, 'curious'], [1.3, 'surprised'], [2.6, 'amused']];
-  const EX_READ = [[3.82, 'curious'], [6.5, 'thinking']];
-  const EX_TWIST = [[29.57, 'confident'], [31.2, 'amused']];
-  const EX_FING = [[42.37, 'surprised'], [43.9, 'amused'], [45.0, 'confident']];
-  function armsP(x) {
-    if (x < 3.82) return ARMS.rest;
-    if (x < 6.6) return ARMS.present;
-    if (x < 8.02) return ARMS.shrug;
-    if (x < 31.4) return ARMS.palms;
-    if (x < 42.37) return ARMS.finger;
-    if (x < 45.05) return ARMS.finger;
-    return ARMS.present;
-  }
+  const EX_OPEN = [[0, 'grin'], [3.30, 'proud'], [4.9, 'deadpan'], [6.1, 'worried']];
+  const EX_PORCH = [[16.5, 'sheepish'], [18.0, 'deadpan'], [19.2, 'worried']];
+  const EX_END = [[47.1, 'worried'], [48.9, 'sheepish'], [50.3, 'deadpan'], [52.4, 'sly']];
 
-  // ---- P, 0-3.72: the macro. Her needle probes, pulls back, and she leaves for the flower.
-  function updMacroArm(t, ht, cam) {
-    // your arm has to be on screen for the macro to mean anything (MQ0 rides the forearm bone)
-    const settle = ease(ht, 2.6, 3.4);
-    const armsM = { L: { fk: [0.5, 0.15, 1.4, 0], grip: 0.25, target: LHAND.clone().lerp(RESTL, settle), pole: v3(SIDE * 0.7, 0.9, -0.2), wrist: -0.15 },
-      R: { fk: [2.2, 0.3, 1.2, 0], grip: 0.05, spread: 1, target: RUP.clone().lerp(RESTR, settle), pole: v3(-SIDE * 0.8, 1.2, -0.4) } };
-    placeH(t, { hip: HP, yaw: 0, expr: exprAt(EX_OPEN, ht), look: ht < 2.6 ? MP0.clone() : FNC.clone(), arms: armsM, energy: 0.45, still: ht < 1.9 });
-    const off = ease(ht, 1.9, 2.55);                                  // she lifts off between 1.9 and 2.55
-    MQ0.g.visible = off < 0.001; MQF.g.visible = !MQ0.g.visible;
-    MQ0.setWings(t, off > 0 ? 1 : 0.12);
-    // 0.0-0.75 probing, 0.75-1.35 the needle folds back up, 1.35-1.9 she gives up
-    const fold = ease(ht, 0.75, 1.35);
-    MQ0.head.rotation.z = -0.12 + 0.012 * Math.sin(t * 9) * (1 - fold) + 0.46 * fold;
-    if (MQF.g.visible) {
-      MQF.setWings(t, 1);
-      const u = smooth(ramp(ht, 1.9, 2.95));
-      const a = MP0.clone().add(v3(0, 0.004, 0)), b = FNC.clone().add(v3(0, 0.012, 0.004));
-      const p = a.clone().lerp(b, u);
-      p.y += 0.055 * Math.sin(Math.PI * u) + 0.004 * Math.sin(t * 7);
-      p.x += 0.012 * Math.sin(t * 5.2) * (1 - u);
-      MQF.g.position.copy(p);
-      const dir = b.clone().sub(a);
-      MQF.g.rotation.set(0.1 * Math.sin(t * 6), Math.atan2(dir.x, dir.z) - Math.PI / 2 + 1.2 * (1 - u), -0.25 + 0.45 * u);
-      MQF.head.rotation.z = -0.1 - 0.5 * ease(ht, 2.95, 3.3);          // the needle goes into the nectar instead
+  // ---- H: where the shoe is, at any time. It is a free body, so it never clips the hand.
+  // The sole lands flat against the skirting board, so the shoe is turned a quarter turn: with
+  // rz = -pi/2 its local +y (the sole's outward normal) points along world +x, away from the wall.
+  const SLAP = SPOT.clone().add(v3(0.016, 0.008, 0.004));
+  function shoeAt(ht, hand) {
+    const held = (h) => (h || HOLD_HAND).clone().add(ht > 46.9 ? v3(0.082, -0.185, 0.046) : v3(0.030, -0.185, 0.040));   // pushed clear of the thigh only while the arm hangs down
+    if (ht < 2.80) {
+      // the swing: a weighted arc onto the board, a dead stop, a small rebound, then back to the hand
+      const u = smooth(clamp(ht / 1.28, 0, 1));
+      const a = SLAP.clone().add(v3(0.40, 0.46, 0.26));
+      const p = a.clone().lerp(SLAP, u);
+      p.y += 0.07 * Math.sin(Math.PI * u) * (1 - u);
+      const bounce = ht > 1.28 ? Math.exp(-(ht - 1.28) / 0.09) * 0.05 : 0;
+      p.add(v3(bounce, bounce * 0.5, bounce * 0.4));
+      const back = smooth(ramp(ht, 1.60, 2.80));
+      const h = held(hand);
+      p.lerp(h, back);
+      return { p, rz: lerp(-2.30, -Math.PI / 2, u) * (1 - back) + 0.55 * back, ry: 1.35 * (1 - back) + 0.55 * back, rx: 0.2 * (1 - u) * (1 - back) };
     }
-    MSPARK.visible = false;
-    const f = MQ0.g.visible ? MP0.clone() : MQF.g.position.clone();
-    label('NO BITE', MP0.clone().add(v3(0.01, 0.02, 0)), ease(ht, 1.35, 1.6) * (1 - ease(ht, 1.95, 2.15)), -70);
-    return { focus: [['her', f, null, 0.85]], fd: cam.position.distanceTo(f) };
+    if (ht < 47.6) { const h = held(hand); return { p: h, rz: 0.55, ry: 0.55, rx: 0 }; }
+    const d = smooth(ramp(ht, 47.6, 48.6));
+    const to = v3(-0.14, 0.030, -0.80);                                // on the runner, beside your feet
+    return { p: held(hand).lerp(to, d), rz: lerp(0.55, 0.0, d), ry: lerp(0.55, -0.25, d), rx: 0 };
   }
 
-  // ---- P, 3.72-8.02: you at the pond with the viewer's question
-  function updHostQ(t, ht, cam) {
-    MQ0.g.visible = false; MQF.g.visible = false;
-    const arms = filterArms(armsP, ht, 3.82, 0.2);
-    placeH(t, { hip: HP, yaw: 0.05, expr: exprAt(EX_READ, ht), look: cam.position.clone(), arms, energy: 1 });
+  // ---- H, 0-7.66: the swing, the pop, the pull-back, the grin dying
+  function updHall1(t, ht, cam) {
+    SPH.g.visible = ht < 1.05;
+    if (SPH.g.visible) {
+      SPH.step(t);
+      SPH.look(0.25 * Math.sin(t * 1.1), 0.08 * Math.sin(t * 0.9));
+      SPH.track(Math.sin(t * 1.7), 0.3 * Math.sin(t * 1.1));
+      // it lifts a front leg a beat before it goes — the last thing it does is small and calm
+      SPH.legs[0].g.rotation.x = -0.45 * ease(ht, 0.55, 0.95);
+      SPH.legs[4].g.rotation.x = -0.30 * ease(ht, 0.62, 1.0);
+    }
+    SPK_H.visible = ht >= 1.05 && ht < 1.75;
+    if (SPK_H.visible) { SPK_H.position.copy(SPOT).add(O.H).add(v3(0, 0.006, 0)); popSpark(SPK_H, ht, 1.05, 0.016); }
+    // the three webs in the window corner dissolve once the camera can see them
+    const fade = 1 - ease(ht, 2.55, 3.45);
+    for (const w of Hs.WEBS) { w.fade(fade); w.g.visible = fade > 0.02; }
+    // you: turned to the wall for the swing, then round to camera at "Finally."
+    const turn = smooth(ramp(ht, 2.45, 3.45));
+    const yaw = lerp(-1.18, 0.10, turn);
+    const arms = ht < 2.5 ? ARMS.swing : ARMS.hold;
+    if (ht > 1.55) placeH(t, { hip: HPH, yaw, expr: exprAt(EX_OPEN, ht), look: turn > 0.5 ? cam.position.clone() : SPOT.clone().add(O.H), arms, energy: 0.9 });
+    const sh = shoeAt(ht, host.root.visible ? handW('R') : null);
+    SHOE.g.position.copy(sh.p); SHOE.g.rotation.set(sh.rx, sh.ry, sh.rz);
+    const onHost = host.root.visible && ht >= 2.2;
+    const f = onHost ? headW() : SPOT.clone().add(O.H);
+    label('GONE', SPOT.clone().add(O.H).add(v3(0.03, 0.055, 0)), ease(ht, 1.25, 1.45) * (1 - ease(ht, 2.05, 2.25)), -70);
+    return { focus: [[onHost ? 'you' : 'the spider', f, onHost ? host.root : null, 0.9]], fd: cam.position.distanceTo(f) };
+  }
+
+  // ---- G, 7.66-10.93: down the path, through the corner where a web hung
+  function updPath(t, ht, cam) {
+    const k = 1 - ease(ht, 8.9, 10.1);                       // the ghost web is already going as we reach it
+    GWEB.fade(k * 0.38); GWEB.g.visible = k > 0.03;
+    GWEB.g.scale.setScalar(1 + 0.08 * (1 - k));
+    const f = Gw(-0.78, 1.92, -4.15);
+    label('NOTHING IN THE CORNER', f.clone().add(v3(0.05, 0.12, 0)), ease(ht, 10.0, 10.25) * (1 - ease(ht, 10.75, 10.9)), -80);
+    void t;
+    return { focus: [['the empty corner', f, null, 0.95]], fd: cam.position.distanceTo(f) };
+  }
+
+  // ---- S, 10.93-16.41: the grid of species; one lights red
+  function updGrid(t, ht, cam) {
+    GRID.g.visible = true; SCL.g.visible = false;
+    GRID.g.rotation.y = 0.30 * (1 - smooth(ramp(ht, 10.93, 12.6))) + 0.02 * Math.sin(t * 0.6);
+    const lit = ht >= 12.70;
+    GRID.setRed(lit ? [77] : []);
+    GRID.dimAll(ease(ht, 12.9, 14.2));
+    GRID.g.updateMatrixWorld(true);
+    const cell = GRID.cells[77].getWorldPosition(v3());
+    label('ABOUT 25', cell.clone().add(v3(0.10, 0.16, 0)), ease(ht, 13.6, 13.85) * (1 - ease(ht, 16.1, 16.3)), -70);
+    const f = lit ? cell : GRID.g.getWorldPosition(v3());
+    return { focus: [['the grid', f, GRID.g, 0.95]], fd: cam.position.distanceTo(f) };
+  }
+
+  // ---- G, 16.41-20.33: the shrug at the porch
+  function updPorch(t, ht, cam) {
+    GWEB.g.visible = false;
+    const arms = filterArms((x) => (x < 17.0 ? ARMS.rest : x < 19.2 ? ARMS.shrug : ARMS.palms), ht, 16.5, 0.22);
+    placeH(t, { hip: HPG, yaw: 0.18, expr: exprAt(EX_PORCH, ht), look: cam.position.clone(), arms, energy: 1.05 });
     const h = headW();
     return { focus: [['you', h, host.root]], fd: cam.position.distanceTo(h) };
   }
 
-  // ---- P, 21.75-29.57: the egg rafts on the water
-  function updRafts(t, ht, cam) {
-    MQ0.g.visible = false; MQF.g.visible = false;
-    RAFT.forEach((r, i) => {
-      const t0 = i < 2 ? (i === 0 ? 22.3 : 23.4) : 25.9 + (i - 2) * 0.22;
-      r.g.visible = ht > t0;
-      if (!r.g.visible) return;
-      const s = Math.max(0.001, pop(ht, t0, 0.26));
-      r.g.scale.setScalar(s);
-      r.g.position.y = RW.y + 0.0015 * Math.sin(t * 2.2 + i * 1.7);
-      if (i === 0) r.setCount(100); else if (i === 1) r.setCount(120);
-    });
-    label('~100', RAFT[0].g.position.clone().add(v3(0, 0.03, 0)), ease(ht, 22.5, 22.75) * (1 - ease(ht, 25.5, 25.8)), -60);
-    label('~120', RAFT[1].g.position.clone().add(v3(0, 0.03, 0)), ease(ht, 23.6, 23.85) * (1 - ease(ht, 25.5, 25.8)), -60);
-    const f = RAFT[1].g.visible && ht > 23.6 && ht < 25.5 ? RAFT[1].g.position.clone() : RAFT[0].g.position.clone();
-    return { focus: [['the rafts', f, null, 0.9]], fd: cam.position.distanceTo(f) };
+  // ---- W, 20.33-24.48: the dew web, and the fly that hits it
+  function updWeb(t, ht, cam) {
+    WEB.setDew(ease(ht, 20.33, 21.30));
+    const hit = 22.00;
+    WEB.ring(Math.max(0, ht - hit), ht > hit ? Math.exp(-(ht - hit) / 0.42) : 0);
+    // the fly comes in from the right, stops dead in the silk, then struggles
+    const u = smooth(clamp((ht - 20.9) / (hit - 20.9), 0, 1));
+    // FLY.g is a child of SETS.W, so these are SET-LOCAL, not world: using Ww() here put the fly
+    // 5000 m away and it never appeared in frame.
+    const a = v3(0.46, 0.44, 0.22), b = v3(0.072, 0.252, 0.004);
+    const p = a.clone().lerp(b, u);
+    p.y += 0.035 * Math.sin(Math.PI * u) * (1 - u);
+    if (ht > hit) { const s = Math.exp(-(ht - hit) / 0.8); p.add(v3(0.004 * s * Math.sin(t * 24), 0.004 * s * Math.sin(t * 19 + 1), 0)); }
+    FLY.g.position.copy(p);
+    FLY.g.rotation.set(0.1 + (ht > hit ? 0.5 : 0), -2.1 + 0.9 * u, ht > hit ? -0.9 : -0.25);
+    FLY.buzz(t, ht > hit ? 0.35 * Math.exp(-(ht - hit) / 1.1) : 1);
+    FLY.g.updateMatrixWorld(true);
+    const fw = FLY.g.getWorldPosition(v3());
+    const f = ht > hit - 0.4 ? fw : Ww(0, 0.30, 0);
+    label('CAUGHT', fw.clone().add(v3(0, 0.030, 0)), ease(ht, 22.25, 22.5) * (1 - ease(ht, 23.1, 23.3)), -62);
+    return { focus: [['the web', f, null, 0.85]], fd: cam.position.distanceTo(f) };
   }
 
-  // ---- P, 29.57-33.08: you turn to camera for the twist
-  function updTwist(t, ht, cam) {
-    MQ0.g.visible = false; MQF.g.visible = false;
-    if (ht >= 29.6) RAFT.forEach((r) => { r.g.visible = false; });
-    const arms = filterArms(armsP, ht, 28.6, 0.2);
-    placeH(t, { hip: HP, yaw: 0.05, expr: exprAt(EX_TWIST, ht), look: cam.position.clone(), arms, energy: 1.1 });
-    const h = headW();
-    if (ht < 29.5) {
-      // the camera rises off the water and swings round to you: focus rides the middle of that move
-      const u = smooth(ramp(ht, 28.6, 29.5));
-      const fwd = v3(0, 0, -1).applyQuaternion(cam.quaternion);
-      const d = lerp(cam.position.distanceTo(RW), cam.position.distanceTo(h), u);
-      return { focus: [['the pond', cam.position.clone().add(fwd.multiplyScalar(d)), null, 0.9]], fd: d };
+  // ---- S, 24.48-32.47: the weighing scales
+  function updScales(t, ht, cam) {
+    GRID.g.visible = false; SCL.g.visible = true;
+    BUGS.items.forEach((q, i) => { const t0 = 25.30 + (i / BUGS.items.length) * 2.1; q.visible = ht > t0; if (q.visible) q.scale.setScalar(Math.max(0.001, pop(ht, t0, 0.18))); });
+    PPL.items.forEach((q, i) => { const t0 = 26.40 + (i / PPL.items.length) * 2.0; q.visible = ht > t0; if (q.visible) q.scale.setScalar(Math.max(0.001, pop(ht, t0, 0.18)) * (0.85 + 0.3 * ((i * 7) % 5) / 5)); });
+    // 24.48-28.89 the beam holds level; at "they eat more than all of us weigh" it goes right over
+    const tilt = -smooth(ramp(ht, 28.89, 30.40));
+    SCL.setTilt(tilt + 0.05 * Math.sin(t * 1.3) * (1 - Math.abs(tilt)));
+    SCL.g.updateMatrixWorld(true);
+    const lp = SCL.pans.left.pan.getWorldPosition(v3()), rp = SCL.pans.right.pan.getWorldPosition(v3());
+    label('400-800 MT', lp.clone().add(v3(0, 0.22, 0)), ease(ht, 26.0, 26.25) * (1 - ease(ht, 31.6, 31.85)), -64);
+    label('~300 MT', rp.clone().add(v3(0, 0.22, 0)), ease(ht, 27.6, 27.85) * (1 - ease(ht, 31.6, 31.85)), -64);
+    const f = ht < 28.4 ? SCL.beam.getWorldPosition(v3()) : lp;
+    return { focus: [['the scales', f, SCL.g, 0.9]], fd: cam.position.distanceTo(f) };
+  }
+
+  // ---- F, 32.47-40.24: the field fills, then one mosquito
+  function updField(t, ht, cam) {
+    // positions are local to set F; the swarm thins toward the camera so the hero mosquito stays clear
+    SWG.userData.set((i) => {
+      const d = SWD[i];
+      const k = ht > d.tp ? Math.max(1e-4, pop(ht, d.tp, 0.3)) : 1e-4;
+      return [
+        0.3 + d.r[0] * 13 + 0.26 * Math.sin(t * d.f + d.ph),
+        0.7 + d.r[1] * 3.2 + 0.20 * Math.sin(t * d.f * 1.3 + d.ph * 2),
+        -3.4 + d.r[2] * 15 + 0.26 * Math.cos(t * d.f * 0.9 + d.ph),
+        k, d.ph,
+      ];
+    }, t);
+    MQ1.g.visible = ht >= 36.9;
+    if (MQ1.g.visible) {
+      MQ1.setWings(t, 0.08);
+      MQ1.g.rotation.y = -1.15 + 0.22 * ease(ht, 38.4, 39.1);         // it turns its head to camera
+      MQ1.g.position.y = 0.955 + 0.003 * Math.sin(t * 1.6);
+      MQ1.g.scale.setScalar(Math.max(0.001, pop(ht, 36.9, 0.35)));
     }
-    return { focus: [['you', h, host.root]], fd: cam.position.distanceTo(h) };
+    Fs.key.intensity = 2.4;
+    const f = MQ1.g.visible ? MQ1.g.getWorldPosition(v3()).add(v3(0, 0.08, 0)) : Fw(0.35, 1.25, -2.4);
+    return { focus: [[MQ1.g.visible ? 'the mosquito' : 'the swarm', f, MQ1.g.visible ? MQ1.g : null, 0.9]], fd: cam.position.distanceTo(f) };
   }
 
-  // ---- P, 37.00-40.02: under the water, the predator takes the wrigglers
-  function updUnder(t, ht, cam) {
-    MQ0.g.visible = false; MQF.g.visible = false;
-    P.under.visible = true; P.water.material.side = THREE.FrontSide;
-    P.FISH.g.visible = false;
-    const eaten = (i) => 38.2 + (i - 1) * 0.42;
-    P.LARV.forEach((l, i) => { l.wiggle(t, 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.7 + i))); l.g.visible = i === 0 ? false : ht < eaten(i) || i > 4; });
-    PLV.wiggle(t, 0.8);
-    PLV.strike(t, 38.2, 0.34);
-    const m = PLV.mouthW();
-    label('EATS LARVAE', m.clone().add(v3(0, 0.004, 0)), ease(ht, 38.6, 38.85) * (1 - ease(ht, 39.7, 39.95)), 150);
-    return { focus: [['the predator', m, PLV.g, 0.9]], fd: cam.position.distanceTo(m) };
-  }
-
-  // ---- P, 42.30-49.62: she lands on your finger, then the two buttons
-  function updFinger(t, ht, cam) {
-    MQ0.g.visible = false; MQF.g.visible = false;
-    RAFT.forEach((r) => { r.g.visible = false; });
-    const land = ease(ht, 42.3, 43.1);
-    BIG.g.visible = ht < 45.4;
-    if (BIG.g.visible) {
-      const a = FING.clone().add(v3(0.05, 0.09, 0.06)), b = FING.clone();
-      const p = a.clone().lerp(b, land);
-      p.y += 0.004 * Math.sin(t * 6) * (1 - land);
-      BIG.g.position.copy(p);
-      BIG.g.rotation.set(0, 2.1 + 0.5 * (1 - land) + 0.06 * Math.sin(t * 1.7), 0.06 * Math.sin(t * 2.3));
-      BIG.setFly(t, 1 - land);
-      label('NEVER BITES', FING.clone().add(v3(0, 0.022, 0)), ease(ht, 43.9, 44.15) * (1 - ease(ht, 44.9, 45.1)), -70);
+  // ---- A, 40.24-46.98: the jumping spider, the two postures, the pounce
+  function updSpider(t, ht, cam) {
+    JS.reset();
+    JS.step(t);
+    // 40.24-41.60  it walks a few steps into the light and turns its face to us
+    const walk = smooth(ramp(ht, 40.24, 41.60));
+    JS.g.position.set(lerp(-0.082, -0.055, walk), 0.72, 0.075);
+    JS.g.rotation.y = lerp(0.95, 0.30, walk) + 0.10 * Math.sin(t * 0.8);
+    JS.look(0.12 * Math.sin(t * 0.9), -0.05 + 0.05 * Math.sin(t * 0.7));
+    JS.track(Math.sin(t * 1.6) * 0.6, 0.4 * Math.sin(t * 1.1));
+    // 44.6-45.7  it looks between the two resting mosquitoes and settles on the angled one
+    if (ht >= 44.60) {
+      const pick = smooth(ramp(ht, 44.80, 45.45));
+      JS.g.rotation.y = lerp(0.30, 1.50, pick);        // round to face the angled one, which is off to its right
+      JS.look(lerp(0.3, -0.05, pick), -0.14);
     }
-    const press = ht > 48.6 ? ease(ht, 48.6, 48.95) * (1 - 0.5 * ease(ht, 49.25, 49.55)) : 0;
-    VB.press('rewire', press);
-    VB.press('erase', 0);
-    const BT = v3(P.STUMP.x, 0.9, P.STUMP.z);
-    // your acting: hold still for her, then your thumb comes over the green cap
-    const base = filterArms(armsP, ht, ht < 45.05 ? 42.37 : 45.05, 0.2);
-    let arms = base;
-    if (ht < 45.0) {
-      arms = { L: base.L, R: { fk: [0.6, 0.2, 1.2, 0], grip: 0.8, point: 1, target: FING.clone().add(v3(-0.03, -0.012, -0.055)), pole: v3(-SIDE * 0.7, 1.05, -0.45), wrist: -0.45 } };
-    } else if (ht > 47.6) {
-      const top = BT.clone().add(v3(-0.1, 0.09, -0.04));
-      const hov = ht < 48.6 ? 0.1 - 0.035 * Math.sin((ht - 47.6) * 4.4) : lerp(0.08, 0.012, ease(ht, 48.6, 48.95));
-      const tgt = RESTR.clone().lerp(BT.clone().add(v3(-0.1, hov, -0.04)), ease(ht, 47.6, 48.1));
-      void top;
-      arms = { L: base.L, R: { fk: [0.6, 0.2, 1.2, 0], grip: 0.75, point: 1, target: tgt, pole: v3(-SIDE * 0.7, 1.0, -0.5), wrist: -0.6 } };
-    }
-    const lookAt = ht < 45.0 ? FING.clone() : ht < 47.4 ? cam.position.clone() : BT.clone();
-    placeH(t, { hip: HP, yaw: 0.22, expr: exprAt(EX_FING, ht), look: lookAt, arms, energy: ht < 45.0 ? 0.35 : 1, still: ht < 44.4 });
-    if (ht < 43.9) return { focus: [['her', FING.clone(), null, 0.9]], fd: cam.position.distanceTo(FING) };
-    if (ht < 45.25) {
-      // the camera flies from the fingertip back to the stump: focus rides the middle of that move
-      const u = smooth(ramp(ht, 43.9, 45.25));
-      const fwd = v3(0, 0, -1).applyQuaternion(cam.quaternion);
-      const d = lerp(cam.position.distanceTo(FING), cam.position.distanceTo(BT), u);
-      return { focus: [['the stump', cam.position.clone().add(fwd.multiplyScalar(d)), null, 0.9]], fd: d };
-    }
-    return { focus: [['the buttons', BT.clone(), VB.g, 0.95]], fd: cam.position.distanceTo(BT) };
+    // 45.70-46.35  the crouch and the pounce onto the angled one
+    if (ht >= 45.70 && ht < 46.35) {
+      const u = (ht - 45.70) / 0.65;
+      if (u < 0.32) JS.crouch(smooth(u / 0.32));
+      else JS.pounce((u - 0.32) / 0.68, 0.068, 0.020);
+    } else if (ht >= 46.35) JS.pounce(1, 0.068, 0.020);
+    for (const q of [MQ_FLAT, MQ_ANG]) { q.setWings(t, 0); q.g.visible = ht >= 44.30; }
+    if (ht >= 46.30) MQ_ANG.g.visible = false;                          // it is taken inside the pounce, never shown
+    As.key.intensity = 3.6;
+    JS.g.updateMatrixWorld(true);
+    const face = JS.ceph.getWorldPosition(v3());
+    label('RESTS FLAT', MQ_FLAT.g.getWorldPosition(v3()).add(v3(0, 0.012, 0)), ease(ht, 44.8, 45.0) * (1 - ease(ht, 45.65, 45.8)), -58);
+    label('RESTS ANGLED', MQ_ANG.g.getWorldPosition(v3()).add(v3(0, 0.012, 0)), ease(ht, 45.0, 45.2) * (1 - ease(ht, 45.65, 45.8)), -58);
+    const f = ht < 44.48 ? face
+      : ht < 45.45 ? MQ_FLAT.g.getWorldPosition(v3())
+      : ht < 46.30 ? MQ_ANG.g.getWorldPosition(v3()) : face;
+    const sub = ht < 44.48 ? ['the jumping spider', JS.g]
+      : ht < 45.45 ? ['the flat-resting mosquito', MQ_FLAT.g]
+      : ht < 46.30 ? ['the angled mosquito', MQ_ANG.g]
+      : ['the jumping spider', JS.g];
+    return { focus: [[sub[0], f, sub[1], 0.85]], fd: cam.position.distanceTo(f) };
   }
 
-  // ---- P dispatch + the things that run across the whole pond
-  function updPond(t, ht, cam) {
-    const under = ht >= J.F && ht < J.G;
-    P.under.visible = under;
-    P.water.material.side = THREE.FrontSide;
-    P.grass.userData.uTime && (P.grass.userData.uTime.value = t);
-    P.water.material.normalMap.offset.set(t * 0.01, t * 0.006);
-    P.SW.visible = false; P.MIDGE.visible = false;
-    for (const d of P.DRAG) d.g.visible = false;
-    for (const m of P.MOTH) m.g.visible = false;
-    for (const [s] of SPK) s.visible = false;
-    if (!under) { P.FISH.g.visible = false; P.LARV.forEach((l, i) => { l.g.visible = false; void i; }); }
-    PLV.g.visible = under;
-    RAFT.forEach((r) => { if (!(ht >= J.D && ht < 29.6)) r.g.visible = false; });
-    BIG.g.visible = false;
-    VB.g.visible = ht >= J.H || ht < 0;
-    FLW.g.visible = true;
-    if (ht < J.A) return updMacroArm(t, ht, cam);
-    if (ht < J.B) return updHostQ(t, ht, cam);
-    if (ht < 28.6) return updRafts(t, ht, cam);
-    if (ht < J.E2) return updTwist(t, ht, cam);
-    if (under) return updUnder(t, ht, cam);
-    return updFinger(t, ht, cam);
-  }
-
-  // ---- E, 8.02-21.75: the DNA strand, the female and her eggs, blood as plain protein, the grid of a hundred
-  function updLeaf(t, ht, cam) {
-    SETS.E.updateMatrixWorld(true);
-    const phase = ht < 10.72 ? 0 : ht < 17.55 ? 1 : 2;
-    HX.g.visible = phase === 0;
-    E.F.g.visible = phase === 1; E.Mm.g.visible = phase === 1;
-    GRID.g.visible = phase === 2;
-    PBLK.visible = phase === 1 && ht >= 13.96 && ht < 16.9;
-    if (phase === 0) {
-      HX.g.rotation.y = (ht - 8.02) * 0.9;
-      const lit = ht > 9.5;
-      for (let i = 0; i < 26; i++) HX.light(i, lit && (i === 11 || i === 12));
-      const p = HX.g.getWorldPosition(v3());
-      label('ALREADY IN THE DNA', p.clone().add(v3(0, 0.3, 0)), ease(ht, 10.0, 10.25) * (1 - ease(ht, 10.55, 10.7)), -70);
-      return { focus: [['the strand', p, HX.g, 0.9]], fd: cam.position.distanceTo(p) };
+  // ---- H, 46.98-55.54: the shoe goes down, then the button
+  function updHall2(t, ht, cam) {
+    SPH.g.visible = false; SPK_H.visible = false;
+    for (const w of Hs.WEBS) w.g.visible = false;
+    BTN.g.visible = ht >= 49.45;
+    if (BTN.g.visible) { BTN.g.scale.setScalar(Math.max(0.001, pop(ht, 49.45, 0.3))); BTN.press(0); }  // never pressed on screen
+    const toBtn = ht >= 50.4;
+    const hip = toBtn ? HPB : HPH;
+    const yaw = toBtn ? 0.55 : 0.10;
+    if (toBtn) {
+      // the thumb comes in over the dome and stops about a centimetre short
+      BTN.g.updateMatrixWorld(true);
+      const u = smooth(ramp(ht, 51.2, 52.6));
+      // the hesitation: after holding, the thumb lifts a centimetre and the dome warms up,
+      // so the last two seconds are not a frozen hold
+      const back = smooth(ramp(ht, 54.20, 54.75)) * (1 - smooth(ramp(ht, 55.05, 55.45)));
+      const stop = BTN.g.getWorldPosition(v3()).add(v3(0, 0.205 + 0.016 * back, 0.045 + 0.010 * back));
+      BTN.dome.material.emissiveIntensity = 0.30 * smooth(ramp(ht, 54.10, 55.10));
+      const from = THUMB.clone().add(v3(0.10, 0.17, 0.12));
+      const target = from.clone().lerp(stop, u);
+      placeH(t, { hip, yaw, expr: exprAt(EX_END, ht), look: BTN.g.getWorldPosition(v3()), energy: 0.8,
+        arms: { L: { fk: REST, grip: 0.35 }, R: { fk: [1.25, 0.12, 2.15, 0], grip: 0.75, point: 1, target, pole: v3(0.9, 1.1, -0.2), wrist: 0.1 } } });
+    } else {
+      const arms = filterArms((x) => (x < 48.9 ? ARMS.down : ARMS.rest), ht, 47.1, 0.25);
+      placeH(t, { hip, yaw, expr: exprAt(EX_END, ht), look: ht < 49.2 ? cam.position.clone() : SPOT.clone().add(O.H), arms, energy: 0.95 });
     }
-    if (phase === 1) {
-      E.F.setWings(t, 0); E.Mm.setWings(t, 0);
-      E.F.head.rotation.z = -0.3 + 0.03 * Math.sin(t * 2);
-      E.Mm.head.rotation.z = -0.2 + 0.03 * Math.sin(t * 2.3 + 1);
-      E.F.setFed(ease(ht, 11.2, 12.2) * (1 - ease(ht, 13.3, 13.9)));
-      E.drop.visible = ht > 11.0 && ht < 13.9;
-      if (E.drop.visible) { E.drop.position.copy(E.F.tipW()).sub(O.E); E.drop.scale.setScalar(Math.max(0.001, pop(ht, 11.0, 0.3)) * (1 - 0.7 * ease(ht, 12.4, 13.0))); }
-      E.EGGS.forEach((e, i) => { const t0 = 12.5 + i * 0.03; e.visible = ht > t0 && ht < 17.4; if (e.visible) e.scale.setScalar(Math.max(0.001, pop(ht, t0, 0.2))); });
-      if (PBLK.visible) { PBLK.rotation.set(0.3, (ht - 13.96) * 1.1, 0); PBLK.scale.setScalar(Math.max(0.001, pop(ht, 13.96, 0.3))); }
-      label('♀ ONLY', E.F.headW().add(v3(-0.1, 0.3, 0)), ease(ht, 10.9, 11.15) * (1 - ease(ht, 13.4, 13.6)));
-      label('PROTEIN FOR EGGS', Ew(-0.42, 0.1, 1.3), ease(ht, 12.7, 12.95) * (1 - ease(ht, 13.7, 13.9)), -70);
-      label('JUST PROTEIN', PBLK.getWorldPosition(v3()).add(v3(0, 0.12, 0)), ease(ht, 14.3, 14.55) * (1 - ease(ht, 16.6, 16.85)), -70);
-      const pf = E.F.headW();
-      const fb = PBLK.visible && ht > 14.2 && ht < 16.6 ? PBLK.getWorldPosition(v3()) : pf;
-      return { focus: [['the female', pf, E.F.g], ['the protein', fb, PBLK]], fd: cam.position.distanceTo(fb) };
-    }
-    const gold = ht < 18.4 ? 0 : 3;
-    GRID.setGoldAt(gold ? [44, 45, 54] : []);
-    const p = GRID.g.getWorldPosition(v3()).add(v3(-0.03, 0.03, 0));
-    label('~3 IN 100', p.clone().add(v3(0, 0.6, 0)), ease(ht, 19.6, 19.85) * (1 - ease(ht, 21.4, 21.6)), -70);
-    return { focus: [['the hundred', p, GRID.g, 0.95]], fd: cam.position.distanceTo(p) };
-  }
-
-  // ---- O, 33.08-37.00: the elephant mosquito at the orchid
-  function updOrchid(t, ht, cam) {
-    SETS.O.updateMatrixWorld(true);
-    const base = FLC.clone().add(v3(0.0, -0.028, 0.065));
-    const inn = ease(ht, 33.08, 34.4);
-    const p = base.clone().add(v3(0.1 * (1 - inn), 0.12 * (1 - inn), 0.1 * (1 - inn)))
-      .add(v3(0.006 * Math.sin(t * 3), 0.004 * Math.sin(t * 4.3), 0.003 * Math.sin(t * 2.1)));
-    TOX.g.position.copy(p).sub(O.O);
-    TOX.g.rotation.set(0, Math.PI / 2 + 0.1, -0.22 + 0.06 * Math.sin(t * 2));
-    TOX.setFly(t, 1 - 0.85 * inn);
-    OR.POL.visible = ht > 35.3;
-    if (OR.POL.visible) { TOX.g.updateMatrixWorld(true); const e = TOX.headW().add(v3(0.004, 0.006, 0.006)); OR.POL.position.copy(e).sub(O.O); OR.POL.rotation.set(0.4, 0, -0.9); OR.POL.scale.setScalar(Math.max(0.001, pop(ht, 35.3, 0.25))); }
-    label('NECTAR ONLY', TOX.headW().add(v3(0, 0.07, 0)), ease(ht, 36.2, 36.45), -70);
-    const f = TOX.headW();
-    return { focus: [['the elephant mosquito', f, TOX.g, 0.85]], fd: cam.position.distanceTo(f) };
-  }
-
-  // ---- L, 40.02-42.30: the rearing room
-  function updRoom(t, ht, cam) {
-    SETS.L.updateMatrixWorld(true);
-    RM.light.intensity = 2.4 * (1 - 0.025 * Math.sin(t * 31));
-    RM.light2.intensity = 1.8 * (1 - 0.02 * Math.sin(t * 27 + 1));
-    const f = Lw(-1.30, 1.10, -1.55);
-    return { focus: [['the trays', f, null, 0.95]], fd: cam.position.distanceTo(f) };
+    const sh = shoeAt(ht, handW('R'));
+    SHOE.g.position.copy(sh.p); SHOE.g.rotation.set(sh.rx, sh.ry, sh.rz);
+    const onBtn = ht >= 49.62;
+    const onShoe = !onBtn && ht >= 47.92;                 // the camera is down at your feet and the shoe here
+    const h = onBtn ? BTN.g.getWorldPosition(v3()) : (onShoe ? SHOE.g.getWorldPosition(v3()) : headW());
+    const nm = onBtn ? 'the button' : (onShoe ? 'the shoe' : 'you');
+    return { focus: [[nm, h, onBtn ? BTN.g : (onShoe ? SHOE.g : host.root), 0.9]], fd: cam.position.distanceTo(h) };
   }
 
   function update(t, camera) {
@@ -615,11 +627,12 @@ export function buildWorld(renderer, EVENTS, LINES) {
     camera.updateMatrixWorld(true);
     lights(set, t, ht, camera);
     let r;
-    if (set === 'P') r = updPond(t, ht, camera);
-    else if (set === 'E') r = updLeaf(t, ht, camera);
-    else if (set === 'O') r = updOrchid(t, ht, camera);
-    else r = updRoom(t, ht, camera);
-    if (set !== 'P') { MQ0.g.visible = false; MSPARK.visible = false; }
+    if (set === 'H') r = ht < J.A ? updHall1(t, ht, camera) : updHall2(t, ht, camera);
+    else if (set === 'G') r = ht < J.B ? updPath(t, ht, camera) : updPorch(t, ht, camera);
+    else if (set === 'S') r = ht < J.C ? updGrid(t, ht, camera) : updScales(t, ht, camera);
+    else if (set === 'W') r = updWeb(t, ht, camera);
+    else if (set === 'F') r = updField(t, ht, camera);
+    else r = updSpider(t, ht, camera);
     const actors = [];
     if (host.root.visible) actors.push(['you', host.root, { air: false }]);
     if (typeof window !== 'undefined') window.__cam = camera;
@@ -645,21 +658,23 @@ export function buildWorld(renderer, EVENTS, LINES) {
     g.fillText(text, 0, -(sub ? px * 0.31 : 0) + px * 0.04);
     if (sub) { g.font = FONT(Math.round(px * 0.42)); g.globalAlpha = 0.9; g.fillText(sub, 0, px * 0.52); }
     g.restore();
-  }  const TAGS = [
-    [1.45, 3.4, 'IT REFUSED TO BITE', 'fact', { px: 60, y: 0.70 }],
-    [4.35, 7.6, 'A VIEWER ASKED', 'dark', { px: 50, y: 0.705, sub: 'COULD WE REWIRE THEM TO FEED ON SOMETHING ELSE?' }],
-    [9.6, 10.6, 'ALREADY IN THE DNA', 'ok', { px: 58, y: 0.70 }],
-    [11.5, 13.5, 'ONLY FEMALES BITE', 'fact', { px: 58, y: 0.70, sub: 'SHE NEEDS PROTEIN FOR HER EGGS' }],
-    [14.25, 17.2, 'BLOOD IS JUST PROTEIN', 'fact', { px: 54, y: 0.70, sub: 'SOME FEMALES ALREADY SKIP IT' }],
-    [19.0, 21.5, '~3 IN 100', 'ok', { px: 70, y: 0.70, sub: 'KENYAN STUDY · AEDES AEGYPTI' }],
-    [22.6, 25.4, '~100 EGGS WITH NO BLOOD', 'ok', { px: 46, y: 0.705, sub: 'AGAINST ~120 AFTER A BLOOD MEAL' }],
-    [26.2, 29.2, 'BLOOD = SHE CAN DO IT AGAIN', 'fact', { px: 48, y: 0.70, sub: 'CLUTCH AFTER CLUTCH' }],
-    [34.1, 36.9, 'TOXORHYNCHITES', 'ok', { px: 56, y: 0.70, sub: 'THE ELEPHANT MOSQUITO · NECTAR AND SAP' }],
-    [38.3, 39.9, 'HUNDREDS EACH', 'bad', { px: 64, y: 0.70, sub: 'ITS LARVAE EAT OTHER MOSQUITO LARVAE' }],
-    [41.0, 42.2, 'HARRIS COUNTY, TEXAS', 'fact', { px: 52, y: 0.70, sub: 'REARED AND RELEASED FOR REAL' }],
-    [43.3, 44.9, 'A BIGGER MOSQUITO', 'ok', { px: 58, y: 0.70 }],
-    [45.9, 49.5, '👍 = REWIRE', 'ok', { px: 64, y: 0.585 }],
-    [46.9, 49.5, '💬 ERASE = DELETE', 'bad', { px: 60, y: 0.69 }],
+  }
+  // Every figure here is the one the script says, with its source or its caveat in the sub-line.
+  const TAGS = [
+    [1.35, 3.10, 'IT WAS ALREADY GONE', 'ok', { px: 56, y: 0.70 }],
+    [4.40, 7.40, 'NO MORE WEBS', 'dark', { px: 58, y: 0.705, sub: 'EVERY SPIDER ON EARTH, ALL AT ONCE' }],
+    [13.60, 16.20, 'ABOUT 25 OF ~53,000', 'fact', { px: 48, y: 0.70, sub: 'MEDICALLY SIGNIFICANT SPECIES · UNDER 1 IN 2,000' }],
+    [17.60, 20.10, 'YOU WERE SCARED OF NOTHING', 'ok', { px: 44, y: 0.705 }],
+    [22.30, 24.30, '400-800 MILLION TONNES', 'fact', { px: 46, y: 0.70, sub: 'OF INSECTS A YEAR · MODELLED ESTIMATE, NYFFELER & BIRKHOFER 2017' }],
+    [27.00, 28.70, 'EVERY HUMAN ALIVE: ~300 MT', 'fact', { px: 44, y: 0.705, sub: 'TOTAL HUMAN BODY MASS, WET WEIGHT' }],
+    [29.60, 32.30, 'MORE THAN ALL OF US WEIGH', 'bad', { px: 44, y: 0.70, sub: 'EVERY SINGLE YEAR' }],
+    [34.60, 36.20, 'NOTHING ELSE EATS LIKE THAT', 'bad', { px: 44, y: 0.705 }],
+    [38.40, 40.10, 'FLIES. CROP PESTS.', 'bad', { px: 54, y: 0.70, sub: 'AND THE ONE YOU HATE MOST' }],
+    [42.90, 44.40, 'EVARCHA CULICIVORA', 'ok', { px: 48, y: 0.70, sub: 'A JUMPING SPIDER FROM AROUND LAKE VICTORIA' }],
+    [44.90, 46.80, 'IT PICKS THE ANGLED ONES', 'ok', { px: 44, y: 0.705, sub: 'ANOPHELES RESTS AT AN ANGLE — THE MOSQUITOES THAT CARRY MALARIA' }],
+    [47.60, 50.00, 'IT WAS ON YOUR SIDE', 'ok', { px: 54, y: 0.70 }],
+    [51.30, 55.40, '👍 = STILL PRESS IT', 'bad', { px: 56, y: 0.585 }],
+    [52.60, 55.40, '💬 NO = LEAVE THEM', 'ok', { px: 54, y: 0.69 }],
   ];
   function overlay(g, t, W2, H2) {
     const ht = t >= J.LP ? t - DUR : t;
@@ -683,17 +698,20 @@ export function buildWorld(renderer, EVENTS, LINES) {
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); const e = { P: 0.95, E: 1.15, O: 1.05, L: 0.72 }[s]; return s === 'P' && ((ht >= J.D && ht < 29.57) || (ht >= J.F && ht < J.G)) ? e * 1.9 : e; },
+    exposure: (t) => {
+      const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht);
+      const e = { H: 0.90, G: 1.00, S: 1.15, W: 1.25, F: 1.00, A: 0.95 }[s];
+      return s === 'H' && (ht < 2.2 || ht >= 50.4) ? e * 1.7 : e;
+    },
     bloom: () => [1.2, 0.3, 0.5],
     post: (t) => {
       const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht);
-      const macro = s === 'P' && ht < J.A;
-      const close = s === 'P' && (ht >= J.D && ht < 29.57 || ht >= J.F && ht < J.G || ht >= J.H && ht < 45.4);
-      return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: macro ? 0.0009 : close ? 0.0011 : s === 'E' || s === 'O' ? 0.0025 : s === 'L' ? 0.0007 : 0.0013 };
+      const macro = (s === 'H' && (ht < 2.2 || ht >= 51.0)) || s === 'W' || s === 'A' || (s === 'F' && ht >= 37.6);
+      return { thermal: 0, warp: 0, glare: 0, sat: 1.08, aperture: macro ? 0.0009 : s === 'S' ? 0.0025 : s === 'G' ? 0.0016 : 0.0013 };
     },
     vignette: 0.2,
     title: null,
     cta: null,
-    hilite: new Set(['MOSQUITO', 'LANDED', 'REFUSED', 'BITE', 'REWIRE', 'DNA', 'FEMALES', 'PROTEIN', 'EGGS', 'BLOOD', 'SKIP', 'THREE', 'HUNDRED', 'KENYAN', 'TWIST', 'NATURE', 'NEVER', 'BITES', 'ELEPHANT', 'NECTAR', 'SAP', 'BABIES', 'HUNDREDS', 'BREED', 'RELEASE', 'CURE', 'BIGGER', 'LIKE', 'ERASE', 'DELETE']),
+    hilite: new Set(['SPIDER', 'SPIDERS', 'VANISHED', 'FINALLY', 'MISTAKE', 'WEBS', 'CORNER', 'FIFTY-THREE', 'THOUSAND', 'SPECIES', 'TWENTY-FIVE', 'HURT', 'NOTHING', 'BILL', 'FOUR', 'HUNDRED', 'MILLION', 'TONNES', 'INSECTS', 'WEIGHS', 'THREE', 'MORE', 'YEAR', 'BACK', 'FLIES', 'PESTS', 'HATE', 'AFRICA', 'JUMPING', 'HUNTS', 'MOSQUITOES', 'MALARIA', 'POSTURE', 'SIDE', 'BUTTON', 'LIKE', 'PRESS', 'COMMENT']),
   };
 }
