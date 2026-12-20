@@ -7,11 +7,11 @@ Staged approval: nothing moves to the next stage until you approve the one befor
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ **Approved 20 Dec 2026** |
-| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, 6 ms fades), `voice.md` + `voice/full.mp3` | ⏳ **Waiting for your approval** — take received and processed 20 Dec 2026, 49.79 s, all 14 lines clean |
-| 3 | Storyboard | World, camera path, `storyboard.jpg` + `camera-path.md`, contact check 0 pass-throughs | Models built ahead of time (see `MODELS.md`); the rest waits on Stage 2 |
+| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, 6 ms fades), `voice.md` + `voice/full.mp3` | ✅ **Approved 20 Dec 2026** — 49.79 s, all 14 lines, ×1.00 speed throughout |
+| 3 | Storyboard | World, camera path, `storyboard.jpg` + `camera-path.md`, contact check 0 pass-throughs | ⏳ **Waiting for your approval** — built 20 Dec 2026: 4 places, 9 joins, 54 beats, contact check **0 pass-throughs** with props included, 0 focus misses |
 | 4 | Video | `mosquito-rewire.mp4` + `publish.md` + 3 test covers | — |
 
-**Reuse:** the vertical CGI engine from episode 18 (`mosquitoes-gone/build`) carries over, including the macro mosquito model, the pond set and the photo textures. New builds: the elephant mosquito, the predatory larva and the rearing room are **done** (`build/lib/mq/rewire.js`, see `MODELS.md`). Still to build at Stage 3: the two vote buttons and the egg rafts.
+**Reuse:** the vertical CGI engine from episode 18 (`mosquitoes-gone/build`) carries over, including the macro mosquito model, the pond set and the photo textures. New builds: the elephant mosquito, the predatory larva and the rearing room are **done** (`build/lib/mq/rewire.js`, see `MODELS.md`). The two vote buttons, the egg rafts, the DNA strand, the plain-protein block, the grid of a hundred and the garden flower were added at Stage 3 and are all in `build/lib/mq/rewire.js`.
 
 **Facts:** checked 20 Dec 2026 and listed in `script.md`; re-checked with sources at Stage 4 into `publish.md`.
 

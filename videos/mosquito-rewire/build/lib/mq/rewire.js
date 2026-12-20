@@ -320,3 +320,111 @@ export function makeRearingRoom({ w = 7, d = 9, h = 3.1, seed = 51 } = {}) {
   const light = { pos: v3(0, h - 0.3, 0.5), color: '#eef6f8' };
   return { g, trays, light };
 }
+
+// ---------------------------------------------------------------- explainer props (episode 21)
+
+// A raft of mosquito eggs floating on the water: n eggs packed in a rough oval. setCount(k) shows the first k.
+export function makeEggRaft({ n = 120, s = 1, seed = 61 } = {}) {
+  const g = new THREE.Group();
+  const r = mulberry(seed);
+  const m = new THREE.MeshPhysicalMaterial({ color: '#4a4034', roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3, sheen: 0.5, sheenColor: new THREE.Color('#8a7a62') });
+  const geo = new THREE.SphereGeometry(0.008 * s, 8, 6); geo.scale(1, 1, 2.6);
+  const inst = new THREE.InstancedMesh(geo, m, n);
+  inst.castShadow = true; inst.userData.noOcclude = true;
+  const d = new THREE.Object3D();
+  const cols = Math.ceil(Math.sqrt(n * 2.2));
+  for (let i = 0; i < n; i++) {
+    const cx = i % cols, cz = Math.floor(i / cols);
+    const rows = Math.ceil(n / cols);
+    const u = cx / (cols - 1 || 1) - 0.5, w2 = cz / (rows - 1 || 1) - 0.5;
+    // trim the corners so the raft is a lozenge, as a real egg raft is
+    const k = 1 - 0.75 * (Math.abs(u) * Math.abs(w2)) * 4;
+    d.position.set(u * 0.17 * s * k + (r() - 0.5) * 0.004, 0, w2 * 0.075 * s * k + (r() - 0.5) * 0.004);
+    d.rotation.set(0.1 * (r() - 0.5), r() * 0.4, 0.22 + 0.1 * (r() - 0.5));
+    d.scale.setScalar(0.9 + 0.2 * r());
+    d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
+  }
+  inst.count = n; g.add(inst);
+  return { g, inst, setCount(k) { inst.count = Math.max(0, Math.min(n, Math.round(k))); } };
+}
+
+// A DNA double helix that can light one segment: the "it's already in their DNA" beat.
+export function makeHelix({ turns = 3, h = 1.2, rad = 0.17, rungs = 26 } = {}) {
+  const g = new THREE.Group();
+  const strand = new THREE.MeshPhysicalMaterial({ color: '#4fd6c8', roughness: 0.25, metalness: 0.1, emissive: '#0e4a44', emissiveIntensity: 0.6, clearcoat: 1 });
+  const rungM = new THREE.MeshPhysicalMaterial({ color: '#cfe9ff', roughness: 0.3, emissive: '#1a3a52', emissiveIntensity: 0.4, clearcoat: 0.8 });
+  const hot = new THREE.MeshPhysicalMaterial({ color: '#ffd23a', roughness: 0.2, emissive: '#ffb000', emissiveIntensity: 2.2, clearcoat: 1 });
+  const path = (ph) => { const p = []; for (let i = 0; i <= 60; i++) { const u = i / 60, a = u * turns * Math.PI * 2 + ph; p.push(v3(Math.cos(a) * rad, u * h - h / 2, Math.sin(a) * rad)); } return p; };
+  for (const ph of [0, Math.PI]) mesh(g, tube(path(ph), [0.018, 0.018], 8), strand);
+  const bars = [];
+  for (let i = 0; i < rungs; i++) {
+    const u = (i + 0.5) / rungs, a = u * turns * Math.PI * 2;
+    const p0 = v3(Math.cos(a) * rad, u * h - h / 2, Math.sin(a) * rad);
+    const p1 = v3(-Math.cos(a) * rad, u * h - h / 2, -Math.sin(a) * rad);
+    const b = mesh(g, new THREE.CylinderGeometry(0.009, 0.009, p0.distanceTo(p1), 8), rungM, [0, p0.y, 0]);
+    b.quaternion.setFromUnitVectors(v3(0, 1, 0), p1.clone().sub(p0).normalize());
+    bars.push(b);
+  }
+  return { g, bars, light(i, on) { const b = bars[((i % bars.length) + bars.length) % bars.length]; b.material = on ? hot : rungM; b.scale.setScalar(on ? 1.45 : 1); } };
+}
+
+// A grid of n mosquito silhouettes; the first `gold` of them can be lit. For "about 3 in 100".
+export function makeIconGrid({ n = 100, cols = 10, gap = 0.1, seed = 71 } = {}) {
+  const g = new THREE.Group();
+  const tex = canvasTex(64, 64, (x, W2, H2) => {
+    x.clearRect(0, 0, W2, H2); x.strokeStyle = '#ffffff'; x.lineWidth = 4; x.lineCap = 'round';
+    x.beginPath(); x.ellipse(32, 36, 7, 15, 0.5, 0, 7); x.stroke();            // body
+    x.beginPath(); x.arc(24, 21, 6, 0, 7); x.stroke();                          // head
+    x.beginPath(); x.moveTo(20, 18); x.lineTo(9, 9); x.stroke();                // proboscis
+    x.beginPath(); x.ellipse(40, 28, 13, 5, -0.5, 0, 7); x.stroke();            // wing
+    for (const [ax, ay] of [[14, 30], [18, 44], [30, 52]]) { x.beginPath(); x.moveTo(28, 32); x.lineTo(ax, ay); x.stroke(); }
+  });
+  const dim = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: '#8fa6ad', opacity: 0.55, depthWrite: false });
+  const gold = new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: '#ffd23a', depthWrite: false });
+  const cells = [];
+  const rows = Math.ceil(n / cols);
+  for (let i = 0; i < n; i++) {
+    const cx = i % cols, cz = Math.floor(i / cols);
+    const m = mesh(g, new THREE.PlaneGeometry(gap * 0.82, gap * 0.82), dim, [(cx - (cols - 1) / 2) * gap, ((rows - 1) / 2 - cz) * gap, 0], { cast: false, recv: false });
+    m.userData.noOcclude = true; cells.push(m);
+  }
+  void seed;
+  return {
+    g, cells,
+    setGold(k) { cells.forEach((c, i) => { c.material = i < k ? gold : dim; c.scale.setScalar(i < k ? 1.35 : 1); }); },
+    setGoldAt(list) { const S = new Set(list); cells.forEach((c, i) => { const on = S.has(i); c.material = on ? gold : dim; c.scale.setScalar(on ? 1.4 : 1); }); },
+  };
+}
+
+// The two vote buttons on one plinth: green REWIRE on the left, red ERASE on the right.
+export function makeVoteButtons({ s = 1 } = {}) {
+  const g = new THREE.Group();
+  const box = new THREE.MeshPhysicalMaterial({ color: '#2a2f36', roughness: 0.5, clearcoat: 0.4 });
+  mesh(g, new THREE.BoxGeometry(0.46 * s, 0.1 * s, 0.26 * s), box, [0, 0, 0]);
+  const caps = {};
+  for (const [k, x, col, em] of [['rewire', -0.11, '#17c964', '#0a5c2c'], ['erase', 0.11, '#ff3b4e', '#6a0d16']]) {
+    mesh(g, new THREE.CylinderGeometry(0.082 * s, 0.09 * s, 0.045 * s, 24), box, [x * s, 0.055 * s, 0]);
+    const cap = mesh(g, new THREE.SphereGeometry(0.078 * s, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08, emissive: em, emissiveIntensity: 0.55 }), [x * s, 0.075 * s, 0]);
+    cap.scale.y = 0.62; caps[k] = cap;
+  }
+  return { g, caps, press(k, amt) { const c = caps[k]; if (!c) return; c.position.y = (0.075 - 0.03 * amt) * s; c.material.emissiveIntensity = 0.55 + 1.6 * amt; } };
+}
+
+// A simple five-petal flower head on a stem, for the mosquito to feed on in the cold open.
+export function makeFlower({ s = 1, col = '#f6e7b4', seed = 81 } = {}) {
+  const g = new THREE.Group();
+  const stem = new THREE.MeshPhysicalMaterial({ color: '#5f7f3c', roughness: 0.7 });
+  const petal = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.55, sheen: 0.8, sheenColor: new THREE.Color('#ffffff'), side: THREE.DoubleSide, transmission: 0.12, thickness: 0.02 });
+  const mid = new THREE.MeshPhysicalMaterial({ color: '#e0a32a', roughness: 0.6 });
+  mesh(g, new THREE.CylinderGeometry(0.006 * s, 0.009 * s, 0.5 * s, 8), stem, [0, 0.25 * s, 0]);
+  const head = new THREE.Group(); head.position.set(0, 0.5 * s, 0); g.add(head);
+  const r = mulberry(seed);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + r() * 0.2;
+    const p = mesh(head, new THREE.CircleGeometry(0.052 * s, 14), petal, [Math.cos(a) * 0.045 * s, 0.004 * s, Math.sin(a) * 0.045 * s]);
+    p.rotation.set(-Math.PI / 2 + 0.3, a, 0); p.scale.set(0.7, 1.15, 1);
+  }
+  const c = mesh(head, new THREE.SphereGeometry(0.026 * s, 16, 12), mid, [0, 0.008 * s, 0]); c.scale.y = 0.55;
+  return { g, head, nectarW: () => head.localToWorld(v3(0, 0.02 * s, 0)) };
+}
