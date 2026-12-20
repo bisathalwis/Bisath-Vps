@@ -272,8 +272,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     K(39.0, uw(0.020, 0.011, 0.118), uw(0.003, 0.001, 0), 29), K(40.02, uw(0.019, 0.013, 0.128), uw(0.002, 0.002, 0), 30),
   ], [
     // ---- 40.02-42.30  the rearing room: along the racks of trays
-    K(40.02, Lw(1.5, 1.5, 2.9), Lw(-0.6, 1.2, -1.2), 52), K(41.2, Lw(0.7, 1.42, 2.1), Lw(-1.5, 1.16, -1.1), 46),
-    K(42.3, Lw(0.2, 1.38, 1.5), Lw(-1.8, 1.14, -1.0), 43),
+    K(40.02, Lw(0.52, 1.74, 3.70), Lw(-0.90, 1.12, -0.9), 46), K(41.2, Lw(0.30, 1.62, 2.35), Lw(-1.20, 1.02, -1.6), 41),
+    K(42.3, Lw(0.14, 1.52, 1.25), Lw(-1.45, 0.96, -2.1), 37),
   ], [
     // ---- 42.30-49.62  it lands on your finger, then the two buttons, then the white flash home
     K(42.3, fg(0.185, 0.072, 0.062), fg(0, 0.004, 0), 33), K(43.6, fg(0.150, 0.050, 0.046), fg(0, 0.006, 0), 30),
@@ -338,6 +338,14 @@ export function buildWorld(renderer, EVENTS, LINES) {
       placeDir(fill, Pw(3, 3, 6), Pw(0, 1.2, 0)); fill.intensity = 0.55; fill.color.set('#a8b8e8');
       placeDir(rim, Pw(4, 2, -5), Pw(0, 1.3, 0)); rim.intensity = 0.8; rim.color.set('#ffc4a0');
       P.lampL.intensity = 2.2 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3);
+      if (ht >= J.D && ht < 29.6) {
+        // the egg-raft macro sits at water level in the dark: a soft sky bounce so the rafts read
+        hemi.color.set('#cfe0ff'); hemi.groundColor.set('#3a4450'); hemi.intensity = 1.25;
+        scene.environmentIntensity = 1.15;
+        placeDir(fill, Pw(1.5, 1.1, -1.5), Pw(0.46, -0.07, -2.3), 1.2, 0.05, 6); fill.intensity = 2.6; fill.color.set('#dbe8ff');
+        placeDir(rim, Pw(-0.6, 0.55, -3.3), Pw(0.46, -0.07, -2.3), 1.2, 0.05, 6); rim.intensity = 2.2; rim.color.set('#ffd2a8');
+        key.intensity = 1.4;
+      }
     } else if (set === 'E') {
       scene.background = new THREE.Color('#060a06'); scene.environment = ENV.arctic; scene.environmentIntensity = 0.45; scene.fog = null;
       hemi.color.set('#e8f4e0'); hemi.groundColor.set('#1a2a12'); hemi.intensity = 0.35;
@@ -352,11 +360,11 @@ export function buildWorld(renderer, EVENTS, LINES) {
       placeDir(fill, Ow(2, 1.6, 3), Ow(0, 1.2, 0)); fill.intensity = 0.8; fill.color.set('#e0f0ff');
     } else {
       // L: the rearing room — fluorescent strips overhead, no sky
-      scene.background = new THREE.Color('#141a1c'); scene.environment = ENV.day; scene.environmentIntensity = 0.5; scene.fog = FOG.L;
-      hemi.color.set('#dfeaf0'); hemi.groundColor.set('#3a4046'); hemi.intensity = 0.55;
-      placeDir(key, Lw(1.2, 2.9, 2.2), Lw(-1.2, 1.0, -1.6), 5, 0.3, 14); key.intensity = 1.1; key.color.set('#e8f2f6');
-      placeDir(fill, Lw(-2.4, 2.4, 1.4), Lw(0.4, 1.1, -1.2)); fill.intensity = 0.45; fill.color.set('#cfe2ea');
-      placeDir(rim, Lw(-2.6, 1.6, -3.4), Lw(0.2, 1.2, 0.4)); rim.intensity = 0.7; rim.color.set('#9fc4d4');
+      scene.background = new THREE.Color('#141a1c'); scene.environment = ENV.day; scene.environmentIntensity = 0.26; scene.fog = FOG.L;
+      hemi.color.set('#dfeaf0'); hemi.groundColor.set('#3a4046'); hemi.intensity = 0.3;
+      placeDir(key, Lw(1.2, 2.9, 2.2), Lw(-1.2, 1.0, -1.6), 5, 0.3, 14); key.intensity = 0.8; key.color.set('#e8f2f6');
+      placeDir(fill, Lw(-2.4, 2.4, 1.4), Lw(0.4, 1.1, -1.2)); fill.intensity = 0.3; fill.color.set('#cfe2ea');
+      placeDir(rim, Lw(-2.6, 1.6, -3.4), Lw(0.2, 1.2, 0.4)); rim.intensity = 0.5; rim.color.set('#9fc4d4');
     }
     void cam;
   }
@@ -593,10 +601,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
   // ---- L, 40.02-42.30: the rearing room
   function updRoom(t, ht, cam) {
     SETS.L.updateMatrixWorld(true);
-    RM.light.intensity = 6 * (1 - 0.03 * Math.sin(t * 31));
-    RM.trays.forEach((tr, i) => { if (tr.ripple) tr.ripple(t + i * 0.7); });
-    const f = Lw(-1.4, 1.14, -0.9);
-    label('REARED AND RELEASED', Lw(-1.0, 1.5, -0.9), ease(ht, 41.4, 41.65) * (1 - ease(ht, 42.1, 42.25)), -70);
+    RM.light.intensity = 2.4 * (1 - 0.025 * Math.sin(t * 31));
+    RM.light2.intensity = 1.8 * (1 - 0.02 * Math.sin(t * 27 + 1));
+    const f = Lw(-1.30, 1.10, -1.55);
     return { focus: [['the trays', f, null, 0.95]], fd: cam.position.distanceTo(f) };
   }
 
@@ -676,7 +683,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
   scene.updateMatrixWorld(true);
   return {
     scene, camRaw, update, overlay,
-    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); const e = { P: 0.95, E: 1.15, O: 1.05, L: 1.0 }[s]; return s === 'P' && ((ht >= J.D && ht < 29.57) || (ht >= J.F && ht < J.G)) ? e * 1.9 : e; },
+    exposure: (t) => { const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht); const e = { P: 0.95, E: 1.15, O: 1.05, L: 0.72 }[s]; return s === 'P' && ((ht >= J.D && ht < 29.57) || (ht >= J.F && ht < J.G)) ? e * 1.9 : e; },
     bloom: () => [1.2, 0.3, 0.5],
     post: (t) => {
       const ht = t >= J.LP ? t - DUR : t; const s = setOf(ht);

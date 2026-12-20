@@ -293,8 +293,11 @@ export function makeRearingRoom({ w = 7, d = 9, h = 3.1, seed = 51 } = {}) {
 
   // steel racks with white trays of water
   const steel = new THREE.MeshPhysicalMaterial({ color: '#aeb6ba', roughness: 0.3, metalness: 0.85 });
-  const trayM = new THREE.MeshPhysicalMaterial({ color: '#f4f6f7', roughness: 0.42, clearcoat: 0.4 });
-  const waterM = new THREE.MeshPhysicalMaterial({ color: '#6fa89d', roughness: 0.06, metalness: 0, transmission: 0.82, thickness: 0.05, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true });
+  const trayM = new THREE.MeshPhysicalMaterial({ color: '#eceff1', roughness: 0.42, clearcoat: 0.4 });
+  const linerM = new THREE.MeshPhysicalMaterial({ color: '#39474a', roughness: 0.7 });
+  // real rearing water: tea-coloured with the food in it, so a white tray is not a white box
+  const waterM = new THREE.MeshPhysicalMaterial({ color: '#4e6f5f', roughness: 0.05, metalness: 0, transmission: 0.45, thickness: 0.09, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, attenuationColor: new THREE.Color('#2b4036'), attenuationDistance: 0.25 });
+  const wrigM = new THREE.MeshPhysicalMaterial({ color: '#4a2a30', roughness: 0.6 });
   const trays = [];
   for (const sx of [-1, 1]) {
     const rack = new THREE.Group(); rack.position.set(sx * 1.78, 0, -0.4); g.add(rack);
@@ -303,9 +306,21 @@ export function makeRearingRoom({ w = 7, d = 9, h = 3.1, seed = 51 } = {}) {
       const y = 0.42 + lv * 0.6;
       mesh(rack, new THREE.BoxGeometry(0.92, 0.035, 5.5), steel, [0, y, 0]);
       for (let tz = -2; tz <= 2; tz++) {
-        const t = mesh(rack, new THREE.BoxGeometry(0.78, 0.1, 0.92), trayM, [0, y + 0.07, tz * 1.05]);
-        const wtr = mesh(rack, new THREE.BoxGeometry(0.72, 0.012, 0.86), waterM, [0, y + 0.115, tz * 1.05], { cast: false });
+        // an OPEN basin, not a solid box: four thin walls on a base, so the water inside is visible
+        const cz2 = tz * 1.05;
+        const t = mesh(rack, new THREE.BoxGeometry(0.78, 0.018, 0.92), trayM, [0, y + 0.029, cz2]);
+        for (const pz of [-0.451, 0.451]) mesh(rack, new THREE.BoxGeometry(0.78, 0.082, 0.018), trayM, [0, y + 0.079, cz2 + pz]);
+        for (const px of [-0.381, 0.381]) mesh(rack, new THREE.BoxGeometry(0.018, 0.082, 0.884), trayM, [px, y + 0.079, cz2]);
+        mesh(rack, new THREE.BoxGeometry(0.744, 0.006, 0.884), linerM, [0, y + 0.041, cz2], { cast: false });
+        const wtr = mesh(rack, new THREE.BoxGeometry(0.744, 0.052, 0.884), waterM, [0, y + 0.069, cz2], { cast: false });
         wtr.userData.noOcclude = true;
+        // wrigglers hanging at the surface of every tray, so the room is full of what it rears
+        { const n = 30, inst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0055, 0.022, 3, 6), wrigM, n); const d2 = new THREE.Object3D();
+          for (let q = 0; q < n; q++) { d2.position.set((r() - 0.5) * 0.68, y + 0.084, cz2 + (r() - 0.5) * 0.82); d2.rotation.set(Math.PI / 2.4 + (r() - 0.5) * 0.6, r() * 6.28, 0); d2.updateMatrix(); inst.setMatrixAt(q, d2.matrix); }
+          inst.userData.noOcclude = true; inst.userData.prop = true; rack.add(inst); }
+        // a hand-written label clipped to the front rim
+        { const lb = mesh(rack, new THREE.PlaneGeometry(0.2, 0.055), new THREE.MeshPhysicalMaterial({ color: ['#ffe9a8', '#d8ecff', '#ffd9d2'][(lv + tz + 4) % 3], roughness: 0.9, side: THREE.DoubleSide }), [0.1, y + 0.08, cz2 + 0.461], { cast: false });
+          lb.userData.noOcclude = true; }
         trays.push({ tray: t, water: wtr, at: () => rack.localToWorld(v3(0, y + 0.12, tz * 1.05)) });
       }
     }
@@ -317,8 +332,44 @@ export function makeRearingRoom({ w = 7, d = 9, h = 3.1, seed = 51 } = {}) {
     const j = mesh(g, new THREE.CylinderGeometry(0.075, 0.075, jh, 18), new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0.9, thickness: 0.1, ior: 1.5, transparent: true, clearcoat: 1 }), [px, 0.96 + jh / 2, -d / 2 + 0.4]);
     j.userData.noOcclude = true;
   }
-  const light = { pos: v3(0, h - 0.3, 0.5), color: '#eef6f8' };
-  return { g, trays, light };
+  // a trolley of spare trays in the aisle
+  { const cart = new THREE.Group(); cart.position.set(0.15, 0, 1.9); cart.rotation.y = 0.22; g.add(cart);
+    for (const px of [-0.3, 0.3]) for (const pz of [-0.42, 0.42]) mesh(cart, new THREE.BoxGeometry(0.035, 0.84, 0.035), steel, [px, 0.44, pz]);
+    for (const y of [0.3, 0.86]) mesh(cart, new THREE.BoxGeometry(0.72, 0.03, 0.98), steel, [0, y, 0]);
+    for (let k = 0; k < 4; k++) {
+      const yy = 0.90 + k * 0.095;
+      mesh(cart, new THREE.BoxGeometry(0.62, 0.014, 0.78), trayM, [0, yy, 0]);
+      for (const pz of [-0.383, 0.383]) mesh(cart, new THREE.BoxGeometry(0.62, 0.07, 0.014), trayM, [0, yy + 0.042, pz]);
+      for (const px of [-0.303, 0.303]) mesh(cart, new THREE.BoxGeometry(0.014, 0.07, 0.752), trayM, [px, yy + 0.042, 0]);
+      mesh(cart, new THREE.BoxGeometry(0.59, 0.005, 0.75), linerM, [0, yy + 0.012, 0], { cast: false });
+    }
+    for (const px of [-0.3, 0.3]) for (const pz of [-0.42, 0.42]) { const wh = mesh(cart, new THREE.CylinderGeometry(0.045, 0.045, 0.03, 12), new THREE.MeshPhysicalMaterial({ color: '#2a2e32', roughness: 0.8 }), [px, 0.045, pz]); wh.rotation.z = Math.PI / 2; }
+    cart.traverse((m) => { if (m.isMesh) m.userData.prop = true; }); }
+  // a netted cage of adults on the bench, so the room shows what the trays grow into
+  { const cage = new THREE.Group(); cage.position.set(2.0, 0.96, -d / 2 + 0.4); g.add(cage);
+    const barM = new THREE.MeshPhysicalMaterial({ color: '#d7dcde', roughness: 0.45 });
+    const netM = new THREE.MeshPhysicalMaterial({ color: '#f2f4f2', roughness: 0.95, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+    for (const px of [-0.26, 0.26]) for (const pz of [-0.26, 0.26]) mesh(cage, new THREE.BoxGeometry(0.02, 0.56, 0.02), barM, [px, 0.28, pz]);
+    for (const y of [0.01, 0.55]) { mesh(cage, new THREE.BoxGeometry(0.54, 0.02, 0.02), barM, [0, y, -0.26]); mesh(cage, new THREE.BoxGeometry(0.54, 0.02, 0.02), barM, [0, y, 0.26]); mesh(cage, new THREE.BoxGeometry(0.02, 0.02, 0.54), barM, [-0.26, y, 0]); mesh(cage, new THREE.BoxGeometry(0.02, 0.02, 0.54), barM, [0.26, y, 0]); }
+    for (const [px, pz, ry] of [[0, -0.26, 0], [0, 0.26, 0], [-0.26, 0, Math.PI / 2], [0.26, 0, Math.PI / 2]]) { const pn = mesh(cage, new THREE.PlaneGeometry(0.52, 0.54), netM, [px, 0.28, pz], { cast: false }); pn.rotation.y = ry; pn.userData.noOcclude = true; }
+    const topn = mesh(cage, new THREE.PlaneGeometry(0.52, 0.52), netM, [0, 0.55, 0], { cast: false }); topn.rotation.x = -Math.PI / 2; topn.userData.noOcclude = true;
+    const adM = new THREE.MeshPhysicalMaterial({ color: '#2d3236', roughness: 0.55 });
+    const n = 22, inst = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.004, 0.016, 3, 6), adM, n), d2 = new THREE.Object3D();
+    for (let q = 0; q < n; q++) { d2.position.set((r() - 0.5) * 0.44, 0.07 + r() * 0.44, (r() - 0.5) * 0.44); d2.rotation.set(r() * 6.28, r() * 6.28, r() * 6.28); d2.updateMatrix(); inst.setMatrixAt(q, d2.matrix); }
+    inst.userData.noOcclude = true; cage.add(inst);
+    cage.traverse((m) => { if (m.isMesh) m.userData.prop = true; }); }
+  // coiled tubing and a clipboard at the end of each rack
+  for (const sx of [-1, 1]) {
+    const tb = new THREE.Group(); tb.position.set(sx * (w / 2 - 0.12), 1.75, 1.6); g.add(tb);
+    const pts = []; for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * Math.PI * 4; pts.push(v3(0.02 * Math.sin(a), -u * 0.5 + 0.2 * Math.sin(a * 0.5), 0.16 * Math.cos(a))); }
+    const tubeM = new THREE.MeshPhysicalMaterial({ color: '#8fa0a6', roughness: 0.5, clearcoat: 0.5 });
+    const tm = mesh(tb, tube(pts, pts.map(() => 0.012), 7), tubeM); tm.userData.prop = true;
+    const cb = mesh(g, new THREE.BoxGeometry(0.012, 0.3, 0.22), new THREE.MeshPhysicalMaterial({ color: '#e8e2cf', roughness: 0.8 }), [sx * 2.26, 1.35, -3.05]);
+    cb.rotation.y = -sx * 0.25; cb.userData.prop = true;
+  }
+  const light = new THREE.PointLight('#eef6f8', 6, 16, 1.6); light.position.set(0, h - 0.35, 0.5); g.add(light);
+  const light2 = new THREE.PointLight('#eef6f8', 4, 14, 1.6); light2.position.set(0, h - 0.35, -3.0); g.add(light2);
+  return { g, trays, light, light2 };
 }
 
 // ---------------------------------------------------------------- explainer props (episode 21)
