@@ -44,7 +44,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
 | 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
 | 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Uploaded | 7.5K | **74 %** | 70 (0.9 % of views) |
-| 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | Approved, ready to upload (`moon-no-suit.mp4`, 52.1 s) | — | — | — |
+| 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | **Already uploaded and failing** — it is the public video `GQR-aM8AOpg` at 6 views. Do not upload again; check its Studio settings (see "Posting schedule") | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
 | 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Video ready (`ant-taxi.mp4`, 40.9 s), waiting for your approval | — | — | — |
 | 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | Video ready (`lightning-charger.mp4`, sped up 1.2× at your request: 41.7 s). Approved, ready to upload (you upload it in YouTube Studio) | — | — | — |
@@ -59,7 +59,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded. **Our best video so far** | 7.4K | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
 | 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026. **Personal use, not for the channel — do not upload, and it is not counted in channel stats** | — | — | — |
-| 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | **Video delivered 20 Dec 2026** — waiting for your approval. 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP, frame QA 0 flags | `mosquito-rewire.mp4` | A / B / C | not uploaded |
+| 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | ✅ **Approved 20 Dec 2026. Scheduled: Tue 22 Dec, evening.** 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP, frame QA 0 flags | `mosquito-rewire.mp4` | A / B / C | not yet uploaded |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
 | L3 (long video) | What If the Sun Disappeared Tomorrow? (`sun-gone`, 16:9, about 6½ min, then 4 Shorts cut from it) | Video (7:18) + 4 Shorts ready to upload | — | — | — |
@@ -126,6 +126,52 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
   4. the best visuals in the first 5 s and the payoff early;
   5. a searchable one-noun title.
 - **Next:** the viewer's bio-engineering question is a ready-made sequel, "What if mosquitoes stopped needing blood?" It has a half-right plan, a real animal that already does it (*Toxorhynchites*, which never bites), and a twist (no-blood females lay far fewer eggs, so the biting ones out-breed them). Facts checked 20 Dec 2026; re-check at the script stage.
+
+## Posting schedule (set 20 Dec 2026)
+
+Ordered by what the numbers support, not by episode number. The principle: **shock events and "They Laughed"
+stories hold 72–80 % past the swipe; household genius-plan openers hold 31–38 %.** Post the first kind, and
+space the second kind out so it never lands next to a strong release.
+
+One upload per slot. Never two on the same day — a second upload competes with the first for the same feed test.
+
+| Date | Episode | File | Why this slot |
+|---|---|---|---|
+| **Tue 22 Dec, evening** | **21 — Mosquitoes Stopped Drinking Blood** | `mosquito-rewire.mp4` | Day 4 of ep 18's life: the parent is still in wide rotation (10,082 views and climbing) but past its steepest climb, so the sequel inherits a warmed audience instead of competing for it. It also answers a viewer's comment in public, which proves "your questions become the videos". |
+| **Thu 24 Dec** | — | — | **Nothing.** Don't launch into Christmas Eve. If the 22nd slips, wait for the 26th rather than fighting the holiday. |
+| **Sat 26 Dec, evening** | **4 — Every Woman Disappeared** | `women-disappear.mp4` (45.9 s) | The pair to *Every Man Disappeared*, still the channel's #2 at 7,550 views and still getting traffic. Link each Short to the other. Flagged as a missed opportunity on 12 Dec and still unposted. |
+| **Mon 28 Dec, evening** | **3 — Earth Stopped Spinning for One Second** | `earth-stops-spinning.mp4` (43.4 s) | Shock event, searchable one-noun title, the proven shape. |
+| **Wed 30 Dec, evening** | **11 — I Jumped Into a Black Hole** | `black-hole-jump.mp4` (47.5 s) | Shock event. The topic already pulled 1,138 views on a weaker cut. |
+| **From 2 Jan, one every 3 days** | The seven private uploads | already on YouTube | See below. |
+
+### The seven private videos
+
+Verified private on 20 Dec (§1a of `_analytics/2026-12-20-channel-analysis.md`). They need a visibility
+toggle, not a re-upload. **Make them public, but not this week and not all at once.**
+
+Five of them — Rock Powers, Mailed Yourself, Cloned Homework, Pigeon WiFi, Stopped Sleeping — are
+household genius-plan episodes, the format that bleeds two thirds of viewers in the first second. Releasing
+five underperformers while the sequel is being tested tells the feed the channel's recent work is weak.
+One every three days from 2 January, after ep 21 has had its run. Phone Rang ep 2 and Second Sun can go
+first, since they are not that format.
+
+### Launch-day checklist for every slot
+
+1. Confirm the hour against **Studio → Analytics → Audience → "When your viewers are on YouTube"**, and check
+   the audience geography on the same screen. Evening local to the audience, not local to you, unless they
+   match. Ep 18's 37.5 % TV watch time points at family evening co-viewing.
+2. Upload from the episode's `publish.md` — title, description, tags, cover, playlist.
+3. Pin the comment that asks for the next "What if?".
+4. Nothing else goes up that day.
+5. Log views, "stayed to watch", AVP, likes and comments into the episode table after 48 hours, plus the
+   retention graph (house rule 13).
+
+### Not in the queue
+
+**Episode 6, Moon Without a Suit, is already uploaded** — it is the public video `GQR-aM8AOpg` sitting at
+6 views, under the same title `publish.md` recommends. Its row in the table above said "ready to upload"; it is not, and the row is now corrected.
+Do not upload it again or there will be two. Check its Studio settings for "Made for kids", an age
+restriction or a claim; if they are clean, delete it and re-upload fresh.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
