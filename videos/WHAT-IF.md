@@ -127,85 +127,37 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
   5. a searchable one-noun title.
 - **Next:** the viewer's bio-engineering question is a ready-made sequel, "What if mosquitoes stopped needing blood?" It has a half-right plan, a real animal that already does it (*Toxorhynchites*, which never bites), and a twist (no-blood females lay far fewer eggs, so the biting ones out-breed them). Facts checked 20 Dec 2026; re-check at the script stage.
 
-## Posting schedule (set 20 Dec 2026, corrected the same day)
+## Posting schedule
 
-**Correction:** the status column in the episode table had gone stale — episodes 1, 3, 4, 8, 9, 10, 11 and 17
-were all uploaded weeks ago while still reading "waiting for your approval". Every row now carries its real
-upload date, video id and view count, pulled from the channel on 20 Dec. The schedule below was rebuilt from
-what is *actually* unposted.
+### Episode 21 — What If Mosquitoes Stopped Drinking Blood?
 
-### What is genuinely still unposted
+**Approved 20 Dec 2026. Posting Tuesday 22 December, in the evening.**
 
-| Item | File | Length | Format |
-|---|---|---|---|
-| **Ep 21 — Mosquitoes Stopped Drinking Blood** | `mosquito-rewire/mosquito-rewire.mp4` | 49.8 s | Short, shock event + vote |
-| **Ep 12 — Only Drank Cola for a Month** | `cola-month/cola-month.mp4` | 43.7 s | Short, first-person plan |
-| **Sun-gone Short 1 — Nobody Noticed** | `sun-gone/shorts/short1-nobody-noticed.mp4` | 59.0 s | Short, shock event |
-| **Sun-gone Short 2 — Ghost Planets** | `sun-gone/shorts/short2-ghost-planets.mp4` | 45.6 s | Short, shock event |
-| **Sun-gone Short 3 — It Snows Air** | `sun-gone/shorts/short3-snows-air.mp4` | 49.6 s | Short, shock event |
-| **Sun-gone Short 4 — Who Survives** | `sun-gone/shorts/short4-who-survives.mp4` | 42.2 s | Short, shock event |
-| **Moon-gone Short** | `moon-gone/shorts/short-moon-gone.mp4` | 46.0 s | Short, shock event |
-| **Everyone-gone Shorts 1–4** | `everyone-gone/shorts/short1-lights` … `short4-moon.mp4` | ~45 s each | Short, shock event (the "9 AM" cut already went up at 1,395) |
-| **L2 — The Moon Disappeared Tomorrow** | `moon-gone/moon-gone.mp4` | 7:18 | Long 16:9 |
-| **L3 — The Sun Disappeared Tomorrow** | `sun-gone/sun-gone.mp4` | 7:18 | Long 16:9 |
-| Plus seven uploaded-but-private videos | already on YouTube | — | toggle only |
+`mosquito-rewire/mosquito-rewire.mp4` — 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP,
+frame QA 0 flags, 3 covers (A / B / C).
 
-That is **ep 21, ep 12 and about ten finished Shorts** — nearly all of them shock events cut from the long
-videos, which is exactly the format that holds 72–80 % past the swipe. The channel is not short of material.
+**Why the 22nd:** day 4 of episode 18's life. The parent is still in wide rotation (10,082 views and climbing)
+but past its steepest climb, so the sequel inherits a warmed audience instead of competing with ep 18 for the
+same viewers. Later than about day 5 and the parent's curve has flattened, so the sequel would launch cold
+like any other upload and the related-video link earns nothing.
 
-### The order
+**Why the evening:** ep 18 took 37.5 % of its watch time on TV, with families co-viewing — that is evening
+behaviour, not commute scrolling. A Short's first hour largely decides how wide the feed tests it.
 
-One upload per slot. Never two on the same day — a second upload competes with the first for the same feed test.
+**Before you post:**
 
-| Date | What | Why this slot |
-|---|---|---|
-| **Tue 22 Dec, evening** | **Ep 21 — Mosquitoes Stopped Drinking Blood** | Day 4 of ep 18's life: the parent is still in wide rotation (10,082 and climbing) but past its steepest climb, so the sequel inherits a warmed audience instead of competing for it. It also answers a viewer's comment in public, which proves "your questions become the videos". |
-| **Thu 24 Dec** | **Nothing** | Don't launch into Christmas Eve. If the 22nd slips, wait for the 26th rather than fighting the holiday. |
-| **Sat 26 Dec, evening** | **Sun-gone Short 3 — It Snows Air** | The strongest single image in the whole sun set: the air itself freezing and falling as snow. Shock event, already happening on frame 1, one-noun searchable title. Best opener for the sun run. |
-| **Mon 28 Dec, evening** | **Sun-gone Short 1 — Nobody Noticed** | The 8-minute delay hook. Pairs with Short 3 and links back to it. |
-| **Wed 30 Dec, evening** | **Moon-gone Short** | Different body, same shock shape. Spaces the sun topic out so the feed doesn't read the channel as one repeated subject. |
-| **Fri 1 Jan, evening** | **Sun-gone Short 4 — Who Survives** | Survival angle, which invites the yes/no vote that doubled the like rate on ep 18. |
-| **From 2 Jan, one every 3 days** | The seven private videos, then the everyone-gone Shorts, then Short 2, then **ep 12 cola-month** | See below. |
-
-### Where the long videos fit
-
-L2 and L3 (7:18 each, 16:9) are **not** in the Shorts rotation. L1 proved the point: 84 views against a
-median of ~1,340 for Shorts, because this is a Shorts audience. Post them as a pair in January, on days when
-no Short is going out, and treat them as watch-time and search assets rather than reach. Each one's Shorts
-should go up *before* its long cut, so the long video has an audience to land on.
-
-### The seven private videos
-
-Verified private on 20 Dec (§1a of `_analytics/2026-12-20-channel-analysis.md`). They need a visibility
-toggle, not a re-upload. **Make them public, but not this week and not all at once.**
-
-Five of them — Rock Powers, Mailed Yourself, Cloned Homework (ep 14), Pigeon WiFi, Stopped Sleeping (ep 13) —
-are household genius-plan episodes, the format that bleeds two thirds of viewers in the first second
-(31.7–37.9 % stayed, against 72–80 % for shock events). Releasing five underperformers while the sequel is
-being tested tells the feed the channel's recent work is weak. One every three days from 2 January, after
-ep 21 has had its run. Phone Rang ep 2 and Second Sun can go first, since they are not that format.
-
-**Ep 12 cola-month goes late** for the same reason: it is a first-person plan, not a shock event. It is
-finished and should go out, but behind the shock-event Shorts, not ahead of them.
-
-### Launch-day checklist for every slot
-
-1. Confirm the hour against **Studio → Analytics → Audience → "When your viewers are on YouTube"**, and check
-   the audience geography on the same screen. Evening local to the audience, not local to you, unless they
-   match. Ep 18's 37.5 % TV watch time points at family evening co-viewing.
-2. Upload from the episode's `publish.md` — title, description, tags, cover, playlist.
-3. Pin the comment that asks for the next "What if?".
+1. Confirm the hour on **Studio → Analytics → Audience → "When your viewers are on YouTube"**, and check the
+   audience geography on the same screen. Evening local to the *audience*, not to you, unless they match.
+   (If the audience is mostly South Asian, roughly 7:30–8:30 pm Sri Lanka time.)
+2. Upload from `mosquito-rewire/publish.md` — title, description, tags, cover, playlist.
+3. Pin the comment asking for the next "What if?".
 4. Nothing else goes up that day.
-5. Log views, "stayed to watch", AVP, likes and comments into the episode table after 48 hours, plus the
-   retention graph (house rule 13). **Fill the row in at the same time** — the stale column above is what
-   caused this correction.
+5. Post the corrected reply under the viewer's comment on ep 18 (drafted at the end of `script.md`).
 
-### Not in the queue
+**Don't launch it on 24 or 25 December.** If the 22nd slips, wait for the 26th rather than fighting Christmas Eve.
 
-**Episode 6, Moon Without a Suit, is already uploaded** — it is the public video `GQR-aM8AOpg` sitting at
-6 views, under the same title `publish.md` recommends. Do not upload it again or there will be two. Check its
-Studio settings for "Made for kids", an age restriction or a claim; if they are clean, delete it and
-re-upload fresh.
+**After 48 hours:** log views, "stayed to watch", AVP, likes and comments into row 21 above, plus the retention
+graph (house rule 13). Fill the row in at the time — a stale status column is what caused the 20 Dec correction.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |

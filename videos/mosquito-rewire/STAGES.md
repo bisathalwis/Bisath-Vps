@@ -24,7 +24,7 @@ Staged approval: nothing moves to the next stage until you approve the one befor
 **Approved 20 Dec 2026. All four stages complete — the episode is cleared to upload.**
 
 Scheduled for **Tuesday 22 December 2026, in the evening** — day 4 of episode 18's life, while the parent is
-still in wide rotation but past its steepest climb. The full reasoning and the launch-day checklist are in
+still in wide rotation but past its steepest climb. The reasoning and the launch checklist are in
 `videos/WHAT-IF.md` under "Posting schedule".
 
 Before uploading: confirm the hour against YouTube Studio → Analytics → Audience → "When your viewers are on
