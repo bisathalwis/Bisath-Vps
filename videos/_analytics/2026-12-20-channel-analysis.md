@@ -21,30 +21,42 @@ last checked. It is now 16 % of everything the channel has ever done.
 
 ---
 
-## 1. Ten videos are earning nothing. Fix this first.
+## 1. Seven videos are hidden, three are public and failing. Verified 20 Dec.
 
-| Date | Views | Video |
-|---|---|---|
-| 18 Dec | **0** | What If You Had Rock Powers? |
-| 18 Dec | **0** | What If You Mailed Yourself? |
-| 18 Dec | **0** | What If I Cloned Myself (homework)? |
-| 18 Dec | **0** | What If You Replaced Your WiFi With a Pigeon? |
-| 18 Dec | **0** | What If I Stopped Sleeping? |
-| 17 Dec | 84 | What If Every Human Disappeared Tomorrow? (the long one) |
-| 6 Dec | **6** | What If You Stood on the Moon Without a Suit? |
-| 19 Nov | 44 | My Phone Rang at 3:12 AM… ep 2 |
-| 13 Nov | **4** | What Happens When Earth Gets a Second Sun? |
-| 5 Dec 25 | 0 | The MOST Motivational Facts About MEN |
+I probed every one of the ten directly: YouTube's oEmbed endpoint (200 = public, 403 = private or unlisted,
+404 = deleted) plus the thumbnail server `i.ytimg.com/vi/<id>/hqdefault.jpg` (unlisted videos still serve a
+thumbnail; private ones 404). Two known-public videos were used as controls and both came back clean.
 
-Five finished videos uploaded on 18 Dec have **exactly zero views**. A published Short never sits at zero —
-it always gets some push. Exactly 0 means **Private, Unlisted, or stuck in processing / blocked**. Same story
-for "Moon Without a Suit" (6) and "Second Sun" (4).
+### 1a. Seven are PRIVATE — a visibility toggle is the whole fix
 
-That is 22 % of the catalogue doing nothing. At the channel's median of ~1,340 views each, the eight
-genuinely dead ones represent roughly **10,000 views already paid for and not collected.**
+| Date | Uplika views | oEmbed | Thumb | Video |
+|---|---|---|---|---|
+| 18 Dec | 0 | 403 | 404 | What If You Had Rock Powers? |
+| 18 Dec | 0 | 403 | 404 | What If You Mailed Yourself? |
+| 18 Dec | 0 | 403 | 404 | What If I Cloned Myself (homework)? |
+| 18 Dec | 0 | 403 | 404 | What If You Replaced Your WiFi With a Pigeon? |
+| 18 Dec | 0 | 403 | 404 | What If I Stopped Sleeping? |
+| 19 Nov | 44 | 403 | 404 | My Phone Rang at 3:12 AM… ep 2 |
+| 13 Nov | 4 | 403 | 404 | What Happens When Earth Gets a Second Sun? |
 
-**Do today:** YouTube Studio → Content → check the Visibility column on those ten. Anything that says Private,
-Unlisted, Draft or "Processing abandoned" → set Public. Do not re-upload; just flip visibility.
+Both signals agree on all seven, so these are **Private**, not Unlisted. The two with non-zero counts (44 and 4)
+were almost certainly public for a while and were set private later.
+
+**Do today:** YouTube Studio → Content → set those seven to Public. Do not re-upload; just flip visibility.
+At the channel's median of ~1,340 views each, the five from 18 Dec alone are about **6,700 views sitting idle.**
+Publish them a few days apart, not all at once, so they don't compete with each other.
+
+### 1b. Three are genuinely PUBLIC and still failing — a different problem
+
+| Date | Views | ID | Video | What's actually wrong |
+|---|---|---|---|---|
+| 6 Dec | **6** | `GQR-aM8AOpg` | What If You Stood on the Moon Without a Suit? | **The anomaly.** Public, indexed, thumbnail serving — and 6 views. A healthy Short never does this. Check in Studio for "Made for kids" (kills suggestions and Shorts feed), an age restriction, or a copyright/claim block. |
+| 17 Dec | 84 | `lrNUPsr6QTQ` | What If Every Human Disappeared Tomorrow? | The long 16:9 upload. Not a bug — a format mismatch on a Shorts-only audience. Nothing to fix; just don't repeat it. |
+| 5 Dec 25 | 0 | `sbx0XxSLxhI` | The MOST Motivational Facts About MEN | Public, a year old, never got traffic. From before the channel's current run. Leave it or unlist it. |
+
+So the earlier read — "ten videos are earning nothing, check visibility" — was two thirds right. Seven need one
+click. **Moon Without a Suit is the one to actually investigate**, because it is the only video that is public,
+healthy-looking and still dead, which means something on the video's own settings is suppressing it.
 
 ---
 
@@ -137,8 +149,10 @@ would have hurt them anyway.
 
 ## What to do, in order
 
-1. **Today — check visibility on the ten dead videos.** Biggest, cheapest win available: ~10,000 views
-   already earned and not collected.
+1. **Today — set the seven private videos to Public** (verified private in §1a). Biggest, cheapest win
+   available: the five from 18 Dec alone are ~6,700 views already earned and not collected. Space them a few
+   days apart. Then **check Moon Without a Suit's settings in Studio** — it is public and still dead, which
+   points at "Made for kids", an age restriction or a claim.
 2. **Make every episode a vote.** Not "comment your thoughts" — a real binary where both sides are
    defensible and the viewer wants to be counted. That is the one thing both 10K videos share.
 3. **Put the story style inside the what-if format.** The November videos prove you can write for 26 likes
