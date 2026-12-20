@@ -5,7 +5,7 @@
 **The sequel to episode 18** (`mosquitoes-gone`, our best video: 7.4K views, 80 % stayed, 89 % AVP, 193 likes),
 built from a viewer's comment. Pair them: this one's vote only lands fully if you've seen the first.
 
-`MP4_STATS`
+**Checked on the MP4:** 30.8 MB · −15.9 LUFS integrated · true peak −2.6 dBFS · frame QA 1494/1494 frames, **0 flags** (no BLACK, FLAT, JUMP, HARD JOIN, FLICKER or DEAD STRETCH) · contact check 0 pass-throughs, 0 focus misses.
 
 ---
 
