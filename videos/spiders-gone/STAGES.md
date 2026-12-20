@@ -8,8 +8,8 @@ Staged approval: nothing moves to the next stage until you approve the one befor
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` + the voice text for AI Studio | ⏳ **Waiting for your approval** — written 20 Dec 2026: 14 lines, 138 words, about 46–50 s |
-| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, fades), `voice.md` + `voice/full.mp3` | — |
+| 1 | Script | `script.md` + the voice text for AI Studio | ✅ **Approved 20 Dec 2026** — 14 lines, 138 words |
+| 2 | Voice | Your Rasalgethi take, cleaned (silence cut, gains, fades), `voice.md` + `voice/full.mp3` | ⏳ **Waiting for your approval** — delivered 20 Dec 2026: 55.71 s, all 14 lines, ×1.00 speed throughout, transcript diff 100 % / 0 differences |
 | 3 | Storyboard | World, camera path, `storyboard.jpg` + `camera-path.md`, contact check 0 pass-throughs | — |
 | 4 | Video | `spiders-gone.mp4` + `publish.md` + 3 test covers | — |
 
