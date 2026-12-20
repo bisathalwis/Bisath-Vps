@@ -11,9 +11,9 @@
 
 **The true twist:** nature already built a mosquito that never bites anybody, and we are already breeding it in a warehouse and letting it go. It is a *predator* that eats other mosquitoes. The cure for the mosquito is a bigger mosquito.
 
-**Format:** a vertical 9:16 Short, about 52–56 s, no hard cuts (joins only in white flashes, dark dips or whips). Word-by-word captions on top, no title text on frame 1, and the video loops. You are the host, in the realistic CGI world.
+**Format:** a vertical 9:16 Short, about 57 s, no hard cuts (joins only in white flashes, dark dips or whips). Word-by-word captions on top, no title text on frame 1, and the video loops. You are the host, in the realistic CGI world.
 
-**Length:** about 150 words. At Rasalgethi's pace that's about 52–56 s, matching episode 18's 53.7 s, which held 89 % AVP. If it runs long, I cut words; I never speed up the voice.
+**Length:** **142 words.** Measured against episode 18 (135 words = 53.7 s, i.e. 2.51 words/s in your voice), that is **about 57 s**, a hair longer than episode 18, which held 89 % AVP. The start times in the table are computed at that same measured rate. If it runs long, I cut words; I never speed up the voice.
 
 **Tone:** amazed, not preachy. The joke is that the "sci-fi" answer turns out to be an animal that already exists. No gore. Mosquitoes are shown as strange and beautiful in close-up, never disgusting.
 
@@ -22,19 +22,19 @@
 | ~Start (s) | Key | Line | On screen |
 |---|---|---|---|
 | 0.0 | n0 | A mosquito just landed on me and refused to bite. | **Frame 1 is already moving:** extreme macro on your forearm in warm evening light. A mosquito's needle is a hair's breadth from the skin, bending against it. It *retracts*. She lifts off. The camera flies with her, in one continuous move, to a flower on the sill, where she drinks nectar instead. You stare at your unbitten arm. |
-| 3.2 | n1 | One of you asked if we could rewire them to feed on something else. | You look at the camera and point at a floating comment card: "Could we bio-engineer them to use a new food source? 🦟" *(the viewer's words, no name shown)* |
-| 7.0 | n2 | Turns out it's already in their DNA. | A whip into a glowing DNA strand inside the mosquito, one segment lighting up. Tag: "ALREADY THERE 👀" *(the open question; paid off at n7)* |
-| 10.0 | n3 | You already know only the females bite. She needs protein for her eggs. | 🎬 **Explainer (fast, 2 s, it's a callback):** the female, a red drop, a row of eggs. Tag "♀ PROTEIN → EGGS". A small corner card: "EP. 18". |
-| 14.0 | n4 | So blood is just a protein delivery. And some females already skip it. | The red drop turns into a glowing "PROTEIN" block, and the mosquito ignores it and flies past. |
-| 18.0 | n5 | In one Kenyan population, about three in a hundred laid eggs having never tasted blood. | 🎬 **Explainer:** a hundred mosquito icons; three light up gold. Tag: "~3 IN 100 (STUDY)". |
-| 23.0 | n6 | And they barely lost anything. About a hundred eggs, against a hundred and twenty. | Two egg rafts float side by side on the water, almost the same size. Tags: "NO BLOOD ~100" and "BLOOD ~120". |
-| 28.0 | n7 | So why does she still bite me? Because blood lets her do it again. And again. | The payoff: the blood-fed female lays raft after raft after raft, the camera pulling back over a pond filling with them, while the no-blood female sits by her single raft. |
-| 33.5 | n8 | But here's the twist. Nature already built the mosquito that never bites anyone. | You turn to camera. A white flash. |
-| 37.0 | n9 | Meet the elephant mosquito. The adults drink nothing but nectar and sap. | A gorgeous macro: a big iridescent blue-green mosquito on an orchid. A speck of pollen sticks to its **eye**. Tags: "TOXORHYNCHITES", "NEVER BITES". |
-| 42.0 | n10 | Its babies eat other mosquitoes. One of them can eat hundreds. | A dark dip, then under the water: a fat predatory larva hunting and taking the wriggling larvae around it, one after another. Tag: "HUNDREDS EACH". |
-| 46.5 | n11 | And we already breed them in a warehouse and let them go. | A whip to a bright rearing room: racks of trays, then a hand opening a lid on a sunny street. Tag: "HARRIS COUNTY, TEXAS". |
-| 50.5 | n12 | The cure for the mosquito… is a bigger mosquito. | The elephant mosquito lands on your finger. You hold perfectly still. It doesn't bite. You grin. |
-| 54.0 | n13 | So which one do you want? Like to rewire them. Comment ERASE to wipe them out. | You hold up two buttons this time, one green, one red. Tags: "👍 = REWIRE" and "💬 ERASE = DELETE". Your thumb hovers between them. A white flash, back to frame 1 (the needle on your arm), so the video loops into "A mosquito just landed on me and refused to bite." |
+| 4.0 | n1 | A viewer asked: could we rewire them to feed on something else? | You look at the camera and point at a floating comment card: "Could we bio-engineer them to use a new food source? 🦟" *(the viewer's words, no name shown)* |
+| 8.8 | n2 | Turns out it's already in their DNA. | A whip into a glowing DNA strand inside the mosquito, one segment lighting up. Tag: "ALREADY THERE 👀" *(the open question; paid off at n7)* |
+| 11.6 | n3 | Only the females bite. She needs protein for eggs. | 🎬 **Explainer (fast, 2 s, it's a callback):** the female, a red drop, a row of eggs. Tag "♀ PROTEIN → EGGS". A small corner card: "EP. 18". |
+| 15.2 | n4 | Blood is just protein. And some females already skip it. | The red drop turns into a glowing "PROTEIN" block, and the mosquito ignores it and flies past. |
+| 19.2 | n5 | In one Kenyan study, three in a hundred laid eggs with no blood. | 🎬 **Explainer:** a hundred mosquito icons; three light up gold. Tag: "~3 IN 100 (STUDY)". |
+| 24.4 | n6 | And barely lost anything. A hundred eggs against a hundred and twenty. | Two egg rafts float side by side on the water, almost the same size. Tags: "NO BLOOD ~100" and "BLOOD ~120". |
+| 29.2 | n7 | So why still bite me? Blood lets her do it again. And again. | The payoff: the blood-fed female lays raft after raft after raft, the camera pulling back over a pond filling with them, while the no-blood female sits by her single raft. |
+| 34.4 | n8 | Here's the twist. Nature already built one that never bites. | You turn to camera. A white flash. |
+| 38.4 | n9 | The elephant mosquito. Adults drink nothing but nectar and sap. | A gorgeous macro: a big iridescent blue-green mosquito on an orchid. A speck of pollen sticks to its **eye**. Tags: "TOXORHYNCHITES", "NEVER BITES". |
+| 42.4 | n10 | Its babies eat other mosquitoes. Hundreds each. | A dark dip, then under the water: a fat predatory larva hunting and taking the wriggling larvae around it, one after another. Tag: "HUNDREDS EACH". |
+| 45.2 | n11 | And we already breed them and release them. | A whip to a bright rearing room: racks of trays, then a hand opening a lid on a sunny street. Tag: "HARRIS COUNTY, TEXAS". |
+| 48.4 | n12 | The cure for the mosquito… is a bigger mosquito. | The elephant mosquito lands on your finger. You hold perfectly still. It doesn't bite. You grin. |
+| 52.0 | n13 | So which do you want? Like to rewire. Comment ERASE to delete. | You hold up two buttons this time, one green, one red. Tags: "👍 = REWIRE" and "💬 ERASE = DELETE". Your thumb hovers between them. A white flash, back to frame 1 (the needle on your arm), so the video loops into "A mosquito just landed on me and refused to bite." |
 
 **Why it should hold as well as episode 18:**
 1. **The hook works muted in 1 second:** a needle on skin that bends and pulls away. Everyone flinches at the needle, then gets the joke.
@@ -75,17 +75,17 @@ Record it as one take. Amazed and a bit playful, with a short pause after each l
 
 ```
 A mosquito just landed on me and refused to bite.
-One of you asked if we could rewire them to feed on something else.
+A viewer asked: could we rewire them to feed on something else?
 Turns out it's already in their DNA.
-You already know only the females bite. She needs protein for her eggs.
-So blood is just a protein delivery. And some females already skip it.
-In one Kenyan population, about three in a hundred laid eggs having never tasted blood.
-And they barely lost anything. About a hundred eggs, against a hundred and twenty.
-So why does she still bite me? Because blood lets her do it again. And again.
-But here's the twist. Nature already built the mosquito that never bites anyone.
-Meet the elephant mosquito. The adults drink nothing but nectar and sap.
-Its babies eat other mosquitoes. One of them can eat hundreds.
-And we already breed them in a warehouse and let them go.
+Only the females bite. She needs protein for eggs.
+Blood is just protein. And some females already skip it.
+In one Kenyan study, three in a hundred laid eggs with no blood.
+And barely lost anything. A hundred eggs against a hundred and twenty.
+So why still bite me? Blood lets her do it again. And again.
+Here's the twist. Nature already built one that never bites.
+The elephant mosquito. Adults drink nothing but nectar and sap.
+Its babies eat other mosquitoes. Hundreds each.
+And we already breed them and release them.
 The cure for the mosquito… is a bigger mosquito.
-So which one do you want? Like to rewire them. Comment ERASE to wipe them out.
+So which do you want? Like to rewire. Comment ERASE to delete.
 ```
