@@ -39,28 +39,28 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 
 | # | Episode | Status | Views | Stayed to watch | Likes |
 |---|---|---|---|---|---|
-| 1 | How Many Balloons to Lift a House? (`balloon-house`) | Video done, waiting for your approval | — | — | — |
-| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | Uploaded | 1.2K | **72 %** | 12 (1.0 % of views) |
-| 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | Video done, waiting for your approval | — | — | — |
-| 4 | What If Every Woman Disappeared? (`women-disappear`) | Video ready (`women-disappear.mp4`, 46.0 s), waiting for your approval | — | — | — |
-| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | Uploaded | 7.5K | **74 %** | 70 (0.9 % of views) |
+| 1 | How Many Balloons to Lift a House? (`balloon-house`) | **Uploaded 5 Dec 2026** · `447JIrgAR-8` | 1,844 | — | — |
+| 2 | What If You Fell Through the Earth? (`hole-through-earth`) | **Uploaded 5 Dec 2026** · `W-PIInNkjx4` | 1,365 | **72 %** | 12 (1.0 % of views) |
+| 3 | What If the Earth Stopped Spinning for One Second? (`earth-stops-spinning`) | **Uploaded 6 Dec 2026** · `0NOaf2GsFNk` | 1,403 | — | — |
+| 4 | What If Every Woman Disappeared? (`women-disappear`) | **Uploaded 7 Dec 2026** · `uM9-WORSpJQ` | 1,241 | — | — |
+| 5 | What If Every Man Disappeared? (`men-disappear`), the sequel to episode 4 | **Uploaded 8 Dec 2026** · `4WZfVkjw5A0` | 7,550 | **74 %** | 70 (0.9 % of views) |
 | 6 | What If You Stood on the Moon Without a Spacesuit? (`moon-no-suit`) | **Already uploaded and failing** — it is the public video `GQR-aM8AOpg` at 6 views. Do not upload again; check its Studio settings (see "Posting schedule") | — | — | — |
 | 7 | What If You Sank to the Bottom of the Mariana Trench? (`mariana-trench`) | Stopped by you after the storyboard (no video) | — | — | — |
-| 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | Video ready (`ant-taxi.mp4`, 40.9 s), waiting for your approval | — | — | — |
-| 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | Video ready (`lightning-charger.mp4`, sped up 1.2× at your request: 41.7 s). Approved, ready to upload (you upload it in YouTube Studio) | — | — | — |
-| 10 | What If Every Bee Disappeared? (`bees-disappear`) | Video ready (`bees-disappear.mp4`, 42.8 s), waiting for your approval | — | — | — |
-| 11 | What If I Jumped Into a Black Hole? (`black-hole-jump`) | Video ready (`black-hole-jump.mp4`, 47.5 s), waiting for your approval | — | — | — |
-| 12 | What If I Only Drank Cola for a Month? (`cola-month`) | Approved, ready to upload (`cola-month.mp4`, 43.7 s) | — | — | — |
-| 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | Approved, ready to upload (`no-sleep.mp4`, 43.2 s) | — | — | — |
-| 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | Video waiting for approval (`clone-homework.mp4`, 42.0 s) | — | — | — |
+| 8 | How Many Ants Would It Take to Carry You? (`ant-taxi`), the first Big-Brain episode | **Uploaded 10 Dec 2026** · `bKe1IMtCYWo` | 3,507 | — | — |
+| 9 | What If You Charged Your Phone With Lightning? (`lightning-charger`) | **Uploaded 9 Dec 2026** · `iJbnFkVy4gc` | 3,818 | — | — |
+| 10 | What If Every Bee Disappeared? (`bees-disappear`) | **Uploaded 13 Dec 2026** · `J8-J1-MKxW8` | 1,402 | — | — |
+| 11 | What If I Jumped Into a Black Hole? (`black-hole-jump`) | **Uploaded 14 Dec 2026** · `EVmZD51XvtM` | 1,233 | — | — |
+| 12 | What If I Only Drank Cola for a Month? (`cola-month`) | **Approved, genuinely still unposted** (`cola-month.mp4`, 43.7 s) | — | — | — |
+| 13 | What If I Stopped Sleeping to Get More Done? (`no-sleep`) | **Uploaded 18 Dec 2026 but currently PRIVATE** · `JsFLwHsoNSc` — set it Public (see "Posting schedule") | 0 | — | — |
+| 14 | What If I Cloned Myself to Do My Homework? (`clone-homework`) | **Uploaded 18 Dec 2026 but currently PRIVATE** · `Y8drxf2ict8` — set it Public (see "Posting schedule") | 0 | — | — |
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
-| 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
-| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded. **Our best video so far** | 7.4K | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
+| 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | **Uploaded 13 Dec 2026** · `qiWAE1SkLGs` | 1,369 | — | — |
+| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | **Uploaded 19 Dec 2026** · `JsKMatq7-rw` | 10,082 | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
 | 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026. **Personal use, not for the channel — do not upload, and it is not counted in channel stats** | — | — | — |
 | 21 | What If Mosquitoes Stopped Drinking Blood? (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment) | ✅ **Approved 20 Dec 2026. Scheduled: Tue 22 Dec, evening.** 49.79 s, 1080×1920, 30 fps, 30.8 MB, −15.9 LUFS / −2.6 dBTP, frame QA 0 flags | `mosquito-rewire.mp4` | A / B / C | not yet uploaded |
-| L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
+| L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | **Uploaded 17 Dec 2026** · `lrNUPsr6QTQ` — the long 16:9 cut. 4 Shorts cut from it are still unposted; one (`K7e4B7aNlF8`, "at 9 AM") went up 18 Dec | 84 (long) · 1,395 (the 9 AM Short) | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
 | L3 (long video) | What If the Sun Disappeared Tomorrow? (`sun-gone`, 16:9, about 6½ min, then 4 Shorts cut from it) | Video (7:18) + 4 Shorts ready to upload | — | — | — |
 
@@ -127,33 +127,66 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
   5. a searchable one-noun title.
 - **Next:** the viewer's bio-engineering question is a ready-made sequel, "What if mosquitoes stopped needing blood?" It has a half-right plan, a real animal that already does it (*Toxorhynchites*, which never bites), and a twist (no-blood females lay far fewer eggs, so the biting ones out-breed them). Facts checked 20 Dec 2026; re-check at the script stage.
 
-## Posting schedule (set 20 Dec 2026)
+## Posting schedule (set 20 Dec 2026, corrected the same day)
 
-Ordered by what the numbers support, not by episode number. The principle: **shock events and "They Laughed"
-stories hold 72–80 % past the swipe; household genius-plan openers hold 31–38 %.** Post the first kind, and
-space the second kind out so it never lands next to a strong release.
+**Correction:** the status column in the episode table had gone stale — episodes 1, 3, 4, 8, 9, 10, 11 and 17
+were all uploaded weeks ago while still reading "waiting for your approval". Every row now carries its real
+upload date, video id and view count, pulled from the channel on 20 Dec. The schedule below was rebuilt from
+what is *actually* unposted.
+
+### What is genuinely still unposted
+
+| Item | File | Length | Format |
+|---|---|---|---|
+| **Ep 21 — Mosquitoes Stopped Drinking Blood** | `mosquito-rewire/mosquito-rewire.mp4` | 49.8 s | Short, shock event + vote |
+| **Ep 12 — Only Drank Cola for a Month** | `cola-month/cola-month.mp4` | 43.7 s | Short, first-person plan |
+| **Sun-gone Short 1 — Nobody Noticed** | `sun-gone/shorts/short1-nobody-noticed.mp4` | 59.0 s | Short, shock event |
+| **Sun-gone Short 2 — Ghost Planets** | `sun-gone/shorts/short2-ghost-planets.mp4` | 45.6 s | Short, shock event |
+| **Sun-gone Short 3 — It Snows Air** | `sun-gone/shorts/short3-snows-air.mp4` | 49.6 s | Short, shock event |
+| **Sun-gone Short 4 — Who Survives** | `sun-gone/shorts/short4-who-survives.mp4` | 42.2 s | Short, shock event |
+| **Moon-gone Short** | `moon-gone/shorts/short-moon-gone.mp4` | 46.0 s | Short, shock event |
+| **Everyone-gone Shorts 1–4** | `everyone-gone/shorts/short1-lights` … `short4-moon.mp4` | ~45 s each | Short, shock event (the "9 AM" cut already went up at 1,395) |
+| **L2 — The Moon Disappeared Tomorrow** | `moon-gone/moon-gone.mp4` | 7:18 | Long 16:9 |
+| **L3 — The Sun Disappeared Tomorrow** | `sun-gone/sun-gone.mp4` | 7:18 | Long 16:9 |
+| Plus seven uploaded-but-private videos | already on YouTube | — | toggle only |
+
+That is **ep 21, ep 12 and about ten finished Shorts** — nearly all of them shock events cut from the long
+videos, which is exactly the format that holds 72–80 % past the swipe. The channel is not short of material.
+
+### The order
 
 One upload per slot. Never two on the same day — a second upload competes with the first for the same feed test.
 
-| Date | Episode | File | Why this slot |
-|---|---|---|---|
-| **Tue 22 Dec, evening** | **21 — Mosquitoes Stopped Drinking Blood** | `mosquito-rewire.mp4` | Day 4 of ep 18's life: the parent is still in wide rotation (10,082 views and climbing) but past its steepest climb, so the sequel inherits a warmed audience instead of competing for it. It also answers a viewer's comment in public, which proves "your questions become the videos". |
-| **Thu 24 Dec** | — | — | **Nothing.** Don't launch into Christmas Eve. If the 22nd slips, wait for the 26th rather than fighting the holiday. |
-| **Sat 26 Dec, evening** | **4 — Every Woman Disappeared** | `women-disappear.mp4` (45.9 s) | The pair to *Every Man Disappeared*, still the channel's #2 at 7,550 views and still getting traffic. Link each Short to the other. Flagged as a missed opportunity on 12 Dec and still unposted. |
-| **Mon 28 Dec, evening** | **3 — Earth Stopped Spinning for One Second** | `earth-stops-spinning.mp4` (43.4 s) | Shock event, searchable one-noun title, the proven shape. |
-| **Wed 30 Dec, evening** | **11 — I Jumped Into a Black Hole** | `black-hole-jump.mp4` (47.5 s) | Shock event. The topic already pulled 1,138 views on a weaker cut. |
-| **From 2 Jan, one every 3 days** | The seven private uploads | already on YouTube | See below. |
+| Date | What | Why this slot |
+|---|---|---|
+| **Tue 22 Dec, evening** | **Ep 21 — Mosquitoes Stopped Drinking Blood** | Day 4 of ep 18's life: the parent is still in wide rotation (10,082 and climbing) but past its steepest climb, so the sequel inherits a warmed audience instead of competing for it. It also answers a viewer's comment in public, which proves "your questions become the videos". |
+| **Thu 24 Dec** | **Nothing** | Don't launch into Christmas Eve. If the 22nd slips, wait for the 26th rather than fighting the holiday. |
+| **Sat 26 Dec, evening** | **Sun-gone Short 3 — It Snows Air** | The strongest single image in the whole sun set: the air itself freezing and falling as snow. Shock event, already happening on frame 1, one-noun searchable title. Best opener for the sun run. |
+| **Mon 28 Dec, evening** | **Sun-gone Short 1 — Nobody Noticed** | The 8-minute delay hook. Pairs with Short 3 and links back to it. |
+| **Wed 30 Dec, evening** | **Moon-gone Short** | Different body, same shock shape. Spaces the sun topic out so the feed doesn't read the channel as one repeated subject. |
+| **Fri 1 Jan, evening** | **Sun-gone Short 4 — Who Survives** | Survival angle, which invites the yes/no vote that doubled the like rate on ep 18. |
+| **From 2 Jan, one every 3 days** | The seven private videos, then the everyone-gone Shorts, then Short 2, then **ep 12 cola-month** | See below. |
+
+### Where the long videos fit
+
+L2 and L3 (7:18 each, 16:9) are **not** in the Shorts rotation. L1 proved the point: 84 views against a
+median of ~1,340 for Shorts, because this is a Shorts audience. Post them as a pair in January, on days when
+no Short is going out, and treat them as watch-time and search assets rather than reach. Each one's Shorts
+should go up *before* its long cut, so the long video has an audience to land on.
 
 ### The seven private videos
 
 Verified private on 20 Dec (§1a of `_analytics/2026-12-20-channel-analysis.md`). They need a visibility
 toggle, not a re-upload. **Make them public, but not this week and not all at once.**
 
-Five of them — Rock Powers, Mailed Yourself, Cloned Homework, Pigeon WiFi, Stopped Sleeping — are
-household genius-plan episodes, the format that bleeds two thirds of viewers in the first second. Releasing
-five underperformers while the sequel is being tested tells the feed the channel's recent work is weak.
-One every three days from 2 January, after ep 21 has had its run. Phone Rang ep 2 and Second Sun can go
-first, since they are not that format.
+Five of them — Rock Powers, Mailed Yourself, Cloned Homework (ep 14), Pigeon WiFi, Stopped Sleeping (ep 13) —
+are household genius-plan episodes, the format that bleeds two thirds of viewers in the first second
+(31.7–37.9 % stayed, against 72–80 % for shock events). Releasing five underperformers while the sequel is
+being tested tells the feed the channel's recent work is weak. One every three days from 2 January, after
+ep 21 has had its run. Phone Rang ep 2 and Second Sun can go first, since they are not that format.
+
+**Ep 12 cola-month goes late** for the same reason: it is a first-person plan, not a shock event. It is
+finished and should go out, but behind the shock-event Shorts, not ahead of them.
 
 ### Launch-day checklist for every slot
 
@@ -164,14 +197,15 @@ first, since they are not that format.
 3. Pin the comment that asks for the next "What if?".
 4. Nothing else goes up that day.
 5. Log views, "stayed to watch", AVP, likes and comments into the episode table after 48 hours, plus the
-   retention graph (house rule 13).
+   retention graph (house rule 13). **Fill the row in at the same time** — the stale column above is what
+   caused this correction.
 
 ### Not in the queue
 
 **Episode 6, Moon Without a Suit, is already uploaded** — it is the public video `GQR-aM8AOpg` sitting at
-6 views, under the same title `publish.md` recommends. Its row in the table above said "ready to upload"; it is not, and the row is now corrected.
-Do not upload it again or there will be two. Check its Studio settings for "Made for kids", an age
-restriction or a claim; if they are clean, delete it and re-upload fresh.
+6 views, under the same title `publish.md` recommends. Do not upload it again or there will be two. Check its
+Studio settings for "Made for kids", an age restriction or a claim; if they are clean, delete it and
+re-upload fresh.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
