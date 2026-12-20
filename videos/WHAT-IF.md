@@ -56,7 +56,7 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 15 | What If I Hired a Goldfish as My Alarm Clock? (`goldfish-alarm`) | Script v2 (growth rules, about 36 s) waiting for approval | — | — | — |
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | Delivered: `rocket-laughed.mp4` 63.5 s + thumbnail + publish.md (brighter ultra-realistic world, captions on top, alive acting) | — | — | — |
-| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded (first 11 h: 2.4× our usual views) | 3.5K | **76.9 %** (best yet) | 77 (**2.2 %** of views, 2× our usual) · 1 comment ("no") |
+| 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | Uploaded. **Our best video so far** | 7.4K | **80 %** (best yet) · 89 % AVP | 193 (**2.6 %** of views, ~2.6× our usual) |
 | 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
 | 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026 (al-fail.mp4 + publish.md + 3 covers) | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | ✅ Done v2: re-rendered MP4 (⏩ effects, SFX, explainer animations, smooth host), thumbnail, publish.md | — | — | — |
@@ -111,6 +111,20 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 - Retention graph, likes and comments are still processing. Log them in 2 days (house rule 13).
 - **Likes: 77 = 2.2 % of views, double our usual ~1 %.** The "like if you'd press it" vote works. Comments are still weak (1, a "no"): asking people to type is harder than tapping like.
 - **What worked:** a big shock event, the strange thing happening on frame 1, an everyday enemy everyone knows (mosquitoes), a clear yes/no vote, and the best visuals early.
+
+**Update (20 Dec 2026, mosquito Short at about 2 days): our best video on every measure.**
+- **7.4K views** (2.1× the 3.5K at hour 11), level with our best-ever episode 5, but reached in 2 days instead of weeks.
+- **80 % stayed to watch, a new record** (was 76.9 % at hour 11, then men 74 %, earth 72 %, rocket 64.9 %). Retention went *up* as the feed widened the audience, which means the hook holds for cold viewers, not just subscribers.
+- **89 % average view percentage** (about 48 s of 53.7 s). At hour 11 it was roughly 61 % per view, so this is a large jump: viewers now watch almost the whole thing, and the loop is pulling some of them round again. This is the first episode where AVP was logged; make it a standing column.
+- **193 likes = 2.6 % of views**, about 2.6× our old ~1 % and up from 2.2 % at hour 11. The like rate *rose* with reach, so the "like if you'd press it" vote scales. The long-standing like problem is solved.
+- **Comments** are the one soft spot, but they improved in kind: a viewer asked whether mosquitoes could be bio-engineered to lay eggs without blood (answered 20 Dec; see the next point). A real curiosity question beats the earlier one-word "no".
+- **What this confirms, and what to keep doing every time:**
+  1. a big shock event, already happening, big on frame 1, with no title text;
+  2. an everyday enemy or wish everyone already has an opinion about;
+  3. a clear yes/no vote where the like button *is* the vote;
+  4. the best visuals in the first 5 s and the payoff early;
+  5. a searchable one-noun title.
+- **Next:** the viewer's bio-engineering question is a ready-made sequel, "What if mosquitoes stopped needing blood?" It has a half-right plan, a real animal that already does it (*Toxorhynchites*, which never bites), and a twist (no-blood females lay far fewer eggs, so the biting ones out-breed them). Facts checked 20 Dec 2026; re-check at the script stage.
 
 ## "They Laughed" ideas (from 12 Dec 2026; facts from memory, each re-checked with sources at its script stage)
 | # | Story | Hook (reason hidden) | "Nothing happens" setbacks | Last line idea |
