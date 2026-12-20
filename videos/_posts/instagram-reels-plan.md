@@ -1,18 +1,26 @@
 # Instagram: the four best YouTube videos as Reels
 
 **Account:** `curiousframe_studio` (Instagram), connected through Uplika, active, token good for 59 days.
-**Status: waiting for your approval. Nothing is uploaded or scheduled yet.**
+**Status: SCHEDULED 20 Dec 2026.** All four videos and covers uploaded, all four Reels scheduled on Instagram.
 
 All four files are already 1080×1920, 41–54 s, so they post as Reels with no re-encoding.
 Captions are written from each video's own script — no new claims. Hashtags go in the first comment,
 so the caption itself stays clean.
 
-| # | When (Sri Lanka) | Video | YouTube views | File |
-|---|---|---|---|---|
-| 1 | Mon 22 Dec, 7:30 pm | Every Mosquito Disappeared | 10,082 | `mosquitoes-gone.mp4` · 53.7 s · 35 MB |
-| 2 | Wed 24 Dec… **moved to Sat 26 Dec**, 7:30 pm | Every Man Disappeared | 7,550 | `men-disappear.mp4` · 47.2 s · 40 MB |
-| 3 | Mon 28 Dec, 7:30 pm | Charged My Phone With Lightning | 3,818 | `lightning-charger.mp4` · 41.7 s · 31 MB |
-| 4 | Wed 30 Dec, 7:30 pm | How Many Ants to Carry You | 3,507 | `ant-taxi.mp4` · 40.9 s · 46 MB |
+| # | When (Sri Lanka) | Video | YT views | Uplika post id | Status |
+|---|---|---|---|---|---|
+| 1 | Mon 22 Dec, 7:30 pm | Every Mosquito Disappeared | 10,082 | `post_8d043b44ef47e03d` | scheduled |
+| 2 | Sat 26 Dec, 7:30 pm | Every Man Disappeared | 7,550 | `post_5e1d07bd07681d04` | scheduled |
+| 3 | Mon 28 Dec, 7:30 pm | Charged My Phone With Lightning | 3,818 | `post_84bf9d00fe4afd86` | scheduled |
+| 4 | Wed 30 Dec, 7:30 pm | How Many Ants to Carry You | 3,507 | `post_63d699f0d93c7910` | scheduled |
+
+**⚠️ One thing to watch — media expiry.** Each uploaded file came back with
+`mediaExpiresAt` 48 hours after upload, i.e. **22 Dec about 6:01 pm Sri Lanka time**. Uplika's note says a
+media id "disappears after that time **if it was never published**". A scheduled post holds a reference to
+its media, so these should be fine, but reels 2, 3 and 4 are due 4–8 days after that timestamp and I could
+not confirm the behaviour from Uplika's own help. **Check the first Reel went out on the 22nd.** If any post
+fails with `media_expired`, nothing is lost: the files are all still in the repo, the target is marked
+retryable, and the video just needs re-uploading and re-attaching.
 
 **Why this order:** strongest first. Instagram's first read of a quiet account matters most, so the
 10,082-view mosquito leads. Then one every two days, skipping 24–25 December.
