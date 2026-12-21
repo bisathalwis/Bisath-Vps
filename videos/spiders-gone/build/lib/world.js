@@ -261,8 +261,8 @@ export function buildWorld(renderer, EVENTS, LINES) {
     K(22.40, we(0.17, 0.10, 0.46), we(0.060, -0.045, 0), 30), K(24.48, we(0.13, 0.07, 0.34), we(0.070, -0.050, 0), 29),
   ], [
     // ---- 24.48-32.47  the weighing scales: the beam, then the insect pan going down
-    K(24.48, Sw(1.90, 1.55, 4.55), Sw(0, 0.95, 0), 36), K(26.60, Sw(1.30, 1.30, 3.90), Sw(-0.10, 0.90, 0), 35),
-    K(28.89, Sw(0.70, 1.15, 3.40), Sw(-0.25, 0.82, 0), 34), K(30.60, Sw(-0.20, 0.95, 2.70), Sw(-0.62, 0.58, 0), 33),
+    K(24.48, Sw(1.95, 1.55, 4.75), Sw(0.10, 0.95, 0), 37), K(26.60, Sw(1.42, 1.30, 4.15), Sw(0.06, 0.90, 0), 37),
+    K(28.89, Sw(0.88, 1.18, 3.85), Sw(-0.02, 0.86, 0), 38), K(30.60, Sw(-0.20, 0.95, 2.70), Sw(-0.62, 0.58, 0), 33),
     K(32.47, Sw(-0.55, 0.80, 2.10), Sw(-0.78, 0.45, 0), 31),
   ], [
     // ---- 32.47-40.24  the crop field fills, then one huge still mosquito
@@ -515,7 +515,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     SCL.g.updateMatrixWorld(true);
     const lp = SCL.pans.left.pan.getWorldPosition(v3()), rp = SCL.pans.right.pan.getWorldPosition(v3());
     label('400-800 MT', lp.clone().add(v3(0, 0.22, 0)), ease(ht, 26.0, 26.25) * (1 - ease(ht, 31.6, 31.85)), -64);
-    label('~300 MT', rp.clone().add(v3(0, 0.22, 0)), ease(ht, 27.6, 27.85) * (1 - ease(ht, 31.6, 31.85)), -64);
+    label('~300 MT', rp.clone().add(v3(0, 0.22, 0)), ease(ht, 27.6, 27.85) * (1 - ease(ht, 29.05, 29.35)), -64);  // out as the pan swings up and off frame
     const f = ht < 28.4 ? SCL.beam.getWorldPosition(v3()) : lp;
     return { focus: [['the scales', f, SCL.g, 0.9]], fd: cam.position.distanceTo(f) };
   }

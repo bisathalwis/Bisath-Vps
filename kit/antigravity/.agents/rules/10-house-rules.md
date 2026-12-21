@@ -297,3 +297,10 @@ L1 (*Every Human Disappeared*) after about 25 hours:
 - **If it is personal:** skip the SEO work. No keyword table, no title options, no tags, no hashtags, no pinned comment, no 3 test covers, no upload checklist. Deliver the MP4 and a short note on what was made. One cover is plenty if the creator wants a still.
 - **Never chase a personal video for an upload**, and never ask for its retention, likes or comments. It is not part of the channel's numbers, and including it would poison the analytics the next episode is planned from.
 - **Why this rule exists:** episode 20 got a full publish pack, SEO tags and 3 test covers that will never be used, and then the creator was asked twice to upload it. Both were wasted work built on an assumption that one question would have settled.
+
+## 15. Publishing goes through Uplika only — never vidIQ (standing rule from 21 Dec 2026: "Don't use vidIQ ever. Use Applica.")
+- **Uplika is the only publishing and scheduling tool.** It holds the connected YouTube and Instagram accounts (`curiousframe_studio`) and schedules both.
+- **Never call a vidIQ tool again** — not for uploading, not for scheduling, not for title scoring, keyword research, analytics or thumbnails. No exceptions, and do not offer vidIQ as a fallback when Uplika is missing a feature; say what Uplika cannot do and stop there.
+- **Titles and tags are written by hand** in `publish.md`, from the channel's own numbers, not from a scoring tool.
+- **Analytics come from Uplika** (`get_insights`, `list_channel_posts`) or from what the creator reports.
+- **Why this rule exists:** vidIQ's credits ran out and its scoring was never what drove the channel's wins; the creator asked for one publishing tool, and that tool is Uplika.
