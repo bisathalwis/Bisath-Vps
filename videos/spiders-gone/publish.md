@@ -6,7 +6,7 @@
 time the twist takes the viewer's side away, and the payoff points back at mosquitoes, so it feeds episodes 18
 and 21. Pair all three.
 
-**Checked on the MP4:** _(filled in when the encode finishes)_
+**Checked on the MP4:** 1080×1920, 30 fps, 1671 frames, 55.70 s, **37.9 MB** · **−15.5 LUFS**, true peak **−2.6 dBFS** · frame QA **0 flags** (no flicker, no black or flat frames, no hard joins, no dead stretches) · contact check 0 pass-throughs.
 
 ---
 
