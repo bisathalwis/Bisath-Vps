@@ -1,8 +1,8 @@
-"""Music + SFX (numpy) mixed with the creator's narration, for "Tickled By My Own Hand" (44.74 s, loops).
+"""Music + SFX (numpy) mixed with the creator's narration, for "Someone Is Cutting My Elevator Ropes" (44.49 s, loops).
 
-A NEW tune for this episode: "Giggle", staccato felt-piano eighths in F major at 132 BPM that trip over themselves like
-a laugh. It thins out to nothing when your own hand does nothing, goes half speed and an octave down for the sleeping
-guard, hangs in slow motion, and climbs the scale one note per hand when the robot opens its eight arms.
+A NEW tune for this episode: "Going Up", a sleepy felt-piano waltz in E flat major, the kind an old elevator would hum.
+It has a voice for each rope, and every cut takes one away: at the last rope only the bass is left, then it stops dead.
+It falls with you, winds up with the governor, turns into a music hall in 1854, and gets its voices back with the new ropes.
 The buffers run 6 s past the end and the tail is folded onto the start, so nothing breaks at the loop.
 House sound rules (user): soft piano only; no guitar or plucks, no square/saw leads, no snare, hats or claps.
 Music is low-passed at 4.5 kHz and ducked 70 % under the voice. SFX are low-passed at 5 kHz.
@@ -23,9 +23,8 @@ DUR = float(EVENTS["scene_end"])
 N = int(round(SR * DUR))
 NL = N + 6 * SR                               # the working buffers: the last 6 s fold back onto the start
 V = EVENTS["vo"]
-rng = np.random.default_rng(2424)
+rng = np.random.default_rng(2525)
 t = np.arange(NL) / SR
-J = dict(A=3.86, G=13.80, L1=21.80, G2=27.18, L2=29.10, G3=32.22, R=35.82, F=40.56)   # mirror lib/world.js J
 LOUD = {}
 
 # ----------------------------------------------------------------- helpers
@@ -478,73 +477,9 @@ ROOT = [41, 38, 43, 36]
 # staccato eighths that trip over themselves: up a third, back, up again (a laugh)
 MOTIF = [77, 81, 77, 81, 84, None, 81, None,   77, 81, 77, 81, 86, None, 84, None,
          82, 79, 82, 79, 74, None, 77, 79,     76, 79, 82, 79, 76, None, 72, None]
-
-
-def giggle(t0, t1, gain=1.0, mel=True, bass=True, comp=True, bar0=0, vel=0.5, stretch=1.0):
-    out = np.zeros(NL)
-    k = 0
-    while True:
-        at = t0 + k * B * stretch / 2
-        if at >= t1:
-            return out
-        q = k + bar0 * 8
-        bar, pos = (q // 8) % 4, q % 8
-        if bass and pos in (0, 3, 4):
-            place(out, piano(ROOT[bar] + (12 if pos == 3 else 7 if pos == 4 else 0), 0.30, 0.55), at, 0.32 * gain)
-        if comp and pos in (2, 6):
-            place(out, chord(CH[bar], 0.20, 0.40, 0.006), at, 0.17 * gain)
-        m = MOTIF[q % 32]
-        if mel and m is not None:
-            place(out, piano(m - 12 if stretch > 1.5 else m, 0.24 * max(1, stretch), vel), at, 0.23 * gain)
-        k += 1
-
-
-def warm(t0, t1, ms, g=1.0):
-    """a felt pad under a moment"""
-    d = t1 - t0
-    x = fft_filter(sum(tone(midi(m) * np.array([1, 1.002]), d) + 0.25 * tone(midi(m), d, "tri") for m in ms), hi=1000)
-    out = np.zeros(NL)
-    place(out, x * env(len(x), min(0.5, d * 0.3), min(0.7, d * 0.4)) * 0.02 * g, t0)
-    return out
-
-
 def pads(at, buf, g=0.05, m=0):
     """a foam hand lands: a round, dry pat"""
     place(buf, S(thump(150 + 10 * m, 70, 34) * 0.7, noiseband(0.05, 300, 1700, 0.002, 0.045) * 0.4), at, g)
-
-
-def scrub(t0, t1, buf, g=0.03, rate=9.0, seed=4):
-    """foam fingers scrabbling on a shirt"""
-    q = np.random.default_rng(seed)
-    at = t0
-    while at < t1:
-        place(buf, noiseband(0.06, 450, 2400, 0.012, 0.04), at, g * q.uniform(0.5, 1.0))
-        at += q.uniform(0.7, 1.3) / rate
-
-
-def slide(at, buf, d=0.6, g=0.05):
-    """the handle runs along its rail"""
-    place(buf, noiseband(d, 180, 1100, d * 0.4, d * 0.4), at, g)
-
-
-def servo(at, buf, d=0.6, g=0.03, up=True):
-    f = np.linspace(150, 235, 12) if up else np.linspace(235, 150, 12)
-    x = tone(f, d) + 0.35 * tone(f * 2.01, d)
-    place(buf, fft_filter(x, hi=900) * env(len(x), 0.05, 0.12), at, g)
-
-
-def snore(at, buf, g=0.05):
-    n = int(0.75 * SR)
-    tt = np.arange(n) / SR
-    x = fft_filter(rng.normal(0, 1, n), lo=90, hi=520) * (0.6 + 0.4 * np.sin(2 * np.pi * 26 * tt)) * np.sin(np.linspace(0, np.pi, n)) ** 1.5
-    place(buf, x / np.abs(x).max(), at, g)
-    place(buf, tone(np.linspace(620, 540, 6), 0.45) * env(int(0.45 * SR), 0.12, 0.25), at + 0.95, g * 0.16)
-
-
-def bell(at, buf, g=0.09):
-    """a desk bell, an octave lower than a real one"""
-    for k in range(4):
-        place(buf, ding(76, 0.9 if k == 3 else 0.14, 1.0), at + k * 0.075, g * (1.0 if k in (0, 3) else 0.7))
 
 
 def ratchet(t0, t1, n, buf, g=0.10):
@@ -552,141 +487,157 @@ def ratchet(t0, t1, n, buf, g=0.10):
         place(buf, S(tick(1700, 0.018), thump(210, 60, 60) * 0.3), t0 + (t1 - t0) * k / (n - 1), g)
 
 
-def lamp(at, buf, g=0.24):
-    place(buf, S(thump(75, 45, 14), noiseband(0.04, 300, 1500, 0.001, 0.035) * 0.5), at, g)
-    place(buf, fft_filter(tone(110, 0.8, "tri"), hi=500) * env(int(0.8 * SR), 0.01, 0.7), at + 0.02, g * 0.10)
+# ----------------------------------------------------------------- the tune: "Going Up", a sleepy waltz, five voices, one per rope
+BAR = DUR / 24; B = BAR / 3
+music, sfx = np.zeros(NL), np.zeros(NL)
+#        bass, two middle notes, the top note, a high echo (E flat major)
+PROG = [(39, 58, 63, 67, 75), (36, 58, 63, 67, 74), (41, 56, 60, 65, 72), (34, 56, 62, 65, 74), (39, 58, 63, 70, 75), (43, 58, 62, 70, 79), (44, 60, 63, 68, 77), (34, 56, 62, 68, 74)]
+TUNE = [(0, 79, 1.4), (2, 77, 0.7), (3, 75, 2.2), (6, 77, 1.4), (8, 75, 0.7), (9, 74, 2.2), (12, 75, 1.4), (14, 77, 0.7), (15, 79, 1.4), (17, 82, 0.7), (18, 80, 1.4), (20, 77, 0.7), (21, 74, 2.2)]
 
 
-music = np.zeros(NL)
-sfx = np.zeros(NL)
+def waltz(t0, t1, voices, gain=1.0, off=0.0, wob=0.0):
+    """voices: which of 'b', 'm', 'n', 'o', 'e', the bass, the two middles, the tune and the echo still hang on"""
+    k0 = int(np.ceil((t0 - off) / B - 1e-6))
+    for k in range(k0, int(np.ceil((t1 - off) / B))):
+        at = off + k * B
+        if at >= t1:
+            break
+        p, beat, w = PROG[(k // 3) % 8], k % 3, wob * np.sin(k * 2.1)
+        if beat == 0 and "b" in voices:
+            place(music, piano(p[0], 1.9, 0.6), at, 0.34 * gain)
+        if beat and "m" in voices:
+            place(music, piano(p[1], 0.8, 0.42), at + 0.010 + w, 0.17 * gain)
+        if beat and "n" in voices:
+            place(music, piano(p[2], 0.8, 0.42), at + 0.022 + w, 0.17 * gain)
+        for b0, m, d in TUNE:
+            if b0 == k % 24:
+                if "o" in voices:
+                    place(music, piano(m - 12, max(0.9, d), 0.55), at + 0.006 + w, 0.30 * gain)
+                if "e" in voices:
+                    place(music, piano(m, 0.9, 0.4), at + B * 0.5, 0.075 * gain)
 
-# ---- W: frame 1, already laughing (0 .. 3.86)
-music += giggle(0.0, 3.62, 1.0)
-scrub(0.0, 3.55, sfx, 0.050, 10, seed=11)
-for k in range(8):                                                                                    # the free hand bangs the rug, in time with the picture
-    place(sfx, S(thump(92, 45, 24), noiseband(0.04, 250, 1100, 0.002, 0.035) * 0.3), k / 3.8 + 0.004, 0.10)
-place(sfx, whoosh(0.35, 0.6, 300, 1700), 0.50, 0.08); pads(0.84, sfx, 0.12)                           # the fourth hand dives in
-place(sfx, whoosh(0.5, 0.6, 250, 1500), 1.42, 0.09)                                                   # the big one rises
+
+def twang(at, m=38, g=0.34):
+    """a steel rope lets go: a crack, a long wobbling note that sags, the loose end whipping"""
+    n = int(1.5 * SR); q = np.arange(n) / SR; out = np.zeros(n)
+    for h, a in ((1, 1.0), (2.02, 0.6), (3.05, 0.42), (4.13, 0.28), (5.3, 0.16)):
+        f = midi(m) * h * (1 + 0.10 * np.exp(-q * 9) - 0.03 * q)
+        out += a * np.sin(2 * np.pi * np.cumsum(f) / SR + 2.2 * np.sin(2 * np.pi * 11 * q) * np.exp(-q * 3)) * np.exp(-q * (2.6 + 1.5 * h))
+    place(sfx, out * env(n, 0.004, 0.2) / np.abs(out).max(), at, g)
+    place(sfx, noiseband(0.05, 500, 4200, 0.001, 0.04), at - 0.004, 0.26 * g / 0.34)
+    place(sfx, S(thump(95, 80, 20)), at, 0.34 * g / 0.34)
+    place(sfx, whoosh(0.4, 0.3, 300, 2200), at + 0.04, 0.11)
+
+
+def creakm(at, d=0.5, g=0.03, f=170):
+    n = int(d * SR); q = np.arange(n) / SR; x = np.sin(2 * np.pi * np.cumsum(f + 40 * np.sin(2 * np.pi * 1.3 * q) + 18 * np.sin(2 * np.pi * 23 * q)) / SR)
+    place(sfx, fft_filter(np.tanh(2.0 * x), hi=1300) * env(n, 0.10, 0.18) * (0.6 + 0.4 * np.sin(2 * np.pi * 23 * q)), at, g)
+
+
+def bonk(at, m=62, g=0.12):
+    place(sfx, S(thump(210, 90, 30), note(m, 0.12, "sine", 1500, 0.002, 0.09) * 0.5), at, g)
+
+
+J = dict(B=7.22, C=13.55, D=15.78, E=21.66, F=23.15, V=25.20, J=27.86, I=29.92, K=32.20, H=33.47, M=38.50, N=43.38)          # mirror lib/world.js
+SN = [-0.07, 7.67, 8.57, 12.62, 22.60, DUR - 0.07]
+for k, q in J.items():
+    if k != "H":
+        whip(q, sfx)
+
+# ---- the ropes: five voices, and every cut takes one away
+waltz(0.0, 7.60, "bmno", 1.0)
+twang(0.0, 38, 0.36)
+for k, at in enumerate((0.27, 0.36, 0.47, 0.60)):
+    bonk(at, 60 + 2 * k, 0.040)                                                                      # the groceries land
+creakm(1.0, 0.6, 0.026); creakm(2.2, 0.5, 0.020, 150)
+place(sfx, noiseband(0.10, 300, 1800, 0.004, 0.06), 3.50, 0.10); twang(3.54, 45, 0.10)
 for k in range(3):
-    place(sfx, whoosh(0.22, 0.5, 350, 1500), 2.18 + k * 0.285, 0.05)                                  # it waves
-place(sfx, whoosh(0.4, 0.5, 300, 1500), 3.05, 0.06); pads(3.48, sfx, 0.10, 2)
-
-# ---- W: the test on your own palm (3.86 .. 13.80): the tune thins out to almost nothing
-whip(J["A"], sfx)
-place(music, chord([53, 57, 60, 65], 0.9, 0.45), 4.00, 0.26)
-music += giggle(4.55, 6.10, 0.75, mel=False)
-place(sfx, S(thump(130, 60, 34) * 0.6, noiseband(0.05, 300, 1500, 0.002, 0.04) * 0.4), 5.12, 0.07)    # the point
-place(sfx, whoosh(0.5, 0.6, 200, 1200), 5.95, 0.07)                                                   # down to the palm
-for k in range(4):
-    place(sfx, noiseband(0.36, 500, 2300, 0.16, 0.18), 6.62 + k * 0.42, 0.050)                        # a finger, going round
-    place(music, piano([65, 64, 62, 60][k], 0.5, 0.36), 6.64 + k * 0.42, 0.20)
-place(sfx, whoosh(0.4, 0.5, 200, 1100), 8.12, 0.05)
-place(music, piano(53, 1.2, 0.45), 8.42, 0.26)                                                        # nothing
-tagpop(8.75, sfx, 74, 0.06)
-music += giggle(9.92, 13.30, 0.70, mel=False, bar0=2)
-for k in range(3):
-    place(sfx, whoosh(0.2, 0.5, 300, 1300), 10.90 + k * 0.26, 0.030)
+    pads(4.50 + 0.28 * k, sfx, 0.045, 0)                                                             # you straighten your shirt
+tagpop(5.80, sfx, 79, 0.05)
+place(sfx, S(whoosh(0.35, 0.7, 300, 2000) * 0.5, noiseband(0.35, 1200, 4200, 0.12, 0.15) * 0.10), 6.42, 0.20)
 for k in range(2):
-    pads(12.78 + k * 0.17, sfx, 0.09, 3)                                                              # tap tap: your brain
-place(sfx, whoosh(0.7, 0.85, 250, 2200), J["G"] - 0.62, 0.22)
+    place(sfx, ding(74, 0.30, 0.5), 6.86 + 0.39 * k, 0.050)                                          # the axe taps the rope
+twang(7.67, 41, 0.34); waltz(7.75, 8.50, "bmo", 0.95, 0.0, 0.01)
+twang(8.57, 36, 0.38); waltz(8.70, 12.55, "bo", 0.85, 0.0, 0.02)
+for at in (8.10, 9.00, 9.06):
+    bonk(at, 58, 0.05)
+slap(9.20, sfx, 0.12)                                                                                # you catch the bit of rope
+place(sfx, ding(79, 0.8, 0.5), 9.98, 0.050); tagpop(9.99, sfx, 76, 0.05)
+for k, at in enumerate((11.55, 11.95, 12.32)):
+    place(sfx, S(thump(62, 45, 13), noiseband(0.09, 150, 900, 0.004, 0.08) * 0.35), at, 0.26 + 0.03 * k); creakm(at + 0.03, 0.22, 0.022, 130)
+twang(12.62, 33, 0.40); creakm(12.95, 0.55, 0.040, 120)
 
-# ---- G: the guard, asleep (13.80 .. 21.80): the same tune, half speed and an octave down
-music += giggle(14.0, 16.2, 0.95, bass=True, comp=False, stretch=2.0, vel=0.38)
-snore(14.05, sfx, 0.085); snore(15.35, sfx, 0.085)
-bell(16.34, sfx, 0.095)
-place(sfx, S(thump(100, 60, 22), noiseband(0.10, 250, 1500, 0.004, 0.09) * 0.4), 16.42, 0.12)         # he jumps
-place(sfx, whoosh(0.34, 0.8, 250, 1600), 16.70, 0.13); pop_(17.00, sfx, 65, 0.13); flap(17.05, sfx, 0.07)     # the tube coughs up a memo
-music += giggle(17.28, 21.4, 0.72, mel=False, comp=True, bar0=0, stretch=1.25)
-flap(18.30, sfx, 0.075); flap(18.48, sfx, 0.045)
-for k in range(2):
-    place(sfx, whoosh(0.22, 0.5, 250, 1200), 18.98 + k * 0.30, 0.035)                                 # yes, yes
-puff(19.55, sfx, 0.80, 0.075)                                                                         # a yawn
-pads(20.66, sfx, 0.08)
-ratchet(20.76, 21.32, 9, sfx, 0.17)
-drain(20.95, sfx, 0.55, 0.045)                                                                        # the needle drops
+# ---- one rope left: only the bass still hangs on
+for k, at in enumerate(np.arange(13.65, 15.75, 0.52)):
+    place(music, piano(39 if k % 2 == 0 else 34, 1.1, 0.5), at, 0.34)
+n_ = int(2.1 * SR); q_ = np.arange(n_) / SR; place(sfx, (np.sin(2 * np.pi * np.cumsum(np.linspace(88, 118, n_)) / SR) + 0.4 * np.sin(2 * np.pi * np.cumsum(np.linspace(176, 236, n_)) / SR)) * env(n_, 0.2, 0.3) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * q_)), 13.62, 0.055)
+place(sfx, whoosh(1.3, 0.6, 200, 1400), 13.60, 0.12)
+place(music, piano(46, 0.9, 0.5), 15.86, 0.26); place(music, piano(45, 1.0, 0.5), 16.30, 0.26); bonk(16.80, 50, 0.05); bonk(16.94, 48, 0.05)
+for k in range(8):                                                                                   # going UP: the tune turns round and climbs
+    place(music, piano(51 + [0, 2, 4, 5, 7, 9, 11, 12][k], 0.8, 0.5), 17.40 + k * 0.22, 0.26)
+tagpop(17.42, sfx, 79, 0.05)
+waltz(18.6, 21.6, "bo", 0.7)
+rumb = rumble(4.2); place(sfx, rumb * env(len(rumb), 0.6, 0.3), 17.45, 0.10); creakm(18.3, 0.8, 0.030, 100); creakm(19.9, 0.7, 0.026, 92)
+place(sfx, S(thump(55, 40, 10)), 19.25, 0.14); tagpop(19.18, sfx, 72, 0.05)
 
-# ---- L: the experiment (21.80 .. 27.18)
-whip(J["L1"], sfx)
-music += giggle(21.98, 26.95, 0.80, mel=False, bar0=0)
-for i, m in enumerate((65, 69, 72, 77)):
-    place(music, piano(m, 0.7, 0.42), 22.02 + i * 0.113, 0.22)
-servo(22.60, sfx, 1.15, 0.032, False); pads(23.88, sfx, 0.07)
-tagpop(22.55, sfx, 76, 0.05)
-place(sfx, S(tick(2000, 0.02), thump(170, 50, 50) * 0.4), 24.18, 0.12)                                # the grip
-for k in range(3):
-    slide(24.76 + k * 0.806, sfx, 0.72, 0.075); servo(24.80 + k * 0.806, sfx, 0.62, 0.020, k % 2 == 0)     # handle and foam together
+# ---- the last one: the music stops dead
+place(music, piano(39, 0.7, 0.5), 21.80, 0.34); place(music, piano(39, 0.5, 0.5), 22.20, 0.30)
+place(sfx, whoosh(0.35, 0.8, 250, 1700), 22.26, 0.15); twang(22.60, 30, 0.46); boom(22.61, sfx, 0.20)
+bonk(23.66, 70, 0.012)                                                                                # one blink
+for k, m in enumerate((75, 74, 72, 70, 68, 67)):                                                      # and down
+    place(music, piano(m, 1.4, 0.5), 24.12 + k * 0.18, 0.22 - 0.012 * k)
+w_ = whoosh(1.4, 0.75, 180, 1300); place(sfx, w_, 23.95, 0.15)
 
-# ---- G: he does not even look up (27.18 .. 29.10)
-whip(J["G2"], sfx)
-place(sfx, noiseband(0.42, 500, 2200, 0.25, 0.12), 27.46, 0.070); gulp(27.98, sfx, 0.08)              # a sip
-for i, m in enumerate((60, 57, 53)):
-    place(music, piano(m, 0.35 if i < 2 else 1.0, 0.45), 28.42 + i * 0.16, 0.27)                      # a shrug
+# ---- the wheel feels it
+at, k = 25.35, 0
+while at < 27.38:
+    place(sfx, S(tick(1700, 0.03), note(57 + k * 0.5, 0.05, "sine", 1800, 0.002, 0.04) * 0.4), at, 0.10 + 0.05 * (at - 25.3) / 2); at += 0.17 * np.exp(-(at - 25.35) * 0.62); k += 1
+n_ = int(2.15 * SR); q_ = np.linspace(0, 1, n_); place(sfx, fft_filter(rng.normal(0, 1, n_), lo=120, hi=900) * q_ ** 1.6 * env(n_, 0.05, 0.03), 25.24, 0.14)
+for k in range(9):
+    place(music, piano(43 + k, 0.4, 0.5), 25.30 + 2.0 * (1 - (1 - k / 9) ** 1.4), 0.20 + 0.012 * k)
+tagpop(26.95, sfx, 70, 0.06); click(27.40, sfx, 0.34); place(sfx, S(thump(150, 90, 24), ding(60, 0.3, 0.4)), 27.40, 0.22)
+n_ = int(1.05 * SR); place(sfx, fft_filter(rng.normal(0, 1, n_), lo=100, hi=800) * env(n_, 0.03, 0.02), 27.90, 0.13)
+boom(28.95, sfx, 0.34)                                                                               # the bite
+n_ = int(0.36 * SR); q_ = np.arange(n_) / SR; scr = fft_filter(np.tanh(3 * np.sin(2 * np.pi * np.cumsum(np.linspace(760, 420, n_) + 60 * np.sin(2 * np.pi * 31 * q_)) / SR)) * 0.5 + rng.normal(0, 0.5, n_), lo=300, hi=2600); place(sfx, scr / np.abs(scr).max() * env(n_, 0.01, 0.12), 28.95, 0.17)
+place(sfx, S(thump(60, 60, 9), ding(48, 0.7, 0.4)), 29.26, 0.40); creakm(29.45, 0.4, 0.03, 140)
 
-# ---- L: slow motion (29.10 .. 32.22)
-whip(J["L2"], sfx)
-music += warm(29.3, 32.1, [41, 53, 60, 64], 2.2)
-for i, m in enumerate((53, 60, 64, 67)):
-    place(music, piano(m, 1.8, 0.40), 29.75 + i * 0.55, 0.22)
-tagpop(29.36, sfx, 69, 0.045)
-beep(29.86, sfx, 79, 0.055); beep(29.98, sfx, 84, 0.055)
-for k in range(2):
-    slide(29.55 + k * 1.25, sfx, 1.10, 0.090)                                                         # the handle ...
-    servo(29.75 + k * 1.25, sfx, 1.05, 0.026, k % 2 == 0)                                             # ... and the foam, a fifth of a second behind
-music += swell(31.2, J["G3"], [48, 55, 58, 64], 0.035)
-place(sfx, whoosh(0.5, 0.85, 300, 2200), J["G3"] - 0.44, 0.16)
+# ---- that is how far you fell
+stamp(29.98, sfx, 0.16)
+for k, a in enumerate((30.10, 30.36, 30.62)):
+    bonk(a, 60 + 3 * k, 0.17); place(music, piano(63 + [0, 4, 7][k], 0.7, 0.5), a, 0.24); bonk(a + 0.62, 52, 0.05)
+tagpop(31.05, sfx, 74, 0.05); place(music, chord([51, 58, 63, 67], 1.1, 0.42), 31.10, 0.22)
 
-# ---- G: "who is that?" (32.22 .. 35.82)
-pop_(32.26, sfx, 65, 0.12); flap(32.32, sfx, 0.07)
-place(music, piano(60, 0.6, 0.45), 32.62, 0.26); place(music, piano(61, 0.8, 0.45), 32.98, 0.26)
-place(sfx, S(noiseband(0.42, 500, 3300, 0.01, 0.38) * 0.8, thump(150, 80, 26) * 0.4), 33.67, 0.24)    # the tea
-drops(33.90, 34.55, sfx, 16, 0.030, seed=21)
-boing(34.12, sfx, 0.075, True); clunk_at = 34.34
-place(sfx, S(thump(80, 60, 16), noiseband(0.05, 250, 1500, 0.001, 0.045) * 0.5), clunk_at, 0.24)      # HIGH
-for k in range(4):
-    place(sfx, ding(74 if k % 2 == 0 else 70, 0.30, 1.0), 34.46 + k * 0.29, 0.055)                    # the red light, a soft two-note alarm
-music += giggle(34.38, 35.62, 0.85, bar0=2, vel=0.6)
-place(sfx, whoosh(0.45, 0.85, 200, 1300), J["R"] - 0.42, 0.16)
+# ---- the hatch
+creakm(32.42, 0.36, 0.060, 210); place(sfx, S(thump(100, 60, 18), noiseband(0.06, 200, 1200, 0.002, 0.05) * 0.5), 32.76, 0.24)
+place(music, piano(39, 1.2, 0.5), 32.30, 0.30); place(music, piano(45, 1.2, 0.5), 32.62, 0.28); place(music, chord([51, 57, 63, 66], 0.8, 0.6), 32.98, 0.34)
 
-# ---- W: the robot wakes up (35.82 .. 40.56)
-for i, m in enumerate((72, 77)):
-    beep(35.98 + i * 0.11, sfx, m + 7, 0.070)                                                         # two eyes
-servo(36.05, sfx, 0.45, 0.026, True)
-lamp(36.60, sfx, 0.26)
-place(music, chord([41, 53, 57, 60, 65], 1.0, 0.55), 36.62, 0.30)
-for i in range(8):                                                                                    # pop pop pop: eight hands, up the scale of F
-    pop_(37.44 + i * 0.105, sfx, [65, 67, 69, 72, 74, 77, 79, 81][i], 0.085)
-    place(music, piano([53, 55, 57, 60, 62, 65, 67, 69][i], 0.3, 0.5), 37.44 + i * 0.105, 0.24)
-place(sfx, sparkle(0.5, 84), 38.26, 0.022)
-tagpop(38.25, sfx, 72, 0.045)
-music += giggle(38.32, 39.62, 0.75, mel=False)
-for k in range(4):
-    pads(38.85 + 0.27 * (k + 1), sfx, 0.13, k)                                                        # pat, pat: where is the switch?
-servo(39.55, sfx, 0.55, 0.036, False)                                                                 # all the hands turn to you
-place(music, piano(61, 1.2, 0.5), 39.72, 0.27); place(music, piano(55, 1.2, 0.5), 39.76, 0.22)
-place(sfx, whoosh(0.35, 0.8, 250, 1500), 40.05, 0.08)
+# ---- 1854: a music-hall waltz, quicker, and a big murmuring room
+place(sfx, whoosh(0.5, 0.35, 300, 2400), 33.36, 0.16)
+hall = fft_filter(np.random.default_rng(54).normal(0, 1, NL), lo=180, hi=900) * (1 + 0.5 * fft_filter(np.random.default_rng(55).normal(0, 60, NL), hi=5)) * 0.012
+sfx += hall * win(33.6, 36.35, 0.2); b8 = 0.30
+for k in range(10):
+    p = [(39, 58, 63), (34, 56, 62), (39, 58, 63), (41, 57, 60)][(k // 3) % 4]
+    place(music, piano(p[0], 0.7, 0.55) if k % 3 == 0 else chord([p[1], p[2]], 0.35, 0.42), 33.55 + k * b8, 0.32 if k % 3 == 0 else 0.24)
+for k, m in enumerate((75, None, 74, 75, None, 79, 77, 75, 74, 70)):
+    if m:
+        place(music, piano(m, 0.5, 0.5), 33.55 + k * b8, 0.24)
+tagpop(33.76, sfx, 79, 0.05)
+place(sfx, whoosh(0.3, 0.85, 250, 1700), 36.27, 0.16); place(sfx, S(thump(120, 90, 18), noiseband(0.05, 300, 2600, 0.001, 0.04) * 0.7), 36.55, 0.40)
+place(sfx, S(thump(58, 60, 9), ding(50, 0.5, 0.3)), 36.71, 0.42); ratchet(36.58, 36.72, 3, sfx, 0.12)
+n_ = int(0.62 * SR); gs = fft_filter(rng.normal(0, 1, n_), lo=700, hi=2600) + 0.8 * fft_filter(rng.normal(0, 1, n_), lo=350, hi=900); place(sfx, gs / np.abs(gs).max() * env(n_, 0.16, 0.36), 36.76, 0.15)                                      # the whole hall breathes in
+place(music, chord([51, 58, 63, 67, 75], 1.6, 0.55, 0.05), 37.36, 0.34); place(sfx, ding(75, 0.8, 0.5), 37.45, 0.04); tagpop(36.86, sfx, 74, 0.04)
+n_ = int(1.0 * SR); ch = fft_filter(rng.normal(0, 1, n_), lo=300, hi=1500); place(sfx, ch / np.abs(ch).max() * env(n_, 0.30, 0.4), 37.45, 0.07)
 
-# ---- W: and round again (40.56 .. frame 1)
-whip(J["F"], sfx)
-for k in range(6):
-    step(40.76 + k * 0.333, sfx, 0.085)                                                               # you scoot back
-patter(40.8, 43.4, sfx, 0.060, 13, seed=31)                                                           # foam fingertips on the rug
-scrub(40.9, 43.4, sfx, 0.026, 7, seed=32)
-for k in range(9):                                                                                    # two low notes, creeping closer and faster
-    at = 40.80 + 2.62 * (1 - (1 - k / 9) ** 1.35) if k else 40.80
-    place(music, piano(41 if k % 2 == 0 else 42, 0.35, 0.5), at, 0.30)
-tagpop(42.35, sfx, 77, 0.055)
-place(sfx, S(thump(130, 60, 34) * 0.6, noiseband(0.05, 300, 1500, 0.002, 0.04) * 0.4), 42.30, 0.05)
-pads(43.48, sfx, 0.20, 4); squeak(43.50, sfx, True, 0.040)                                            # got your foot
-scrub(43.55, DUR + 0.05, sfx, 0.050, 10, seed=33)
-place(sfx, whoosh(0.45, 0.7, 250, 1500), 43.72, 0.10)
-place(sfx, S(thump(72, 45, 14), noiseband(0.10, 200, 1200, 0.004, 0.09) * 0.4), 44.22, 0.20)          # flat on your back
-for k in range(6):                                                                                    # the pick-up into bar one
-    place(music, piano([72, 74, 76, 77, 79, 76][k], 0.22, 0.5), DUR - (6 - k) * B / 2, 0.25)
+# ---- on the roof: the tune comes back, one voice short, till he hangs the new ropes
+waltz(38.65, 41.25, "bmo", 0.8)
+place(sfx, S(noiseband(0.16, 500, 3000, 0.02, 0.12)), 39.20, 0.05); slap(39.95, sfx, 0.07); place(sfx, ding(76, 0.9, 0.6), 40.36, 0.075); place(sfx, ding(81, 0.9, 0.5), 40.44, 0.055)
+for k in range(5):                                                                                    # five new ropes, five notes
+    place(sfx, S(thump(170, 80, 26), noiseband(0.04, 400, 2500, 0.002, 0.03) * 0.4), 41.32 + 0.09 * k, 0.12); place(music, piano([63, 67, 70, 75, 79][k], 0.9, 0.5), 41.32 + 0.09 * k, 0.28)
+tagpop(42.15, sfx, 81, 0.05); place(sfx, ding(82, 0.5, 0.5), 42.95, 0.045); place(sfx, whoosh(0.35, 0.6, 300, 1800), 42.78, 0.09)
+waltz(43.35, DUR - 0.02, "bmnoe", 0.85); place(sfx, whoosh(0.4, 0.85, 250, 1700), 44.08, 0.15)
 
-# ---- a quiet workshop under the host's scenes, unbroken across the loop
-hum = fft_filter(np.random.default_rng(41).normal(0, 1, NL), lo=60, hi=300) * 0.007
-sfx += hum * np.clip(win(-1, J["G"] - 0.1, 0.2) + win(J["R"] + 0.1, DUR + 0.0, 0.0001), 0, 1)
-sfx += fft_filter(np.random.default_rng(42).normal(0, 1, NL), lo=80, hi=420) * 0.005 * np.clip(win(J["L1"], J["G2"], 0.15) + win(J["L2"], J["G3"], 0.15), 0, 1)
+# ---- the shaft hums quietly under everything but the hall
+sfx += fft_filter(np.random.default_rng(41).normal(0, 1, NL), lo=50, hi=260) * 0.008 * np.clip(win(-1, 33.3, 0.2) + win(38.6, DUR, 0.0001), 0, 1)
 
 # ---- fold the 6 s tail back onto the start
 for k, b in enumerate((music, sfx)):

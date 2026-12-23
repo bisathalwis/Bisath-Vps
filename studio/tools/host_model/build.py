@@ -206,15 +206,20 @@ sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 y = pos[:, 1]; hem = .885; tL, tR = along('l-shoulder', 'l-elbow'), along('r-shoulder', 'r-elbow')
 armL, armR = wt('upperarm_l', 'lowerarm_l', 'hand_l') > .5, wt('upperarm_r', 'lowerarm_r', 'hand_r') > .5
 hands = sum(W2[:, i] for i, b in enumerate(bones) if any(z in b for z in ('hand', 'lowerarm', 'index', 'middle', 'ring', 'pinky', 'thumb'))) > .3
-SL = .68
-sel = (y > hem) & (y < Jm['neck'][1] + .012) & (wt('head') < .4) & ~hands & ~(armL & (tL > SL)) & ~(armR & (tR > SL))
+SL, LONG = .68, bool(RECIPE.get('long'))                       # "long": true in the recipe = sleeves down to the wrist (a coat)
+uL, uR = along('l-elbow', 'l-hand'), along('r-elbow', 'r-hand'); CUFF = .90
+foreL, foreR = armL & (tL > .9), armR & (tR > .9)
+if LONG: hands = (foreL & (uL > CUFF)) | (foreR & (uR > CUFF)) | (sum(W2[:, i] for i, b in enumerate(bones) if any(z in b for z in ('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))) > .5)
+sel = (y > hem) & (y < Jm['neck'][1] + .012) & (wt('head') < .4) & ~hands & (LONG | (~(armL & (tL > SL)) & ~(armR & (tR > SL)))) if not LONG else (((y > hem) | armL | armR) & (y < Jm['neck'][1] + .012) & (wt('head') < .4) & ~hands)
 offs = .0065 + .009 * sm((1.25 - y) / .2) + .004 * sm((pos[:, 2] - .03) / .05) * (y > 1.12) + .008 * sm((np.where(armL, tL, np.where(armR, tR, 0)) - .1) / .5)
 rng = np.random.RandomState(4); K = rng.randn(14, 3) * [26, 34, 26]; ph = rng.rand(14) * 6.3
 def folds(X):                                                 # soft gathers: at the waist, the armpits and the sleeves
     w = .25 + .9 * sm((1.08 - X[:, 1]) / .16) + .9 * np.exp(-((np.abs(X[:, 0]) - .17) / .05) ** 2 - ((X[:, 1] - 1.31) / .07) ** 2)
     return .0021 * w * np.sin(X @ K.T + ph).sum(1) / 2.2
 dL, dR = Jm['l-elbow'] - Jm['l-shoulder'], Jm['r-elbow'] - Jm['r-shoulder']
-SX, SU, SQ = cloth('shirt', sel, offs, 90, [(armL, (Jm['l-shoulder'] + dL * SL, dL)), (armR, (Jm['r-shoulder'] + dR * SL, dR)), (y < 1.0, (np.array([0, hem, 0.]), np.array([0, 1., 0])))], folds=folds, soft=14)
+fL, fR = Jm['l-hand'] - Jm['l-elbow'], Jm['r-hand'] - Jm['r-elbow']
+cutL, cutR = ((Jm['l-elbow'] + fL * CUFF, fL), (Jm['r-elbow'] + fR * CUFF, fR)) if LONG else ((Jm['l-shoulder'] + dL * SL, dL), (Jm['r-shoulder'] + dR * SL, dR))
+SX, SU, SQ = cloth('shirt', sel, offs, 90, [(armL, cutL), (armR, cutR), ((y < 1.0) & ~armL & ~armR if LONG else y < 1.0, (np.array([0, hem, 0.]), np.array([0, 1., 0])))], folds=folds, soft=14)
 sel = (y < .950) & (y > .075) & ~armL & ~armR & ~hands
 offs = .012 + .012 * sm((.70 - y) / .35) - .005 * sm((.16 - y) / .06) - .0100 * sm((y - .80) / .06)
 KJ = rng.randn(12, 3) * [22, 40, 22]
@@ -250,7 +255,7 @@ for _ in range(1):                                            # one smooth blend
     w = wg.reshape(-1, len(bones)); w /= w.sum(1, keepdims=True)
 t4 = np.argsort(-w, 1)[:, :4]; emit('collar', Xs, t4, np.take_along_axis(w, t4, 1), np.arange(len(Xs)), np.c_[np.arange(len(Xs)) // (prof + 1) / 8., np.arange(len(Xs)) % (prof + 1) / prof], tr)
 # which body triangles stay visible: head, neck, chest opening, forearms, hands
-vis = (y > 1.36) & (np.abs(pos[:, 0]) < .105) & ~armL & ~armR | (armL & (tL > SL - .16)) | (armR & (tR > SL - .16)) | hands
+vis = (y > 1.36) & (np.abs(pos[:, 0]) < .105) & ~armL & ~armR | ((armL & (tL > SL - .16)) | (armR & (tR > SL - .16)) | hands if not LONG else (foreL & (uL > CUFF - .14)) | (foreR & (uR > CUFF - .14)) | hands)
 kb = vis[Q].all(1); put('tri_body', np.array([[c[0], c[1], c[2], c[0], c[2], c[3]] for c in QC[kb]], 'u4').ravel())
 meta['cut'] = {'neck': nk.tolist(), 'hem': hem, 'sleeve': SL}
 open(OUT + '/host.bin', 'wb').write(blob); json.dump(meta, open(OUT + '/host.json', 'w'))

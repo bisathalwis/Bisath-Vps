@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadHost, makeHostHD } from './lib/hosthd.js';
+import { EXPR } from './lib/human.js';
+import { SELLER_LOOK, HELPER_LOOK, dressSeller, makeAxe, flatCap } from './lib/el/seller.js';
+const v3 = (...a) => new THREE.Vector3(...a);
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color('#5b6a74'); S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.38;
+const key = new THREE.DirectionalLight('#fff0dc', 3.0); key.position.set(-1.5, 2.9, 2.6); key.target.position.set(0, 1.2, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = 0.004; Object.assign(key.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1.6, near: 0.1, far: 8 }); S.add(key, key.target);
+const rim = new THREE.DirectionalLight('#bcd8ff', 2.4); rim.position.set(1.9, 2.3, -2.2); S.add(rim);
+const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 50), H = makeHostHD(await loadHost('./assets/seller'), SELLER_LOOK, 11); S.add(H.root); H.root.updateMatrixWorld(true); dressSeller(H, S); const ax = makeAxe(); S.add(ax); ax.position.set(0.55, 0.9, 0.1);
+const CAMS = { front: [[0, 1.76, 1.4], [0, 1.72, 0.03], 24], q: [[0.75, 1.76, 1.1], [0, 1.72, 0.02], 24], half: [[0.35, 1.55, 2.4], [0, 1.45, 0], 27], full: [[0.8, 1.2, 5.0], [0.05, 0.98, 0], 24], back: [[-1.2, 1.4, -4.4], [0, 1.0, 0], 24] };
+window.shot = (o) => { const [w, h] = [720, 900]; R.setSize(w, h); cam.aspect = w / h; const c = CAMS[o.cam]; cam.position.set(...c[0]); cam.fov = c[2]; cam.updateProjectionMatrix(); cam.lookAt(v3(...c[1])); const a = { expr: EXPR[o.expr || 'neutral'], look: cam.position.clone(), blink: 0, arms: o.arms }; H.update(0.35, a); H.root.updateMatrixWorld(true); H.update(0.35, a); R.render(S, cam); return { u: R.domElement.toDataURL('image/jpeg', 0.94), ms: 0 }; };
+window.__ready = true;
+</script></body></html>

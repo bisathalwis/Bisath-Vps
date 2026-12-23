@@ -53,7 +53,6 @@ function buildCaptions() {
   }
 }
 function drawCaption(g, t) {
-  if (t > 43.66) return;                                                            // he falls back through the caption zone here
   const c = CHUNKS.find((k) => t >= k.start && t < k.end);
   if (!c) return;
   const age = t - c.start;
@@ -150,8 +149,8 @@ export async function setup() {
   camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
   await preloadPH();   // photo textures + HDR skies (Poly Haven, CC0) before the world is built
   MOTION = await fetch('./motion.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));   // node render.js motion motion.json all
-  const [HOSTD, GUARDD] = await Promise.all([loadHost('./assets/host'), loadHost('./assets/guard')]);
-  W0 = buildWorld(renderer, EVENTS, LINES, HOSTD, GUARDD);
+  const [HOSTD, SELLD, HELPD] = await Promise.all([loadHost('./assets/host'), loadHost('./assets/seller'), loadHost('./assets/guard')]);
+  W0 = buildWorld(renderer, EVENTS, LINES, HOSTD, SELLD, HELPD);
   window.__W0 = W0;
   // the realistic film finish (episode 9 on): AgX, GTAO, depth of field, bloom, grain / heat vision / glare
   const F = makeFilmComposer(renderer, W0.scene, camera, W, H, { ao: !window.__fast, dof: true });
@@ -216,7 +215,7 @@ function subframes(t) {
   const dp = a.pos.distanceTo(b.pos) / Math.max(0.5, a.pos.distanceTo(a.look));
   const da = a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize());
   const v = Math.max(dp / 0.02, da / 0.01);
-  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 || t < 3.8 || t > 43.5 ? 4 : 3;
+  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 ? 4 : 3;
 }
 
 let MOTION = {};

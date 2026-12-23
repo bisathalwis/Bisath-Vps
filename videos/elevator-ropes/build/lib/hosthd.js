@@ -198,7 +198,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
     if ( vR.z > 0.0 && ny < -0.02 && vR.y > ${fz(nY - 0.215)} ) { float e = min( abs( ax - 0.0165 ), abs( vR.x + 0.0135 ) + 0.0006 ); diffuseColor.rgb *= mix( 0.35, 1.0, smoothstep( 0.0004, 0.0016, e ) ); }
     { float e = abs( vR.y - ${fz(meta.cut.hem + 0.022)} ); diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0003, 0.0014, e ) ); }`, L.closed ? 'poloC' : 'polo');
   const jeansM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: denimC, roughness: 0.88, bumpMap: twill, bumpScale: 0.8, side: THREE.DoubleSide });
-  const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.5, clearcoat: 0.15, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.75 });
+  const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.5, clearcoat: 0.15, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: L.sole || '#d9d4ca', roughness: 0.75 });
   const piece = (n, m) => { const o = skinned(A[n + '_pos'], A[n + '_skinIndex'], A[n + '_skinWeight'], A[n + '_vert'], A[n + '_uv'], A[n + '_tri'], m); o.name = n; return o; };
   const shoes = [], socks = [];
   { // cut the neck opening out of the mesh itself: the AO and depth passes can't see a shader discard, and drew the hidden edge as a line across the neck
@@ -223,7 +223,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
       const G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G2.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); G2.setIndex(ix); G2.computeVertexNormals(); const o = new THREE.Mesh(G2, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, sheen: 0.6, sheenColor: C('#fff0d0'), side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; o.name = 'sock'; q.add(o); }
     loft(st, ([z, w, h, b], u) => { const a = Math.PI * u; return [b * -s + w * sq(Math.cos(a), 0.75), 0.018 + (h - 0.018) * sq(Math.sin(a), 0.72), z]; }, 28, shoeM);
     loft(st.map(([z, w, h, b]) => [z + (z - 0.067) * 0.055, w * 1.06 + 0.0045 * smooth(w / 0.012), h, b]), ([z, w, , b], u) => { const a = 2 * Math.PI * u, up = 0.011 + 0.010 * smooth((z - 0.17) / 0.04) * 0.6; return [b * -s + w * sq(Math.cos(a), 0.4), up + 0.0145 * sq(Math.sin(a), 0.35) - (up - 0.0145 > 0 ? 0 : 0) + 0.0036, z]; }, 32, soleM);
-    const lace = new THREE.MeshStandardMaterial({ color: '#f7f5f0', roughness: 0.9 }), trim = new THREE.MeshPhysicalMaterial({ color: '#26262c', roughness: 0.7 });
+    const lace = new THREE.MeshStandardMaterial({ color: L.lace || '#f7f5f0', roughness: 0.9 }), trim = new THREE.MeshPhysicalMaterial({ color: '#26262c', roughness: 0.7 });
     for (let i = 0; i < 5; i++) { const z = 0.048 + i * 0.0145, [w, h, b] = topAt(z), P = []; for (let k = 0; k <= 8; k++) { const a = Math.PI * (0.5 + (k / 8 - 0.5) * 0.42); P.push(V3(b * -s + w * sq(Math.cos(a), 0.75), 0.018 + (h - 0.018) * sq(Math.sin(a), 0.72) + 0.0016, z + (i % 2 ? 0.002 : -0.002) * (k / 4 - 1))); } const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 16, 0.0021, 6), lace); o.castShadow = true; g.add(o); }
     const tab = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.034, 0.004), trim); tab.position.set(0, 0.074, -0.0625); tab.rotation.x = 0.16; g.add(tab);
   }
@@ -345,8 +345,8 @@ export function makeHostHD(data, look = {}, seed = 7) {
     one('jawOpen', clamp(open * 0.62 + (e.jaw || 0) * 0.25 + say * 0.30, 0, 0.95)); one('mouthFunnel', rd * 0.42 + vow * 0.22); one('mouthPucker', rd * 0.2 + talk * 0.12 * Math.max(0, Math.sin(t * 5.1))); both('mouthLowerDown', open * 0.25 * (1 - rd) + te * 0.6 + say * 0.18); both('mouthUpperUp', te * 0.5);
     both('mouthStretch', clamp((e.wide - 0.6) * 0.5, 0, 0.4) + te * 0.5);
     const up = Math.max(0, e.raise), dn = Math.max(0, -e.raise); one('browInnerUp', up * 0.6 + Math.max(0, e.angle) * 0.75); both('browOuterUp', up * 0.8 + Math.abs(e.skew || 0) * 0.35, (e.skew || 0)); both('browDown', dn * 0.7 + Math.max(0, -e.angle) * 0.7 + (e.squint || 0) * 0.12);
-    both('eyeSquint', 0.02 + (e.squint || 0) * 0.42 + (e.cheek || 0) * 0.12); both('cheekSquint', (e.cheek || 0) * 0.22); both('eyeWide', clamp(0.26 + (e.lid - 1) * 1.2, 0, 0.85)); both('eyeBlink', clamp(Math.max(blink, 0.03 + clamp((1 - e.lid) * 0.9, 0, 1)), 0, 1));
-    both('eyeLookDown', clamp(-pit * 2.4, 0, 1) * (1 - blink)); both('eyeLookUp', clamp(pit * 2.4, 0, 1) * (1 - blink));
+    both('eyeSquint', (0.02 + (e.squint || 0) * 0.42 + (e.cheek || 0) * 0.12) * (L.perky ? 0.12 : 1)); both('cheekSquint', (e.cheek || 0) * (L.perky ? 0.06 : 0.22)); both('eyeWide', L.perky ? 1.0 * (1 - blink) : clamp(0.26 + (e.lid - 1) * 1.2, 0, 0.85)); both('eyeBlink', clamp(Math.max(blink, L.perky ? 0 : 0.03 + clamp((1 - e.lid) * 0.9, 0, 1)), 0, 1));
+    both('eyeLookDown', clamp(-pit * 2.4, 0, 1) * (1 - blink) * (L.perky ? 0.35 : 1)); both('eyeLookUp', clamp(pit * 2.4, 0, 1) * (1 - blink));
     return w;
   }
 

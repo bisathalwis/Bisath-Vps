@@ -3,45 +3,44 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1: already laughing', 'You are on the workshop rug. Foam hands at your ribs.'),
-(0.95, 'A fourth hand dives in', '"By my own hand."'),
-(1.7, 'The yellow hand rises', 'Right in front of the lens.'),
-(2.5, 'It waves at us', 'Who owns these hands? Not told yet.'),
-(4.3, 'Whip: you, hands up', '"Which should be impossible."'),
-(5.4, 'You point at us', '"Try it."'),
-(6.4, 'Down to your palm', 'It fills the frame.'),
-(7.2, 'A finger draws a circle', 'The viewer does it too.'),
-(8.9, 'Bored face', 'Tag: TICKLE: ALMOST 0.'),
-(10.3, 'You hold up the palm', '"Same skin."'),
-(11.2, 'You wiggle the fingers', '"Same fingers."'),
-(13.0, 'You tap your head', '"So who turned it down?"'),
-(13.55, 'Dive past your ear', 'White flash.'),
-(14.4, 'Inside: a tiny office', 'Pink walls, a round door, a TICKLE dial.'),
-(15.3, 'The guard is asleep', 'He has one job.'),
-(16.5, 'The bell', 'He jerks awake.'),
-(17.7, 'The memo', 'OUR HAND. MOVING NOW.'),
-(19.2, 'He waves it off', '"Relax. It is only us."'),
-(20.0, 'A huge yawn', 'He reaches for the knob.'),
-(21.2, 'He turns it down', 'The needle drops to LOW.'),
-(22.6, 'Whip: the lab, 1999', 'Tag: REAL EXPERIMENT.'),
-(24.3, 'Foam on your palm', '"You move one hand."'),
-(25.3, 'You push the handle', '"It strokes the other."'),
-(27.7, 'Whip: the guard', 'Copy it instantly? He sips his tea.'),
-(28.6, 'A tiny shrug', '"Boring."'),
-(29.9, 'Whip: slow motion', 'Tag: DELAY 0.2 s.'),
-(30.7, 'The foam moves late', 'The handle has already gone.'),
-(32.7, 'White flash: a second memo', 'TOUCH. 0.2 s LATE.'),
-(33.85, 'He spits out his tea', '"The memo does not match."'),
-(34.6, 'The needle slams to HIGH', '"And it tickles more."'),
-(36.3, 'Dark dip: two eyes', '"So I built my own."'),
-(37.0, 'The lamp clunks on', 'It is right behind you.'),
-(38.3, 'Eight hands, waving', 'Tag: NOT SCIENCE. JUST ME.'),
-(39.2, 'You pat it all over', 'Looking for the switch.'),
-(40.1, 'All the hands turn to you', '"It does not have an off switch."'),
-(41.2, 'Whip: you scoot back', 'Foam fingers creep along the rug.'),
-(42.7, 'You point at us', '"Where are YOU ticklish?"'),
-(43.55, 'Got your foot', 'You fall back laughing.'),
-(44.7, 'LOOP', 'The last frame is frame 1.'),
+(0.0, 'FRAME 1: a rope snaps', 'Five ropes, a man in an elevator, a shadow with an axe.'),
+(1.1, 'You grab the rail', 'The lamp swings. The groceries jump.'),
+(3.4, 'You point up', '"One just snapped." The counter says 4 LEFT.'),
+(4.9, 'You straighten your shirt', '"Relax."'),
+(5.7, 'One finger up', '"One rope could hold it all."'),
+(6.95, 'A red axe slides in', 'Tag: MY ELEVATOR. OTHERS DIFFER.'),
+(7.95, 'TWANG: two', 'An orange rolls out of the bag.'),
+(8.8, 'TWANG: three', 'Every cut takes a voice out of the music.'),
+(9.35, 'You catch a bit of rope', 'It fell past the open front.'),
+(10.5, 'A clean, shiny cut', 'Tag: NOT WORN. CUT.'),
+(12.1, 'Footsteps on the roof', 'Dust falls. Your eyes follow it.'),
+(13.0, 'TWANG: four', '1 LEFT.'),
+(14.4, 'Up the last rope', 'Past the floor numbers.'),
+(15.4, 'The big wheel at the top', '"Now one rope is carrying me."'),
+(16.4, 'You point down', '"So I drop?"'),
+(18.0, 'Your finger turns up', 'Tag: IF THE BRAKE SLIPS.'),
+(19.6, 'The iron weight comes down', 'It is heavier than you and the car.'),
+(20.8, 'You are the light side', 'Green arrow up, red arrow down.'),
+(22.35, 'The last rope', 'The shadow swings. The music stops dead.'),
+(23.5, 'Silence', 'You stare at us.'),
+(24.9, 'You float', '"Now I drop." So do the oranges.'),
+(26.4, 'A wheel feels it', 'Its red arms fly outward.'),
+(27.3, 'TOO FAST!', 'Click.'),
+(28.5, 'Under the floor', 'Steel jaws, open.'),
+(29.02, 'They bite the rail', 'Sparks.'),
+(30.45, 'You land', 'Orange. Orange. Orange.'),
+(31.6, 'This far', 'Tag: KNEE HIGH. SLOW ELEVATOR, OUR ESTIMATE.'),
+(33.15, "Who's up there?", 'The hatch opens. Hello.'),
+(34.4, '1854', 'Tag: REAL EVENT, MADE-UP MOUSTACHE.'),
+(36.2, 'He ordered it', 'His helper lifts the axe.'),
+(37.0, 'Chop', 'It falls a few inches. The hall gasps.'),
+(37.8, 'He lifts his hat', '"With him on it."'),
+(39.1, 'The roof', '"He was not trying to kill me."'),
+(40.7, 'He was selling it', 'SAFETY BRAKE, $99, TESTED ON YOU.'),
+(41.75, 'Five new ropes', 'With bows.'),
+(42.4, 'You, to us', 'Stairs or elevator? (The comment question.)'),
+(43.15, 'He winks', 'The axe goes up again.'),
+(44.3, 'LOOP', 'The shadow swings: frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -52,12 +51,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1341)
+fr_of = lambda t: min(round(t * 30), 1334)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "I GOT TICKLED BY MY OWN HAND  Stage 3 storyboard: stills from the real render, no hard cuts (whips, white flashes and dark dips only)", font=fh, fill='#f2c94c')
+d.text((16, 24), "SOMEONE IS CUTTING MY ELEVATOR ROPES  Stage 3 storyboard: stills from the real render, no hard cuts (whips, white flashes and dark dips only)", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
