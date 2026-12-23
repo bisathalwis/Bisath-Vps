@@ -25,7 +25,7 @@
 |---|---|---|
 | n0 | I dropped my watermelon. Five-second rule, right? | **Frame 1:** a red slice smacks the kitchen tiles, juice flying. You freeze, mouth open, then look around to see who saw. |
 | n1 | Wrong. Germs can climb on in under one second. | Snap down to floor level: the slice is a red cliff. Tiny round germs in climbing gear are already going up. A stopwatch reads 0.8. |
-| n2 | And wet food is the worst kind to drop. | They surf the juice. A gummy bear next to it stays nearly empty. Tag: "WATERMELON: WORST. GUMMY SWEETS: BEST". |
+| n2 | And wet food is the worst kind of drop. | They surf the juice. A gummy bear next to it stays nearly empty. Tag: "WATERMELON: WORST. GUMMY SWEETS: BEST". |
 | n3 | This is Gary. Gary wants to make me sick. | One germ turns to camera: little hoodie, big bag, bad moustache. You pick up the slice and bite. Gary waves. |
 | n4 | First, my spit. It pops his friends like balloons. | Inside the mouth: a pink cave with a waterfall. Germs around Gary pop. He opens an umbrella. |
 | n5 | Then, a pool of acid. Almost nobody gets out. | A slide into the stomach, a glowing green lake. Hoodies float. |
@@ -66,7 +66,7 @@ One take. Tell it like a heist. Whisper "Gary gets out." Say "But every seat is 
 ```
 I dropped my watermelon. Five-second rule, right?
 Wrong. Germs can climb on in under one second.
-And wet food is the worst kind to drop.
+And wet food is the worst kind of drop.
 This is Gary. Gary wants to make me sick.
 First, my spit. It pops his friends like balloons.
 Then, a pool of acid. Almost nobody gets out.
