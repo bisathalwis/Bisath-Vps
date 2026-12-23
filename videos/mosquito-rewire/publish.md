@@ -108,8 +108,10 @@ Owning a correction publicly reads as trustworthy, and it bumps the thread right
 Title changed from `What If Mosquitoes Stopped Drinking Blood? 🦟` to `What If One Mosquito Killed All the Others? 🦟`.
 
 It is behind ep 18, but the cause is not known yet. Read "stayed to watch" in Studio first. The title matters less
-than the first frame in the Shorts feed, so don't expect much from the retitle. The new title also promises more than
-the video shows (its larvae eat hundreds each, not all); `The Mosquito That Hunts Mosquitoes 🦟` is more accurate.
+than the first frame in the Shorts feed, so don't expect much from the retitle.
+
+**Changed again the same day** to `The Mosquito That Hunts Mosquitoes 🦟`, because "Killed All the Others" promised more
+than the video shows. Confirmed live on YouTube.
 
 ## Upload checklist
 

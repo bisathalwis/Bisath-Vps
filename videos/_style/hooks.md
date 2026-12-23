@@ -80,7 +80,7 @@ the first spoken line matter more than the title.
 
 | # | Idea | What the same idea did for others (past year) | Our true turn |
 |---|---|---|---|
-| 1 | **Every germ in your body vanished** 🦠 | 582K best; "on Earth" versions 1.4K-76K | Breast milk contains sugars babies can't digest. They feed the baby's germs |
+| 1 | **Every germ in your body vanished** 🦠 | "In your body": 582K, 65K, 29K, but others 1.3K-2.8K. "On Earth": 1.4K-76K | Breast milk contains sugars babies can't digest. They feed the baby's germs |
 | 2 | **Friction vanished** | 3.4M best; a copy by a 5-subscriber channel got 42K in 4 days | Friction is what holds the threads of your shirt together (check at Stage 1) |
 | 3 | **The Doctor Who Drank Germs** (`germ-cup`, script waiting) | True-story lane; our rocket story held 64.9 % | Already written |
 | 4 | **Every rat vanished** 🐀 | 5.7K-72K | Rats trained to find landmines and TB |
@@ -89,6 +89,8 @@ the first spoken line matter more than the title.
 | 7 | Every wasp vanished | **1.2K-3.5K: no demand found** | Was #1 in the first version. Dropped |
 
 Don't run 1 and 3 back to back: both are germs.
+
+Script for #1: `videos/germs-gone/script.md`. Brand rules for every episode: `videos/_brand/brand.md`.
 
 ### Worked example: #1
 

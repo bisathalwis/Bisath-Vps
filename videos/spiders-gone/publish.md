@@ -8,6 +8,10 @@ and 21. Pair all three.
 
 **Checked on the MP4:** 1080×1920, 30 fps, 1671 frames, 55.70 s, **37.9 MB** · **−15.5 LUFS**, true peak **−2.6 dBFS** · frame QA **0 flags** (no flicker, no black or flat frames, no hard joins, no dead stretches) · contact check 0 pass-throughs.
 
+**Known fault in this file (found 23 Dec 2026):** in the last 2-3 s, close up on the button, there is a dark gap between
+the host's forearm and hand. The "0 flags" above missed it. Before and after: `ending-fix-preview.jpg`. The model is
+fixed; the video is **not** re-rendered and the scheduled posts still use the old file until the creator says yes.
+
 ---
 
 ## Title

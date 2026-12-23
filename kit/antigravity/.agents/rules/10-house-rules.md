@@ -320,3 +320,10 @@ Reread `videos/_style/hooks.md` at Stage 1 of every episode. In the script file:
 4. Aim for 35-45 s.
 
 Hating the subject helps but is not required. One hit is not a law: log "stayed to watch" for every episode.
+
+## 17. The brand: one host, one red button, one question (23 Dec 2026)
+
+The creator asked for a brand people recognise. The guide is `videos/_brand/brand.md`. In every "vanish" episode:
+the host's face in the first 3 s; the button pressed in the first 2 s and back at the end; the same colours; the two
+brand sounds; and the exact words "Would you press it?" (like = yes, comment NO = no). True-story episodes keep the
+host, colours and sounds only. Never rename the channel, or change its picture or banner, without the creator's yes.

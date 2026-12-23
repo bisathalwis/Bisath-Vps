@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/spiders-gone/build/node_modules/three/build/three.module.js","three/addons/":"/spiders-gone/build/node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// brand stills: the series host (PRESETS.host, look unchanged) and the red button on a flat yellow set
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makeHuman, PRESETS, EXPR } from '/spiders-gone/build/lib/human.js';
+import { makeButton } from '/spiders-gone/build/lib/mq/props.js';
+const v = (x, y, z) => new THREE.Vector3(x, y, z);
+window.shoot = (o) => {
+  const W = o.w, H = o.h;
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+  r.setSize(W, H); r.setPixelRatio(1); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = o.exp ?? 1.0; r.outputColorSpace = THREE.SRGBColorSpace;
+  r.setClearColor(0x000000, 0);
+  document.body.replaceChildren(r.domElement);
+  const s = new THREE.Scene();
+  s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = o.env ?? 0.55;
+  const key = new THREE.DirectionalLight('#fff4e4', 2.6); key.position.set(-1.6, 3.2, 2.6); key.target.position.set(0, 1.4, 0); s.add(key, key.target);
+  key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.004; key.shadow.radius = 5;
+  Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.5, far: 8 });
+  const rimL = new THREE.DirectionalLight('#ffe9a8', 2.2); rimL.position.set(1.8, 2.2, -1.6); rimL.target.position.set(0, 1.5, 0); s.add(rimL, rimL.target);
+  const rimR = new THREE.DirectionalLight('#ffffff', 1.2); rimR.position.set(-2, 1.9, -1.4); rimR.target.position.set(0, 1.5, 0); s.add(rimR, rimR.target);
+  const h = makeHuman(PRESETS.host, 7); s.add(h.root); h.root.rotation.order = 'YXZ';
+  const b = makeButton(o.bs ?? 0.9); b.g.position.set(...o.btn); b.g.rotation.y = o.byaw ?? 0; s.add(b.g); b.press(o.press ?? 0);
+  const cam = new THREE.PerspectiveCamera(o.fov, W / H, 0.05, 20); cam.position.set(...o.cam); cam.lookAt(v(...o.at)); cam.updateMatrixWorld();
+  if (o.shift) cam.setViewOffset(W, H, o.shift[0] * W, o.shift[1] * H, W, H);
+  const t = o.t ?? 2.2, arms = {};
+  for (const k of ['L', 'R']) if (o[k]) arms[k] = { ...o[k], target: o[k].target && v(...o[k].target), pole: o[k].pole && v(...o[k].pole) };
+  const st = { pos: v(0, 0, 0), yaw: o.yaw ?? 0, expr: EXPR[o.expr], look: o.look ? v(...o.look) : cam.position.clone(), arms, nod: o.nod, tilt: o.tilt, turn: o.turn, lean: o.lean };
+  h.update(t, st); s.updateMatrixWorld(true); h.update(t, st);
+  for (const k of ['L', 'R']) if (o[k]?.hand) { const A = h.arms[k]; A.hand.root.rotation.set(...o[k].hand); }
+  r.render(s, cam);
+  return r.domElement.toDataURL('image/png');
+};
+window.__ready = true;
+</script></body></html>

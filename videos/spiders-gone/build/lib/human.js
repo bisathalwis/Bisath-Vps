@@ -710,6 +710,11 @@ export function makeHuman(preset, seed = 1) {
     if (!short) M(el, new THREE.CylinderGeometry(0.037, 0.035, 0.03, 16), O.kind === 'sweater' ? topMat : shirtMat, [0, -0.25, 0]);
     const wr = J(el, [0, -0.265, 0]);
     M(wr, new THREE.CylinderGeometry(0.024, 0.026, 0.04, 14), skin, [0, 0.0, 0]);
+    if (short) {   // bare arms: round the forearm into the hand (it was an open tube: close-ups showed a gap, ep 22)
+      const pr = [[0.0389, -0.226], [0.0388, -0.238], [0.0385, -0.248], [0.0366, -0.257], [0.0332, -0.264], [0.0305, -0.273], [0.028, -0.283], [0.0245, -0.292], [0.016, -0.298], [0, -0.3]];
+      const wg = new THREE.LatheGeometry(new THREE.SplineCurve(pr.map((q) => new THREE.Vector2(...q))).getPoints(24).map((q) => new THREE.Vector2(Math.max(0, q.x), q.y)).reverse(), 32);
+      M(el, wg, skin);
+    }
     const hand = makeHand(wr, skin, s); hand.side = s;
     hand.root.rotation.y = s * -Math.PI / 2 * 0.9; // palms face the thighs
     return { sh, el, wr, hand };

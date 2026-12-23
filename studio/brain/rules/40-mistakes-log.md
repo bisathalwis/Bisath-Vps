@@ -157,6 +157,36 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
 
 40. **Reading the focus check honestly.** "Subject out of frame" fires when the *declared* subject is off-screen, so a shot that moves from one subject to another must re-declare it. Renaming the subject per shot took episode 22 from 599 problem frames to 174, and the 18 that remain are two deliberate 0.3 s macro moves. Do not silence the check by pointing it at nothing — point it at whatever is actually on screen, and if that is nothing, the shot is the problem.
 
+## 41. Diagnosing a video too early, from too little data (23 Dec 2026)
+
+**What happened.** Ep 21 (the mosquito sequel) had 1,266 views, 21 likes and 0 comments. It was called a flop "at 24
+hours", blamed mostly on its title, and retitled. The video was only about 14 hours old. The comparison used ep 18's
+two-day total, and the hook advice that followed was built from 9 of our videos.
+
+**What is true.** It is behind: ep 18 had 3,561 views at 11 hours. But 1.2K is what nearly every new Short gets first,
+and the cause is unknown until "stayed to watch" is read in Studio. Most Shorts views come from the feed, where the
+first frame matters more than the title. We found no YouTube source saying that a retitle restarts a Short.
+
+**Rules from this:**
+- Work out the age from `publishedAt`, and compare videos at the same age.
+- Read "stayed to watch" before naming a cause.
+- Check every video, and other channels, before stating a pattern. Read `videos/WHAT-IF.md` first.
+- A sequel's opening must still work for someone who never saw part one. (A sensible guess, not yet proven.)
+
+## 42. The host's hand came off in the most important shot (23 Dec 2026)
+
+**What happened.** In ep 22's last 2-3 seconds, in close-up on the button, there is a dark gap between the host's
+forearm and hand. It was delivered as "0 flags" and scheduled. The forearm was an open tube that stopped short of the
+wrist; a thin gap shows in wide shots too, but nobody notices it there.
+
+**Why the checks missed it.** They look for objects passing through each other, flicker and black frames. None of them
+looks for a hole in a body.
+
+**Rules from this:**
+- The forearm is closed in `spiders-gone/build/lib/human.js` and `studio/template/lib/human.js`. Copy new episodes
+  from one of these, never from an older build.
+- Before delivery, look at one full-size frame of every close-up of the host's hands and face.
+
 ## Template for new entries
 
 ```

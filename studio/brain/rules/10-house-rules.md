@@ -297,3 +297,33 @@ L1 (*Every Human Disappeared*) after about 25 hours:
 - **If it is personal:** skip the SEO work. No keyword table, no title options, no tags, no hashtags, no pinned comment, no 3 test covers, no upload checklist. Deliver the MP4 and a short note on what was made. One cover is plenty if the creator wants a still.
 - **Never chase a personal video for an upload**, and never ask for its retention, likes or comments. It is not part of the channel's numbers, and including it would poison the analytics the next episode is planned from.
 - **Why this rule exists:** episode 20 got a full publish pack, SEO tags and 3 test covers that will never be used, and then the creator was asked twice to upload it. Both were wasted work built on an assumption that one question would have settled.
+
+## 15. Publishing goes through Uplika only — never vidIQ (standing rule from 21 Dec 2026: "Don't use vidIQ ever. Use Applica.")
+- **Uplika is the only publishing and scheduling tool.** It holds the connected YouTube and Instagram accounts (`curiousframe_studio`) and schedules both.
+- **Never call a vidIQ tool again** — not for uploading, not for scheduling, not for title scoring, keyword research, analytics or thumbnails. No exceptions, and do not offer vidIQ as a fallback when Uplika is missing a feature; say what Uplika cannot do and stop there.
+- **Titles and tags are written by hand** in `publish.md`, from the channel's own numbers, not from a scoring tool.
+- **Analytics come from Uplika** (`get_insights`, `list_channel_posts`) or from what the creator reports.
+- **Why this rule exists:** vidIQ's credits ran out and its scoring was never what drove the channel's wins; the creator asked for one publishing tool, and that tool is Uplika.
+
+## 16. Hooks are chosen from evidence, ours and other channels' (23 Dec 2026)
+
+Standing instruction from the creator: find the strongest hooks, study what people actually like to watch (not only
+this channel), and make our videos curious and interesting.
+
+Reread `videos/_style/hooks.md` at Stage 1 of every episode. In the script file:
+
+1. **Check demand first:** search the idea with Uplika `search_youtube_videos` (Shorts, past year) and write down the
+   range of views, including the low ones. About 1.2K is the normal result, not a sign of demand.
+2. **State the four tests:** event not plan; about the viewer; they half know the answer; their mind changes. If it
+   fails one, say so and offer an idea from the bank that passes.
+3. **Write the first 9 seconds as shock, contradiction, open question,** readable with the sound off.
+4. Aim for 35-45 s.
+
+Hating the subject helps but is not required. One hit is not a law: log "stayed to watch" for every episode.
+
+## 17. The brand: one host, one red button, one question (23 Dec 2026)
+
+The creator asked for a brand people recognise. The guide is `videos/_brand/brand.md`. In every "vanish" episode:
+the host's face in the first 3 s; the button pressed in the first 2 s and back at the end; the same colours; the two
+brand sounds; and the exact words "Would you press it?" (like = yes, comment NO = no). True-story episodes keep the
+host, colours and sounds only. Never rename the channel, or change its picture or banner, without the creator's yes.

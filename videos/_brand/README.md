@@ -1,3 +1,5 @@
+> **New brand kit (23 Dec 2026): see `brand.md` and `v2/`.** The plain set below stays live until the creator swaps it.
+
 # Channel branding: Curious Frame (plain style)
 
 Flat and plain: navy, white and yellow, with a red "WHAT IF...?" pill. There's no 3D world and there are no characters (the creator's choice). To rebuild everything: `python3 videos/_brand/make_brand.py`.
