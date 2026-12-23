@@ -321,9 +321,10 @@ Reread `videos/_style/hooks.md` at Stage 1 of every episode. In the script file:
 
 Hating the subject helps but is not required. One hit is not a law: log "stayed to watch" for every episode.
 
-## 17. The brand: one host, one red button, one question (23 Dec 2026)
+## 17. Same character, new story every time (23 Dec 2026)
 
-The creator asked for a brand people recognise. The guide is `videos/_brand/brand.md`. In every "vanish" episode:
-the host's face in the first 3 s; the button pressed in the first 2 s and back at the end; the same colours; the two
-brand sounds; and the exact words "Would you press it?" (like = yes, comment NO = no). True-story episodes keep the
-host, colours and sounds only. Never rename the channel, or change its picture or banner, without the creator's yes.
+The creator said: "Dont make every video like a template video." YouTube does not pay channels whose videos feel
+interchangeable. Read `videos/_style/variety-rules.md` at Stage 1 and write in the script: the one-line story, its
+shape, and the swap test against the last 3 uploads. No fixed opening, ending, tune or button. Ask the creator for one
+line or opinion of their own. The host and the look stay the same (`videos/_brand/brand.md`). Never rename the channel,
+or change its picture or banner, without the creator's yes.

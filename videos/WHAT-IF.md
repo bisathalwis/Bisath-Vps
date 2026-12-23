@@ -2,7 +2,7 @@
 
 Every new video is a "What if?" episode. The animation style stays the same as the balloon house: 3D characters, vibrant high-detail worlds, one smooth camera with no hard cuts, word-by-word captions and soft piano. The full rules are in `.claude/skills/flow-explainer-shorts/SKILL.md` under "Channel lane".
 
-**From episode 23:** every "vanish" episode follows the brand guide, `videos/_brand/brand.md` (host, red button, "Would you press it?"), and the hook tests in `videos/_style/hooks.md`.
+**From episode 23:** same character, new story every time. `videos/_style/variety-rules.md` comes before every formula below; it also holds the plan for the next episodes.
 
 ## The storytelling from episode 16: "They Laughed" (56–65 s)
 The full guide is in `videos/_style/laughed-at-style.md`. It replaces Big-Brain at the user's request; the look is unchanged.
@@ -59,11 +59,11 @@ The full guide is in `videos/_style/big-brain-style.md`. You (the host) are a co
 | 16 | I Bet My House People Would Never Fly (`flying-bet`, story-format test) | Script v1 (old first-person style); to be rewritten as v2 in "They Laughed" style if picked | — | — | — |
 | 17 | They Laughed at His Rocket (`rocket-laughed`, the first "They Laughed" episode) | **Uploaded 13 Dec 2026** · `qiWAE1SkLGs` | 1,369 | — | — |
 | 18 | What If Every Mosquito Disappeared? (`mosquitoes-gone`), built for likes and comments (the like button is the vote) | **Uploaded 19 Dec 2026** · `JsKMatq7-rw` | 23,795 (23 Dec) | **80 %** (best yet) · 89 % AVP | 712 (3.0 % of views), 26 comments |
-| 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | Script v1 waiting for approval | — | — | — |
+| 19 | The Doctor Who Drank Germs (`germ-cup`, "They Laughed" style, learned from Ricks Clips) | **Suggest dropping:** the channel already told this true story on 27 Nov 2026 (`6VWse_vrGlI`) | — | — | — |
 | 20 | What If I Failed My A/L Exam? (`al-fail`, first-person family comedy + true exam numbers) | Delivered 19 Dec 2026. **Personal use, not for the channel — do not upload, and it is not counted in channel stats** | — | — | — |
 | 21 | The Mosquito That Hunts Mosquitoes (`mosquito-rewire`, the sequel to ep 18, from a viewer's comment; first called "What If Mosquitoes Stopped Drinking Blood?") | **Public since Tue 22 Dec 2026, 7:00 pm** · `htJvlRv3a8w`. Instagram Reel scheduled Thu 24 Dec, 7:30 pm (`post_19b7edbbdf0205ff`) | 1,266 at about 14 h | — | 21 (1.7 %) |
 | 22 | What If Every Spider Disappeared? (`spiders-gone`, ep 18's button vote with the answer inverted; the twist points back at mosquitoes) | Script ✅ approved 20 Dec 2026. Voice ✅ approved 20 Dec (55.71 s, ×1.00, transcript diff 100 %). Storyboard ✅ approved 20 Dec. Video ✅ **delivered 21 Dec** — 55.70 s, 37.9 MB, −15.5 LUFS, true peak −2.6 dBFS, frame QA 0 flags. **Scheduled: YouTube Fri 26 Dec 7:30 pm (`post_c0a87fe677880641`), Instagram Reel Sun 28 Dec 7:30 pm with cover A (`post_e86ff8599a2803c3`).** YouTube thumbnail still to be set by hand in Studio | — | — | — |
-| 23 | I Deleted Every Germ in My Body (`germs-gone`, the first episode on the brand guide) | Script waiting for approval (23 Dec 2026) | — | — | — |
+| 23 | I Dropped My Watermelon (`watermelon-floor`, a journey story) | Script waiting for approval (23 Dec 2026). The first idea, `germs-gone`, is parked: too close to 18 and 22 | — | — | — |
 | L1 (long video) | What If Every Human Disappeared Tomorrow? (`everyone-gone`, the first long video, 16:9, about 8½ min) | **Uploaded 17 Dec 2026** · `lrNUPsr6QTQ` — the long 16:9 cut. 4 Shorts cut from it are still unposted; one (`K7e4B7aNlF8`, "at 9 AM") went up 18 Dec | 84 (long) · 1,395 (the 9 AM Short) | — | — |
 | L2 (long video) | What If the Moon Disappeared Tomorrow? (`moon-gone`, sequel to L1, 16:9, about 8 min) | ✅ Done: `moon-gone.mp4` 7:18 + thumbnail + publish.md (frame QA 0 flicker) | — | — | — |
 | L3 (long video) | What If the Sun Disappeared Tomorrow? (`sun-gone`, 16:9, about 6½ min, then 4 Shorts cut from it) | Video (7:18) + 4 Shorts ready to upload | — | — | — |

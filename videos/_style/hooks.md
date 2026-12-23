@@ -60,7 +60,7 @@ Every script follows this chain. Never close a question before opening the next 
 3. **Look inside:** go where a camera can't. This is our CGI's biggest advantage, and we under-use it.
 4. **"But":** each line changes the answer. If two lines could be joined with "and also", cut one.
 5. **The turn:** the true fact that flips the opinion.
-6. **Vote, then loop.**
+6. **A question, then loop.** A different question each time, not always the same vote.
 
 - **Length:** aim for 35-45 s. Zack D. Films' 30 top Shorts from the last 6 months have a median of 38 s. Longer is
   fine only if it holds: ep 18 kept 89 % over 54 s.
@@ -90,7 +90,8 @@ the first spoken line matter more than the title.
 
 Don't run 1 and 3 back to back: both are germs.
 
-Script for #1: `videos/germs-gone/script.md`. Brand rules for every episode: `videos/_brand/brand.md`.
+**Before picking from this bank, pass the swap test in `videos/_style/variety-rules.md`.** #1 is parked (too close to
+episodes 18 and 22). #3 was already told on the channel on 27 Nov 2026.
 
 ### Worked example: #1
 

@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"/spiders-gone/build/node_modules/three/build/three.module.js","three/addons/":"/spiders-gone/build/node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
-// brand stills: the series host (PRESETS.host, look unchanged) and the red button on a flat yellow set
+// brand stills: the series host (PRESETS.host, look unchanged) on a flat yellow set; the red button only if a shot asks for it
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { makeHuman, PRESETS, EXPR } from '/spiders-gone/build/lib/human.js';
@@ -21,7 +21,7 @@ window.shoot = (o) => {
   const rimL = new THREE.DirectionalLight('#ffe9a8', 2.2); rimL.position.set(1.8, 2.2, -1.6); rimL.target.position.set(0, 1.5, 0); s.add(rimL, rimL.target);
   const rimR = new THREE.DirectionalLight('#ffffff', 1.2); rimR.position.set(-2, 1.9, -1.4); rimR.target.position.set(0, 1.5, 0); s.add(rimR, rimR.target);
   const h = makeHuman(PRESETS.host, 7); s.add(h.root); h.root.rotation.order = 'YXZ';
-  const b = makeButton(o.bs ?? 0.9); b.g.position.set(...o.btn); b.g.rotation.y = o.byaw ?? 0; s.add(b.g); b.press(o.press ?? 0);
+  if (o.btn) { const b = makeButton(o.bs ?? 0.9); b.g.position.set(...o.btn); b.g.rotation.y = o.byaw ?? 0; s.add(b.g); b.press(o.press ?? 0); }
   const cam = new THREE.PerspectiveCamera(o.fov, W / H, 0.05, 20); cam.position.set(...o.cam); cam.lookAt(v(...o.at)); cam.updateMatrixWorld();
   if (o.shift) cam.setViewOffset(W, H, o.shift[0] * W, o.shift[1] * H, W, H);
   const t = o.t ?? 2.2, arms = {};

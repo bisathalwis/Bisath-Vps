@@ -379,7 +379,7 @@ For reference, the Ships Cat video scored first word 0.30 s, 2.35 words/s, 66 % 
 ## Channel lane: the "What if?" series (episodes 1–15; from episode 16 the user switched to "They Laughed" true stories, same look)
 
 The user said: "Lets lock in to what if." Every new video is a **"What if?" episode** unless the user explicitly asks for something else. No more war animals, master plans or company stories by default: a single lane lets YouTube find one audience.
-- **Brand guide (from episode 23):** `videos/_brand/brand.md`: the host, the red button and "Would you press it?" in every "vanish" episode. Hook tests: `videos/_style/hooks.md`.
+- **Variety comes first (from 23 Dec 2026, overrides the fixed formats below):** the user said "Dont make every video like a template video." Read `videos/_style/variety-rules.md` at Stage 1: a new story shape, opening, ending and tune each time, and "What if" in at most 1 title in 3. The host and the look stay the same (`videos/_brand/brand.md`).
 - **Series file:** `videos/WHAT-IF.md` holds the format, the episode list (with stayed-to-watch once known) and the topic backlog. Update it with every episode.
 - **The animation style does NOT change** (user: "without harming the animation style"): 3D look-alike characters, vibrant high-detail worlds, one butter-smooth camera with no hard cuts, word-by-word captions, soft piano. (No title card on frame 1 since episode 14: the user found it distracting.) The fixes below are about the hook, the voice and engagement, never the look.
 - **Never re-render or re-encode a finished, delivered video** to retrofit a fix (user: "Do not rerender the balloon video"). Fixes go into the next episode.

@@ -187,6 +187,17 @@ looks for a hole in a body.
   from one of these, never from an older build.
 - Before delivery, look at one full-size frame of every close-up of the host's hands and face.
 
+## 43. A brand plan that was a template (23 Dec 2026)
+
+**What happened.** Asked for a brand, I made a rule that every "vanish" video must use the same button, sounds and
+question, and wrote channel text saying "Every video, I press it". YouTube's policy names that pattern as one that
+can't earn. I had not read the policy. The same text also claimed "sources in every description", which was false.
+
+**Rules from this:**
+- Read YouTube's own policy page before proposing anything that repeats across videos.
+- A brand is the character and the look, never the plot.
+- Check a claim about the channel against the channel before writing it.
+
 ## Template for new entries
 
 ```
