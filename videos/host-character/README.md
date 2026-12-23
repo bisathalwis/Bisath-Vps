@@ -22,7 +22,7 @@ node snap.js host.html backyard.jpg
 
 The reference photo isn't stored in the repo; only the stylised character is. Episodes 1–3 keep the made-up homeowner in the blue tee.
 
-## Look v2 (23 Dec 2026): waiting for the creator's yes
+## Look v2: approved by the creator on 23 Dec 2026, used from episode 24
 Asked for by the creator: "make the character realistic too... and handsome." The old look and every delivered video stay as they are.
 
 - `look-v2-sheet.jpg`: old next to new, laughing, shocked, pointing, full body. `look-v2-hero.jpg`: the portrait.

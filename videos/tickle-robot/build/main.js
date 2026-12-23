@@ -215,7 +215,7 @@ function subframes(t) {
   const dp = a.pos.distanceTo(b.pos) / Math.max(0.5, a.pos.distanceTo(a.look));
   const da = a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize());
   const v = Math.max(dp / 0.02, da / 0.01);
-  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 ? 4 : 3;
+  return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 || t < 3.8 || t > 43.5 ? 4 : 3;
 }
 
 export function renderFrame(i) {
@@ -224,7 +224,7 @@ export function renderFrame(i) {
   const g = outCtx; renderer.shadowMap.autoUpdate = false;                          // shadows once per frame: they move less than a texel between sub-frames
   for (let k = 0; k < n; k++) {
     renderer.shadowMap.needsUpdate = k === 0;
-    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : 0.5) / FPS) : 0));
+    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : n > 4 ? 0.5 : 0.28) / FPS) : 0));
     renderAt(Math.max(0, Math.min(DUR - 1e-4, tt)));
     g.globalAlpha = 1 / (k + 1);
     g.drawImage(renderer.domElement, 0, 0);

@@ -1,4 +1,4 @@
-# Tickled By My Own Hand: script (Stage 1, waiting for your yes)
+# Tickled By My Own Hand: script (approved 23 Dec 2026)
 
 **Episode 24, for the channel** (say if that's wrong).
 
@@ -31,7 +31,7 @@
 | n4 | There's a guard at the back of your brain. | A tiny cosy office. A sleepy guard with a mug and one big dial marked TICKLE. |
 | n5 | Every time you move, he gets a memo first. | A tube coughs out a paper: "OUR HAND. MOVING NOW." |
 | n6 | "Relax. It's only us." And he turns it down. | He reads it, yawns, and turns the dial to low. |
-| n7 | So scientists built a robot to fool him. | A white lab, 1998. A small robot arm holds a soft piece of foam over an open palm. |
+| n7 | So scientists built a robot to fool him. | A white lab, 1999. A small robot arm holds a soft piece of foam over an open palm. |
 | n8 | You move one hand. It strokes the other. | Left hand moves, robot copies, foam strokes the right palm. |
 | n9 | Copy it instantly? Boring. | The guard, memo in hand, does not even look up. |
 | n10 | But copy it a fifth of a second late... | Slow motion. The hand moves. A clock ticks: 0.2 s. The robot moves after it. |
@@ -43,13 +43,13 @@
 ## Your own line (open)
 Who tickles you the most, or where are you most ticklish? If you tell me, I'll put it in n14. If not, the line stays as it is. I won't invent a memory for you.
 
-## Facts (re-checked at Stage 4; sources go in the description)
+## Facts (re-checked 23 Dec 2026, all confirmed; sources go in the description)
 - **Your own touch feels less tickly, and the cerebellum (back of the brain) is the likely predictor:** Blakemore, Wolpert & Frith, *Nature Neuroscience*, 1998 ([paper](https://link.springer.com/article/10.1038/2870)). It was a small brain-scan study.
-- **The robot, and 0.2 seconds:** Blakemore, Frith & Wolpert, 1999 ([paper](https://wolpertlab.neuroscience.columbia.edu/sites/default/files/content/papers/BlaWolFri99.pdf)). People moved one hand and a robot stroked the other palm. The later the robot was, from 0 up to 0.2 s, the more ticklish it felt.
+- **The robot, and 0.2 seconds:** Blakemore, Frith & Wolpert, 1999 ([paper](https://doi.org/10.1162/089892999563607); the same team describes the set-up in [this one](https://wolpertlab.neuroscience.columbia.edu/sites/default/files/content/papers/BlaWolFri99.pdf)). People moved one hand and a robot stroked the other palm. The later the robot was, from 0 up to 0.2 s, the more ticklish it felt.
 - **We say "almost nothing" and "tickles more".** We must not say "you can't feel it" or give an exact amount.
 - **Jokes, not science:** the guard, his memo and his tea, and my eight-handed robot. The tag on n12 says so.
 
-**New to build at Stage 3:** the workshop, the eight-handed robot, the guard and his office, the 1998 lab rig, your open palm up close.
+**New to build at Stage 3:** the workshop, the eight-handed robot, the guard and his office, the 1999 lab rig, your open palm up close.
 
 **Titles:** `I Got Tickled By My Own Hand 🤖` (recommended) · `Try To Tickle Your Own Palm ✋` · `This Robot Knows Where You're Ticklish 🤖`
 **Covers:** A: you on the floor laughing, eight robot hands coming in, "MAKE IT STOP". B: a finger on an open palm, "TRY IT". C: the guard spitting out his tea, "WHO IS THAT?".

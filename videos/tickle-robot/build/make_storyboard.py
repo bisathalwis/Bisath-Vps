@@ -3,50 +3,45 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 D = sys.argv[1]
 beats = [
-(0.0, 'FRAME 1: SMACK', 'The slice hits the tiles, juice flying. You freeze.'),
-(0.6, 'It flops flat', 'The puddle spreads as we rise to your face.'),
-(1.6, 'You look left', 'Did anyone see?'),
-(2.3, 'You look right', 'Nobody.'),
-(2.95, 'Guilty face', 'The five-second rule. You are safe.'),
-(3.55, 'Dive at the slice', 'The camera drops to the floor.'),
-(4.5, 'White flash: germ size', 'The slice is a red cliff. Germs climb it on ropes.'),
-(5.6, 'One looks back at us', 'They were already waiting.'),
-(7.2, 'The stopwatch', 'It stops at 0.8 seconds.'),
-(8.1, 'Tag: UNDER 1 SECOND', 'Source on screen: Rutgers study, 2016.'),
-(9.0, 'The juice wave', 'Wet food moves the most. Germs surf on the seeds.'),
-(10.6, 'The gummy sweet', 'Tag: WORST / BEST, of the four foods they tested.'),
-(11.6, 'Gary turns round', 'Blue hoodie, bad moustache, suitcase.'),
-(12.3, '"This is Gary."', 'He waves.'),
-(13.35, 'Whip: you lift the slice', 'Gary is on board.'),
-(13.9, 'Bite', 'He waves at us as he goes in.'),
-(14.6, 'Dark dip: the mouth', 'Gary and his friends arrive.'),
-(15.6, 'The spit falls', 'Friends pop like balloons.'),
-(16.9, 'The umbrella', 'Gary is ready.'),
-(17.5, 'The flood', 'It carries him down.'),
-(18.2, 'Whip: the stomach', 'Down the slide into a pool of acid.'),
-(19.5, 'Gary goes in', 'Suitcase and all.'),
-(20.8, 'Only empty hoodies', 'Almost nobody gets out.'),
-(22.4, 'Gary gets out', 'He pulls himself up on the edge.'),
-(23.6, 'Dark dip: the gut', 'The doors open on golden light.'),
-(25.7, '"Perfect."', 'Warm, dark, full of food.'),
-(27.2, 'Lights on', 'A packed stadium.'),
-(28.8, 'SEATS LEFT 0', 'His arms sink.'),
-(30.4, 'A bag on the seat', 'Tag: trillions live in your gut, sourced.'),
-(31.9, 'He tries the next one', 'Another bag. Heads shake.'),
-(33.4, 'His sandwich', 'He sits on his suitcase.'),
-(33.9, 'Gone', 'One bite. Only crumbs.'),
-(34.6, 'A fizzing cup', 'The locals give him a drink.'),
-(35.15, 'He drinks it', 'He starts to turn purple.'),
-(36.6, 'Whip: the slide out', '"So Gary leaves."'),
-(37.6, 'White flash: the bathroom', '"Everything leaves."'),
-(38.3, 'Slam, flush', 'One toilet roll escapes.'),
-(40.8, 'Dark dip: your belly', 'A window opens. Your germs cheer.'),
-(43.4, 'Gary finds a seat', 'Gurgle. Your face drops.'),
-(44.2, 'The honest line', 'Tag: SOME GERMS DO GET THROUGH.'),
-(45.6, 'Whip: a second slice', '"So be honest..."'),
-(47.4, 'The comment prompt', 'Tag: YOUR RULE: ___ SECONDS.'),
-(48.85, 'It slips', 'It squirts out of your hands.'),
-(49.2, 'LOOP', 'It lands exactly on frame 1.'),
+(0.0, 'FRAME 1: already laughing', 'You are on the workshop rug. Foam hands at your ribs.'),
+(0.95, 'A fourth hand dives in', '"By my own hand."'),
+(1.7, 'The yellow hand rises', 'Right in front of the lens.'),
+(2.5, 'It waves at us', 'Who owns these hands? Not told yet.'),
+(4.3, 'Whip: you, hands up', '"Which should be impossible."'),
+(5.4, 'You point at us', '"Try it."'),
+(6.4, 'Down to your palm', 'It fills the frame.'),
+(7.2, 'A finger draws a circle', 'The viewer does it too.'),
+(8.9, 'Bored face', 'Tag: TICKLE: ALMOST 0.'),
+(10.3, 'You hold up the palm', '"Same skin."'),
+(11.2, 'You wiggle the fingers', '"Same fingers."'),
+(13.0, 'You tap your head', '"So who turned it down?"'),
+(13.55, 'Dive past your ear', 'White flash.'),
+(14.4, 'Inside: a tiny office', 'Pink walls, a round door, a TICKLE dial.'),
+(15.3, 'The guard is asleep', 'He has one job.'),
+(16.5, 'The bell', 'He jerks awake.'),
+(17.7, 'The memo', 'OUR HAND. MOVING NOW.'),
+(19.2, 'He waves it off', '"Relax. It is only us."'),
+(20.0, 'A huge yawn', 'He reaches for the knob.'),
+(21.2, 'He turns it down', 'The needle drops to LOW.'),
+(22.6, 'Whip: the lab, 1999', 'Tag: REAL EXPERIMENT.'),
+(24.3, 'Foam on your palm', '"You move one hand."'),
+(25.3, 'You push the handle', '"It strokes the other."'),
+(27.7, 'Whip: the guard', 'Copy it instantly? He sips his tea.'),
+(28.6, 'A tiny shrug', '"Boring."'),
+(29.9, 'Whip: slow motion', 'Tag: DELAY 0.2 s.'),
+(30.7, 'The foam moves late', 'The handle has already gone.'),
+(32.7, 'White flash: a second memo', 'TOUCH. 0.2 s LATE.'),
+(33.85, 'He spits out his tea', '"The memo does not match."'),
+(34.6, 'The needle slams to HIGH', '"And it tickles more."'),
+(36.3, 'Dark dip: two eyes', '"So I built my own."'),
+(37.0, 'The lamp clunks on', 'It is right behind you.'),
+(38.3, 'Eight hands, waving', 'Tag: NOT SCIENCE. JUST ME.'),
+(39.2, 'You pat it all over', 'Looking for the switch.'),
+(40.1, 'All the hands turn to you', '"It does not have an off switch."'),
+(41.2, 'Whip: you scoot back', 'Foam fingers creep along the rug.'),
+(42.7, 'You point at us', '"Where are YOU ticklish?"'),
+(43.55, 'Got your foot', 'You fall back laughing.'),
+(44.7, 'LOOP', 'The last frame is frame 1.'),
 ]
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -57,12 +52,12 @@ try:
 except OSError:                      # Windows / macOS: no DejaVu, use the house font
     fr = ImageFont.truetype(BLK, 19)
 cw, ch, cap, cols = 360, 640, 206, 8
-fr_of = lambda t: min(round(t * 30), 1476)
+fr_of = lambda t: min(round(t * 30), 1341)
 if len(sys.argv) > 2: print(','.join(str(fr_of(t)) for t, *_ in beats)); sys.exit()
 rows = (len(beats) + cols - 1) // cols
 W = Image.new('RGB', (cols * cw + (cols + 1) * 12, rows * (ch + cap) + (rows + 1) * 12 + 90), '#141414')
 d = ImageDraw.Draw(W)
-d.text((16, 24), "I DROPPED MY WATERMELON  Stage 3 storyboard: stills from the real render, no hard cuts (whips, white flashes and dark dips only)", font=fh, fill='#f2c94c')
+d.text((16, 24), "I GOT TICKLED BY MY OWN HAND  Stage 3 storyboard: stills from the real render, no hard cuts (whips, white flashes and dark dips only)", font=fh, fill='#f2c94c')
 def wrap(text, font, w):
     out, line = [], ''
     for word in text.split():
