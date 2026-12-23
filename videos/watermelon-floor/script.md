@@ -1,4 +1,4 @@
-# I Dropped My Watermelon: script (Stage 1, for your approval)
+# I Dropped My Watermelon: script (Stage 1, approved 23 Dec 2026)
 
 **Episode 23, for the channel** (say if that's wrong). It replaces the "deleted every germ" script, which had the same story as episodes 18 and 22.
 
@@ -39,8 +39,8 @@
 | n13 | But some days, Gary finds a seat. | Your belly gurgles. Your face changes. Tag: "SOME GERMS DO GET THROUGH". |
 | n14 | So be honest. How many seconds is YOUR rule? | You reach for a second slice. It slips. Loop to frame 1. |
 
-## Your own line (please add one)
-YouTube rewards the creator's own view, so I'd like one real thing from you. **What's the worst thing you've eaten off the floor?** If you like, it replaces or follows n3.
+## Your own line
+Asked 23 Dec 2026; the creator doesn't remember one, so none is added. Never invent a memory for them.
 
 ## Facts (re-checked at Stage 4; sources go in the description)
 - **Under one second; watermelon worst, gummy sweets best:** Miranda & Schaffner, Rutgers, *Applied and Environmental Microbiology*, 2016 ([Rutgers](https://www.rutgers.edu/news/rutgers-researchers-debunk-five-second-rule-eating-food-floor-isnt-safe)). Transfer "can" start in under a second; longer contact moves more. The line says "can".

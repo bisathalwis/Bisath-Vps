@@ -4,7 +4,7 @@
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` + the voice text for AI Studio | ⏳ **Waiting for your approval** (23 Dec 2026) |
-| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | not started |
+| 1 | Script | `script.md` + the voice text for AI Studio | ✅ **Approved** 23 Dec 2026 |
+| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | ⏳ **Waiting for your recording** |
 | 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | not started |
 | 4 | Video | `watermelon-floor.mp4` + `publish.md` + 3 test covers | not started |

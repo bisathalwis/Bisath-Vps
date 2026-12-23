@@ -10,7 +10,7 @@ and 21. Pair all three.
 
 **Known fault in this file (found 23 Dec 2026):** in the last 2-3 s, close up on the button, there is a dark gap between
 the host's forearm and hand. The "0 flags" above missed it. Before and after: `ending-fix-preview.jpg`. The model is
-fixed; the video is **not** re-rendered and the scheduled posts still use the old file until the creator says yes.
+fixed; the video is **not** re-rendered and the creator said "no need" on 23 Dec, so it goes out as it is.
 
 ---
 
