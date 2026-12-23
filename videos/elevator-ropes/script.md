@@ -36,7 +36,7 @@
 | n2 | There goes two. And three. | TWANG. TWANG. The light swings. An orange rolls across the floor. Counter: 5 → 2. |
 | n3 | That's not old age. That's an axe. | You pick up a cleanly chopped bit of rope. Slowly look up. Footsteps on the ceiling. |
 | n4 | Four. Now one rope holds me. | The camera shoots up the shaft along the last rope. |
-| n5 | So I'd drop? No. I'd go up. | You point down, then your finger turns up. |
+| n5 | So I drop? No. I go up. | You point down, then your finger turns up. Tag: "IF THE BRAKE SLIPS". |
 | n6 | See that weight? It's heavier than me and the elevator. | The big iron counterweight slides past the open side, on the other end of your rope. A seesaw shape: the weight side wins. |
 | n7 | Then the last one goes. | Silence. Axe shadow. One clean chop. |
 | n8 | Now I drop. | You, oranges and hat float for a moment. |
@@ -53,7 +53,7 @@ Have you ever been stuck in an elevator, or do you always take the stairs? One t
 
 ## Facts
 - **Five ropes, and one is enough:** elevators like this need at least three ropes ([California rule 3042](https://www.dir.ca.gov/Title8/3042.html)). Together they must be about 8.6 times stronger than the full load needs, at 200 feet a minute. Our sum: 8.6 ÷ 5 = 1.7, so one of five could still hold a full car. Small tag: "MY ELEVATOR. OTHERS DIFFER".
-- **I'd go up:** the counterweight weighs as much as the car with about 45 % of a full load in it ([US mine safety agency paper](https://arlweb.msha.gov/s&hinfo/paper4.htm)), so one person is the light side. If the brake let go, the car would rise. We say "I'd", because the brake normally holds it still.
+- **I'd go up:** the counterweight weighs as much as the car with about 45 % of a full load in it ([US mine safety agency paper](https://arlweb.msha.gov/s&hinfo/paper4.htm)), so one person is the light side. If the brake let go, the car would rise. The take says "I go up", so the tag on screen adds "IF THE BRAKE SLIPS": the brake normally holds it still.
 - **The wheel (a speed governor)** trips at 115 % of normal speed or more, and by 280 feet a minute for a 200 feet a minute car ([rule 3036](https://www.dir.ca.gov/Title8/3036.html)).
 - **Knee height:** our estimate for a slow elevator that starts from still, not a measured number. Reaching 280 feet a minute takes about 10 cm of falling; gentle braking adds about 30 cm. Tag: "SLOW ELEVATOR, OUR ESTIMATE".
 - **1854:** Elisha Otis stood on a hoist high above a crowd at New York's Crystal Palace and **ordered** the rope cut with an axe. It "fell only a few inches" ([ASME](https://www.asme.org/topics-resources/content/elisha-graves-otis)). So we never say he cut it himself, and we never say he invented the elevator. Some sources say 1853.
@@ -78,7 +78,7 @@ Relax. One rope could hold it all.
 There goes two. And three.
 That's not old age. That's an axe.
 Four. Now one rope holds me.
-So I'd drop? No. I'd go up.
+So I drop? No. I go up.
 See that weight? It's heavier than me and the elevator.
 Then the last one goes.
 Now I drop.
