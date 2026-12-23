@@ -24,7 +24,7 @@
 | They half know the answer | Yes: "the ropes hold it, so it falls" |
 | Their mind changes | Three times: one rope is enough, I'd go UP, and the cutter is on my side |
 
-**Format:** vertical 9:16, about 45 s, no hard cuts, captions on top, no title text on frame 1, loops.
+**Format:** vertical 9:16, about 42 s, no hard cuts, captions on top, no title text on frame 1, loops.
 **Tone:** calm person having a worse and worse day.
 **Music:** new. Sleepy elevator music on soft felt piano, a slow sway in E-flat major. Each snap knocks one note out of the tune, and at the last rope it stops dead.
 **Main place (new):** a small old elevator with brass and wood, and the tall shaft around it. **Second place (new):** a packed exhibition hall, 1854.
@@ -53,7 +53,7 @@ Have you ever been stuck in an elevator, or do you always take the stairs? One t
 
 ## Facts
 - **Five ropes, and one is enough:** elevators like this need at least three ropes ([California rule 3042](https://www.dir.ca.gov/Title8/3042.html)). Together they must be about 8.6 times stronger than the full load needs, at 200 feet a minute. Our sum: 8.6 ÷ 5 = 1.7, so one of five could still hold a full car. Small tag: "MY ELEVATOR. OTHERS DIFFER".
-- **I'd go up:** the counterweight weighs the car plus roughly 40 to 50 % of a full load, so one person is the light side. If the brake let go, the car would rise. We say "I'd", because the brake normally holds it still.
+- **I'd go up:** the counterweight weighs as much as the car with about 45 % of a full load in it ([US mine safety agency paper](https://arlweb.msha.gov/s&hinfo/paper4.htm)), so one person is the light side. If the brake let go, the car would rise. We say "I'd", because the brake normally holds it still.
 - **The wheel (a speed governor)** trips at 115 % of normal speed or more, and by 280 feet a minute for a 200 feet a minute car ([rule 3036](https://www.dir.ca.gov/Title8/3036.html)).
 - **Knee height:** our estimate for a slow elevator that starts from still, not a measured number. Reaching 280 feet a minute takes about 10 cm of falling; gentle braking adds about 30 cm. Tag: "SLOW ELEVATOR, OUR ESTIMATE".
 - **1854:** Elisha Otis stood on a hoist high above a crowd at New York's Crystal Palace and **ordered** the rope cut with an axe. It "fell only a few inches" ([ASME](https://www.asme.org/topics-resources/content/elisha-graves-otis)). So we never say he cut it himself, and we never say he invented the elevator. Some sources say 1853.
