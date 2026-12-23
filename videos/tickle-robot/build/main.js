@@ -149,6 +149,7 @@ export async function setup() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   camera = new THREE.PerspectiveCamera(50, W / H, 0.03, 9000);
   await preloadPH();   // photo textures + HDR skies (Poly Haven, CC0) before the world is built
+  MOTION = await fetch('./motion.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));   // node render.js motion motion.json all
   const [HOSTD, GUARDD] = await Promise.all([loadHost('./assets/host'), loadHost('./assets/guard')]);
   W0 = buildWorld(renderer, EVENTS, LINES, HOSTD, GUARDD);
   window.__W0 = W0;
@@ -218,13 +219,37 @@ function subframes(t) {
   return v > 10 ? 16 : v > 6 ? 12 : v > 2.5 ? 7 : v > 1 || t < 3.8 || t > 43.5 ? 4 : 3;
 }
 
+let MOTION = {};
+// object motion: how many pixels the fastest hand, limb or small prop crosses in one frame (bones, and the box corners of small meshes)
+export function motion(i) {
+  const grab = (t) => {
+    stage(Math.max(0, Math.min(DUR - 1e-4, t))); W0.scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); const M = new Map(), q = new THREE.Vector3();
+    const put = (k, v) => { q.copy(v).applyMatrix4(camera.matrixWorldInverse); if (q.z > -0.05) return; q.applyMatrix4(camera.projectionMatrix); if (Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05) M.set(k, [(q.x + 1) * W / 2, (1 - q.y) * H / 2]); };
+    const walk = (o) => {
+      if (!o.visible) return;
+      if (o.isBone) put(o.uuid, q.setFromMatrixPosition(o.matrixWorld).clone());
+      else if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !o.userData.ground && !o.userData.room && o.geometry.attributes.position) {
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox;
+        const c = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => new THREE.Vector3(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld));
+        if (c[0].distanceTo(c[7]) < 0.6) c.forEach((v, k) => put(o.uuid + k, v));
+      }
+      o.children.forEach(walk);
+    };
+    walk(W0.scene); return M;
+  };
+  const t = i / FPS, d = 0.25 / FPS, A = grab(t - d), B = grab(t + d); let m = 0, who = '';
+  for (const [k, p] of A) { const r = B.get(k); if (!r) continue; const l = 2 * Math.hypot(p[0] - r[0], p[1] - r[1]); if (l > m) { m = l; who = k; } }
+  const o = W0.scene.getObjectByProperty('uuid', who.slice(0, 36)); return { px: Math.round(m), who: o ? o.name || (o.parent && o.parent.name) || o.type : '' };
+}
+
 export function renderFrame(i) {
   const o = i / FPS, t = sceneT(o);
-  const n = window.__still || JOINS.some((j) => Math.abs(t - j.t) < 0.05) ? 1 : subframes(t);
+  const still = window.__still || JOINS.some((j) => Math.abs(t - j.t) < 0.05), nc = still ? 1 : subframes(t), px = still ? 0 : (MOTION[i] || { px: 0 }).px;
+  const sh = nc >= 10 ? 0.9 : nc > 4 ? 0.5 : 0.28, n = px > 90 ? Math.max(nc, Math.min(14, Math.ceil(px * sh / 9) + 1)) : nc;   // a fast hand gets a sub-frame every 9 px, so its blur has no steps
   const g = outCtx; renderer.shadowMap.autoUpdate = false;                          // shadows once per frame: they move less than a texel between sub-frames
   for (let k = 0; k < n; k++) {
-    renderer.shadowMap.needsUpdate = k === 0;
-    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * ((n >= 10 ? 0.9 : n > 4 ? 0.5 : 0.28) / FPS) : 0));
+    renderer.shadowMap.needsUpdate = k === 0 || px > 200;
+    const tt = sceneT(o + (n > 1 ? (k / (n - 1) - 0.5) * (sh / FPS) : 0));
     renderAt(Math.max(0, Math.min(DUR - 1e-4, tt)));
     g.globalAlpha = 1 / (k + 1);
     g.drawImage(renderer.domElement, 0, 0);

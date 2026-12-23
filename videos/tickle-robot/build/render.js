@@ -65,7 +65,7 @@ async function worker(port, frames, fn) {
       const url = await page.evaluate((i) => window.renderFrame(i), f);
       fs.writeFileSync(path.join(out, `f${String(f).padStart(4, '0')}.jpg`), Buffer.from(url.split(',')[1], 'base64'));
     } else {
-      const r = await page.evaluate((i) => window.check(i), f);
+      const r = await page.evaluate(([i, k]) => window[k](i), [f, mode]);
       results.push({ f, ...r });
     }
     done++;
@@ -80,5 +80,6 @@ async function worker(port, frames, fn) {
     for (const r of bad) console.log(r.f, r.t, [...(r.sink || []).map((c) => 'SINK ' + c), ...(r.miss || []).map((c) => 'MISS ' + c), ...r.occl, ...r.clip.map((c) => 'CLIP ' + c), ...r.ik.map((c) => 'IK ' + c)].join(' | '));
     console.log(`${bad.length} problem frames of ${results.length}`);
   }
+  if (mode === 'motion') { const m = {}; for (const r of results) m[r.f] = r; fs.writeFileSync(out, JSON.stringify(m)); }   // per-frame object speed, read by subframes()
   server.close();
 })();
