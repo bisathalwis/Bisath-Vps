@@ -87,8 +87,8 @@ the one that makes the stakes obvious without needing the spider to be likeable.
 
 | | When (Sri Lanka) | Post id | Done by Uplika |
 |---|---|---|---|
-| **YouTube** | **Fri 26 Dec, 7:30 pm** | `post_c0a87fe677880641` | title, description with sources, 20 tags, public at that moment, AI-content declared |
-| **Instagram Reel** | **Sun 28 Dec, 7:30 pm** | `post_e86ff8599a2803c3` | caption, cover **A**, hashtags as the first comment, shared to feed |
+| **YouTube** | **Sat 26 Dec, 7:30 pm** | `post_c0a87fe677880641` | title, description with sources, 20 tags, public at that moment, AI-content declared |
+| **Instagram Reel** | **Mon 28 Dec, 7:30 pm** | `post_e86ff8599a2803c3` | caption, cover **A**, hashtags as the first comment, shared to feed |
 
 To clear the clash, two reruns moved two days later each: the lightning Reel 28 → **30 Dec**, the ant-taxi Reel 30 Dec → **1 Jan**. Nothing else was touched.
 

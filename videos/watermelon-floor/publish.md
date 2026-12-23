@@ -73,7 +73,11 @@ Start with **C**: a face, the watermelon and the joke are clear in one look. Swa
 
 ## Schedule
 
-Not scheduled yet. Suggested: YouTube Mon 29 Dec 2026, 7:30 pm; Instagram Reel Sat 3 Jan 2027, 7:30 pm (Sri Lanka time). It waits for the creator's yes.
+Scheduled through Uplika on 23 Dec 2026, approved by the creator (Sri Lanka time):
+
+- **YouTube:** Tue 29 Dec 2026, 7:30 pm, public, marked as AI-made (`post_c1776aa619f7791a`)
+- **Instagram Reel:** Sun 3 Jan 2027, 7:30 pm, cover C (`post_cf9a2cc40e3abfd5`)
+- Still by hand: the YouTube thumbnail (cover C), "Made for kids", the pinned comment.
 
 ## Upload checklist
 
