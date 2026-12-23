@@ -145,6 +145,34 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
 38. **"dont add flikering visuals in to video"** (17 Dec 2026). The v2 fast-forward effect used per-frame noise, tape-tracking bands and scanlines.
    Fix: no frame-to-frame random change in any effect; flashes at most 3 a second and eased. Catch: the flicker check in `frame_qa.py`.
 
+## 41. A sequel's title has to work for someone who never saw part one (23 Dec 2026)
+
+**What happened.** Episode 21 was the sequel to episode 18, the channel's breakout. It was posted on day
+four of ep 18's run, on the reasoning that a sequel does best while the original is still being shown. In
+its first 24 hours it got 1,266 views, 21 likes and 0 comments, against ep 18's 23,795 views, 712 likes and
+26 comments — and ep 18 was still accelerating at the time (10,082 views on 20 Dec, 23,795 on 23 Dec).
+
+**What was actually wrong.** Two things, and they are separate:
+- *Distribution* ran at about a fifth of the original's pace. The title, `What If Mosquitoes Stopped
+  Drinking Blood?`, states a biology premise. It offers no decision, no side to take and no fantasy. The
+  winning title, `What If Every Mosquito Disappeared?`, hands the viewer a button.
+- *The like rate halved*, 1.66 % against 3.0 %. Distribution does not explain that: the people who did see
+  it liked it less, so the video or its first seconds also hold worse.
+
+**The real lesson, which is not about timing.** Riding the original only works if the title stands alone.
+Most of ep 18's audience arrived in the three days before the sequel went out, so they were new: a video
+that opens by answering a comment on the previous episode is a reply to a conversation they were not in.
+
+**Rules from this:**
+- A sequel's title names its own payoff, never "the last video". Lead on the single thing in it nobody has
+  seen — here, the mosquito that eats other mosquitoes.
+- Keep the series' proven title shape. `What If <everyday thing> <disappears / turns on you>?` gives the
+  viewer a stake; `What If <species> <does a biological thing>?` does not.
+- Check the numbers at 24 hours, not at 48. A retitle still gets a Short redistributed that early, costs
+  nothing and is reversible.
+- Before blaming packaging, read the retention graph. A hard drop in the first 3 seconds means the hook is
+  the problem and no title will fix it.
+
 ## Template for new entries
 
 ```
