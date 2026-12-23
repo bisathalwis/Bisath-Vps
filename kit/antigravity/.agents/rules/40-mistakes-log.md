@@ -209,6 +209,17 @@ hollow sets take `userData.room = true` (inside is right, poking out is the erro
 Moving the hands away until the check read 0 left the watermelon floating. After any grip change, look at the frame full
 size: thumb on one side, fingers on the other, touching.
 
+## 46. White, plastic-looking arms were in an approved storyboard (ep 23)
+
+The bright window reflected off the host's bare forearms. The small storyboard pictures hid it; it was found after the
+full render had started. Before a full render, look at full-size crops of the host's arms and hands in every scene. Fix
+the lights or use a less shiny copy of the arm skin; never change the host's skin colour or face.
+
+## 47. The last frame was cut by `-shortest` (ep 23)
+
+`make_video.py` encoded 1,476 of 1,477 frames, which breaks a loop that lands on frame 1. Fixed in both copies of the
+tool. Still count the frames in the MP4.
+
 ## Template for new entries
 
 ```

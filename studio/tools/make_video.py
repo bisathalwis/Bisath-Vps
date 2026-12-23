@@ -99,7 +99,7 @@ def main():
     print("== 3/5 encode", flush=True)
     sh(["ffmpeg", "-y", "-loglevel", "error", "-framerate", FPS, "-i", frames / "f%04d.jpg", "-i", mix,
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow",
-        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out])
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
 
     # 4. loudness on the MP4, corrected by remux only
     print("== 4/5 loudness (measured on the MP4)", flush=True)
@@ -117,7 +117,7 @@ def main():
         sh([sys.executable, "audio.py", mix, f"{gain:.4f}"], cwd=b, capture=True)
         tmp = work / "remux.mp4"
         sh(["ffmpeg", "-y", "-loglevel", "error", "-i", out, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", tmp])
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp])
         shutil.move(str(tmp), str(out))
     else:
         print("   WARNING: loudness still off target; report it.")

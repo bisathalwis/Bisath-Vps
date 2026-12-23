@@ -4,7 +4,7 @@
 **Covers:** `covers/a-slice.jpg`, `covers/b-stadium.jpg`, `covers/c-toolate.jpg`.
 **A new kind of story for the channel:** one germ called Gary breaks into my body. No button, nothing vanishes, no "What if" title.
 
-**Checked on the MP4:** @@CHECK@@
+**Checked on the MP4:** 1080×1920, 30 fps, 1,477 frames, 49.23 s, **37.3 MB** · **−15.8 LUFS**, true peak **−2.5 dBFS** · frame QA **0 flags** · every spoken word still recognised over the music (transcript match 100 %) · contact check 0 pass-throughs (done at the storyboard stage; only lights and the sign changed since).
 
 ---
 
@@ -63,17 +63,17 @@ Be honest: how many seconds is your rule? 🍉
 
 | | Picture | Text |
 |---|---|---|
-| **A** | giant slice, tiny climbers | **THEY'RE ALREADY / CLIMBING** · pill: UNDER 1 SECOND |
-| **B** | Gary at the packed stadium | **NO / SEATS** · pill: GARY PICKED THE WRONG BODY |
-| **C** | me, bitten slice, guilty face | **TOO / LATE** · pill: 5-SECOND RULE? |
+| **A** | germs climbing the melon on ropes | **THEY'RE / CLIMBING** · label: UNDER 1 SECOND |
+| **B** | Gary, shocked, in front of the packed stadium | **NO SEATS / FOR GARY** · label: WRONG BODY |
+| **C** | me about to bite, Gary waving on the slice | **5 SECONDS? / TOO LATE** · label: GARY SAYS HI |
 
-Start with **@@BEST@@**.
+Start with **C**: a face, the watermelon and the joke are clear in one look. Swap to **B** if the first hours look flat.
 
 ---
 
 ## Schedule
 
-Not scheduled yet. It waits for the creator's yes.
+Not scheduled yet. Suggested: YouTube Mon 29 Dec 2026, 7:30 pm; Instagram Reel Sat 3 Jan 2027, 7:30 pm (Sri Lanka time). It waits for the creator's yes.
 
 ## Upload checklist
 
