@@ -198,11 +198,20 @@ can't earn. I had not read the policy. The same text also claimed "sources in ev
 - A brand is the character and the look, never the plot.
 - Check a claim about the channel against the channel before writing it.
 
+## 44. The contact check was blind to late props (ep 23)
+
+It made materials two-sided once, on the first frame, so a prop added to the scene later (suitcase, cup) was never
+tested. Ep 22 was checked with that version. Copy `main.js` from `watermelon-floor/build`: it prepares every frame, and
+hollow sets take `userData.room = true` (inside is right, poking out is the error).
+
+## 45. A clean contact number can still be a wrong picture (ep 23)
+
+Moving the hands away until the check read 0 left the watermelon floating. After any grip change, look at the frame full
+size: thumb on one side, fingers on the other, touching.
+
 ## Template for new entries
 
 ```
 N. **<symptom, in the creator's words if they said it>** (episode).
    Cause: <root cause>. Fix: <what you changed>. Catch: <the check that now catches it>.
 ```
-41. **The contact check was blind to late props (ep 23).** It made materials two-sided once, on the first frame, so a prop added to the scene later (suitcase, cup) was never tested. Copy `main.js` from `watermelon-floor/build`: it prepares every frame, and hollow sets take `userData.room = true` (inside is right, poking out is the error).
-42. **A clean contact number can still be a wrong picture (ep 23).** Moving the hands away until the check read 0 left the watermelon floating. After any grip change, look at the frame full size: thumb on one side, fingers on the other, touching.

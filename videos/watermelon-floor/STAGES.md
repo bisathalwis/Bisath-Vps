@@ -6,5 +6,5 @@
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ **Approved** 23 Dec 2026 |
 | 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | ✅ **Approved** 23 Dec 2026 (49.23 s) |
-| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | ⏸️ **Waiting for your approval** (23 Dec 2026) |
-| 4 | Video | `watermelon-floor.mp4` + `publish.md` + 3 test covers | not started |
+| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | ✅ **Approved** 23 Dec 2026 |
+| 4 | Video | `watermelon-floor.mp4` + `publish.md` + 3 test covers | 🔨 Building |
