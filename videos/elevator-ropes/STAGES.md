@@ -6,5 +6,5 @@
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ Approved 23 Dec 2026 |
 | 2 | Voice | Your Rasalgethi take, 44.5 s, words 109 of 109: `voice.md` + `voice/full.mp3` | ✅ Approved 23 Dec 2026 |
-| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | ⏳ Building |
+| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | 👀 Ready 23 Dec 2026, waiting for your yes |
 | 4 | Video | `elevator-ropes.mp4` + `publish.md` + 3 test covers. **Full render on the free Colab graphics card** (`studio/colab/`), all frames on one machine | |
