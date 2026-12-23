@@ -304,3 +304,27 @@ L1 (*Every Human Disappeared*) after about 25 hours:
 - **Titles and tags are written by hand** in `publish.md`, from the channel's own numbers, not from a scoring tool.
 - **Analytics come from Uplika** (`get_insights`, `list_channel_posts`) or from what the creator reports.
 - **Why this rule exists:** vidIQ's credits ran out and its scoring was never what drove the channel's wins; the creator asked for one publishing tool, and that tool is Uplika.
+
+## 16. Hooks are chosen from the channel's own numbers (23 Dec 2026)
+
+Standing instruction from the creator: find the strongest hooks and lead with them.
+
+The bank and the evidence live in `videos/_style/hooks.md`. Reread it at Stage 1 of every episode.
+The short version: the channel has exactly one compounding video, ep 18, and it clears three bars that
+every near-miss fails.
+
+1. **The viewer already hates the thing** — they want to press the button before the video starts.
+2. **The answer is not obvious** — "no bees" answers itself; "no mosquitoes" sounds harmless, so the real
+   answer surprises.
+3. **There is a side to take** — a button, a vote, "comment NO if you wouldn't". This is what gave ep 18
+   the only comment section on the channel.
+
+Miss one bar and the video underperforms even with the right title shape: `Every Bee Disappeared` (1,407)
+and `Every Woman Disappeared` (1,240) use the same pattern and went nowhere.
+
+At Stage 1, state which of the three bars the proposed episode clears, in the script file. If it clears
+fewer than three, say so and offer one from the bank that clears all three.
+
+Treat this as one data point, not a law. The man/woman pair — same format, same week, 7,552 against
+1,240 — shows the variance is wide at this channel size. Run the formula three or four more times before
+trusting it.
