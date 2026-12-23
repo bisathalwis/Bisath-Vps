@@ -1,0 +1,10 @@
+# Episode 25: Someone Is Cutting My Elevator Ropes (`elevator-ropes`)
+
+**For the channel.** Nothing moves to the next stage until you approve the one before it.
+
+| # | Stage | Deliverable | Status |
+|---|---|---|---|
+| 1 | Script | `script.md` + the voice text for AI Studio | ⏳ Waiting for your yes (23 Dec 2026) |
+| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | |
+| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | |
+| 4 | Video | `elevator-ropes.mp4` + `publish.md` + 3 test covers. **Full render on the free Colab graphics card** (`studio/colab/`), all frames on one machine | |

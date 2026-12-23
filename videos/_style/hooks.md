@@ -116,6 +116,8 @@ Do not claim you would die at once.
 | Swallowed gum | 42.1M (109K) | not checked | not checked | Too close to ep 23 (a trip through the body) |
 | Friction gone | 3.4M (6.7K) | 42K | not checked | "Disappeared" title again; wait |
 | Why flies rub their hands | 4.9M (4.9M) | 65K | not checked | Later |
+| Elevator cable snaps | 130K (53K) | 20 newest, nearly all from one day | mostly under 1,200 | **Picked for ep 25** with a story of our own |
+| Inventor had his own rope cut | 503K (261) | 503K, 45K, 21K | not checked | Used as ep 25's reveal, not its title |
 
 The newest videos are mostly under two days old. **Every known science question is flooded with near-copies, and about
 1,000 views is normal for them.** The fact is not our edge; the story and the character are.
