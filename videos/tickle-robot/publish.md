@@ -4,7 +4,7 @@
 **Covers:** `covers/a-stop.jpg`, `covers/b-tryit.jpg`, `covers/c-whoisthat.jpg`.
 **A new kind of story for the channel:** a test you do on your own palm while you watch. No button, nothing vanishes, no "What if" title. First video with the new, more realistic host.
 
-@@CHECKED@@
+**Checked on the MP4:** 1080×1920, 30 fps, 1,342 frames, 44.74 s, **42.9 MB** · **−15.5 LUFS**, true peak **−2.7 dBFS** · frame QA **0 flags** (no flicker, no black or flat frames, no hard joins, no dead stretches) · every spoken word still recognised over the music (117 of 117) · contact check 0 pass-throughs. One fix after the first render: your right wrist bent the wrong way beside the robot (37–39 s), so those 71 frames were redone.
 
 ---
 
