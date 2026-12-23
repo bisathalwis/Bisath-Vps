@@ -65,7 +65,7 @@ One pair is not a ban. A long row of them is what the policy describes.
 | 22 spiders | Vanished + button | scheduled 26 Dec. **The last of this kind for a while** |
 | 23 watermelon | Journey | delivered, scheduled 29 Dec |
 | 24 tickle robot | Try it now: why can't you tickle yourself? Told as the host against a robot that copies his hand | approved and rendering 23 Dec (`videos/tickle-robot/`) |
-| 25 elevator ropes | Detective, told as a countdown: who is cutting my ropes? | script waiting 23 Dec (`videos/elevator-ropes/`) |
+| 25 elevator ropes | Detective, told as a countdown: who is cutting my ropes? | script approved 23 Dec (`videos/elevator-ropes/`) |
 | later | Trial: what are flies good for? (asked by a viewer) | demand checked 23 Dec: best 7.9K in a year. Weak |
 | later | Broken law: friction stops for 5 seconds | 3.4M best for others, but 18 near-copies in two days on 22-23 Dec |
 | next | True story: person to be chosen | idea |

@@ -4,7 +4,7 @@
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` + the voice text for AI Studio | ⏳ Waiting for your yes (23 Dec 2026) |
-| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | |
+| 1 | Script | `script.md` + the voice text for AI Studio | ✅ Approved 23 Dec 2026 |
+| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | ⏳ Waiting for your recording |
 | 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | |
 | 4 | Video | `elevator-ropes.mp4` + `publish.md` + 3 test covers. **Full render on the free Colab graphics card** (`studio/colab/`), all frames on one machine | |

@@ -1,4 +1,4 @@
-# Who Is Cutting My Elevator? (episode 25, working title)
+# Who Is Cutting My Elevator?: script (episode 25, approved 23 Dec 2026)
 
 **For the channel** (say if that's wrong).
 
