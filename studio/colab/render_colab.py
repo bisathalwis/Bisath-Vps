@@ -161,12 +161,17 @@ def main():
         shutil.rmtree(out, ignore_errors=True)
         pick = sorted({round((k + 0.5) * total / a.frames) for k in range(a.frames)})
         print(f"Drawing {len(pick)} test frames ...", flush=True)
+        few = pick[:: max(1, len(pick) // 4)][:4]
         t0 = time.time()
+        render(b, out, few, a.workers, env)                                  # a short warm-up run: shows how long loading takes, so it does not count as drawing time
+        t1 = time.time()
         render(b, out, pick, a.workers, env)
-        dt = time.time() - t0
+        load = t1 - t0
+        dt = time.time() - t1
+        per = max(0.01, (dt - load) / max(1, len(pick) - len(few))) if len(pick) > len(few) else dt / len(pick)
         run([sys.executable, root / "studio" / "tools" / "sheet.py", out, out / "sheet.jpg", 10], quiet=True)
-        print(f"\nTEST DONE: {len(pick)} frames in {dt:.0f} s = {dt / len(pick):.2f} s a frame.")
-        print(f"The whole video ({total} frames) would take about {dt / len(pick) * total / 60:.0f} minutes.")
+        print(f"\nTEST DONE: {len(pick)} frames, {per:.2f} s a frame.")
+        print(f"The whole video ({total} frames) would take about {per * total / 60 + total / 60 * load / 60:.0f} minutes.")
         print("SHEET", out / "sheet.jpg")
         return
 
