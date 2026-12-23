@@ -4,8 +4,8 @@
 
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
-| 1 | Script | `script.md` + the voice text for AI Studio | ⏳ **Written 23 Dec 2026, waiting for your yes** |
-| 1b | New host look | `videos/host-character/` look test (`look-v2-sheet.jpg`): more realistic, more handsome | ⏳ **Ready 23 Dec 2026, waiting for your yes** |
-| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | — |
-| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | — |
-| 4 | Video | `tickle-robot.mp4` + `publish.md` + 3 test covers | — |
+| 1 | Script | `script.md` + the voice text for AI Studio | ✅ Approved 23 Dec 2026 |
+| 1b | New host look | `videos/host-character/` look test (`look-v2-sheet.jpg`): more realistic, more handsome | ✅ Approved 23 Dec 2026 |
+| 2 | Voice | Your Rasalgethi take, cleaned, `voice.md` + `voice/full.mp3` | ✅ Approved 23 Dec 2026 |
+| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | ✅ Approved in advance 23 Dec 2026 ("just approve everything") |
+| 4 | Video | `tickle-robot.mp4` + `publish.md` + 3 test covers | ⏳ Rendering |

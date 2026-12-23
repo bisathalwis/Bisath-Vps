@@ -8,6 +8,8 @@ import { EXPR, blinkAt } from './human.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), D2R = Math.PI / 180;
 export const HOST_LOOK = { height: 1.78, skin: '#966a4d', hair: '#15100d', beard: '#110d0b', iris: '#3b2112', polo: '#17171b', jeans: '#27344b', shoes: '#efece6', glasses: true };
+// the guard in the brain (episode 24): invented, old, round, grey walrus moustache, uniform shirt
+export const GUARD_LOOK = { height: 1.70, skin: '#c58f74', hair: '#b9b4ab', beard: '#c9c4ba', brow: '#a9a298', iris: '#4a6a80', polo: '#2d4f8e', jeans: '#1c2740', shoes: '#1a1614', glasses: false, stache: true, bald: true, under: '#a8968a', closed: true, hairDensity: 420000, buttons: '#e0b040' };
 
 export async function loadHost(base = './assets/host') {
   const meta = await (await fetch(base + '/host.json')).json(), buf = await (await fetch(base + '/host.bin')).arrayBuffer();
@@ -130,12 +132,14 @@ export function makeHostHD(data, look = {}, seed = 7) {
   const crown = topY - eyY;                                     // eye line to the top of the skull
   const earZ = eyeR.z - 0.065;
   const hairM = (x, y, z) => {
+    if (L.bald && y > eyY + 0.062 - 0.5 * Math.max(0, z)) return -1;
     const ax = Math.abs(x), yH = eyY + crown * (0.66 - 9 * x * x) + 0.0025 * Math.sin(x * 90 + 1), h = (y - eyY) / crown;
     const zT = earZ + 0.027 + 0.004 * smooth(h / 0.2) + 0.030 * smooth((h - 0.22) / 0.42) + 0.02 * smooth((h - 0.6) / 0.2);
     const yL = z > earZ + 0.012 ? eyY - 0.034 : z > earZ - 0.020 ? eyY + 0.017 : lerp(eyY + 0.017, eyY - 0.066, smooth((earZ - 0.018 - z) / 0.022));
     return Math.max(z > earZ + 0.03 ? Math.min(y - yH, 0.2) : -1, Math.min(zT - z, y - yL));
   };
   const beardM = (x, y, z) => {
+    if (L.stache) { const ax = Math.abs(x); return z < lz - 0.045 ? -1 : Math.min(lt + 0.0125 - 0.10 * ax - y, y - lt + 0.0010 + 0.75 * Math.max(0, ax - lw * 0.45), lw + 0.014 - ax); }
     const ax = Math.abs(x), k = clamp((z - earZ - 0.024) / (lz - 0.026 - earZ - 0.024), 0, 1);
     const top = lerp(eyY - 0.022, lipY - 0.003, k ** 0.55), side = Math.min(top - y, y - (chinY - 0.014 + 0.050 * smooth((0.085 - z) / 0.07)), z - earZ - 0.006 - 0.25 * Math.max(0, eyY - 0.045 - y) * -1);
     const q = Math.hypot(ax / (lw + 0.005), (y - (lipY - 0.002)) / (lt - lipY + 0.0065)) - 1;           // keep the lips clear
@@ -148,7 +152,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
 
   // ---- skin colour, painted on the vertices (the mesh is fine enough: about 2 mm in the face)
   const skinC = C(L.skin), col = new Float32Array(nV * 3), G = (d, s) => Math.exp(-((d / s) ** 2));
-  const lipC = skinC.clone().lerp(C('#9c4a48'), 0.40).multiplyScalar(0.80), nailC = skinC.clone().lerp(C('#f0b8a4'), 0.55), dark = C('#1c1512');
+  const lipC = skinC.clone().lerp(C('#9c4a48'), 0.40).multiplyScalar(0.80), nailC = skinC.clone().lerp(C('#f0b8a4'), 0.55), dark = C(L.under || '#1c1512');
   for (let v = 0; v < nV; v++) {
     const x = P0[v * 3], y = P0[v * 3 + 1], z = P0[v * 3 + 2], ax = Math.abs(x), c = skinC.clone();
     if (y > meta.joints.neck[1] - 0.02) {
@@ -165,13 +169,14 @@ export function makeHostHD(data, look = {}, seed = 7) {
   }
   const skinM = subsurface(new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, map: mottle(14), bumpMap: poreBump(26), bumpScale: 1.25, roughness: 0.60, clearcoat: 0.07, clearcoatRoughness: 0.42, sheen: 0.22, sheenColor: C('#ffb49a'), sheenRoughness: 0.55 }));
   const skin = skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A.tri_body, skinM, col); skin.name = 'skin';
-  const mouthM = new THREE.MeshPhysicalMaterial({ color: '#efe6d6', roughness: 0.22, clearcoat: 0.6 }), tongueM = new THREE.MeshPhysicalMaterial({ color: '#7d3834', roughness: 0.35, clearcoat: 0.5 });
+  const mouthM = new THREE.MeshPhysicalMaterial({ color: '#ddd3c2', roughness: 0.35, clearcoat: 0.25, envMapIntensity: 0.45, vertexColors: true }), tongueM = new THREE.MeshPhysicalMaterial({ color: '#8a3a38', roughness: 0.75, envMapIntensity: 0.12, specularIntensity: 0.35, vertexColors: true });
+  const inCol = new Float32Array(col.length); { const lz = LM.lz ?? 0.1; for (let i = 0; i < inCol.length / 3; i++) { const k = lerp(0.10, 1, smooth((P0[i * 3 + 2] - (lz - 0.044)) / 0.034)); inCol[i * 3] = inCol[i * 3 + 1] = inCol[i * 3 + 2] = k; } }   // the mouth gets darker toward the throat
   const mkLash = (thin) => { const lashM = new THREE.MeshStandardMaterial({ color: '#0d0907', roughness: 0.7, side: THREE.DoubleSide, transparent: true, alphaTest: 0.25, depthWrite: true });
   lashM.onBeforeCompile = (sh) => {                            // strokes along the lash strip, thinning to the tips
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLash; varying vec2 vLash;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLash = aLash;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vLash; uniform float uThin;').replace('#include <color_fragment>', '#include <color_fragment>\n float id = floor( vLash.x ); float h1 = fract( sin( id * 12.9898 ) * 43758.5453 ), h2 = fract( sin( id * 78.233 ) * 12543.123 ); float li = 1.0 - abs( fract( vLash.x ) - 0.5 - ( h1 - 0.5 ) * 0.7 * vLash.y ) * 2.6; diffuseColor.a = step( vLash.y * ( 1.0 + 0.7 * h2 ), li + uThin );'); sh.uniforms.uThin = { value: thin };
   }; return lashM; };
-  const parts = [skin, skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A.tri_teeth, mouthM), skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A.tri_tongue, tongueM)];
+  const parts = [skin, skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A.tri_teeth, mouthM, inCol), skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A.tri_tongue, tongueM, inCol)];
   for (const [k, vr] of [['tri_lash_lo', [0.980, 0.973]], ['tri_lash_up', [0.927, 0.941]]]) {
     const m = skinned(P0, A.skinIndex, A.skinWeight, A.vert, A.uv, A[k], mkLash(k === 'tri_lash_up' ? 0.16 : -0.30)), n = A.vert.length, q = new Float32Array(n * 2); m.castShadow = false;
     const used = new Set(A[k]), eyeD = new Map(); let lo = 9, hi = 0;
@@ -188,13 +193,20 @@ export function makeHostHD(data, look = {}, seed = 7) {
   const nY = meta.joints.neck[1], nZ = meta.joints.neck[2], fz = (x) => x.toFixed(4);
   const poloM = stitch(new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.86, bumpMap: knit, bumpScale: 0.6, sheen: 0.5, sheenColor: C('#5a5a68'), sheenRoughness: 0.5, side: THREE.DoubleSide }), `
     float ax = abs( vR.x ); float ny = vR.y - ${fz(nY)};
-    if ( vR.z > ${fz(nZ + 0.02)} && ax < 0.40 * ( vR.y - ${fz(nY - 0.108)} ) ) discard;                       // the open placket
+    ${L.closed ? '' : `if ( vR.z > ${fz(nZ + 0.02)} && ax < 0.40 * ( vR.y - ${fz(nY - 0.108)} ) ) discard;`}                       // the open placket
     if ( ny > -0.012 - 0.34 * ( vR.z - ${fz(nZ)} ) ) discard;                                                // neckline, under the collar
     if ( vR.z > 0.0 && ny < -0.02 && vR.y > ${fz(nY - 0.215)} ) { float e = min( abs( ax - 0.0165 ), abs( vR.x + 0.0135 ) + 0.0006 ); diffuseColor.rgb *= mix( 0.35, 1.0, smoothstep( 0.0004, 0.0016, e ) ); }
-    { float e = abs( vR.y - ${fz(meta.cut.hem + 0.022)} ); diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0003, 0.0014, e ) ); }`, 'polo');
+    { float e = abs( vR.y - ${fz(meta.cut.hem + 0.022)} ); diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0003, 0.0014, e ) ); }`, L.closed ? 'poloC' : 'polo');
   const jeansM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: denimC, roughness: 0.88, bumpMap: twill, bumpScale: 0.8, side: THREE.DoubleSide });
   const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.5, clearcoat: 0.15, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.75 });
   const piece = (n, m) => { const o = skinned(A[n + '_pos'], A[n + '_skinIndex'], A[n + '_skinWeight'], A[n + '_vert'], A[n + '_uv'], A[n + '_tri'], m); o.name = n; return o; };
+  const shoes = [], socks = [];
+  { // cut the neck opening out of the mesh itself: the AO and depth passes can't see a shader discard, and drew the hidden edge as a line across the neck
+    const Q = A.shirt_pos = Float32Array.from(A.shirt_pos), vt = A.shirt_vert, tr = A.shirt_tri, out = (x, y, z) => (!L.closed && z > nZ + 0.02 && Math.abs(x) < 0.40 * (y - (nY - 0.108))) || y - nY > -0.012 - 0.34 * (z - nZ);
+    const nq = Q.length / 3, off = new Uint8Array(nq), nb = new Int32Array(nq).fill(-1); for (let v = 0; v < nq; v++) off[v] = out(Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]) ? 1 : 0;
+    const keep = []; for (let i = 0; i < tr.length; i += 3) { const v = [vt[tr[i]], vt[tr[i + 1]], vt[tr[i + 2]]], n = off[v[0]] + off[v[1]] + off[v[2]]; if (n === 3) continue; keep.push(tr[i], tr[i + 1], tr[i + 2]); if (n) for (const a of v) if (off[a]) for (const b of v) if (!off[b]) nb[a] = b; }
+    const R = Float32Array.from(Q); for (let v = 0; v < nq; v++) if (nb[v] >= 0) { let lo = 0, hi = 1; const a = nb[v] * 3, b = v * 3, at = (f, k) => R[a + k] + (R[b + k] - R[a + k]) * f; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (out(at(m, 0), at(m, 1), at(m, 2))) hi = m; else lo = m; } for (let k = 0; k < 3; k++) Q[b + k] = at(lo, k); }
+    A.shirt_tri = Uint32Array.from(keep); }
   const cloth = { shirt: piece('shirt', poloM), collar: piece('collar', new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.82, sheen: 0.5, sheenColor: C('#5a5a68'), side: THREE.DoubleSide })), jeans: piece('jeans', jeansM) };
   // sneakers: lofted from the foot's own length and direction, riding on the ankle and toe joints
   for (const side of ['L', 'R']) {
@@ -203,7 +215,12 @@ export function makeHostHD(data, look = {}, seed = 7) {
     const st = [[-0.0675, 0.0002, 0.0185, 0], [-0.066, 0.018, 0.070, 0], [-0.060, 0.030, 0.092, 0], [-0.040, 0.0375, 0.104, 0], [-0.010, 0.039, 0.104, 0], [0.020, 0.0395, 0.098, 0], [0.050, 0.041, 0.086, 0.001], [0.085, 0.045, 0.074, 0.003], [0.120, 0.0485, 0.065, 0.004], [0.150, 0.0475, 0.061, 0.002], [0.175, 0.041, 0.056, -0.001], [0.192, 0.029, 0.048, -0.004], [0.200, 0.014, 0.036, -0.006], [0.2008, 0.0002, 0.0185, -0.006]];
     const loft = (rows, fn, nu, mat) => { const p = [], ix = [], K = 44, at = (k) => { const x = k / K * (rows.length - 1), i = Math.min(rows.length - 2, Math.floor(x)), f = x - i, o = []; const P = (j) => rows[clamp(j, 0, rows.length - 1)]; for (let c = 0; c < 4; c++) { const a = P(i - 1)[c], b = P(i)[c], d = P(i + 1)[c], e = P(i + 2)[c]; o.push(0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f)); } return o; }; for (let k = 0; k <= K; k++) { const r = at(k); for (let j = 0; j <= nu; j++) p.push(...fn(r, j / nu)); } for (let k = 0; k < K; k++) for (let j = 0; j < nu; j++) { const a = k * (nu + 1) + j; ix.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); } const G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G2.setIndex(ix); G2.computeVertexNormals(); const o = new THREE.Mesh(G2, mat); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     const sq = (c, e) => Math.sign(c) * Math.abs(c) ** e, topAt = (z) => { let i = 0; while (i < st.length - 2 && st[i + 1][0] < z) i++; const f = clamp((z - st[i][0]) / (st[i + 1][0] - st[i][0]), 0, 1); return [lerp(st[i][1], st[i + 1][1], f), lerp(st[i][2], st[i + 1][2], f), lerp(st[i][3], st[i + 1][3], f)]; };
-    shoeM.side = soleM.side = THREE.DoubleSide;
+    shoeM.side = soleM.side = THREE.DoubleSide; shoes.push(g);
+    { const q = new THREE.Group(); q.position.copy(g.position); q.rotation.copy(g.rotation); legs[side].an.add(q); q.visible = false; socks.push(q); const p = [], ix = [], cl = [], K = 60, nu = 32, c1 = C(L.sock || '#ffc62e'), c2 = C(L.sock2 || '#ff4d5e');
+      const rows = [[-0.056, 0.004, 0.050, 0.044, 0], [-0.054, 0.020, 0.074, 0.030, 0], [-0.046, 0.0285, 0.098, 0.026, 0], [-0.030, 0.0325, 0.112, 0.025, 0], [0.000, 0.0335, 0.112, 0.025, 0], [0.030, 0.0345, 0.100, 0.027, 0.001], [0.060, 0.0375, 0.084, 0.030, 0.002], [0.095, 0.0425, 0.070, 0.027, 0.003], [0.125, 0.0445, 0.060, 0.025, 0.004], [0.150, 0.0420, 0.053, 0.026, 0.002], [0.170, 0.0350, 0.049, 0.028, -0.002], [0.183, 0.0220, 0.044, 0.031, -0.006], [0.188, 0.0040, 0.038, 0.036, -0.008]];
+      const at = (k) => { const x = k / K * (rows.length - 1), i = Math.min(rows.length - 2, Math.floor(x)), f = x - i, P = (j) => rows[clamp(j, 0, rows.length - 1)]; return [0, 1, 2, 3, 4].map((c) => { const a = P(i - 1)[c], b = P(i)[c], d = P(i + 1)[c], e = P(i + 2)[c]; return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f * f * f); }); };
+      for (let k = 0; k <= K; k++) { const [z, w, h, lo, b] = at(k); for (let j = 0; j <= nu; j++) { const a = 2 * Math.PI * j / nu, ca = Math.cos(a), sa = Math.sin(a), toe = z > 0.140 || (z < -0.030 && sa < 0.55); p.push(b * -s + w * ca, (h + lo) / 2 + (h - lo) / 2 * sa, z); const cc = toe ? c2 : Math.floor((z + 1) / 0.022) % 2 && z > 0.0 ? c1 : c1; cl.push(cc.r, cc.g, cc.b); } } for (let k = 0; k < K; k++) for (let j = 0; j < nu; j++) { const a = k * (nu + 1) + j; ix.push(a, a + nu + 1, a + 1, a + 1, a + nu + 1, a + nu + 2); }
+      const G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G2.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); G2.setIndex(ix); G2.computeVertexNormals(); const o = new THREE.Mesh(G2, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, sheen: 0.6, sheenColor: C('#fff0d0'), side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; o.name = 'sock'; q.add(o); }
     loft(st, ([z, w, h, b], u) => { const a = Math.PI * u; return [b * -s + w * sq(Math.cos(a), 0.75), 0.018 + (h - 0.018) * sq(Math.sin(a), 0.72), z]; }, 28, shoeM);
     loft(st.map(([z, w, h, b]) => [z + (z - 0.067) * 0.055, w * 1.06 + 0.0045 * smooth(w / 0.012), h, b]), ([z, w, , b], u) => { const a = 2 * Math.PI * u, up = 0.011 + 0.010 * smooth((z - 0.17) / 0.04) * 0.6; return [b * -s + w * sq(Math.cos(a), 0.4), up + 0.0145 * sq(Math.sin(a), 0.35) - (up - 0.0145 > 0 ? 0 : 0) + 0.0036, z]; }, 32, soleM);
     const lace = new THREE.MeshStandardMaterial({ color: '#f7f5f0', roughness: 0.9 }), trim = new THREE.MeshPhysicalMaterial({ color: '#26262c', roughness: 0.7 });
@@ -283,8 +300,8 @@ export function makeHostHD(data, look = {}, seed = 7) {
   });
   const hair = ribbons(hairS, L.hair, 0.46, 'hair');
   const short = (rs, f) => rs.map((r) => { const { dir, len, w, lift, K = 4 } = f(r), d = dir.clone().addScaledVector(r.n, -dir.dot(r.n)).normalize(), pts = [], out = []; for (let k = 0; k < K; k++) { const u = k / (K - 1); pts.push(r.p.clone().addScaledVector(d, len * u).addScaledVector(r.n, 0.0002 + len * lift * u * (1 - 0.45 * u))); out.push(r.n); } return { pts, out, w0: w, w1: w * 0.3, shade: 0.7 + 0.6 * rn(), root: r, rootDark: 0.8 }; });
-  const beard = ribbons(short(roots(beardM, L.beardDensity || 2300000, mulberry(9), (p, m, r) => r() < 0.12 + smooth(m / 0.008) * (p.y > lt - 0.001 ? 0.95 : 0.8)), (r) => { const st = r.p.y > lt - 0.001 && r.p.z > lz - 0.045; return { dir: st ? V3(Math.sign(r.p.x) * 0.55 + (rn() - 0.5) * 0.4, -1, 0) : V3(Math.sign(r.p.x) * -0.12 + (rn() - 0.5) * 0.7, -1, -0.15 + (rn() - 0.5) * 0.5), len: (st ? 0.0046 : lerp(0.0036, 0.0068, smooth((lb - r.p.y) / 0.02))) * (0.7 + 0.5 * rn()), w: 0.00019, lift: 0.40 }; }), L.beard, 0.62, 'beard', 0.16);
-  const brow = ribbons(short(roots(browM, 5200000, mulberry(13), (p, m, r) => r() < 0.12 + 0.8 * smooth(m / 0.0022)), (r) => { const s = Math.sign(r.p.x), t = clamp((Math.abs(r.p.x) - 0.0105) / 0.046, 0, 1); return { dir: V3(s * lerp(0.35, 1, smooth(t / 0.35)), lerp(1, -0.38, smooth(t / 0.7)) + (rn() - 0.5) * 0.35, 0), len: lerp(0.0062, 0.0078, t) * (0.7 + 0.5 * rn()), w: 0.00017, lift: 0.18 }; }), '#1c1410', 0.7, 'brow', 0.2);
+  const beard = ribbons(short(roots(beardM, L.beardDensity || 2300000, mulberry(9), (p, m, r) => r() < 0.12 + smooth(m / 0.008) * (p.y > lt - 0.001 ? 0.95 : 0.8)), (r) => { const st = r.p.y > lt - 0.001 && r.p.z > lz - 0.045; if (L.stache) return { dir: V3(Math.sign(r.p.x) * lerp(0.35, 1.1, smooth(Math.abs(r.p.x) / lw)) + (rn() - 0.5) * 0.3, -1, 0.1), len: lerp(0.013, 0.019, smooth(Math.abs(r.p.x) / lw)) * (0.8 + 0.4 * rn()), w: 0.00030, lift: 0.75, K: 6 }; return { dir: st ? V3(Math.sign(r.p.x) * 0.55 + (rn() - 0.5) * 0.4, -1, 0) : V3(Math.sign(r.p.x) * -0.12 + (rn() - 0.5) * 0.7, -1, -0.15 + (rn() - 0.5) * 0.5), len: (st ? 0.0046 : lerp(0.0036, 0.0068, smooth((lb - r.p.y) / 0.02))) * (0.7 + 0.5 * rn()), w: 0.00019, lift: 0.40 }; }), L.beard, 0.62, 'beard', 0.16);
+  const brow = ribbons(short(roots(browM, 5200000, mulberry(13), (p, m, r) => r() < 0.12 + 0.8 * smooth(m / 0.0022)), (r) => { const s = Math.sign(r.p.x), t = clamp((Math.abs(r.p.x) - 0.0105) / 0.046, 0, 1); return { dir: V3(s * lerp(0.35, 1, smooth(t / 0.35)), lerp(1, -0.38, smooth(t / 0.7)) + (rn() - 0.5) * 0.35, 0), len: lerp(0.0062, 0.0078, t) * (0.7 + 0.5 * rn()), w: 0.00017 * (L.stache ? 1.8 : 1), lift: L.stache ? 0.6 : 0.18 }; }), L.brow || '#1c1410', 0.7, 'brow', 0.2);
   const follow = [beard, brow];
 
   // ---- glasses: clear acetate, softly angular
@@ -304,15 +321,16 @@ export function makeHostHD(data, look = {}, seed = 7) {
     add(tube([V3(-cx + 0.0200, cy + 0.0095, z0), V3(-0.006, cy + 0.0118, z0 + 0.0022), V3(0.006, cy + 0.0118, z0 + 0.0022), V3(cx - 0.0200, cy + 0.0095, z0)], 0.0017, false, 24), fm);
   }
   // two buttons on the placket
-  { const bm = new THREE.MeshPhysicalMaterial({ color: '#2a2a30', roughness: 0.3, clearcoat: 0.8 }), P = A.shirt_pos; for (const dy of [0.128, 0.175]) { let z = -9; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < 0.02 && Math.abs(P[i + 1] - (nY - dy)) < 0.014) z = Math.max(z, P[i + 2]); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.0022, 20).rotateX(Math.PI / 2), bm); b.position.set(0.0015, nY - dy, z + 0.0006).sub(chest.userData.w); chest.add(b); } }
+  { const bm = new THREE.MeshPhysicalMaterial({ color: L.buttons || '#2a2a30', roughness: 0.3, clearcoat: 0.8 }), P = A.shirt_pos; for (const dy of [0.128, 0.175]) { let z = -9; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i]) < 0.02 && Math.abs(P[i + 1] - (nY - dy)) < 0.014) z = Math.max(z, P[i + 2]); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0052, 0.0022, 20).rotateX(Math.PI / 2), bm); b.position.set(0.0015, nY - dy, z + 0.0006).sub(chest.userData.w); chest.add(b); } }
 
   // ---- the face: blend the 52 shapes on the CPU, then let beard and brows ride on the skin
   const unit = Object.fromEntries(meta.units.map((u, i) => [u, i])), D = new Float32Array(P0.length), cur = new Float32Array(P0.length); let faceKey = '';
   const headTriIdx = []; { const t = A.tri_body; for (let i = 0; i < t.length; i += 3) if (P0[A.vert[t[i]] * 3 + 1] > nY - 0.03) headTriIdx.push(t[i], t[i + 1], t[i + 2]); }
   const headCorner = []; for (let i = 0; i < A.vert.length; i++) if (P0[A.vert[i] * 3 + 1] > nY + 0.01) headCorner.push(i);
+  const neckFade = new Float32Array(P0.length / 3).map((_, v) => smooth((P0[v * 3 + 1] - (nY + 0.012)) / 0.040));   // the face shapes fade out down the neck: a step there shows as a dark broken line
   function setFace(w) {
     D.fill(0); for (const [n, k] of Object.entries(w)) { const u = unit[n]; if (u === undefined || Math.abs(k) < 0.002) continue; const I = A['ui_' + u], Q = A['ud_' + u]; for (let i = 0; i < I.length; i++) { const v = I[i] * 3; D[v] += k * Q[i * 3]; D[v + 1] += k * Q[i * 3 + 1]; D[v + 2] += k * Q[i * 3 + 2]; } }
-    for (let i = 0; i < D.length; i++) cur[i] = P0[i] + D[i];
+    for (let i = 0; i < D.length; i++) { D[i] *= neckFade[(i / 3) | 0]; cur[i] = P0[i] + D[i]; }
     for (const m of parts) { const p = m.geometry.attributes.position; for (const i of headCorner) { const v = A.vert[i] * 3; p.array[i * 3] = cur[v]; p.array[i * 3 + 1] = cur[v + 1]; p.array[i * 3 + 2] = cur[v + 2]; } p.needsUpdate = true; }
     const N = weldNormals(cur, A.vert, headTriIdx), na = skin.geometry.attributes.normal; for (const i of headCorner) { na.array[i * 3] = N[i * 3]; na.array[i * 3 + 1] = N[i * 3 + 1]; na.array[i * 3 + 2] = N[i * 3 + 2]; } na.needsUpdate = true;
     for (const m of follow) { const p = m.geometry.attributes.position, b = m.userData.base; for (const s of m.userData.strands) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { const v = s.root.v[k] * 3, q = s.root.w[k]; x += D[v] * q; y += D[v + 1] * q; z += D[v + 2] * q; } for (let i = s.first; i < s.last; i++) { p.array[i * 3] = b[i * 3] + x; p.array[i * 3 + 1] = b[i * 3 + 1] + y; p.array[i * 3 + 2] = b[i * 3 + 2] + z; } } p.needsUpdate = true; }
@@ -344,13 +362,14 @@ export function makeHostHD(data, look = {}, seed = 7) {
     const u = dir.clone().multiplyScalar(Math.cos(a)).addScaledVector(pr, Math.sin(a)), f = dir.clone().multiplyScalar(d).addScaledVector(u, -lu).normalize(); const qs = frame(u, f), bend = Math.acos(clamp(u.dot(f), -1, 1)); Arm.sh.quaternion.copy(qs); Arm.el.quaternion.setFromAxisAngle(V3(1, 0, 0), -bend);
   }
   const H = {
-    root, P: L, head, headJ, neck, chest, spine, hips, arms, legs, eyes, brows: [], LM, skin, hair, beard, cloth, hd: true,
+    root, P: L, head, headJ, neck, chest, spine, hips, arms, legs, eyes, brows: [], LM, skin, hair, beard, cloth, hd: true, headG: head,
+    setSocks(v) { shoes.forEach((q) => { q.visible = !v; }); socks.forEach((q) => { q.visible = !!v; }); },
     update(t, o = {}) {
       if (o.pos) root.position.copy(o.pos); if (o.yaw !== undefined) root.rotation.y = o.yaw; if (o.scale) root.scale.setScalar(o.scale); root.visible = o.visible !== false;
       const e = o.expr || EXPR.neutral, talk = o.talk || 0, br = Math.sin(t * 1.6 + seed) * 0.5 + 0.5, wgt = o.weight || 0, lau = o.laugh || 0, w = o.walk || 0;
       chest.scale.set(1 + br * 0.006, 1 + br * 0.004, 1 + br * 0.012); neck.scale.set(1 / chest.scale.x, 1 / chest.scale.y, 1 / chest.scale.z);
       const lb = lau * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 5.2)) * (0.75 + 0.25 * Math.sin(t * 2.3 + seed));
-      spine.rotation.set((o.lean || 0) + Math.sin(t * 0.8 + seed) * 0.008 - lau * 0.06 + lb * 0.05, 0, Math.sin(t * 0.6 + seed * 2) * 0.010 - wgt * 0.035); hips.rotation.set(0, 0, wgt * 0.045); hips.position.y = hipY;
+      spine.rotation.set((o.lean || 0) * 0.6 + Math.sin(t * 0.8 + seed) * 0.008 - lau * 0.06 + lb * 0.05, (o.twistY || 0) * 0.5, Math.sin(t * 0.6 + seed * 2) * 0.010 - wgt * 0.035 + (o.side || 0) * 0.5); chest.rotation.set((o.lean || 0) * 0.4, (o.twistY || 0) * 0.5, (o.side || 0) * 0.5); hips.rotation.set(0, 0, wgt * 0.045); hips.position.y = hipY;
       chest.position.y = (chest.userData.y0 ?? (chest.userData.y0 = chest.position.y)) + lb * 0.010;
       const nod = (o.nod || 0) + Math.sin(t * 0.9 + seed) * 0.016 + talk * 0.03 * Math.sin(t * 9) - lau * 0.1 - lb * 0.05, turn = (o.turn || 0) + Math.sin(t * 0.5 + seed) * 0.025, tilt = (o.tilt || 0) + Math.sin(t * 0.7) * 0.012;
       neck.rotation.set(nod * 0.4, turn * 0.4, tilt * 0.4); headJ.rotation.set(nod * 0.6, turn * 0.6, tilt * 0.6);       // the neck shares the turn
@@ -365,12 +384,14 @@ export function makeHostHD(data, look = {}, seed = 7) {
         const twist = a.twist ?? s * -Math.PI / 2 * 0.9;                                                     // 0 = palm to the shoulder when the elbow bends, -s*PI = palm away
         Ar.tw.quaternion.setFromAxisAngle(V3(0, 1, 0), (twist - Ar.twist0) * 0.55);
         Ar.wr.quaternion.setFromEuler(_e.set(0, twist, 0)).multiply(qX(a.wrist || 0));
+        if (a.aim) { Ar.el.updateWorldMatrix(true, false); const y = a.aim.f.clone().normalize().negate(), zz = a.aim.p.clone().addScaledVector(y, -a.aim.p.dot(y)).normalize(), x = y.clone().cross(zz), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, zz)); const eq = Ar.el.getWorldQuaternion(new THREE.Quaternion()).invert(); q.premultiply(eq); Ar.wr.quaternion.copy(q); const e2 = new THREE.Euler().setFromQuaternion(q, 'YXZ'); let d = e2.y - Ar.twist0; d = Math.atan2(Math.sin(d), Math.cos(d)); Ar.tw.quaternion.setFromAxisAngle(V3(0, 1, 0), clamp(d, -2.4, 2.4) * 0.55); }
         poseHand(Ar.hand, a.grip ?? 0.2, a.point || 0, a.spread || 0);
       }
       const cyc = ((o.phase || 0) % 1 + 1) % 1, gs = (x, m, sd) => Math.exp(-0.5 * ((x - m) / sd) ** 2);       // the gait curves of human.js
       const gait = (p) => [(10 + 20 * Math.cos(2 * Math.PI * p) + 6 * gs(p, 0.86, 0.08)) * D2R, (15 * gs(p, 0.14, 0.07) + 60 * gs(p, 0.72, 0.11) + 4) * D2R, (-6 * gs(p, 0.02, 0.04) + 9 * gs(p, 0.42, 0.1) - 17 * gs(p, 0.62, 0.05) + 4 * gs(p, 0.85, 0.08)) * D2R];
       for (const side of ['L', 'R']) {
         const Lg = legs[side], s = side === 'L' ? 1 : -1, set = (b, x, z) => b.quaternion.setFromEuler(_e.set(x, 0, z)).multiply(b.userData.rest);
+        if (o.legs) { const u = o.legs[side]; set(Lg.hp, -u.hip, s * -(u.out ?? 0.06)); set(Lg.kn, u.knee, 0); set(Lg.an, -(u.foot || 0), 0); continue; }
         if (o.sit) { const sp = o.spread ?? 0.1; set(Lg.hp, -1.5, -s * sp); set(Lg.kn, o.legsOut ? 0.06 : 1.5 + (o.tuck || 0) * (s > 0 ? 1 : 0.6), 0); set(Lg.an, 0, s * sp); continue; }
         const relax = Math.max(0, wgt * s) * 0.22 * (1 - w), [gh2, gk, ga] = gait((cyc + (s > 0 ? 0 : 0.5)) % 1);
         set(Lg.hp, -(gh2 * w) - relax * 0.45, s * 0.045 - wgt * 0.045 * (1 - w)); const kx = gk * w + 0.03 * (1 - w) + relax; set(Lg.kn, kx, 0); set(Lg.an, -ga * w - (1 - w) * kx * 0.3, -s * 0.045);

@@ -5,3 +5,4 @@ videos/*/shorts/_*.mp4
 studio/template/node_modules
 studio/_smoke/
 studio/episodes/*/build/_work/
+videos/*/build/audio/_clean.wav

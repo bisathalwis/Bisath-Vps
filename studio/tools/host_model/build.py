@@ -10,7 +10,7 @@ import sys, os, gzip, json
 import numpy as np, scipy.sparse as sp
 D, OUT = sys.argv[1], sys.argv[2]
 M = D + '/mpfb2'
-RECIPE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'recipe.json')))
+RECIPE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), sys.argv[3] if len(sys.argv) > 3 else 'recipe.json')))
 
 V, VT, F, FT, G, cur = [], [], [], [], [], None
 for l in open(M + '/3dobjs/base.obj'):

@@ -335,6 +335,10 @@ export function makeFilmComposer(renderer, scene, camera, W, H, { ao = true, dof
   // soft sprites (smoke, sparks, glows) would print as solid squares in the depth-only renders of AO and DOF: hide them there
   const skipFlagged = (pass) => { if (!pass) return; const r = pass.render.bind(pass); pass.render = (...a) => { const hid = []; scene.traverse((o) => { if (o.userData.noDepth && o.visible) { o.visible = false; hid.push(o); } }); r(...a); hid.forEach((o) => { o.visible = true; }); }; };
   skipFlagged(gtao); skipFlagged(bokeh);
+  if (gtao && bokeh) {   // one geometry pass less: the lens blur reads the depth buffer of the AO pass
+    const dt = gtao.normalRenderTarget.depthTexture, m = bokeh.materialBokeh; m.fragmentShader = m.fragmentShader.replace('return unpackRGBAToDepth( texture2D( tDepth, screenPosition ) );', 'return texture2D( tDepth, screenPosition ).x;'); m.uniforms.tDepth.value = dt; m.needsUpdate = true;
+    bokeh.render = function (r, wb, rb) { this.uniforms.tColor.value = rb.texture; this.uniforms.tDepth.value = dt; this.uniforms.nearClip.value = camera.near; this.uniforms.farClip.value = camera.far; r.setRenderTarget(this.renderToScreen ? null : wb); this.fsQuad.render(r); };
+  }
   comp.addPass(sane());
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.45, 0.45, 1.6); comp.addPass(bloom);
   comp.addPass(new OutputPass());
