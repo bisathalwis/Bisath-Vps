@@ -63,8 +63,8 @@ One pair is not a ban. A long row of them is what the policy describes.
 | 18 mosquitoes | Vanished + button | public |
 | 21 mosquito hunter | Viewer's question | public |
 | 22 spiders | Vanished + button | scheduled 26 Dec. **The last of this kind for a while** |
-| 23 watermelon | Journey | script approved, waiting for voice |
-| next | Try it now: why can't you tickle yourself? | idea, demand not checked |
+| 23 watermelon | Journey | delivered, scheduled 29 Dec |
+| 24? | Try it now: why can't you tickle yourself? Told as the host against a robot that copies his hand | demand checked 23 Dec (hooks.md section 7), waiting for the creator's yes |
 | next | Trial: what are flies good for? (asked by a viewer) | idea, demand not checked |
 | next | Broken law: friction stops for 5 seconds | 3.4M best for others |
 | next | True story: person to be chosen | idea |

@@ -106,6 +106,20 @@ uncertain, so say "about half"). The turn: human milk oligosaccharides are the t
 milk, infants can't digest them, and they feed *Bifidobacterium* (Masi & Stewart, *iScience*).
 Do not claim you would die at once.
 
+## 7. Demand check, 23 Dec 2026 (Uplika, US, Shorts)
+
+| Topic | Best in a year | Best uploads since 11 Dec | Median of the 20 newest | Verdict |
+|---|---:|---|---:|---|
+| **Can't tickle yourself** | 5.2M (12K-sub channel) | 588K, 280K, 235K, 126K, 72K | 936 | **Picked for ep 24**, waiting for the creator |
+| Fingers wrinkle in water | 68.8M (49K) | 80K, 80K, 74K, 32K | 1,026 | Backup. Needs big hand close-ups, our weak spot |
+| Jump in a falling lift | 7.9M (144K) | 121K (1.7M on 7 Dec) | 871 | Backup. The 75-floor survivor and "lifts fall up" are both already copied a lot |
+| Swallowed gum | 42.1M (109K) | not checked | not checked | Too close to ep 23 (a trip through the body) |
+| Friction gone | 3.4M (6.7K) | 42K | not checked | "Disappeared" title again; wait |
+| Why flies rub their hands | 4.9M (4.9M) | 65K | not checked | Later |
+
+The newest videos are mostly under two days old. **Every known science question is flooded with near-copies, and about
+1,000 views is normal for them.** The fact is not our edge; the story and the character are.
+
 ## What the first version got wrong
 
 - "Only ep 18 has comments": false. Lightning has 3, balloons 4, hole-through-Earth 1, fridge 1.
