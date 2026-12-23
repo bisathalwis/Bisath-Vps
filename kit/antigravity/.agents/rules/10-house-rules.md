@@ -305,26 +305,18 @@ L1 (*Every Human Disappeared*) after about 25 hours:
 - **Analytics come from Uplika** (`get_insights`, `list_channel_posts`) or from what the creator reports.
 - **Why this rule exists:** vidIQ's credits ran out and its scoring was never what drove the channel's wins; the creator asked for one publishing tool, and that tool is Uplika.
 
-## 16. Hooks are chosen from the channel's own numbers (23 Dec 2026)
+## 16. Hooks are chosen from evidence, ours and other channels' (23 Dec 2026)
 
-Standing instruction from the creator: find the strongest hooks and lead with them.
+Standing instruction from the creator: find the strongest hooks, study what people actually like to watch (not only
+this channel), and make our videos curious and interesting.
 
-The bank and the evidence live in `videos/_style/hooks.md`. Reread it at Stage 1 of every episode.
-The short version: the channel has exactly one compounding video, ep 18, and it clears three bars that
-every near-miss fails.
+Reread `videos/_style/hooks.md` at Stage 1 of every episode. In the script file:
 
-1. **The viewer already hates the thing** — they want to press the button before the video starts.
-2. **The answer is not obvious** — "no bees" answers itself; "no mosquitoes" sounds harmless, so the real
-   answer surprises.
-3. **There is a side to take** — a button, a vote, "comment NO if you wouldn't". This is what gave ep 18
-   the only comment section on the channel.
+1. **Check demand first:** search the idea with Uplika `search_youtube_videos` (Shorts, past year) and write down the
+   range of views, including the low ones. About 1.2K is the normal result, not a sign of demand.
+2. **State the four tests:** event not plan; about the viewer; they half know the answer; their mind changes. If it
+   fails one, say so and offer an idea from the bank that passes.
+3. **Write the first 9 seconds as shock, contradiction, open question,** readable with the sound off.
+4. Aim for 35-45 s.
 
-Miss one bar and the video underperforms even with the right title shape: `Every Bee Disappeared` (1,407)
-and `Every Woman Disappeared` (1,240) use the same pattern and went nowhere.
-
-At Stage 1, state which of the three bars the proposed episode clears, in the script file. If it clears
-fewer than three, say so and offer one from the bank that clears all three.
-
-Treat this as one data point, not a law. The man/woman pair — same format, same week, 7,552 against
-1,240 — shows the variance is wide at this channel size. Run the formula three or four more times before
-trusting it.
+Hating the subject helps but is not required. One hit is not a law: log "stayed to watch" for every episode.

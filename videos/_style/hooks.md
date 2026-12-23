@@ -1,107 +1,112 @@
-# Hook bank — what actually works on this channel
+# Hooks: what people actually watch, and how we use it
 
-Built from the channel's own numbers on 23 Dec 2026, not from opinion. Every figure below came from
-Uplika `get_insights` on the live videos.
+Rewritten 23 Dec 2026. Replaces the first version from the same day, which used only 9 of our own videos
+and got several things wrong (see "What the first version got wrong").
 
-## The evidence
+**Sources:** YouTube view counts for about 200 Shorts from other channels (Uplika search, past 6-12 months),
+our own 19 checked public videos, the "stayed to watch" figures in `videos/WHAT-IF.md`, YouTube's help pages,
+and one curiosity study. Each point says how strong its evidence is.
 
-| Video | Views | Likes | Like rate | Comments |
-|---|---:|---:|---:|---:|
-| What If Every Mosquito Disappeared? (ep18) | 23,795 | 712 | **2.99 %** | **26** |
-| What If Every Man Disappeared? | 7,552 | 70 | 0.93 % | 0 |
-| How Many Ants Would It Take to Carry You? | 3,508 | 12 | 0.34 % | 0 |
-| What If Every Bee Disappeared? | 1,407 | 12 | 0.85 % | 0 |
-| What If the Earth Stopped Spinning? | 1,403 | 16 | 1.14 % | 0 |
-| Why British Spies Stuffed Dead Rats With Explosives | 1,318 | 31 | 2.35 % | 0 |
-| Mosquito sequel (ep21, 24 h) | 1,266 | 21 | 1.66 % | 0 |
-| What If Every Woman Disappeared? | 1,240 | 21 | 1.69 % | 0 |
-| What If You Stood on the Moon Without a Suit? | **6** | 1 | — | 0 |
+## 1. The normal result is about 1,200 views
 
-Two facts matter more than the ranking:
+- Newest "what if ... disappeared" Shorts from 20 small channels, all posted 22 Dec: **median 1,172 views**;
+  16 of 20 sit between 900 and 1,600. (They were about a day old.)
+- Our 17 ordinary public Shorts: **median 1,393**; 13 of 17 sit between 1,100 and 1,500.
+- So about 1.2K looks like the first test audience nearly everyone gets. The title pattern alone does not get
+  past it. The job of the hook is to get past it.
 
-1. **Only ep 18 is alive.** Every other video's view count is identical on 20 Dec and 23 Dec, to within a
-   handful of views. Ep 18 went 10,082 → 23,795 in those same three days. One video compounds; the rest
-   are finished.
-2. **Only ep 18 has comments at all.** 26 of them. Nothing else on the channel has one.
+## 2. What gets past it
 
-## The formula, and why the near-misses missed
+| What it is | Example | Views | Channel size |
+|---|---|---:|---:|
+| **See inside something you own or are** | What's Really Inside a Blood Blister? | 6.9M | 6.8K |
+| | What Happens After You Swallow a Pill? | 8.0M | 10.8K |
+| | How Electrical Outlets Work (Zack D. Films' top Short of the last 6 months in our search) | 79.4M | 30M |
+| **A law of nature breaks, and your body pays** | What If Friction Disappeared 5 Seconds | 3.4M | 6.7K |
+| | What If Your Skeleton Disappeared For 5 Seconds | 2.8M | 49K |
+| **Two things that never belong together** | A Black Hole Appeared In Your Pocket | 3.9M | 49K |
+| **A small question you half know** | If a flamingo eats blueberries does it turn blue? | 1.9M | 2.9K |
+| **One person's true story** | He Drifted At Sea For 133 Days (Zack D. Films) | 46.4M | 30M |
+| **Everyone / a hated thing vanishes** | What if MOSQUITO's Disappeared | 8.8M | 324K |
 
-The title pattern alone is not the cause. "What If Every Bee Disappeared?" and "What If Every Woman
-Disappeared?" use the same shape and sit at 1,407 and 1,240. Ep 18 clears three bars that they do not:
+**The most useful comparison: one channel (Molli Kroni, 49K subscribers), different ideas.**
 
-1. **The viewer already hates the thing.** They want to press the button before the video starts. Nobody
-   has a grudge against bees.
-2. **The answer is not obvious.** "What happens without bees" answers itself — we starve. "What happens
-   without mosquitoes" sounds like *nothing bad*, so the real answer is a surprise.
-3. **There is a side to take.** A button, a vote, "comment NO if you wouldn't". That is what produced the
-   only comment section on the channel.
+| Familiar version | Views | Version that touches YOU, or collides | Views |
+|---|---:|---|---:|
+| What If You Fell Into A Black Hole | 11K | A Black Hole Appeared In Your Pocket | 3.9M |
+| What If All Spiders Disappeared | 64K | The Bacteria In Your Body Disappeared | 582K |
 
-A title that misses any one of the three underperforms. All three, and it compounds.
+Limit: the big ones are from October and the small ones from November-December, so age and channel momentum
+explain part of the gap. And "you" is not enough: *What If You Mailed Yourself Home* got 16K there.
 
-**So the hook is:** the thing you hate is already in front of you, your finger is on the button, and the
-video is about to cost you something for pressing it.
+## 3. The four tests (use at Stage 1)
 
-## Honest limit on this
+1. **Event, not plan.** Something has already happened on frame 1. Our own swipe data is the strongest evidence:
+   events held 72-80 % (men, earth, mosquito); "genius plans" held 32-36 % (hamster, open fridge).
+2. **It is about me.** My body, my home, my day. "Every germ in *your body*", not "all bacteria on Earth".
+3. **I half know the answer.** A study that replicated earlier work found curiosity peaks when people are
+   *moderately* confident: not when they already know (no bees = no food), nor when they have no idea.
+4. **My mind changes.** There is a true turn that makes the first answer wrong, then a vote.
 
-One breakout is one data point. The man / woman pair — same format, same week, 7,552 against 1,240 — shows
-how wide the variance is at this channel size, and some of ep 18's run is luck. The right response is to
-run the formula three or four more times and watch whether it repeats, not to treat it as solved.
+Hating the thing helps because it gives an instant opinion, but it is **not required**: friction, skeletons and
+"every girl disappeared" (3.3M) all broke out with nothing to hate.
 
-## The bank, ranked
+## 4. Keeping it curious after the hook
 
-Each is scored on the three bars. "Twist" is the fact that flips the viewer's answer — the thing that has
-to be true, and that has to be checked before scripting.
+Every script follows this chain. Never close a question before opening the next one.
 
-### 1. Wasps — `What If Every Wasp Disappeared? 🐝`
-- **Hate:** total. Possibly the most-hated animal after the mosquito.
-- **Not obvious:** everyone assumes wasps do nothing. 
-- **Twist to verify:** wasps are major predators of caterpillars and aphids, so farms lose a free
-  pest-control service; and fig wasps pollinate figs. **Check carefully before scripting** — common
-  supermarket figs are self-fertile and need no wasp, so the fig claim must be narrowed to Smyrna-type
-  figs or dropped. Do not script the broad version.
-- **Open:** a wasp lands on the host's drink. He presses the button without hesitating.
+1. **Shock (0-2 s):** the event, visible with the sound off.
+2. **Contradiction (2-5 s):** a true fact that clashes with the shock. This is what opens the question.
+3. **Look inside:** go where a camera can't. This is our CGI's biggest advantage, and we under-use it.
+4. **"But":** each line changes the answer. If two lines could be joined with "and also", cut one.
+5. **The turn:** the true fact that flips the opinion.
+6. **Vote, then loop.**
 
-### 2. Rats — `What If Every Rat Disappeared? 🐀`
-- **Hate:** total, and urban.
-- **Not obvious:** nobody expects a rat to be a hero.
-- **Twist:** African giant pouched rats are trained to find landmines and to screen for tuberculosis
-  (APOPO). A rat has cleared minefields people were walking through.
-- **Open:** a rat crosses a kitchen floor. Finger on the button.
+- **Length:** aim for 35-45 s. Zack D. Films' 30 top Shorts from the last 6 months have a median of 38 s. Longer is
+  fine only if it holds: ep 18 kept 89 % over 54 s.
+- **Pace:** one third-party measurement (8 TikToks per channel) puts the first shot change at about 2 s and a new
+  shot every 2.5-3.5 s. Ours stays without hard cuts; the *new information* must arrive that often.
 
-### 3. Germs — `What If Every Germ Disappeared? 🦠`
-- **Hate:** universal, and current — everyone has sanitised their hands this week.
-- **Not obvious:** "a world with no germs" sounds like paradise.
-- **Twist:** your gut bacteria make vitamin K and train your immune system; germ-free animals need
-  special diets to survive at all. Delete every germ and you delete part of yourself.
-- **Open:** the host sprays sanitiser over everything, grinning.
+## 5. What YouTube itself says
 
-### 4. Snakes — `What If Every Snake Disappeared? 🐍`
-- **Twist:** antivenom is made *from* venom, so deleting snakes deletes the cure; and captopril, a
-  blood-pressure drug taken by millions, came from pit viper venom.
-- Already proposed. Keep one unrelated episode between this and the spiders video so the channel does not
-  run two "scary animal you would delete" shorts back to back.
+Its help page names average view duration, average % viewed, whether people choose to watch, likes, and viewer
+surveys. We found **nothing official** on ideal length, posting time, loops, or a new title restarting a video.
+The "70 % / 80 % benchmark" numbers online are from creators and tool companies, not YouTube.
 
-### 5. Mold — `What If All Mold Disappeared? 🍞`
-- **Twist:** penicillin. The thing growing on your bread started modern medicine.
+In the Shorts feed the video plays by itself, and 93.5 % of ep 18's early views came from the feed. So frame 1 and
+the first spoken line matter more than the title.
 
-### 6. Sharks — `What If Every Shark Disappeared? 🦈`
-- **Twist:** reefs and seagrass collapse without them. Weaker than the above: the answer is half-expected.
+## 6. The bank, re-ranked by real demand
 
-### 7. Pigeons — `What If Every Pigeon Disappeared? 🐦`
-- **Twist:** war pigeons carried messages that saved lives when radio failed.
+| # | Idea | What the same idea did for others (past year) | Our true turn |
+|---|---|---|---|
+| 1 | **Every germ in your body vanished** 🦠 | 582K best; "on Earth" versions 1.4K-76K | Breast milk contains sugars babies can't digest. They feed the baby's germs |
+| 2 | **Friction vanished** | 3.4M best; a copy by a 5-subscriber channel got 42K in 4 days | Friction is what holds the threads of your shirt together (check at Stage 1) |
+| 3 | **The Doctor Who Drank Germs** (`germ-cup`, script waiting) | True-story lane; our rocket story held 64.9 % | Already written |
+| 4 | **Every rat vanished** 🐀 | 5.7K-72K | Rats trained to find landmines and TB |
+| 5 | **Every snake vanished** 🐍 | 3K-235K | Antivenom is made from venom |
+| 6 | Every cockroach vanished | 1.7K-7K | |
+| 7 | Every wasp vanished | **1.2K-3.5K: no demand found** | Was #1 in the first version. Dropped |
 
-## Rules for writing the hook itself (first 2 seconds)
+Don't run 1 and 3 back to back: both are germs.
 
-- The action is already happening on frame 1. No title card, no "today we're looking at".
-- The hated thing is on screen before the host is.
-- The button, or an equivalent irreversible choice, appears inside the first 3 seconds.
-- End on the vote: one "like if you'd press it", one "comment X if you wouldn't". Ep 18 is the only video
-  on the channel with comments, and it is the only one that asked this way.
-- Never open a sequel by referring to the previous video. See mistakes log 41.
+### Worked example: #1
 
-## A free fix, found while pulling these numbers
+> **Every germ in my body just vanished.** *(they burst out of the host as glowing dust)*
+> **I just lost about half my cells.** *(his outline drops to half its dots)*
+> **But the scale barely moved.** *(200 grams)*
+> **So who was living in there?** *(dive inside)*
 
-**`What If You Stood on the Moon Without a Suit?` has 6 views.** Every other video has at least 1,200. A
-finished video does not get 6 views if it is public and in the Shorts feed — it is almost certainly still
-unlisted or private, or it was never pushed. Check its visibility in YouTube Studio. If it is unlisted,
-making it public costs nothing and adds a finished episode to the channel.
+Shock, contradiction, bigger contradiction, open question, in about 9 seconds. The facts: about 38 trillion bacteria
+against 30 trillion human cells, about 0.2 kg in total (Sender, Fuchs & Milo 2016, *PLOS Biology*; the ratio is
+uncertain, so say "about half"). The turn: human milk oligosaccharides are the third most abundant solid in breast
+milk, infants can't digest them, and they feed *Bifidobacterium* (Masi & Stewart, *iScience*).
+Do not claim you would die at once.
+
+## What the first version got wrong
+
+- "Only ep 18 has comments": false. Lightning has 3, balloons 4, hole-through-Earth 1, fridge 1.
+- "The viewer must hate the thing": false, see section 3.
+- Wasps ranked first, with no demand check. It is the weakest idea in the bank.
+- "The moon video is almost certainly unlisted": wrong. `WHAT-IF.md` already recorded it as public and failing.
+- Limit that still applies: search results sorted by views show winners. Section 1 is the check against that.

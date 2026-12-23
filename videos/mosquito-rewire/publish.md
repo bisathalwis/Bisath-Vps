@@ -97,26 +97,19 @@ Owning a correction publicly reads as trustworthy, and it bumps the thread right
 ---
 
 
-## Retitled 23 Dec 2026 — first 24 hours underperformed
+## Retitled 23 Dec 2026, about 14 hours after it went public
 
-| | Ep 18 (original) | Ep 21 (this one) |
+| | Ep 18 | Ep 21 (this one) |
 |---|---|---|
-| Views | 23,795 and climbing (10,082 on 20 Dec) | 1,266 at ~24 h |
-| Likes | 712 | 21 |
-| Comments | 26 | 0 |
-| Like rate | 3.0 % | 1.66 % |
+| Early views | 3,561 at 11 h | 1,266 at about 14 h |
+| Like rate | 2.2 % at 11 h | 1.66 % (21 likes) |
+| Comments | 1 at 11 h | 0 |
 
-Two separate problems: far less distribution (about a fifth of ep 18's pace), and a like rate half as
-good, which distribution alone does not explain.
+Title changed from `What If Mosquitoes Stopped Drinking Blood? 🦟` to `What If One Mosquito Killed All the Others? 🦟`.
 
-**Title changed** from `What If Mosquitoes Stopped Drinking Blood? 🦟` to
-**`What If One Mosquito Killed All the Others? 🦟`** — the original title was a biology premise with no
-stake and no decision to take a side on, and it leaned on ep 18, which most of the current audience only
-found in the last three days. The new title leads on the elephant mosquito, the one image in the video
-nobody has seen before.
-
-Still to check in YouTube Studio: the retention graph. If it drops hard in the first 3 seconds the hook is
-the problem, not the packaging, and the retitle will not save it.
+It is behind ep 18, but the cause is not known yet. Read "stayed to watch" in Studio first. The title matters less
+than the first frame in the Shorts feed, so don't expect much from the retitle. The new title also promises more than
+the video shows (its larvae eat hundreds each, not all); `The Mosquito That Hunts Mosquitoes 🦟` is more accurate.
 
 ## Upload checklist
 
