@@ -63,6 +63,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
 
   // ================================================================ the host (look unchanged)
   const host = makeHuman(PRESETS.host, 7); scene.add(host.root); host.root.rotation.order = 'YXZ';
+  // ep 23: the window sky and the back light turned the bare forearms white. A less shiny copy of the skin for the arms only; same colour, face untouched.
+  { const seen = new Map(); for (const k of ['L', 'R']) host.arms[k].sh.traverse((o) => { const m = o.material; if (!o.isMesh || !m || !m.isMeshPhysicalMaterial || !m.sheen) return;
+    if (!seen.has(m)) { const c = m.clone(); c.specularIntensity = 0.25; c.clearcoat = 0; c.sheen = 0; seen.set(m, c); } o.material = seen.get(m); }); }
   { const blob = host.root.children.find((c) => c.isMesh && c.material && c.material.depthWrite === false); if (blob) blob.visible = false; }
   host.seed = 7;
   const PP = () => (typeof window !== 'undefined' && window.__P) || {};
@@ -212,7 +215,7 @@ export function buildWorld(renderer, EVENTS, LINES) {
     if (set === 'K') {
       scene.environment = ENV.day; scene.environmentRotation.set(0, 2.2, 0); scene.environmentIntensity = 0.55; hemi.color.set('#fff3dc'); hemi.groundColor.set('#a88a66'); hemi.intensity = 0.55;
       placeDir(key, v3(2.0, 3.6, 3.4), v3(-0.1, 0.8, 0), 2.6, 0.5, 12); key.intensity = 1.9; key.color.set('#fff0d6');
-      placeDir(fill, v3(-2.6, 1.6, 2.4), v3(0, 1, -0.4)); fill.intensity = 0.7; fill.color.set('#d4e6ff'); placeDir(rim, v3(-0.9, 2.2, -2.6), v3(0, 1.2, -0.3)); rim.intensity = 1.5; rim.color.set('#e6f4ff');
+      placeDir(fill, v3(-2.6, 1.6, 2.4), v3(0, 1, -0.4)); fill.intensity = 0.7; fill.color.set('#d4e6ff'); placeDir(rim, v3(-0.9, 2.2, -2.6), v3(0, 1.2, -0.3)); rim.intensity = 0.7; rim.color.set('#e6f4ff');
     } else if (set === 'F') {
       scene.environment = ENV.day; scene.environmentRotation.set(0, 1.0, 0); scene.environmentIntensity = 0.6; hemi.color.set('#fff6e6'); hemi.groundColor.set('#c89a80'); hemi.intensity = 0.6;
       const x = ht < 9.6 ? 1 : ht < 10 ? lerp(1, 13.5, ramp(ht, 9.6, 10)) : 13.5; placeDir(key, W('F', x + 5, 11, 10), W('F', x, 1, -0.5), 10, 0.5, 34, 0.03); key.intensity = 2.3; key.color.set('#fff0d4');
