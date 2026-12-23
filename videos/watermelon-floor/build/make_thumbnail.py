@@ -1,13 +1,12 @@
-# python3 build/make_thumbnail.py -> ../thumbnail_A.jpg, _B.jpg, _C.jpg (+ *_grid.jpg previews): 3 test covers (house rule 13),
-# on the series template videos/_thumbs/whatif_thumb.py. Bases are clean stills from the real render:
-#   CLEAN=1 STILL=1 node render.js render _work/th 30,1290,1395 1
+# python3 build/make_thumbnail.py -> ../covers/{a-slice,b-stadium,c-toolate}.jpg (+ *_grid.jpg): 3 test covers (house rule 13).
+# Bases are clean stills from the real scene, in _work/th (see STAGES.md for the render line).
 import sys
 from pathlib import Path
 H = Path(__file__).resolve().parent
 sys.path.insert(0, str(H.parents[1] / '_thumbs'))
 from whatif_thumb import make, YEL, WHITE  # noqa: E402
-C = H / '_work' / 'th'
-make(C / 'f0030.jpg', H.parent / 'thumbnail_A.jpg', ('IT REFUSED', WHITE), ('TO BITE', YEL), 'NO BLOOD', (330, 1180), (500, 700))
-make(C / 'f1395.jpg', H.parent / 'thumbnail_B.jpg', ('REWIRE', WHITE), ('OR ERASE?', YEL), 'YOUR VOTE', (540, 1230), (340, 860))
-make(C / 'f1290.jpg', H.parent / 'thumbnail_C.jpg', ('THIS ONE', YEL), ('NEVER BITES', WHITE), 'IT EATS MOSQUITOES', (540, 1200), (520, 760))
-print('wrote 3 covers')
+C, O = H / '_work' / 'th', H.parent / 'covers'
+O.mkdir(exist_ok=True)
+make(C / 'a.jpg', O / 'a-slice.jpg', ("THEY'RE", WHITE), ('CLIMBING', YEL), 'UNDER 1 SECOND', (540, 1430), None)
+make(C / 'b.jpg', O / 'b-stadium.jpg', ('NO SEATS', YEL), ('FOR GARY', WHITE), 'WRONG BODY', (540, 1480), None)
+make(C / 'c.jpg', O / 'c-toolate.jpg', ('5 SECONDS?', WHITE), ('TOO LATE', YEL), 'THEY WAVED', (540, 1500), None)

@@ -383,7 +383,9 @@ export function buildWorld(renderer, EVENTS, LINES) {
   }
 
   const TOPG_ = TOPG.g; void TOPG_; void allG; void Ks;
+  let seatsBoard = null; scene.traverse((o) => { if (o.name === 'seatsBoard') seatsBoard = o; });
   function update(t, camera) {
+    seatsBoard ??= scene.getObjectByName('seatsBoard'); if (seatsBoard) seatsBoard.userData.lit(!(t > 28.87 && t < 29.55));   // the LED board blinks off while the caption passes over it
     const set = setOf(t); for (const k of SETK) SETS[k].visible = k === set; host.root.visible = false; LBL = []; actors.length = 0; FR.forEach((f) => { f.sp.visible = false; });
     camera.updateMatrixWorld(true); lights(set, t);
     const r = { K: updKitchen, F: updFloor, M: updMouth, S: updStomach, G: updGut, X: updExit }[set](t, camera);
