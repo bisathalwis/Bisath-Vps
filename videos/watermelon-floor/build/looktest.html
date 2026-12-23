@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:'Inter';font-weight:900;src:url('fonts/Inter-Black.otf') format('opentype')}html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { v3 } from './lib/core.js';
+import * as G from './lib/wm/germs.js';
+await document.fonts.load('900 100px Inter');
+const W=1080,H=1920, R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); R.setSize(W,H); R.shadowMap.enabled=true; R.toneMapping=THREE.AgXToneMapping; document.body.appendChild(R.domElement);
+const env=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const s=new THREE.Scene(); s.background=new THREE.Color('#8a5a62'); s.environment=env; s.environmentIntensity=0.6;
+const k=new THREE.DirectionalLight('#fff3e0',3); k.position.set(3,5,4); k.castShadow=true; k.shadow.mapSize.set(2048,2048); k.shadow.normalBias=0.02; Object.assign(k.shadow.camera,{left:-6,right:6,top:6,bottom:-6}); s.add(k);
+const f=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:'#b88a86',roughness:0.7})); f.rotation.x=-Math.PI/2; f.receiveShadow=true; s.add(f);
+const add=(o,x,y,z,ry=0,sc=1)=>{o.position.set(x,y,z);o.rotation.y=ry;o.scale.setScalar(sc);s.add(o);return o;};
+const ga=G.makeGary(); add(ga.g,0,0,1.6,0.15); ga.set(1,{mood:G.MOODS.sly,hR:v3(0.78,1.28,0.2),rR:-0.2,hL:v3(-0.68,0.47,0.1),look:[0,0.05]}); add(G.makeSuitcase(),-0.70,0,1.72,0.3);
+const a=G.makeGerm({color:'#7cc84a',hoodie:'#7a7f88',seed:4}); add(a.g,-1.5,0,0.2,0.3); a.set(1,{mood:G.MOODS.shock});
+const b=G.makeGerm({color:'#a6d94a',helmet:'#ff8a1f',seed:6}); add(b.g,1.45,0,0.2,-0.3); b.set(1,{mood:G.MOODS.happy,hL:v3(-0.6,1.3,0.2),hR:v3(0.6,1.3,0.2)});
+const c=G.makeGerm({color:'#ff8f6b',seed:8}); add(c.g,-0.1,0,-0.7,0); c.set(1,{mood:G.MOODS.stare});
+const u=G.makeUmbrella(); u.open(1); add(u.g,-1.45,1.3,-1.3); const w=G.makeStopwatch(); w.show(8); add(w.g,1.3,0,-1.6,-0.2); add(G.makeGummy(),-1.6,0,-2.6,0.3);
+add(G.makeSandwich(),1.45,0.0,2.0,0.4,1.2); const cu=G.makeCup(); cu.fizz(1); add(cu.g,0.85,0,2.2,0,1.2);
+const sl=add(G.makeSlice(),-1.35,1.05,2.2,0.2,2.6); sl.rotation.z=Math.PI;
+const cr=G.makeCrowd(60); const m=new THREE.Matrix4(); for(let i=0;i<60;i++){m.makeTranslation((i%12-5.5)*1.05,2.6+Math.floor(i/12)*0.95,-4.5-Math.floor(i/12)*0.9);cr.set(i,m);} cr.done(); s.add(cr.g);
+const c3=new THREE.PerspectiveCamera(40,W/H,0.01,200);
+import('./lib/ph.js').then(async(P)=>{ await P.preloadPH(); const Z=await import('./lib/wm/sets.js');
+const sc=[]; const mk=(n,b,p,l,fv,bg,lights)=>{const q=new THREE.Scene(); q.background=new THREE.Color(bg); q.environment=env; q.environmentIntensity=0.45; const g=new THREE.Group(); q.add(g); const r=b(g); lights(q,r); sc.push([n,q,p,l,fv]); return r;};
+const dl=(q,x,y,z,i,e,c='#fff3e0')=>{const k=new THREE.DirectionalLight(c,i);k.position.set(x,y,z);k.castShadow=true;k.shadow.mapSize.set(2048,2048);k.shadow.normalBias=0.02;Object.assign(k.shadow.camera,{left:-e,right:e,top:e,bottom:-e,far:80});q.add(k);};
+mk('kitchen',Z.buildKitchen,[0.3,1.5,2.6],[-0.1,1.05,-1],58,'#334',(q)=>dl(q,2,3,4,2.4,4));
+mk('floor',Z.buildFloor,[1.5,2.0,9],[0,2.0,-2],50,'#a9c7c0',(q,r)=>{dl(q,6,12,10,2.8,12); r.setWave(1,0,0);});
+mk('mouth',Z.buildMouth,[0,2.0,5.2],[0,1.4,-3],66,'#200',(q)=>{const p=new THREE.PointLight('#fff0e0',120,40); p.position.set(0,4.2,3); q.add(p);});
+mk('stomach',Z.buildStomach,[1.5,3.4,8.5],[-0.5,1.8,-3],60,'#200',(q,r)=>{r.setAcid(1); const p=new THREE.PointLight('#d8ff9a',160,40); p.position.set(2,4,3); q.add(p);});
+mk('gut',Z.buildGut,[0,2.6,6.4],[0,5.0,-8],62,'#200',(q,r)=>{r.setCrowd(1,v3(0,1,2)); dl(q,3,14,8,2.6,20);});
+mk('gutdoor',Z.buildGut,[0,1.6,-3],[0,1.8,7],50,'#200',(q,r)=>{r.doors[0].rotation.y=1.2;r.doors[1].rotation.y=-1.2; dl(q,1,8,16,2.6,20,'#ffd080');});
+const xr=mk('hall',Z.buildExit,[60.5,1.45,2.7],[60,1.05,0],48,'#334',(q,r)=>{r.door.rotation.y=-0.9; r.roll.position.set(0.1,0.057,0.6); r.trail.visible=false; const k=new THREE.DirectionalLight('#fff',2);k.position.set(62,3,4);k.target.position.set(60,1,0);q.add(k,k.target);});
+const t0=xr.path.getPoint(0.42),t1=xr.path.getPoint(0.47); sc.push(['tube',sc[sc.length-1][1],t0.toArray(),t1.toArray(),70]);
+window.shotCount=sc.length; window.shotName=(i)=>sc[i][0]; window.shot=(i)=>{const [,q,p,l,fv]=sc[i]; c3.fov=fv; c3.position.set(...p); c3.lookAt(...l); c3.updateProjectionMatrix(); R.render(q,c3); return R.domElement.toDataURL('image/jpeg',0.92);}; window.__ready=true; }).catch(e=>console.error(e.stack));
+</script></body></html>
