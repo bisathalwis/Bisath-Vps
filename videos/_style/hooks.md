@@ -131,6 +131,16 @@ Do not claim you would die at once.
 | Captain's cabbage trick | 13K (519) | 1.2-13K | Weak |
 | He sold the Eiffel Tower twice | 143K (639K) | 1.3-2.3K | Weak for small channels |
 
+**Checked 24 Dec 2026 (for ep 27):**
+
+| Topic | Best in a year | Middle one of the 25 newest | Verdict |
+|---|---:|---:|---|
+| Quicksand | 16.7M (21.7K subs) | 1,054 | **Picked for ep 27**, told from inside with no "what if" |
+| Swallowed by a whale | 11.9M (56.7K) | 824 | Runner-up, partly a film's hype |
+| Mantis shrimp punch | 13.2M (14.7K) | not checked | Later: looks like clips and fights |
+| Human outruns a horse | 269K (1.5K), cheetah version | 1,132 | Horses still win most years |
+| Crows remember faces | 26.3M (2.5M) | not checked | One giant hit, little below it |
+
 The newest videos are mostly under two days old. **Every known science question is flooded with near-copies, and about
 1,000 views is normal for them.** The fact is not our edge; the story and the character are.
 

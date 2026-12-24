@@ -56,6 +56,7 @@ One pair is not a ban. A long row of them is what the policy describes.
 | Showdown | Two things compared until one wins |
 | Viewer's question | A real comment opens the video |
 | Vanished | Something disappears, the bill arrives |
+| The trap | One person, one spot, and every fix opens a worse problem |
 
 ## Log and plan
 | Episode | Shape | Status |
@@ -68,5 +69,6 @@ One pair is not a ban. A long row of them is what the policy describes.
 | 25 elevator ropes | Detective, told as a countdown: who is cutting my ropes? | scheduled 2 Jan (`videos/elevator-ropes/`) |
 | later | Trial: what are flies good for? (asked by a viewer) | demand checked 23 Dec: best 7.9K in a year. Weak |
 | later | Broken law: friction stops for 5 seconds | 3.4M best for others, but 18 near-copies in two days on 22-23 Dec |
-| 26 dolphin scam | True story, comedy that turns into a reunion | script approved 24 Dec (`videos/dolphin-scam/`) |
+| 26 dolphin scam | True story, comedy that turns into a reunion | scheduled 5 Jan (`videos/dolphin-scam/`) |
+| 27 beach eats me | The trap: quicksand, and the way out is to lie down | script waiting for approval 24 Dec (`videos/beach-eats-me/`) |
 | later | Vanished: every snake (the creator's idea) | after at least 5 other shapes, with its own opening, ending and tune |
