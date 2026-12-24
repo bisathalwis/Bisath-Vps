@@ -113,6 +113,19 @@ than the first frame in the Shorts feed, so don't expect much from the retitle.
 **Changed again the same day** to `The Mosquito That Hunts Mosquitoes 🦟`, because "Killed All the Others" promised more
 than the video shows. Confirmed live on YouTube.
 
+## Check on 24 Dec 2026, 9:15 am (about 38 hours after it went public)
+
+| | 23 Dec, before the retitle | 24 Dec | Change |
+|---|---|---|---|
+| Ep 21 views | 1,266 | 1,315 | +49 |
+| Ep 21 likes, comments | 21, 0 | 21, 0 | none |
+| Ep 18 views | 23,795 | 23,847 | +52 |
+| Ep 18 likes, comments | 712, 26 | 712, 26 | none |
+
+Ep 21 has stopped at the normal first test audience (about 1.2K). The retitle did not visibly change that, but we can't
+measure it on its own. Ep 18 has gone nearly flat too, so the feed is no longer pushing either one.
+Still needed from Studio: "stayed to watch" and the retention graph.
+
 ## Upload checklist
 
 - [ ] Title: `What If Mosquitoes Stopped Drinking Blood? 🦟`
