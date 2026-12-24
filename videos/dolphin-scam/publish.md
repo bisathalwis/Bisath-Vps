@@ -69,17 +69,20 @@ Start with **A**: a face, an action and the joke in one picture. Swap to **B** i
 
 ## Schedule
 
-Not scheduled yet. Suggested (Sri Lanka time, after the ones already booked): **YouTube Tue 5 Jan 2027, 7:30 pm** · **Instagram Sat 9 Jan 2027, 7:30 pm**.
+Both booked on Uplika on 24 Dec 2026 (Sri Lanka time):
+
+- **YouTube:** Tue 5 Jan 2027, 7:30 pm · `post_a4aa5621ee55eab8`
+- **Instagram:** Sat 9 Jan 2027, 7:30 pm · `post_5590062287b7ac98`, cover A
 
 ## Upload checklist
 
-- [ ] Title: `This Dolphin Is Robbing Me 🐬`
-- [ ] Upload `dolphin-scam.mp4` (vertical, under 60 s, so it posts as a Short)
-- [ ] Description pasted, sources kept
-- [ ] Tags pasted
-- [ ] Mark as altered or AI-made content: yes
+- [x] Title: `This Dolphin Is Robbing Me 🐬`
+- [x] Upload `dolphin-scam.mp4` (vertical, under 60 s, so it posts as a Short)
+- [x] Description pasted, sources kept
+- [x] Tags pasted
+- [x] Mark as altered or AI-made content: yes
 - [ ] Set the YouTube thumbnail by hand in Studio (the API refuses one on a Short)
-- [ ] Instagram cover set
+- [x] Instagram cover set
 - [ ] Pinned comment posted
 - [ ] "Made for kids" set the same way as the channel's other videos
 - [ ] After 24 hours, and again at 7 days: log views, stayed-to-watch, average % viewed, likes, comments and the retention graph here
