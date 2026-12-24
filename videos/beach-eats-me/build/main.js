@@ -170,7 +170,9 @@ function camSmooth(t) {
   }
   return { pos: pos.divideScalar(wsum), look: look.divideScalar(wsum), fov: fov / wsum, roll: roll / wsum };
 }
-function float3(t, f, p) { return Math.sin(t * f + p) * 0.55 + Math.sin(t * f * 2.17 + p * 1.3) * 0.3 + Math.sin(t * f * 4.9 + p * 2.1) * 0.15; }
+// every sway fits a whole number of times into the video, so the last frame meets the first
+const whole = (f) => Math.max(1, Math.round(f * DUR / (2 * Math.PI))) * 2 * Math.PI / DUR;
+function float3(t, f, p) { return Math.sin(t * whole(f) + p) * 0.55 + Math.sin(t * whole(f * 2.17) + p * 1.3) * 0.3 + Math.sin(t * whole(f * 4.9) + p * 2.1) * 0.15; }
 
 function stage(t) {
   let c = camSmooth(t);
@@ -298,15 +300,15 @@ function contact(name, root, list, opt) {
   const grounds = [];
   W0.scene.traverse((o) => { if (o.isMesh && o.userData.ground) { for (let p = o; p; p = p.parent) if (!p.visible) return; grounds.push(o); } });
   if (grounds.length) {
-    let worst = 0, lowest = Infinity, gAt = 0;
+    let wp = null, worst = 0, lowest = Infinity, gAt = 0;
     const gp = opt.soft ? pts.filter((p) => Math.hypot(p.x - opt.soft[0], p.z - opt.soft[1]) > opt.soft[2]) : pts;
     for (const p of [...gp].sort((a, b) => a.y - b.y).slice(0, 16)) {
       ray.near = 0; ray.far = Infinity; ray.set(p.clone().add(new THREE.Vector3(0, 3, 0)), DNV);
       const h = ray.intersectObjects(grounds, false)[0];
-      if (h && p.y < h.point.y - 0.002) worst = Math.max(worst, h.point.y - p.y);
+      if (h && p.y < h.point.y - 0.002 - (opt.press || 0) && h.point.y - p.y > worst) { worst = h.point.y - p.y; wp = p; }
       if (h && p.y - h.point.y < lowest) { lowest = p.y - h.point.y; gAt = h.point.y; }
     }
-    if (worst > 0) res.push(`${name} SINKS ${(worst * 100).toFixed(1)} cm below the ground`);
+    if (worst > 0) res.push(`${name} SINKS ${(worst * 100).toFixed(1)} cm below the ground at ${wp.toArray().map((x) => x.toFixed(2)).join()}`);
     // and the opposite: unless the shot says they are jumping, the lowest point rests on something (ground or a seat) within 4 cm
     if (!opt.air && lowest < 1e6 && lowest > 0.04 + 0.015) { const seat = solidsBelow(pts, solids); if (seat > 0.04 + 0.015) res.push(`${name} FLOATS ${((Math.min(lowest, seat) - 0.015) * 100).toFixed(1)} cm above what it stands or sits on`); }
   }
@@ -360,3 +362,4 @@ export function check(i) {
   void prevAng;
   return out;
 }
+export function pose(i) { stage(sceneT(i / FPS)); W0.scene.updateMatrixWorld(true); }

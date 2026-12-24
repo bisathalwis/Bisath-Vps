@@ -210,11 +210,12 @@ export function makeHostHD(data, look = {}, seed = 7) {
     const keep = []; for (let i = 0; i < tr.length; i += 3) { const v = [vt[tr[i]], vt[tr[i + 1]], vt[tr[i + 2]]], n = off[v[0]] + off[v[1]] + off[v[2]]; if (n === 3) continue; keep.push(tr[i], tr[i + 1], tr[i + 2]); if (n) for (const a of v) if (off[a]) for (const b of v) if (!off[b]) nb[a] = b; }
     const R = Float32Array.from(Q); for (let v = 0; v < nq; v++) if (nb[v] >= 0) { let lo = 0, hi = 1; const a = nb[v] * 3, b = v * 3, at = (f, k) => R[a + k] + (R[b + k] - R[a + k]) * f; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (out(at(m, 0), at(m, 1), at(m, 2))) hi = m; else lo = m; } for (let k = 0; k < 3; k++) Q[b + k] = at(lo, k); }
     A.shirt_tri = Uint32Array.from(keep);
-    { // no bumps on the chest: relax the front of the shirt between the collar and the ribs
-      const N = Q.length / 3, adj = Array.from({ length: N }, () => new Set()); for (let i = 0; i < keep.length; i += 3) { const v = [vt[keep[i]], vt[keep[i + 1]], vt[keep[i + 2]]]; for (const a of v) for (const b of v) if (a !== b) adj[a].add(b); }
-      const wt = (v) => { const x = Math.abs(Q[v * 3]), y = Q[v * 3 + 1] - nY, z = Q[v * 3 + 2]; return z < 0.03 ? 0 : smooth((x - 0.035) / 0.02) * smooth((0.165 - x) / 0.02) * smooth((-0.09 - y) / 0.03) * smooth((y + 0.33) / 0.04); }, W2 = Float32Array.from({ length: N }, (_, v) => wt(v));
-      const vs = [], nb2 = []; for (let v = 0; v < N; v++) if (W2[v] > 0.01 && adj[v].size) { vs.push(v); nb2.push([...adj[v]]); } const S = Float32Array.from(Q);
-      for (let k = 0; k < 500; k++) { vs.forEach((v, i) => { const b = nb2[i], w = 0.6 * W2[v] / b.length; for (let d = 0; d < 3; d++) { let s = 0; for (const u of b) s += S[u * 3 + d]; Q[v * 3 + d] = S[v * 3 + d] * (1 - 0.6 * W2[v]) + s * w; } }); for (const v of vs) for (let d = 0; d < 3; d++) S[v * 3 + d] = Q[v * 3 + d]; } for (const v of vs) Q[v * 3 + 2] += 0.007 * W2[v]; } }
+    { // no bumps on the chest: the front of the shirt follows a smooth height field (a local plane fit, so it never sinks into the body)
+      const F = [], Z = []; for (let v = 0; v < nq; v++) if (R[v * 3 + 2] > 0 && R[v * 3 + 1] < nY - 0.04 && Math.abs(R[v * 3]) < 0.26) F.push(v); const sg = 0.03;
+      for (let v = 0; v < nq; v++) { const x = R[v * 3], y = R[v * 3 + 1], z = R[v * 3 + 2], W2 = z < 0.03 ? 0 : smooth((0.150 - Math.abs(x)) / 0.05) * smooth((-0.07 - (y - nY)) / 0.05) * smooth((y - nY + 0.45) / 0.12); if (W2 < 0.002) continue;
+        let a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, p = 0, q = 0, r = 0; for (const u of F) { const dx = R[u * 3] - x, dy = R[u * 3 + 1] - y, d2 = dx * dx + dy * dy; if (d2 > 0.0061) continue; const g = Math.exp(-d2 / (2 * sg * sg)), h = R[u * 3 + 2]; a += g; b += g * dx; c += g * dy; d += g * dx * dx; e += g * dx * dy; f += g * dy * dy; p += g * h; q += g * h * dx; r += g * h * dy; }
+        const D = a * (d * f - e * e) - b * (b * f - c * e) + c * (b * e - c * d); if (Math.abs(D) < 1e-12) continue; Z.push([v, W2 * ((p * (d * f - e * e) - b * (q * f - r * e) + c * (q * e - r * d)) / D - z + 0.008)]); }
+      for (const [v, k] of Z) Q[v * 3 + 2] += k; } }
   const cloth = { shirt: piece('shirt', poloM), collar: piece('collar', new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.82, sheen: 0.5, sheenColor: C('#5a5a68'), side: THREE.DoubleSide })), jeans: piece('jeans', jeansM) };
   // sneakers: lofted from the foot's own length and direction, riding on the ankle and toe joints
   for (const side of ['L', 'R']) {
@@ -400,7 +401,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
       const gait = (p) => [(10 + 20 * Math.cos(2 * Math.PI * p) + 6 * gs(p, 0.86, 0.08)) * D2R, (15 * gs(p, 0.14, 0.07) + 60 * gs(p, 0.72, 0.11) + 4) * D2R, (-6 * gs(p, 0.02, 0.04) + 9 * gs(p, 0.42, 0.1) - 17 * gs(p, 0.62, 0.05) + 4 * gs(p, 0.85, 0.08)) * D2R];
       for (const side of ['L', 'R']) {
         const Lg = legs[side], s = side === 'L' ? 1 : -1, set = (b, x, z) => b.quaternion.setFromEuler(_e.set(x, 0, z)).multiply(b.userData.rest);
-        if (o.legs) { const u = o.legs[side]; set(Lg.hp, -u.hip, s * -(u.out ?? 0.06)); set(Lg.kn, u.knee, 0); set(Lg.an, -(u.foot || 0), 0); if (u.anQ) Lg.an.quaternion.copy(u.anQ); continue; }
+        if (o.legs) { const u = o.legs[side]; set(Lg.hp, -u.hip, s * -(u.out ?? 0.06)); set(Lg.kn, u.knee, 0); set(Lg.an, -(u.foot || 0), 0); if (u.hpQ) { Lg.hp.quaternion.copy(u.hpQ); Lg.kn.quaternion.copy(u.knQ); } if (u.anQ) Lg.an.quaternion.copy(u.anQ); continue; }
         if (o.sit) { const sp = o.spread ?? 0.1; set(Lg.hp, -1.5, -s * sp); set(Lg.kn, o.legsOut ? 0.06 : 1.5 + (o.tuck || 0) * (s > 0 ? 1 : 0.6), 0); set(Lg.an, 0, s * sp); continue; }
         const relax = Math.max(0, wgt * s) * 0.22 * (1 - w), [gh2, gk, ga] = gait((cyc + (s > 0 ? 0 : 0.5)) % 1);
         set(Lg.hp, -(gh2 * w) - relax * 0.45, s * 0.045 - wgt * 0.045 * (1 - w)); const kx = gk * w + 0.03 * (1 - w) + relax; set(Lg.kn, kx, 0); set(Lg.an, -ga * w - (1 - w) * kx * 0.3, -s * 0.045);

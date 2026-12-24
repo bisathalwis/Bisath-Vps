@@ -5,6 +5,6 @@
 | # | Stage | Deliverable | Status |
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ Approved 24 Dec 2026 |
-| 2 | Voice | Your Rasalgethi take, checked word by word: `voice.md` + `voice/full.mp3` | ⏳ Waiting for your recording |
-| 3 | Storyboard | World, camera path, `storyboard.jpg`, contact check 0 | not started |
-| 4 | Video | `beach-eats-me.mp4` + `publish.md` + 3 test covers, rendered on the free Colab graphics card | not started |
+| 2 | Voice | Your Rasalgethi take, checked word by word: `voice.md` + `voice/full.mp3` | ✅ Received, cut and checked 24 Dec 2026 |
+| 3 | Storyboard | World, camera path, contact check | ⏭️ No storyboard, at your request (24 Dec 2026). World built and checked: nobody sinks, loop seamless, pace OK |
+| 4 | Video | `beach-eats-me.mp4` + `publish.md` + 3 test covers, rendered on the free Colab graphics card | ⏳ Ready for the graphics card: press Run all in Colab |
