@@ -1,4 +1,4 @@
-# The Beach Is Eating Me: script (episode 27, waiting for approval)
+# The Beach Is Eating Me: script (episode 27, approved 24 Dec 2026)
 
 **For the channel** (say if that's wrong).
 

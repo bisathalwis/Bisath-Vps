@@ -70,5 +70,5 @@ One pair is not a ban. A long row of them is what the policy describes.
 | later | Trial: what are flies good for? (asked by a viewer) | demand checked 23 Dec: best 7.9K in a year. Weak |
 | later | Broken law: friction stops for 5 seconds | 3.4M best for others, but 18 near-copies in two days on 22-23 Dec |
 | 26 dolphin scam | True story, comedy that turns into a reunion | scheduled 5 Jan (`videos/dolphin-scam/`) |
-| 27 beach eats me | The trap: quicksand, and the way out is to lie down | script waiting for approval 24 Dec (`videos/beach-eats-me/`) |
+| 27 beach eats me | The trap: quicksand, and the way out is to lie down | script approved 24 Dec (`videos/beach-eats-me/`) |
 | later | Vanished: every snake (the creator's idea) | after at least 5 other shapes, with its own opening, ending and tune |
