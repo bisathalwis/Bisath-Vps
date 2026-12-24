@@ -201,6 +201,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
   if (L.mud) stitch(jeansM, `
     { float hh = vR.y; float n2 = fract(sin(dot(floor(vR * 1100.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453), lo = 0.5 + 0.25 * sin(vR.x * 23.0 + 1.7 * sin(vR.y * 11.0)) + 0.25 * sin(vR.z * 27.0 + vR.y * 9.0 + 1.3 * sin(vR.x * 17.0));
       float line = ${(L.mud).toFixed(3)} + 0.018 * sin(vR.x * 31.0 + vR.z * 27.0) + 0.010 * sin(vR.x * 73.0); float wetJ = 1.0 - smoothstep(line, line + 0.03, hh); diffuseColor.rgb *= mix(1.0, 0.50, wetJ); float dens = wetJ * mix(0.10, 0.62, smoothstep(0.75, 0.05, hh)) * mix(0.45, 1.0, lo), coat = max(smoothstep(1.0 - dens, 1.0 - dens + 0.25, n2), dens * 0.62); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.235, 0.170, 0.110) * (0.78 + 0.44 * n2), coat); }`, 'jeansmud');
+  else stitch(jeansM, `if ( vR.y > ${fz(meta.cut.hem + 0.012)} ) discard;`, 'jeanscut' + meta.cut.hem);   // trousers end just under the shirt, so they cannot poke through it in a squat
   const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.5, clearcoat: 0.15, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: L.sole || '#d9d4ca', roughness: 0.75 });
   const piece = (n, m) => { const o = skinned(A[n + '_pos'], A[n + '_skinIndex'], A[n + '_skinWeight'], A[n + '_vert'], A[n + '_uv'], A[n + '_tri'], m); o.name = n; return o; };
   const shoes = [], socks = [];
