@@ -119,6 +119,18 @@ Do not claim you would die at once.
 | Elevator cable snaps | 130K (53K) | 20 newest, nearly all from one day | mostly under 1,200 | **Picked for ep 25** with a story of our own |
 | Inventor had his own rope cut | 503K (261) | 503K, 45K, 21K | not checked | Used as ep 25's reveal, not its title |
 
+**Checked 24 Dec 2026 (funny true stories):**
+
+| Topic | Best in a year | Small channels' copies | Verdict |
+|---|---:|---|---|
+| Dolphin fools her trainers | 1.1M (816K) | mostly 1.0-3.3K, best 31K | **Picked for ep 26**, with the hurricane ending |
+| Hanoi's rat-tail reward | 15.7M (30.1M) | 2.1-25K in the top 20 | Runner-up, very crowded |
+| Hero dog and the river | 5.5M (3.5M) | 0.8-2.7K | Not proven true |
+| Cobra reward | 4.4M (170K) | 20-88K | Same story as the rats |
+| Horse that did maths | 31K (17K) | 2.2-28K | Crowded, no big hit |
+| Captain's cabbage trick | 13K (519) | 1.2-13K | Weak |
+| He sold the Eiffel Tower twice | 143K (639K) | 1.3-2.3K | Weak for small channels |
+
 The newest videos are mostly under two days old. **Every known science question is flooded with near-copies, and about
 1,000 views is normal for them.** The fact is not our edge; the story and the character are.
 
