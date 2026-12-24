@@ -1,4 +1,4 @@
-# This Dolphin Is Robbing Me: script (episode 26, waiting for your approval)
+# This Dolphin Is Robbing Me: script (episode 26, approved 24 Dec 2026)
 
 **For the channel** (say if that's wrong).
 

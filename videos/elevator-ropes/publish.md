@@ -70,17 +70,20 @@ Start with **B**: the strangest picture, and it asks "who is that?" at once. It 
 
 ## Schedule
 
-Not scheduled yet: waiting for the creator's yes. At most one upload a day.
+Scheduled through Uplika on 24 Dec 2026, approved by the creator (Sri Lanka time):
+
+- **YouTube:** Sat 2 Jan 2027, 7:30 pm, public, marked as AI-made (`post_9f3ac9969650778d`)
+- **Instagram Reel:** Thu 7 Jan 2027, 7:30 pm, cover B (`post_73b2dfa45244d3b6`)
 
 ## Upload checklist
 
-- [ ] Title: `Someone Is Cutting My Elevator Ropes 🪓`
-- [ ] Upload `elevator-ropes.mp4` (vertical, under 60 s, so it posts as a Short)
-- [ ] Description pasted, sources kept
-- [ ] Tags pasted
-- [ ] Mark as altered or AI-made content: yes
+- [x] Title: `Someone Is Cutting My Elevator Ropes 🪓`
+- [x] Upload `elevator-ropes.mp4` (vertical, under 60 s, so it posts as a Short)
+- [x] Description pasted, sources kept
+- [x] Tags pasted
+- [x] Mark as altered or AI-made content: yes
 - [ ] Set the YouTube thumbnail by hand in Studio (the API refuses one on a Short)
-- [ ] Instagram cover set
+- [x] Instagram cover set
 - [ ] Pinned comment posted
 - [ ] "Made for kids" set the same way as the channel's other videos
 - [ ] After 24 hours, and again at 7 days: log views, stayed-to-watch, average % viewed, likes, comments and the retention graph here

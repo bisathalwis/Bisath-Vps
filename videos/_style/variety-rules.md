@@ -64,9 +64,9 @@ One pair is not a ban. A long row of them is what the policy describes.
 | 21 mosquito hunter | Viewer's question | public |
 | 22 spiders | Vanished + button | scheduled 26 Dec. **The last of this kind for a while** |
 | 23 watermelon | Journey | delivered, scheduled 29 Dec |
-| 24 tickle robot | Try it now: why can't you tickle yourself? Told as the host against a robot that copies his hand | delivered 23 Dec, not posted yet (`videos/tickle-robot/`) |
-| 25 elevator ropes | Detective, told as a countdown: who is cutting my ropes? | delivered 24 Dec, not posted yet (`videos/elevator-ropes/`) |
+| 24 tickle robot | Try it now: why can't you tickle yourself? Told as the host against a robot that copies his hand | scheduled 31 Dec (`videos/tickle-robot/`) |
+| 25 elevator ropes | Detective, told as a countdown: who is cutting my ropes? | scheduled 2 Jan (`videos/elevator-ropes/`) |
 | later | Trial: what are flies good for? (asked by a viewer) | demand checked 23 Dec: best 7.9K in a year. Weak |
 | later | Broken law: friction stops for 5 seconds | 3.4M best for others, but 18 near-copies in two days on 22-23 Dec |
-| 26 dolphin scam | True story, comedy that turns into a reunion | script waiting for approval 24 Dec (`videos/dolphin-scam/`) |
+| 26 dolphin scam | True story, comedy that turns into a reunion | script approved 24 Dec (`videos/dolphin-scam/`) |
 | later | Vanished: every snake (the creator's idea) | after at least 5 other shapes, with its own opening, ending and tune |

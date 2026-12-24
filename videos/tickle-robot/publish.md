@@ -70,17 +70,20 @@ Start with **A**: a face, a big feeling and a strange thing are clear in one loo
 
 ## Schedule
 
-Not scheduled yet: waiting for the creator's yes. At most one upload a day. YouTube already has Sat 26 Dec (spiders) and Tue 29 Dec (watermelon).
+Scheduled through Uplika on 24 Dec 2026, approved by the creator (Sri Lanka time):
+
+- **YouTube:** Thu 31 Dec 2026, 7:30 pm, public, marked as AI-made (`post_93eb4f5104e2b012`)
+- **Instagram Reel:** Tue 5 Jan 2027, 7:30 pm, cover A (`post_75326d324c156565`)
 
 ## Upload checklist
 
-- [ ] Title: `I Got Tickled By My Own Hand 🤖`
-- [ ] Upload `tickle-robot.mp4` (vertical, under 60 s, so it posts as a Short)
-- [ ] Description pasted, sources kept
-- [ ] Tags pasted
-- [ ] Mark as altered or AI-made content: yes
+- [x] Title: `I Got Tickled By My Own Hand 🤖`
+- [x] Upload `tickle-robot.mp4` (vertical, under 60 s, so it posts as a Short)
+- [x] Description pasted, sources kept
+- [x] Tags pasted
+- [x] Mark as altered or AI-made content: yes
 - [ ] Set the YouTube thumbnail by hand in Studio (the API refuses one on a Short)
-- [ ] Instagram cover set
+- [x] Instagram cover set
 - [ ] Pinned comment posted
 - [ ] "Made for kids" set the same way as the channel's other videos
 - [ ] After 24 hours, and again at 7 days: log views, stayed-to-watch, average % viewed, likes, comments and the retention graph here
