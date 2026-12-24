@@ -4,7 +4,7 @@
 **Covers:** `covers/a-oneleft.jpg`, `covers/b-axe.jpg`, `covers/c-gone.jpg`.
 **A new kind of story for the channel:** a detective countdown in one small room. First video drawn on the free Colab graphics card.
 
-**Reported by the Colab run:** 1,335 frames, 45.2 MB, −16.0 LUFS, true peak −2.8 dBFS. **Own check of the MP4 (flicker, pictures, words):** still to do, the file has not reached the repo yet.
+**Checked on the MP4:** 1080×1920, 30 fps, 1,335 frames, 44.50 s, **46.5 MB** · **−16.0 LUFS**, true peak **−2.8 dBFS** · frame QA **0 flags** (no flicker, no black or flat frames, no hard joins, no dead stretches) · every spoken word still recognised over the music (109 heard for 109 written; three were spelled differently by the listener: "ax", "felt", "off") · contact check 0 pass-throughs · hands and faces looked at up close. One fix after the Colab render: the speech-bubble icon in "STAIRS OR ELEVATOR?" was an empty box, so that tag was redrawn (42.1–43.4 s).
 
 ---
 

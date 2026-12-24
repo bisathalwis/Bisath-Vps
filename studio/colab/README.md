@@ -17,3 +17,5 @@ https://colab.research.google.com/github/bisathalwis/Bisath-Vps/blob/ccr-8403c48
 **Files:** `render.ipynb` (the page), `render_colab.py` (does the work), `probe.js` (finds settings that really use the card).
 
 **Checked on 23 Dec 2026, without a card:** the download, the drawing (same picture as the normal render), carrying on from saved frames and the MP4. **With a card:** the test run on a free T4 worked the same day.
+
+**First full video:** `elevator-ropes`, 24 Dec 2026, 1,335 frames on a T4 in about 50 minutes. Emoji in on-screen tags came out as empty boxes, so the script now installs the emoji font. To let Claude fetch the MP4: Drive → Share → Anyone with the link (the Drive connector stops at 10 MB).

@@ -55,6 +55,10 @@ def install(software):
         run(["apt-get", "update", "-qq"], check=False, quiet=True)
         run(["apt-get", "install", "-y", "-qq", "/tmp/chrome.deb"], quiet=True)
         chrome = shutil.which("google-chrome-stable")
+    if "NotoColorEmoji" not in run(["fc-list"], check=False, quiet=True):   # without it, emoji in the on-screen tags come out as empty boxes
+        print("Installing the emoji font ...")
+        run(["apt-get", "update", "-qq"], check=False, quiet=True)
+        run(["apt-get", "install", "-y", "-qq", "fonts-noto-color-emoji"], quiet=True)
     return tools, chrome
 
 
