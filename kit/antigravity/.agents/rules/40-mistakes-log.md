@@ -220,6 +220,15 @@ the lights or use a less shiny copy of the arm skin; never change the host's ski
 `make_video.py` encoded 1,476 of 1,477 frames, which breaks a loop that lands on frame 1. Fixed in both copies of the
 tool. Still count the frames in the MP4.
 
+## 48. One doubled frame after a scene change (ep 26, caught before the render)
+The camera in the boat rides the waves, but it was asked for its place before the new scene's waves were set. For one pass it used the last scene's sea, so one frame per page showed everything twice.
+**Rule:** anything the camera reads (waves, positions, levels) must be set from the time alone, before the camera asks. Test it: draw a frame alone, then again right after a frame of every other scene. The two pictures must be the same.
+The same test found a second one: the fog under water used the previous pass's camera, because two settings in `lib/film.js` shared a name.
+
+## 49. Wrists bent like rubber (ep 26, caught before the render)
+Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 degree bend.
+**Rule:** measure the angle between forearm and hand over the whole video. Above about 60 degrees, turn the hand with the forearm and let the thing it holds stay upright (`easyWrist` in `lib/hosthd.js`).
+
 ## Template for new entries
 
 ```

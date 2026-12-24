@@ -654,3 +654,20 @@ After the everyone-gone v1 review the user asked for: no glitchy frames or trans
 - **Sky:** a real HDR sky photo for day shots, used as both background and lighting, with the sun direction taken from the photo. A "puresky" photo's lower half is a dark mirror, so don't use it where the camera sees the horizon from above (above the clouds); there, paint a deep blue gradient dome (`ownSky`) and a textured cloud floor with mirrored tiling.
 - **Contact shadows:** GTAO is on.
 - **Cost:** about 1.3× the render time.
+
+## Ultra-realistic pictures, and the whole graphics card (standing rule from 24 Dec 2026)
+
+The creator said: "ready to render in full qulity and use the full potential of the gpu now on for fast render. And
+graphics need to be ultra realistic quility now on."
+
+- **The film renderer** (`videos/dolphin-scam/build/lib/film.js` with its `main.js` and `render.js`) is the engine for
+  every new episode. One frame = 32 passes added up on the card: true depth of field, soft sun shadows, clean edges
+  and motion blur together. Never change the number of passes inside one video. It needs no `motion.json`.
+- **Ultra-realistic world:** photo-scanned materials, skies and props (Poly Haven, CC0, listed in `SOURCES.md`), real
+  water, light from the photographed sky. The host stays our approved 3D animated character, never a deepfake.
+- **Full renders run on the Colab card** (`studio/colab/render.ipynb`). It tries 2, 3 and 4 pages at once on the first
+  frames, uses the fastest for the rest in one run, and prints how busy the card is. Here we only draw stills and checks.
+- **Look at full size** before the full render: every close-up of hands, arms, face and anything held. The contact
+  check cannot see a finger through a sheet of paper. A page is held by a pinch: fingers flat behind, thumb in front.
+- **Seated host:** set the hip height before the arms and eyes are solved, or hands land 39 cm too low.
+- An offset is not a direction: `transformDirection` makes every vector one metre long.

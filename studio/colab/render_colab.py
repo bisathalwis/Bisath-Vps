@@ -1,10 +1,13 @@
 """Render an episode on a free Google Colab graphics card. Used by render.ipynb (open it in Colab and press Run all).
 
-    python render_colab.py <slug> --mode test|full --root <repo> [--save <Drive folder>] [--workers 2] [--software]
+    python render_colab.py <slug> --mode test|full --root <repo> [--save <Drive folder>] [--workers N] [--software]
 
 test : 30 frames spread over the video. Shows the real speed and a contact sheet; writes nothing to the repo.
 full : every frame, then the sound mix, the MP4 and its loudness check (studio/tools/make_video.py).
        Finished frames are copied to --save every 60 frames. If Colab stops, run it again: it carries on from there.
+
+Full use of the card: the first frames are drawn with 2, 3 and 4 pages at once, the fastest number does all the rest in ONE
+long run (nothing is loaded again), and the card's real load is printed.
 
 Never mix frames from two kinds of machine in one video: small differences in shading would flicker.
 The save folder is therefore tied to one version of the episode and one graphics card; if either changes, it starts a new folder.
@@ -17,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -126,18 +130,77 @@ def prepare(root, slug, tools):
     return b
 
 
-def render(b, out, frames, workers, env):
+class Gpu(threading.Thread):
+    """reads how busy the graphics card is, every 2 seconds"""
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.v, self.on, self.stop = [], False, False
+
+    def run(self):
+        while not self.stop:
+            if self.on:
+                try:
+                    o = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"], text=True, capture_output=True, timeout=10).stdout
+                    self.v.append(float(o.split()[0]))
+                except (OSError, IndexError, ValueError, subprocess.TimeoutExpired):
+                    pass
+            time.sleep(2)
+
+
+def render(b, out, frames, workers, env, tick=None, must=True):
+    """draws the frames; returns (seconds a frame, seconds of loading, average load of the card), or None if it broke and must=False"""
     out.mkdir(parents=True, exist_ok=True)
-    p = subprocess.Popen(["node", "render.js", "render", str(out), ",".join(map(str, frames)), str(workers)], cwd=b, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    log = []
+    p = subprocess.Popen(["node", "render.js", "render", str(out), spec(frames), str(workers)], cwd=b, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    log, speed, load, g = [], 0.0, 0.0, Gpu()
+    g.start()
     for line in p.stdout:
         if "GL Driver Message" in line or "GPU stall" in line:
             continue
         log.append(line)
+        if line.startswith("LOADED "):
+            load, g.on = float(line.split()[1]), True
+        elif line.startswith("SPEED "):
+            speed = float(line.split()[1])
+        elif tick and re.match(r"\d+/\d+ \(", line):
+            tick()
+    g.stop = True
     if p.wait():
+        if not must:
+            return None
         print("".join(log)[-2500:])
         sys.exit("The render stopped with an error. Please copy the text above and send it to Claude.")
-    return "".join(log)
+    return speed, load, sum(g.v) / len(g.v) if g.v else 0.0
+
+
+def spec(nums):
+    """0,1,2,3,7 -> 0-3,7 (keeps the command line short)"""
+    out, i = [], 0
+    while i < len(nums):
+        j = i
+        while j + 1 < len(nums) and nums[j + 1] == nums[j] + 1:
+            j += 1
+        out.append(f"{nums[i]}-{nums[j]}" if j > i else str(nums[i]))
+        i = j + 1
+    return ",".join(out)
+
+
+def tune(b, out, todo, env, n=36):
+    """draw the first real frames with 2, 3 and 4 pages at once; returns the fastest number and the frames that are left"""
+    best = None
+    for w in (2, 3, 4):
+        part, rest = todo[:n], todo[n:]
+        if len(part) < n:
+            break
+        r = render(b, out, part, w, env, must=w == 2)
+        if r is None:
+            print(f"  {w} pages at once: too much for this machine", flush=True)
+            break
+        todo = rest
+        print(f"  {w} pages at once: {r[0]:.2f} s a frame, card {r[2]:.0f}% busy", flush=True)
+        if best and r[0] > best[1] * 0.97:                      # more pages no longer help
+            break
+        best = (w, r[0])
+    return (best or (2, 0))[0], todo
 
 
 def main():
@@ -146,7 +209,7 @@ def main():
     ap.add_argument("--mode", choices=["test", "full"], default="test")
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--save", type=Path)
-    ap.add_argument("--workers", type=int, default=2)
+    ap.add_argument("--workers", type=int, default=0, help="pages at once; 0 = find the fastest")
     ap.add_argument("--software", action="store_true", help="no graphics card (only for checking this script)")
     ap.add_argument("--frames", type=int, default=30, help="how many frames the test draws")
     a = ap.parse_args()
@@ -165,17 +228,10 @@ def main():
         shutil.rmtree(out, ignore_errors=True)
         pick = sorted({round((k + 0.5) * total / a.frames) for k in range(a.frames)})
         print(f"Drawing {len(pick)} test frames ...", flush=True)
-        few = pick[:: max(1, len(pick) // 4)][:4]
-        t0 = time.time()
-        render(b, out, few, a.workers, env)                                  # a short warm-up run: shows how long loading takes, so it does not count as drawing time
-        t1 = time.time()
-        render(b, out, pick, a.workers, env)
-        load = t1 - t0
-        dt = time.time() - t1
-        per = max(0.01, (dt - load) / max(1, len(pick) - len(few))) if len(pick) > len(few) else dt / len(pick)
+        per, load, busy = render(b, out, pick, a.workers or 3, env)
         run([sys.executable, root / "studio" / "tools" / "sheet.py", out, out / "sheet.jpg", 10], quiet=True)
-        print(f"\nTEST DONE: {len(pick)} frames, {per:.2f} s a frame.")
-        print(f"The whole video ({total} frames) would take about {per * total / 60 + total / 60 * load / 60:.0f} minutes.")
+        print(f"\nTEST DONE: {len(pick)} frames, {per:.2f} s a frame, card {busy:.0f}% busy.")
+        print(f"The whole video ({total} frames) would take about {(per * total + load) / 60:.0f} minutes.")
         print("SHEET", out / "sheet.jpg")
         return
 
@@ -195,18 +251,41 @@ def main():
     good = lambda f: (frames / f"f{f:04d}.jpg").exists() and (frames / f"f{f:04d}.jpg").stat().st_size > 10_000
     todo = [f for f in range(total) if not good(f)]
     print(f"{total - len(todo)} of {total} frames are already done.", flush=True)
-    t0, n0 = time.time(), len(todo)
-    while todo:
-        part, todo = todo[:60], todo[60:]
-        render(b, frames, part, a.workers, env)
-        if save:
+    saved = {f for f in range(total) if good(f)}
+
+    def keep(last=False):
+        """copy finished frames to the Drive, 60 at a time"""
+        new = [f for f in range(total) if f not in saved and good(f)]
+        while save and (len(new) >= 60 or (last and new)):
+            part, new = new[:60], new[60:]
             tmp = b / "_work" / "part.zip"
             with zipfile.ZipFile(tmp, "w", zipfile.ZIP_STORED) as z:
                 for f in part:
                     z.write(frames / f"f{f:04d}.jpg", f"f{f:04d}.jpg")
-            shutil.copy(tmp, save / f"{part[0]:04d}-{part[-1]:04d}.zip")
-        done = n0 - len(todo)
-        print(f"{total - len(todo)}/{total} frames, about {(time.time() - t0) / done * len(todo) / 60:.0f} minutes left", flush=True)
+            shutil.copy(tmp, save / f"{part[0]:04d}-{part[-1]:04d}-{len(part)}.zip")
+            saved.update(part)
+
+    w = a.workers
+    if todo and not w:
+        print("Finding the fastest way to use this card ...", flush=True)
+        w, todo = tune(b, frames, todo, env)
+        keep()
+    if todo:
+        t0, n0, seen = time.time(), len(todo), [0]
+
+        def tick():
+            seen[0] += 20
+            keep()
+            if seen[0] % 60 == 0:
+                print(f"{total - n0 + seen[0]}/{total} frames, about {(time.time() - t0) / seen[0] * (n0 - seen[0]) / 60:.0f} minutes left", flush=True)
+
+        print(f"Drawing {n0} frames with {w} pages at once ...", flush=True)
+        per, load, busy = render(b, frames, todo, w, env, tick)
+        print(f"{per:.2f} s a frame, card {busy:.0f}% busy", flush=True)
+    keep(True)
+    todo = [f for f in range(total) if not good(f)]
+    if todo:
+        sys.exit(f"{len(todo)} frames are missing. Press Run all again: it only draws those.")
     print("All frames are drawn. Mixing the sound and making the video ...", flush=True)
     r = subprocess.run([sys.executable, str(root / "studio" / "tools" / "make_video.py"), str(root / "videos" / a.slug), "--skip-render"])
     if r.returncode:

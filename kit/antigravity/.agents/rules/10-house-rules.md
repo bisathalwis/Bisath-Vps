@@ -328,3 +328,20 @@ interchangeable. Read `videos/_style/variety-rules.md` at Stage 1 and write in t
 shape, and the swap test against the last 3 uploads. No fixed opening, ending, tune or button. Ask the creator for one
 line or opinion of their own. The host and the look stay the same (`videos/_brand/brand.md`). Never rename the channel,
 or change its picture or banner, without the creator's yes.
+
+## 18. Ultra-realistic pictures, and the whole graphics card (standing rule from 24 Dec 2026)
+
+The creator said: "ready to render in full qulity and use the full potential of the gpu now on for fast render. And
+graphics need to be ultra realistic quility now on."
+
+- **The film renderer** (`videos/dolphin-scam/build/lib/film.js` with its `main.js` and `render.js`) is the engine for
+  every new episode. One frame = 32 passes added up on the card: true depth of field, soft sun shadows, clean edges
+  and motion blur together. Never change the number of passes inside one video. It needs no `motion.json`.
+- **Ultra-realistic world:** photo-scanned materials, skies and props (Poly Haven, CC0, listed in `SOURCES.md`), real
+  water, light from the photographed sky. The host stays our approved 3D animated character, never a deepfake.
+- **Full renders run on the Colab card** (`studio/colab/render.ipynb`). It tries 2, 3 and 4 pages at once on the first
+  frames, uses the fastest for the rest in one run, and prints how busy the card is. Here we only draw stills and checks.
+- **Look at full size** before the full render: every close-up of hands, arms, face and anything held. The contact
+  check cannot see a finger through a sheet of paper. A page is held by a pinch: fingers flat behind, thumb in front.
+- **Seated host:** set the hip height before the arms and eyes are solved, or hands land 39 cm too low.
+- An offset is not a direction: `transformDirection` makes every vector one metre long.

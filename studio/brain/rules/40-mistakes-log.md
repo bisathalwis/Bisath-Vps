@@ -116,7 +116,7 @@ Read this before every episode. Each entry runs symptom → cause → fix → ho
 31. **A multi-step edit script failed halfway,** and running it again would double-apply the edits.
     - Fix: after any failure, check what already applied (diff the file) before re-running.
 32. **Asking for a voice clone of a real narrator.** It was declined politely each time.
-    - Fix: offer a stock voice or the creator's own recording.
+    - Fix: offer the ElevenLabs voice library or the creator's own voice.
 33. **"Why are my videos not getting more than 20 likes?"**
     - The diagnosis was: no consistent lane, weak or slow hooks, a flat voice, and no comment prompt.
     - The fix was:
@@ -197,6 +197,37 @@ can't earn. I had not read the policy. The same text also claimed "sources in ev
 - Read YouTube's own policy page before proposing anything that repeats across videos.
 - A brand is the character and the look, never the plot.
 - Check a claim about the channel against the channel before writing it.
+
+## 44. The contact check was blind to late props (ep 23)
+
+It made materials two-sided once, on the first frame, so a prop added to the scene later (suitcase, cup) was never
+tested. Ep 22 was checked with that version. Copy `main.js` from `watermelon-floor/build`: it prepares every frame, and
+hollow sets take `userData.room = true` (inside is right, poking out is the error).
+
+## 45. A clean contact number can still be a wrong picture (ep 23)
+
+Moving the hands away until the check read 0 left the watermelon floating. After any grip change, look at the frame full
+size: thumb on one side, fingers on the other, touching.
+
+## 46. White, plastic-looking arms were in an approved storyboard (ep 23)
+
+The bright window reflected off the host's bare forearms. The small storyboard pictures hid it; it was found after the
+full render had started. Before a full render, look at full-size crops of the host's arms and hands in every scene. Fix
+the lights or use a less shiny copy of the arm skin; never change the host's skin colour or face.
+
+## 47. The last frame was cut by `-shortest` (ep 23)
+
+`make_video.py` encoded 1,476 of 1,477 frames, which breaks a loop that lands on frame 1. Fixed in both copies of the
+tool. Still count the frames in the MP4.
+
+## 48. One doubled frame after a scene change (ep 26, caught before the render)
+The camera in the boat rides the waves, but it was asked for its place before the new scene's waves were set. For one pass it used the last scene's sea, so one frame per page showed everything twice.
+**Rule:** anything the camera reads (waves, positions, levels) must be set from the time alone, before the camera asks. Test it: draw a frame alone, then again right after a frame of every other scene. The two pictures must be the same.
+The same test found a second one: the fog under water used the previous pass's camera, because two settings in `lib/film.js` shared a name.
+
+## 49. Wrists bent like rubber (ep 26, caught before the render)
+Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 degree bend.
+**Rule:** measure the angle between forearm and hand over the whole video. Above about 60 degrees, turn the hand with the forearm and let the thing it holds stay upright (`easyWrist` in `lib/hosthd.js`).
 
 ## Template for new entries
 
