@@ -6,5 +6,5 @@
 |---|---|---|---|
 | 1 | Script | `script.md` + the voice text for AI Studio | ✅ Approved 24 Dec 2026 |
 | 2 | Voice | Your Rasalgethi take, checked word by word: `voice.md` + `voice/full.mp3` | ✅ Approved 24 Dec 2026 (49.1 s, 113 of 113 words) |
-| 3 | Storyboard | World, `camera-path.md`, `storyboard.jpg`, contact check 0, sound mix ready | ⏳ Ready 24 Dec 2026, waiting for your yes |
-| 4 | Video | `dolphin-scam.mp4` + `publish.md` + 3 test covers, rendered on the free Colab graphics card | ready to press Run all (`studio/colab/render.ipynb`, already set to this episode) |
+| 3 | Storyboard | World, `camera-path.md`, `storyboard.jpg`, contact check 0, sound mix ready | ✅ Rendered from it 24 Dec 2026 |
+| 4 | Video | `dolphin-scam.mp4` + `publish.md` + 3 test covers, rendered on the free Colab graphics card | rendered on Colab 24 Dec (about 22 min on a T4); 3 covers ready; MP4 check waiting for the Drive link |
