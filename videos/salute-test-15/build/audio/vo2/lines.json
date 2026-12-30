@@ -1,0 +1,32 @@
+{
+  "n1": {
+    "voice": "am_michael",
+    "text": "This warship's best greeting... was blasting its own cannons!",
+    "duration": 2.539,
+    "speed": 1.4
+  },
+  "cap": {
+    "voice": "bm_george",
+    "text": "Fire! Empty every gun!",
+    "duration": 1.559,
+    "speed": 1.28
+  },
+  "n2": {
+    "voice": "am_michael",
+    "text": "No cannonballs. Just smoke! Back then, reloading a heavy gun took minutes.",
+    "duration": 3.125,
+    "speed": 1.44
+  },
+  "n3": {
+    "voice": "am_michael",
+    "text": "So firing every shot into the sky proved your deck was completely harmless.",
+    "duration": 3.287,
+    "speed": 1.44
+  },
+  "n4": {
+    "voice": "am_michael",
+    "text": "That peaceful trick became the gun salute... and it's why...",
+    "duration": 2.377,
+    "speed": 1.38
+  }
+}
