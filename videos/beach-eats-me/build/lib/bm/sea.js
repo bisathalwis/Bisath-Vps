@@ -24,14 +24,31 @@ export function makeSea(N = 300) {
         float hx = surf(p + vec2(e, 0)) + rip(p + vec2(e, 0)) - surf(p - vec2(e, 0)) - rip(p - vec2(e, 0)), hz = surf(p + vec2(0, e)) + rip(p + vec2(0, e)) - surf(p - vec2(0, e)) - rip(p - vec2(0, e)); vec3 n = normalize(vec3(-hx, 2.0 * e, -hz)); if (dot(n, V) < 0.02) n = normalize(n + V * (0.04 - dot(n, V)));
         vec3 vn_ = (viewMatrix * vec4(n - vec3(0, 1, 0), 0.0)).xyz; float d0 = texture2D(tDepth, uv).x; vec3 P0 = worldAt(uv, d0); float th0 = distance(P0, vP), vt = max(vP.y - P0.y, 0.0); vec2 ru = clamp(uv + vn_.xy * 0.20 * clamp(th0 / 0.35, 0.0, 1.0) / max(1.0, dist * 0.35), 0.001, 0.999);
         float d1 = texture2D(tDepth, ru).x; vec3 P1 = worldAt(ru, d1); if (P1.y > vP.y + 0.004 || distance(P1, cameraPosition) < dist) { ru = uv; P1 = P0; d1 = d0; } float th = d1 > 0.99999 ? 40.0 : distance(P1, vP);
-        vec3 back = min(texture2D(tBack, ru).rgb, vec3(20.0)), tr = exp(-uAbs * th), body = back * tr + uScat * (1.0 - tr) * (0.55 + 0.5 * uSunC * uSun.y); body *= mix(1.0, 0.90, smoothstep(0.0, 0.01, vt));
-        float c = clamp(dot(n, V), 0.0, 1.0), F = 0.02 + 0.98 * pow(1.0 - c, 5.0); vec3 rf = min(texture2D(tMirror, clamp(vec2(uv.x, 1.0 - uv.y) + vec2(vn_.x, -vn_.y) * vec2(0.34, 0.34) / max(1.0, dist * 0.22), 0.002, 0.998)).rgb, vec3(8.0));
-        vec3 Hh = normalize(V + uSun); float nh = max(dot(n, Hh), 0.0), a2 = 0.0022, dd = nh * nh * (a2 - 1.0) + 1.0, sp = a2 / (3.14159 * dd * dd) * 0.02 / max(4.0 * c, 0.4); vec3 col = mix(body, rf, F * smoothstep(0.0, 0.004, vt)) + uSunC * min(sp, 14.0) * smoothstep(0.0, 0.004, vt);
-        // foam: lace along the thin edge, a rolled rim on the front of the sheet, white water on the breakers
-        float z0 = front(p.x), d = z0 - p.y, lace = fbm(p * 13.0 + vec2(0.0, uT * 0.25)), cell = abs(fbm(p * 5.5 + vec2(uT * 0.10, -uT * 0.35)) - 0.5) * 2.0;
-        float rim = smoothstep(-0.02, 0.03, d) * (1.0 - smoothstep(0.03, 0.30, d + 0.22 * (lace - 0.5))), trail = (1.0 - smoothstep(0.1, 2.6, d)) * smoothstep(0.05, 0.3, d) * (1.0 - smoothstep(0.05, 0.17, cell)) * 0.85, on = step(uStill + 0.004, vP.y - rip(p));
-        float edge = (1.0 - smoothstep(0.004, 0.030, vt)) * smoothstep(0.42, 0.62, lace) * (1.0 - on) * 0.9, wash = (1.0 - on) * (1.0 - smoothstep(0.02, 0.30, vt)) * (1.0 - smoothstep(0.03, 0.12, cell)) * 0.7;
-        float f = max(max(rim * (0.55 + 0.6 * lace), trail) * on, max(edge, wash)); f = max(f, cr * (0.35 + 1.1 * fbm(p * vec2(0.8, 2.4) + uT * 0.6))); float bub = 0.72 + 0.5 * vn(p * 160.0) * smoothstep(5.0, 1.0, dist);
-        col = mix(col, (uSunC * 0.34 * max(uSun.y, 0.25) * 2.0 + 0.36) * vec3(0.97, 0.98, 1.0) * bub, clamp(f, 0.0, 0.94)); col = mix(col, uHaze, 1.0 - exp(-max(dist - 12.0, 0.0) * uHazeK * 0.8)); gl_FragColor = vec4(col, 1.0); }` });
+        vec3 back = min(texture2D(tBack, ru).rgb, vec3(20.0)), tr = exp(-uAbs * th);
+        // Emerald-turquoise shallow subsurface scattering backlit by the golden sun
+        float sss = pow(max(dot(-V, uSun), 0.0), 3.0) * smoothstep(0.0, 0.06, vt) * 0.55 + (1.0 - smoothstep(0.0, 0.25, vt)) * 0.16;
+        vec3 body = back * tr + uScat * (1.0 - tr) * (0.55 + 0.55 * uSunC * uSun.y) + vec3(0.03, 0.22, 0.24) * sss * (0.4 + 0.6 * uSunC);
+        body *= mix(1.0, 0.86, smoothstep(0.0, 0.015, vt));
+        float c = clamp(dot(n, V), 0.0, 1.0), F = 0.02 + 0.98 * pow(1.0 - c, 5.0); vec3 rf = min(texture2D(tMirror, clamp(vec2(uv.x, 1.0 - uv.y) + vec2(vn_.x, -vn_.y) * vec2(0.36, 0.36) / max(1.0, dist * 0.22), 0.002, 0.998)).rgb, vec3(9.0));
+        vec3 Hh = normalize(V + uSun); float nh = max(dot(n, Hh), 0.0), a2 = 0.0014, dd = nh * nh * (a2 - 1.0) + 1.0, sp = a2 / (3.14159 * dd * dd) * 0.03 / max(4.0 * c, 0.35);
+        vec3 col = mix(body, rf, F * smoothstep(0.0, 0.005, vt)) + uSunC * min(sp, 18.0) * smoothstep(0.0, 0.004, vt);
+        // Feathered aerated bubble-lace whitewater foam (domain-warped, smooth meniscus — zero jagged steps!)
+        vec2 fw = p + 0.08 * vec2(fbm(p * 3.8 + uT * 0.15) - 0.5, fbm(p * 4.1 - uT * 0.18) - 0.5);
+        float z0 = front(p.x) + 0.09 * (fbm(vec2(p.x * 5.2, uT * 0.15)) - 0.5), d = z0 - p.y;
+        float lace = fbm(fw * 16.0 + vec2(0.0, uT * 0.22)), lace2 = fbm(fw * 34.0 - vec2(uT * 0.14, 0.0));
+        float cell = abs(fbm(fw * 6.5 + vec2(uT * 0.09, -uT * 0.32)) - 0.5) * 2.0;
+        float cellFine = abs(fbm(fw * 15.0 - vec2(uT * 0.06, uT * 0.20)) - 0.5) * 2.0;
+        float rim = smoothstep(-0.08, 0.06, d) * (1.0 - smoothstep(0.05, 0.28, d + 0.22 * (lace - 0.5))) * smoothstep(0.26, 0.72, lace * 0.65 + lace2 * 0.35);
+        float trail = (1.0 - smoothstep(0.08, 2.8, d)) * smoothstep(0.04, 0.28, d) * (1.0 - smoothstep(0.03, 0.16, cell)) * (0.45 + 0.55 * (1.0 - smoothstep(0.04, 0.22, cellFine)));
+        float on = smoothstep(uStill - 0.004, uStill + 0.014, vP.y - rip(p));
+        float edge = (1.0 - smoothstep(0.002, 0.034, vt)) * smoothstep(0.38, 0.66, lace * 0.62 + lace2 * 0.38) * (1.0 - on) * 0.85;
+        float wash = (1.0 - on) * (1.0 - smoothstep(0.015, 0.34, vt)) * (1.0 - smoothstep(0.02, 0.11, cell)) * 0.62;
+        float f = max(max(rim * 0.90, trail * 0.82) * on, max(edge, wash));
+        f = max(f, cr * (0.38 + 1.15 * fbm(p * vec2(0.85, 2.5) + uT * 0.6)));
+        float bub = 0.76 + 0.38 * vn(fw * 140.0) * smoothstep(6.0, 0.9, dist) + 0.16 * lace2;
+        vec3 foamCol = (uSunC * 0.42 * max(uSun.y, 0.25) * 2.0 + 0.48) * vec3(1.0, 0.99, 0.98) * bub;
+        col = mix(col, foamCol, clamp(f, 0.0, 0.92));
+        col = mix(col, uHaze, 1.0 - exp(-max(dist - 12.0, 0.0) * uHazeK * 0.82));
+        gl_FragColor = vec4(col, 1.0); }` });
   const o = new THREE.Mesh(g, m); o.name = 'sea'; o.layers.set(1); o.frustumCulled = false; o.userData.water = o.userData.noOcclude = true; return o;
 }

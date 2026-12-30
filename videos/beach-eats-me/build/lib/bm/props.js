@@ -53,7 +53,31 @@ export function buildSeesaw(sandMap) {
   add(me, new THREE.CylinderGeometry(0.0038, 0.0038, 0.052, 10), phys('#d9c4b0', { roughness: 0.1, clearcoat: 1 }), [0, 0.110, S / 2 + 0.026], [0, 0, Math.PI / 2]); add(me, new RoundedBoxGeometry(0.105, 0.020, 0.012, 3, 0.006), phys('#15100d', { roughness: 0.8 }), [0, 0.047, S / 2 + 0.001]); const mouth = add(me, new THREE.SphereGeometry(0.026, 24, 16).scale(1, 0.5, 0.25), phys('#6a2a26', { roughness: 0.4 }), [0, 0.028, S / 2 + 0.002]); beam.add(me); G.userData = { beam, me, sand, eyes, mouth, deck, S, PY }; return G;
 }
 // a line of old timber posts running down to the sea: something to measure the distance by
-export function buildPosts(height) { const G = new THREE.Group(), R = mulberry(12), W = bmMat('weathered_planks'); W.color.set('#6f6256'); for (let i = 0; i < 13; i++) { const z = -5.2 - i * 1.55, x = -4.0 - i * 0.16 + 0.1 * R(), h = 1.25 + 0.35 * R() - i * 0.03, g = new THREE.CylinderGeometry(0.105, 0.120, h + 0.7, 22, 10), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const a = Math.atan2(P.getZ(k), P.getX(k)), y = P.getY(k); const w = 1 + 0.05 * Math.sin(a * 5 + i) + 0.03 * Math.sin(a * 11 + y * 9); P.setX(k, P.getX(k) * w); P.setZ(k, P.getZ(k) * w); } g.computeVertexNormals(); const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * 2, u.getY(k) * 1.4 + i * 0.37); const o = add(G, g, W, [x, height(x, z) + (h + 0.7) / 2 - 0.7, z], [0.05 * (R() - 0.5), R() * 6, 0.07 * (R() - 0.5)]); o.name = 'post'; } return G; }
+export function buildPosts(height) {
+  const G = new THREE.Group(), R = mulberry(12);
+  const W = bmMat('weathered_brown_planks', { roughness: 0.90 });
+  W.color.set('#b8a58e');
+  if (W.normalScale) W.normalScale.set(1.6, 1.6);
+  W.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPostW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPostW = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPostW;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nfloat pWet = 1.0 - smoothstep(-0.08, 0.34 + 0.04 * sin(vPostW.x * 7.0 + vPostW.z * 5.0), vPostW.y); float pAlgae = smoothstep(0.55, 0.92, pWet) * 0.22; diffuseColor.rgb *= mix(1.0, 0.42, pWet); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.18, 0.13), pAlgae); roughnessFactor = mix(roughnessFactor, 0.24, pWet * 0.82);');
+  };
+  W.customProgramCacheKey = () => 'wetpost2';
+  for (let i = 0; i < 13; i++) {
+    const z = -5.2 - i * 1.55, x = -4.0 - i * 0.16 + 0.1 * R(), h = 1.22 + 0.42 * R() - i * 0.03;
+    const g = new THREE.CylinderGeometry(0.102, 0.124, h + 0.7, 28, 12), P = g.attributes.position;
+    for (let k = 0; k < P.count; k++) {
+      const a = Math.atan2(P.getZ(k), P.getX(k)), y = P.getY(k), topK = smooth((y - (h + 0.7) * 0.40) / ((h + 0.7) * 0.10));
+      const w = (1 + 0.05 * Math.sin(a * 5 + i) + 0.035 * Math.sin(a * 11 + y * 9)) * (1 - 0.12 * topK);
+      P.setX(k, P.getX(k) * w); P.setZ(k, P.getZ(k) * w);
+    }
+    g.computeVertexNormals();
+    const u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, u.getX(k) * 2.2, u.getY(k) * 1.6 + i * 0.37);
+    const o = add(G, g, W, [x, height(x, z) + (h + 0.7) / 2 - 0.7, z], [0.055 * (R() - 0.5), R() * 6, 0.075 * (R() - 0.5)]);
+    o.name = 'post';
+  }
+  return G;
+}
 export function buildGulls(D, n = 5) { const G = new THREE.Group(), w = phys('#eceff1', { roughness: 0.8, side: THREE.DoubleSide }), d = phys('#6c737b', { roughness: 0.8, side: THREE.DoubleSide }), R = mulberry(3), L = []; for (let i = 0; i < n; i++) { const b = new THREE.Group(); add(b, new THREE.SphereGeometry(0.09, 16, 10).scale(0.75, 0.7, 2.5), w); add(b, new THREE.SphereGeometry(0.055, 12, 10), w, [0, 0.03, 0.24]); const W = [-1, 1].map((s) => { const a = new THREE.Group(), s1 = new THREE.Shape(); s1.moveTo(0, -0.10); s1.lineTo(0.36, -0.06); s1.lineTo(0.36, 0.09); s1.lineTo(0, 0.11); const g1 = new THREE.ShapeGeometry(s1).rotateX(Math.PI / 2).scale(s, 1, 1); add(a, g1, d); const t = new THREE.Group(); t.position.x = s * 0.36; const s2 = new THREE.Shape(); s2.moveTo(0, -0.06); s2.quadraticCurveTo(0.26, -0.10, 0.46, -0.16); s2.quadraticCurveTo(0.24, 0.07, 0, 0.09); add(t, new THREE.ShapeGeometry(s2).rotateX(Math.PI / 2).scale(s, 1, 1), d); a.add(t); b.add(a); return [a, t, s]; }); b.traverse((o) => { o.castShadow = false; o.userData.noOcclude = true; }); G.add(b); L.push([b, W, R(), R(), R()]); }
   const o = (f) => Math.max(1, Math.round(f * D / (2 * Math.PI))) * 2 * Math.PI / D;   // whole beats in one loop of the video
   G.userData.set = (t) => L.forEach(([b, W, a, c, e], i) => { const x = -9 + 5 * i + 4 * a + t * 44 / D, z = -30 - 14 * c; b.position.set(((x + 22) % 44 + 44) % 44 - 22, 7.5 + 4 * e + 0.5 * Math.sin(t * o(0.7) + a * 6), z); b.rotation.set(0, Math.PI / 2 - 0.1, 0.12 * Math.sin(t * o(0.6) + e * 6)); const f = Math.sin(t * o(7 + 2 * a) + c * 6) * (Math.sin(t * o(0.5) + a * 9) > -0.3 ? 1 : 0.15); for (const [q, tt, s] of W) { q.rotation.z = s * (0.18 + 0.45 * f); tt.rotation.z = s * (-0.22 + 0.35 * Math.sin(t * o(7 + 2 * a) + c * 6 - 0.9)); } }); return G; }

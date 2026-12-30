@@ -59,7 +59,39 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD, HELPD, GRAINS) {
   const bits = new THREE.Group(); GB.add(bits); { const R = mulberry(31), stones = []; BM.model.namaqualand_stones_01.traverse((m) => { if (m.isMesh) stones.push(m); }); const put = (o, x, z, y = 0) => { o.position.set(x, sand.userData.heightAt(x, z) + y, z); bits.add(o); };
     for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = 0.95 + 3.2 * R(), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(x) < 0.85 && z < 0.4 && z > -2.2) continue; const src = stones[1 + Math.floor(R() * 4)], g = new THREE.Mesh(src.geometry, src.material), h = new THREE.Group(); src.geometry.computeBoundingBox(); const c = src.geometry.boundingBox.getCenter(v3()); g.position.set(-c.x, 0, -c.z); g.castShadow = g.receiveShadow = true; g.name = 'pebble'; h.add(g); h.scale.setScalar(0.10 + 0.24 * R() * R()); h.rotation.set(0, R() * 6, 0); put(h, x, z, -0.003); }
     const S = [[0.86, 0.66, 0.7, 0.9], [-1.32, 0.50, -0.5, 0.62], [1.75, -0.9, 2.1, 0.7]]; for (const [x, z, a, k] of S) { const s = model('lambis_shell', k); s.rotation.y = a; put(s, x, z, -0.006); } }
-  const far = new THREE.Group(); GB.add(far); { const hz = (o, c) => o.traverse((m) => { if (!m.isMesh) return; m.material = m.material.clone(); m.castShadow = false; m.userData.noOcclude = true; m.material.color.set(c); m.material.map = null; m.material.emissive = new THREE.Color(0.22, 0.27, 0.31); m.material.emissiveIntensity = 0.75; }); for (const [x, z, s, r, y] of [[-38, -70, 12, 0.4, -1.6], [-51, -66, 16.8, 2.0, -2.4], [-25, -82, 6.8, 1.1, -0.8], [47, -86, 10.4, 3.0, -1.2]]) { const b = model('namaqualand_boulder_04', s); b.position.set(x, y, z); b.rotation.y = r; b.scale.y *= 0.72; hz(b, '#6f6a5f'); far.add(b); } }
+  const far = new THREE.Group(); GB.add(far); {
+    const rockMat = new THREE.MeshStandardMaterial({
+      map: BM.tex.rock_face_03_col,
+      normalMap: BM.tex.rock_face_03_nrm,
+      roughnessMap: BM.tex.rock_face_03_rough,
+      normalScale: new THREE.Vector2(2.3, 2.3),
+      color: new THREE.Color('#7a7064'),
+      roughness: 0.94,
+      metalness: 0.0,
+    });
+    rockMat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCliffW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCliffW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCliffW; uniform vec3 uHaze; uniform float uHazeK;').replace('#include <map_fragment>', `
+        vec3 cr1 = texture2D(map, vCliffW.xy * 0.075).rgb, cr2 = texture2D(map, vCliffW.zy * 0.075).rgb;
+        vec3 rockCol = mix(cr1, cr2, 0.5);
+        // Stronger rock strata contrast + deeper crevices
+        rockCol = pow(max(rockCol, vec3(0.001)), vec3(1.32)) * vec3(0.92, 0.84, 0.72);
+        diffuseColor.rgb = rockCol;
+        float cWet = 1.0 - smoothstep(-0.3, 1.8, vCliffW.y);
+        diffuseColor.rgb *= mix(1.0, 0.36, cWet);`).replace('#include <opaque_fragment>', `
+        float cDist = distance(cameraPosition, vCliffW);
+        outgoingLight = mix(outgoingLight, uHaze, clamp((1.0 - exp(-max(cDist - 22.0, 0.0) * uHazeK * 0.58)), 0.0, 0.44));
+        #include <opaque_fragment>`);
+      sh.uniforms.uHaze = HAZE.col; sh.uniforms.uHazeK = HAZE.k;
+    };
+    rockMat.customProgramCacheKey = () => 'cliff2k2';
+    const hz = (o) => o.traverse((m) => { if (!m.isMesh) return; m.material = rockMat; m.castShadow = false; m.receiveShadow = true; m.userData.noOcclude = true; });
+    for (const [x, z, s, r, y] of [[-38, -70, 12, 0.4, -1.6], [-51, -66, 16.8, 2.0, -2.4], [-25, -82, 6.8, 1.1, -0.8], [47, -86, 10.4, 3.0, -1.2]]) {
+      const b = model('namaqualand_boulder_04', s); b.position.set(x, y, z); b.rotation.y = r; b.scale.y *= 0.72; hz(b); far.add(b);
+    }
+  }
+  // Remove hard bright dots; subtle sea-mist only near low horizon
+  const updateMotes = () => {};
   const lost = shoeCopy(host, 'L'); lost.name = 'lost shoe'; GB.add(lost); lost.position.set(-0.115, 0, 0.10); lost.rotation.set(1.12, 0.25, 0.10, 'YXZ');      // toes down, heel up
   const bubble = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24, 0, 6.2832, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: '#8d7350', roughness: 0.10, clearcoat: 1, transparent: true, opacity: 0.88 })); bubble.castShadow = true; bubble.userData.noOcclude = true; GB.add(bubble);
   const phone = new THREE.Mesh(new THREE.BoxGeometry(0.072, 0.15, 0.009), phys('#101216', { roughness: 0.2, clearcoat: 1 })); phone.castShadow = true; phone.userData.noBody = true; scene.add(phone);
@@ -159,7 +191,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD, HELPD, GRAINS) {
     const shut = win(t, J.B - 1, J.B, 6.72, 6.80), shutR = win(t, J.B - 1, J.B, 7.18, 7.30), ser = win(t, 36.35, 36.6, 50, 51) * (t < J.W ? 1 : 0), face = {}; if (shutR > 0.01) { face.eyeBlinkLeft = shut; face.eyeBlinkRight = shutR; face.cheekSquintRight = 0.7 * shutR; face.cheekSquintLeft = 0.6 * shut; face.browDownRight = 0.5 * shutR; } if (ser > 0.01) face.eyeBlinkLeft = face.eyeBlinkRight = ser;
     if (t > 23 && t < J.T || t > J.W && t < J.L) { host.root.updateMatrixWorld(true); }
     host.setSock('L', t < J.M || t > J.L); host.setSock('R', false);
-    const o = { legs, expr: exprAt(EXP, t, 0.2), face, talk: setOf(t) === 'M' ? 0 : talk(t), look: L.clone().add(saccade(t, 7, 0.02)), nod: hd[0] + I.nod * le, turn: hd[1] + (lying ? 0 : I.turn * le), tilt: hd[2] + I.tilt * le, lean: q[6] + I.lean * le, twistY: q[7], side: q[8], arms }; if (t > 45.40 && t < 45.56) o.blink = Math.sin((t - 45.40) / 0.16 * Math.PI); host.update(idle(t), o); host.root.updateMatrixWorld(true);
+    const o = { legs, expr: exprAt(EXP, t, 0.2), face, talk: setOf(t) === 'M' ? 0 : talk(t), look: L.clone().add(saccade(t, 7, 0.025)), nod: hd[0] + I.nod * le + 0.014 * Math.sin(idle(t) * 2.2), turn: hd[1] + (lying ? 0 : I.turn * le), tilt: hd[2] + I.tilt * le, lean: q[6] + I.lean * le + 0.016 * Math.sin(idle(t) * 2.2), twistY: q[7], side: q[8], arms }; if (t > 45.40 && t < 45.56) o.blink = Math.sin((t - 45.40) / 0.16 * Math.PI); host.update(idle(t), o); host.root.updateMatrixWorld(true);
   }
   // the hat: on your head, in your hand, on the sand, on the water, back on your head
   const HQ = new THREE.Quaternion(), HS = v3(-0.34, 0.045, 0.56);
@@ -234,12 +266,13 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD, HELPD, GRAINS) {
   function camRaw(t) { const i = SJ.filter((j) => t >= j.t).length, s = SEG[i], fo = herm(s, t, 3), o = { pos: herm(s, t, 1), look: herm(s, t, 2), fov: fo.x * (1 - 0.03 * punch(t)), roll: fo.y * D2R }; o.pos.add(shake(t)); return o; }
 
   // ================================================================ light
-  const ROT = -0.012, SA = 53.3 * D2R + ROT * -0; const SUNB = v3(Math.cos(SA) * 0.90, 0.44, Math.sin(SA) * 0.90).normalize();
+  const ROT = -0.012, SA = 53.3 * D2R; const SUNB = v3(Math.cos(SA) * 0.93, 0.37, Math.sin(SA) * 0.93).normalize();
   function lights(s, t, cam) {
     const G = s === 'G', W = WATER, S = G ? v3(0.28, 0.90, 0.36).normalize() : SUNB, tg = G ? v3(-0.10, -0.85, 0.05) : s === 'P' ? v3(0.3, 2.6, 0) : t > J.L && t < J.E ? v3(0, 0.2, -0.6) : v3(0.2, 0.55, 0.05), ext = G ? 0.62 : s === 'P' ? 4.2 : 1.9;
-    sun.position.copy(tg).addScaledVector(S, 12); sun.target.position.copy(tg); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 26 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.0035 * ext;
-    const key = G ? 7.0 : 5.0; sun.color.set(G ? '#ffe2b0' : '#ffd8a4'); sun.intensity = key; hemi.intensity = G ? 0.35 : 0.18; fill.intensity = G ? 0 : 0.75; fill.position.copy(cam.position).add(v3(0, -0.5, 0)); fill.target.position.set(cam.position.x * 0.2, 0.6, 0); fill.target.updateMatrixWorld(); scene.environment = ENV; scene.environmentIntensity = G ? 0.55 : 0.74; scene.environmentRotation.set(0, ROT * Math.PI * 2, 0); sky.material.uniforms.rot.value = ROT; sky.material.uniforms.gain.value = 0.86; sky.position.copy(cam.position);
-    W.uSun.value.copy(S); W.uSunC.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(key * 0.30); W.uLevel.value = G ? 0.10 : 0; W.uT.value = idle(t); W.uEnvK.value = scene.environmentIntensity; W.uClear.value = 1; W.uChop.value = 1; W.uCaus.value = 0; W.uAbs.value.set(...(G ? [0.55, 0.36, 0.34] : [0.75, 0.24, 0.20])); W.uScat.value.set(...(G ? [0.030, 0.085, 0.092] : [0.030, 0.115, 0.125])); W.uShaft.value.set(0.10, 0.12, 0.10);
+    sun.position.copy(tg).addScaledVector(S, 12); sun.target.position.copy(tg); sun.target.updateMatrixWorld(); Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 1, far: 26 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 0.0032 * ext;
+    const key = G ? 7.2 : 5.6; sun.color.set(G ? '#ffe4b4' : '#ffd08f'); sun.intensity = key; hemi.color.set(G ? '#9ed0d8' : '#a8ceff'); hemi.groundColor.set(G ? '#3f524a' : '#c79f72'); hemi.intensity = G ? 0.42 : 0.24; fill.intensity = G ? 0 : 0.62; fill.position.copy(cam.position).add(v3(0, -0.5, 0)); fill.target.position.set(cam.position.x * 0.2, 0.6, 0); fill.target.updateMatrixWorld(); scene.environment = ENV; scene.environmentIntensity = G ? 0.58 : 0.80; scene.environmentRotation.set(0, ROT * Math.PI * 2, 0);
+    sky.material.uniforms.rot.value = ROT; sky.material.uniforms.gain.value = 0.92; sky.material.uniforms.uT.value = idle(t); sky.material.uniforms.uSun.value.copy(SUNB); sky.position.copy(cam.position);
+    W.uSun.value.copy(S); W.uSunC.value.set(sun.color.r, sun.color.g, sun.color.b).multiplyScalar(key * 0.30); W.uLevel.value = G ? 0.10 : 0; W.uT.value = idle(t); W.uEnvK.value = scene.environmentIntensity; W.uClear.value = 1; W.uChop.value = 1; W.uCaus.value = 0; W.uAbs.value.set(...(G ? [0.65, 0.44, 0.42] : [0.75, 0.24, 0.20])); W.uScat.value.set(...(G ? [0.015, 0.048, 0.056] : [0.025, 0.130, 0.140])); W.uShaft.value.set(0.14, 0.18, 0.13);
   }
   // ================================================================ the tide
   const FRONT = [[30, [-40]], [31.6, [-19]], [33.25, [0.1]], [34.6, [4.2]], [36, [5.6]], [J.W, [5.8]], [J.L, [5.0]], [42.2, [1.6]], [43.4, [-1.2]], [44.6, [-6]], [46.5, [-17]]], RIP = [[-0.86, 0.46, 33.35, 0.004], [0, 0, 33.2, 0.004], [0, 0, 33.9, 0.004], [0, 0, 34.6, 0.003], [0, 0, 35.4, 0.003], [0, -0.3, 36.3, 0.010], [0, -0.4, 36.8, 0.008], [0.12, 0.02, 40.96, 0.012], [-0.12, 0.05, 41.98, 0.012], [0, -0.7, 41.5, 0.006], [0, -0.9, 42.3, 0.006]];
@@ -258,7 +291,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD, HELPD, GRAINS) {
     if (t > J.E) { const bt = t - 46.08; if (bt > 0 && bt < 0.24) { bubble.visible = true; bubble.position.set(-0.11, -0.004, 0.09); bubble.scale.setScalar(0.030 * smooth(bt / 0.2)); } }
     if (s === 'M') { const bt = t - 4.42, k = bt > 0 ? smooth(bt / 0.33) : 0; if (bt > 0 && t < 4.78) { bubble.visible = true; bubble.position.set(0.02, -0.004, 0.235); bubble.scale.setScalar(0.034 * k * (1 + 0.04 * Math.sin(t * 30))); } if (t > 3.95) F = hat.position; }
     if (!G) { const pk = HOLE.filter((h) => t > h[0] && t < h[0] + 8 && t < J.E).map((h) => [h[1], h[2], h[3], h[4] * smooth((t - h[0]) / 0.08) * Math.exp(-(t - h[0]) / h[5])]); if (t >= J.E) pk.push([-0.115, 0.075, 0.092, 0.018 * (1 - ease(t, 46.4, 46.7))]); if (pullOn) pk.push([sx, sz + 0.01, 0.075, 0.008]);
-      const bd = pullOn ? [] : seesawOn ? [] : bodies(t); sand.userData.set({ wob: seesawOn || pullOn ? 0 : wob(t), liq: seesawOn ? 0.0 : pullOn ? 0.0 : t > J.E ? lerp(0.45, 0.9, ease(t, 46.3, 46.8)) : t > 26 && t < 35 ? 0.62 : 0.9, bodies: bd, pocks: pk }, idle(t)); clods(t); }
+      const bd = pullOn ? [] : seesawOn ? [] : bodies(t); sand.userData.set({ wob: seesawOn || pullOn ? 0 : wob(t), liq: seesawOn ? 0.0 : pullOn ? 0.0 : t > J.E ? lerp(0.45, 0.9, ease(t, 46.3, 46.8)) : t > 26 && t < 35 ? 0.62 : 0.9, bodies: bd, pocks: pk }, idle(t)); clods(t); updateMotes(idle(t)); }
     else {
       const an = host.legs.L.an, foot = new THREE.Matrix4(), q = an.getWorldQuaternion(new THREE.Quaternion()), p = an.getWorldPosition(v3()), up = v3(0, -AN + 0.004, 0).applyQuaternion(q); foot.compose(p.clone().add(up), q, v3(1, 1, 1)); const bq = track(LEGL, 27), base = new THREE.Matrix4().makeTranslation(bq[0], bq[1] - AN + 0.004, bq[2]);
       const loose = t < J.T ? (g) => { const go = ease(t, 23.55 + 0.35 * g.p.distanceTo(v3(0, 0.05, 0.05)), 24.35 + 0.5 * g.p.distanceTo(v3(0, 0.05, 0.05))), t0 = 25.78 + (g.p.y + 0.16) * 1.25 + 0.22 * g.d, u = clamp((t - t0) / 0.42, 0, 1); return go * (1 - u * u); } : (g) => { const d = Math.hypot(g.p.x, g.p.z - 0.03); return 0.62 * ease(t, 38.1 + 1.6 * d + 0.4 * Math.max(0, 0.34 - g.p.y) + 0.2 * g.d, 39.3 + 1.7 * d + 0.5 * Math.max(0, 0.34 - g.p.y)); };
@@ -279,6 +312,6 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD, HELPD, GRAINS) {
   };
   scene.updateMatrixWorld(true); void HAZE;
   return { scene, camRaw, update, overlay, host, helper, sand, hat, exposure: () => 1, title: null, cta: null,
-    film(t) { const s = setOf(t), M = s === 'M'; return { sun, sunR: s === 'G' ? 0.012 : 0.014, aperture: { B: 0.012, M: 0.014, S: 0.012, P: t < 17.4 ? 0.010 : lerp(0.010, 0.0, ease(t, 17.4, 18.0)), G: 0.0045 }[s], water: s !== 'G', mirror: s !== 'G', under: s === 'G', exposure: M ? 0.80 : s === 'G' ? 1.25 : 1.0, bloomP: s === 'G' ? [1.2, 0.20, 0.6] : [1.6, 0.14, 0.6], sat: M ? 0.42 : 1.08, con: M ? 1.42 : 1.20, tint: M ? [1.10, 1.0, 0.78] : null, wobble: 0, vig: M ? 0.55 : 0.18 }; },
+    film(t) { const s = setOf(t), M = s === 'M'; return { sun, sunR: s === 'G' ? 0.012 : 0.013, aperture: { B: 0.012, M: 0.014, S: 0.012, P: t < 17.4 ? 0.010 : lerp(0.010, 0.0, ease(t, 17.4, 18.0)), G: 0.0045 }[s], water: s !== 'G', mirror: s !== 'G', under: s === 'G', exposure: M ? 0.80 : s === 'G' ? 1.06 : 1.02, bloomP: s === 'G' ? [1.25, 0.16, 0.60] : [1.45, 0.16, 0.65], sat: M ? 0.42 : s === 'G' ? 1.18 : 1.14, con: M ? 1.42 : s === 'G' ? 1.28 : 1.26, tint: M ? [1.10, 1.0, 0.78] : [1.03, 1.00, 0.96], wobble: 0, vig: M ? 0.55 : s === 'G' ? 0.28 : 0.20 }; },
     hilite: new Set(['BEACH', 'EATING', 'HAT', 'STOPS', 'WAIST', 'TWICE', 'FLOAT', 'PULL', 'WAIT', 'FOOT', 'CAR', 'HALF', 'HOLDING', 'KICKED', 'SOUP', 'TIGHT', 'SWALLOW', "WON'T", 'FINE', 'SEA', 'LIE', 'WIGGLE', 'SLOWLY', 'ONE', 'TWO', 'SHOE', 'BACK']) };
 }

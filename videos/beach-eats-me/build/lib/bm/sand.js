@@ -45,35 +45,57 @@ export function makeSand(N = 440) {
   mesh.userData.heightAt = (x, z, st, t) => { const f = (A, v) => { let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (A[m] <= v) a = m; else b = m; } return a; }; const i = f(ax, x), j = f(ax, z), u = (x - ax[i]) / (ax[i + 1] - ax[i]), v = (z - ax[j]) / (ax[j + 1] - ax[j]), at = (a, b) => P[(b * n1 + a) * 3 + 1]; return lerp(lerp(at(i, j), at(i + 1, j), u), lerp(at(i, j + 1), at(i + 1, j + 1), u), v); };
   return mesh;
 }
-export const HAZE = { col: { value: new THREE.Color(0.62, 0.70, 0.76) }, k: { value: 0.0042 } };
-export const SANDTONE = { value: new THREE.Color(2.15, 1.62, 1.08) };
+export const HAZE = { col: { value: new THREE.Color(0.74, 0.78, 0.82) }, k: { value: 0.0046 } };
+export const SANDTONE = { value: new THREE.Color(2.22, 1.66, 1.12) };
 export function sandGLSL() { return `
-  uniform sampler2D sC, sN, sR, bC, bN, tMirror; uniform float uMirrorPass, uPassSeed, uMir; uniform vec4 uSoft; uniform vec3 uTone, uHaze; uniform float uHazeK; uniform vec2 uRes; varying vec3 vW; varying float vFilm;
+  uniform sampler2D sC, sN, sR, bC, bN, tMirror; uniform float uMirrorPass, uPassSeed, uMir; uniform vec4 uSoft; uniform vec3 uTone, uHaze, uSun; uniform float uHazeK; uniform vec2 uRes; varying vec3 vW; varying float vFilm;
   float sh21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float svn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(sh21(i), sh21(i + vec2(1, 0)), f.x), mix(sh21(i + vec2(0, 1)), sh21(i + vec2(1, 1)), f.x), f.y); }`; }
 function sandMat() {
-  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.8, specularIntensity: 0.55 }), T = BM.tex, u = { sC: { value: T.damp_beach_sand_02_col }, sN: { value: T.damp_beach_sand_02_nrm }, sR: { value: T.damp_beach_sand_02_rough }, bC: { value: T.aerial_beach_01_col }, bN: { value: T.aerial_beach_01_nrm }, tMirror: WATER.tMirror, uMirrorPass: WATER.uMirrorPass, uPassSeed: WATER.uPassSeed, uRes: WATER.uRes, uSoft: { value: new THREE.Vector4(0, 0, SOFT_R, 0) }, uTone: SANDTONE, uHaze: HAZE.col, uHazeK: HAZE.k, uMir: { value: 1 } };
+  const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.82, specularIntensity: 0.65 }), T = BM.tex, u = { sC: { value: T.damp_beach_sand_02_col }, sN: { value: T.damp_beach_sand_02_nrm }, sR: { value: T.damp_beach_sand_02_rough }, bC: { value: T.aerial_beach_01_col }, bN: { value: T.aerial_beach_01_nrm }, tMirror: WATER.tMirror, uMirrorPass: WATER.uMirrorPass, uPassSeed: WATER.uPassSeed, uRes: WATER.uRes, uSun: WATER.uSun, uSoft: { value: new THREE.Vector4(0, 0, SOFT_R, 0) }, uTone: SANDTONE, uHaze: HAZE.col, uHazeK: HAZE.k, uMir: { value: 1 } };
   m.userData.u = u; m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aFilm; varying vec3 vW; varying float vFilm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xyz; vFilm = aFilm;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${sandGLSL()}\nfloat gFilm, gLiq, gDist, gGr;`)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${sandGLSL()}\nfloat gFilm, gLiq, gDist, gGr, gDamp;`)
       .replace('#include <map_fragment>', `
-        gDist = distance(cameraPosition, vW); float rS = distance(vW.xz, uSoft.xy); gLiq = uSoft.w * (1.0 - smoothstep(uSoft.z * 0.45, uSoft.z * 1.15, rS + 0.10 * (svn(vW.xz * 7.0) - 0.5)));
-        float edge = 0.0013 * (svn(vW.xz * 38.0) + svn(vW.xz * 90.0) - 1.0); float nearK = 1.0 - smoothstep(3.0, 7.5, gDist); gFilm = 1.0 - smoothstep(-0.0008, 0.0010, vFilm + edge);
-        float farPud = smoothstep(0.50, 0.60, svn(vW.xz * vec2(0.22, 0.75)) * 0.62 + svn(vW.xz * vec2(0.9, 3.1) + 5.0) * 0.38); gFilm = mix(farPud, gFilm, smoothstep(3.4, 2.0, max(abs(vW.x), abs(vW.z))));
-        vec3 c1 = texture2D(sC, vW.xz * 0.55).rgb, c2 = texture2D(sC, vW.zx * 1.37 + 0.31).rgb, cb = texture2D(bC, vW.xz * 0.125).rgb; gGr = svn(vW.xz * 620.0) * 0.6 + svn(vW.xz * 1500.0) * 0.4;
-        vec3 sc = mix(c1, c2, 0.45); sc = mix(vec3(dot(sc, vec3(0.333))) * vec3(1.06, 1.0, 0.86), sc, 0.7); sc *= uTone * (0.65 + 0.55 * cb.r / 0.34); sc *= mix(1.0, 0.72 + 0.56 * gGr, smoothstep(2.6, 0.5, gDist)); float spk = smoothstep(0.86, 0.98, svn(vW.xz * 830.0 + 9.0)); sc = mix(sc, vec3(0.92, 0.84, 0.70), 0.22 * spk * smoothstep(2.2, 0.6, gDist)); sc = mix(sc, vec3(0.10, 0.075, 0.055), 0.30 * smoothstep(0.90, 0.99, svn(vW.xz * 510.0 + 77.0)) * smoothstep(2.2, 0.6, gDist));
-        float damp = max(max(gFilm, gLiq), 1.0 - smoothstep(0.0, 0.0065, vFilm)); sc *= mix(1.0, 0.62, damp); diffuseColor.rgb = sc;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.78, 0.42, damp), 0.16, max(gFilm, 0.85 * gLiq));')
+        gDist = distance(cameraPosition, vW); float rS = distance(vW.xz, uSoft.xy); gLiq = uSoft.w * (1.0 - smoothstep(uSoft.z * 0.42, uSoft.z * 1.18, rS + 0.11 * (svn(vW.xz * 7.0) - 0.5)));
+        float edge = 0.0014 * (svn(vW.xz * 38.0) + svn(vW.xz * 90.0) - 1.0); gFilm = 1.0 - smoothstep(-0.0008, 0.0010, vFilm + edge);
+        float farPud = smoothstep(0.50, 0.62, svn(vW.xz * vec2(0.22, 0.75)) * 0.62 + svn(vW.xz * vec2(0.9, 3.1) + 5.0) * 0.38); gFilm = mix(farPud, gFilm, smoothstep(3.6, 2.0, max(abs(vW.x), abs(vW.z))));
+        vec3 c1 = texture2D(sC, vW.xz * 0.55).rgb, c2 = texture2D(sC, vW.zx * 1.37 + 0.31).rgb, cb = texture2D(bC, vW.xz * 0.125).rgb; gGr = svn(vW.xz * 680.0) * 0.55 + svn(vW.xz * 1650.0) * 0.45;
+        vec3 sc = mix(c1, c2, 0.44); sc = mix(vec3(dot(sc, vec3(0.333))) * vec3(1.08, 1.0, 0.85), sc, 0.78); sc *= uTone * (0.64 + 0.58 * cb.r / 0.34);
+        // Mineral grain variety + shell flecks
+        float nearGr = smoothstep(3.0, 0.45, gDist);
+        sc *= mix(1.0, 0.68 + 0.64 * gGr, nearGr);
+        float shellFleck = smoothstep(0.87, 0.985, svn(vW.xz * 880.0 + 9.0));
+        sc = mix(sc, vec3(0.96, 0.89, 0.76), 0.28 * shellFleck * nearGr);
+        sc = mix(sc, vec3(0.08, 0.06, 0.045), 0.36 * smoothstep(0.88, 0.99, svn(vW.xz * 540.0 + 77.0)) * nearGr);
+        // Deeper capillary-fringe wetness darkening (internal light trapping in water-filled pores)
+        float damp = max(max(gFilm, gLiq), 1.0 - smoothstep(0.0, 0.0085, vFilm));
+        gDamp = damp;
+        sc *= mix(1.0, 0.54, damp);
+        // Slight cool-olive tint inside liquefied quicksand spot for visual readability
+        sc = mix(sc, sc * vec3(0.92, 0.90, 0.86), gLiq * 0.35);
+        diffuseColor.rgb = sc;`)
+      .replace('#include <roughnessmap_fragment>', 'float srMap = texture2D(sR, vW.xz * 0.55).g; float roughnessFactor = mix(mix(0.68 + 0.22 * srMap, 0.34 + 0.12 * srMap, damp), 0.11, max(gFilm, 0.88 * gLiq));')
       .replace('#include <normal_fragment_maps>', `
-        { vec3 a = texture2D(sN, vW.xz * 0.55).xyz * 2.0 - 1.0, b = texture2D(sN, vW.zx * 1.37 + 0.31).xyz * 2.0 - 1.0, f = texture2D(bN, vW.xz * 0.125).xyz * 2.0 - 1.0; float dK = (1.0 - gFilm) * (1.0 - 0.75 * gLiq);
-          vec2 e = vec2(0.0011, 0.0); float g0 = svn(vW.xz * 620.0); vec2 gr = vec2(svn((vW.xz + e.xy) * 620.0) - g0, svn((vW.xz + e.yx) * 620.0) - g0) * 0.55 * smoothstep(2.4, 0.5, gDist);
-          vec2 s = (a.xy * vec2(1.0, -1.0) * 0.55 + vec2(-b.y, b.x) * 0.35) * dK + f.xy * vec2(1.0, -1.0) * smoothstep(2.4, 4.6, gDist) * 1.1 * (1.0 - gFilm) - gr * dK;
+        { vec3 a = texture2D(sN, vW.xz * 0.55).xyz * 2.0 - 1.0, b = texture2D(sN, vW.zx * 1.37 + 0.31).xyz * 2.0 - 1.0, f = texture2D(bN, vW.xz * 0.125).xyz * 2.0 - 1.0; float dK = (1.0 - gFilm) * (1.0 - 0.72 * gLiq);
+          vec2 e = vec2(0.0010, 0.0); float g0 = svn(vW.xz * 680.0); vec2 gr = vec2(svn((vW.xz + e.xy) * 680.0) - g0, svn((vW.xz + e.yx) * 680.0) - g0) * 0.75 * smoothstep(2.8, 0.45, gDist);
+          vec2 s = (a.xy * vec2(1.0, -1.0) * 0.65 + vec2(-b.y, b.x) * 0.42) * dK + f.xy * vec2(1.0, -1.0) * smoothstep(2.4, 4.8, gDist) * 1.2 * (1.0 - gFilm) - gr * dK;
           normal = normalize(normal + (viewMatrix * vec4(s.x, 0.0, s.y, 0.0)).xyz); }`)
       .replace('#include <opaque_fragment>', `
-        if (uMirrorPass < 0.5) { vec2 uv = gl_FragCoord.xy / uRes; vec3 Vv = normalize(vViewPosition), up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nn = normalize(mix(normal, up, 0.35 * gFilm)); float c = clamp(dot(nn, Vv), 0.02, 1.0), Fr = 0.02 + 0.98 * pow(1.0 - c, 5.0); float wetR = max(gFilm, 0.80 * gLiq), sheen = mix(0.30, 1.0, wetR) * mix(0.55, 1.0, damp);
-          float a1 = sh21(gl_FragCoord.xy * 0.731 + uPassSeed * 3.17), a2 = sh21(gl_FragCoord.yx * 0.917 + uPassSeed * 5.71); float ro = mix(0.16, 0.012, wetR); vec2 off = (nn - up).xy * vec2(0.42, 0.42) / max(1.0, gDist * 0.35) + (vec2(a1, a2) - 0.5) * ro * vec2(0.5, 1.0);
-          vec3 rf = min(texture2D(tMirror, clamp(vec2(uv.x, 1.0 - uv.y) + vec2(off.x, -off.y), 0.002, 0.998)).rgb, vec3(6.0)); outgoingLight = mix(outgoingLight, rf, clamp(Fr * sheen * uMir * 1.25, 0.0, 0.92)); }
+        // Quartz/mica microfacet glitter on dry & damp ripple crests (time-stable, zero flicker!)
+        { vec3 Vw = normalize(cameraPosition - vW);
+          vec2 flkUV = floor(vW.xz * 340.0);
+          float fid = sh21(flkUV), fid2 = sh21(flkUV + 31.7);
+          vec3 fn = normalize(vec3((fid - 0.5) * 0.55, 1.0, (fid2 - 0.5) * 0.55));
+          vec3 Hq = normalize(Vw + normalize(uSun));
+          float spkMask = smoothstep(0.945, 0.995, fid) * (1.0 - gFilm * 0.85) * smoothstep(6.0, 0.6, gDist);
+          float glint = pow(max(dot(fn, Hq), 0.0), 140.0) * spkMask * 3.8;
+          outgoingLight += vec3(1.0, 0.88, 0.68) * glint;
+        }
+        if (uMirrorPass < 0.5) { vec2 uv = gl_FragCoord.xy / uRes; vec3 Vv = normalize(vViewPosition), up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz); vec3 nn = normalize(mix(normal, up, 0.42 * gFilm)); float c = clamp(dot(nn, Vv), 0.02, 1.0), Fr = 0.025 + 0.975 * pow(1.0 - c, 4.6); float wetR = max(gFilm, 0.82 * gLiq), sheen = mix(0.28, 1.0, wetR) * mix(0.55, 1.0, gDamp);
+          float a1 = sh21(gl_FragCoord.xy * 0.731 + uPassSeed * 3.17), a2 = sh21(gl_FragCoord.yx * 0.917 + uPassSeed * 5.71); float ro = mix(0.14, 0.009, wetR); vec2 off = (nn - up).xy * vec2(0.42, 0.42) / max(1.0, gDist * 0.35) + (vec2(a1, a2) - 0.5) * ro * vec2(0.5, 1.0);
+          vec3 rf = min(texture2D(tMirror, clamp(vec2(uv.x, 1.0 - uv.y) + vec2(off.x, -off.y), 0.002, 0.998)).rgb, vec3(6.5)); outgoingLight = mix(outgoingLight, rf, clamp(Fr * sheen * uMir * 1.28, 0.0, 0.94)); }
         outgoingLight = mix(outgoingLight, uHaze, 1.0 - exp(-max(gDist - 12.0, 0.0) * uHazeK));
         #include <opaque_fragment>`);
-  }; m.customProgramCacheKey = () => 'beachsand'; return m;
+  }; m.customProgramCacheKey = () => 'beachsand2'; return m;
 }
