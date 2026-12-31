@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { lerp, clamp, canvasTex, mulberry } from '../core.js';
 import { makeStudioDome, makeFresnelGlowMat } from '../zack.js';
 import { makeVolumetricShaft, makeDustMotes, makeVaporPlume } from '../cinematic.js';
+import { makeDropletGlassMat } from '../showerfx.js';
 
 function loadPBR(loader, base, repX = 1, repY = 1) {
   const prep = (url, srgb) => {
@@ -93,7 +94,7 @@ export function makeEmergencyStage() {
       lavaGrp.rotation.y = -Math.sin(t * 0.7) * 0.18;
     }
   }
-  return { root, update };
+  return { root, update, grounds: [floor] };
 }
 
 /** S3: Modern minimalist cozy FRAMELESS GLASS SPA SHOWER ENCLOSURE */
@@ -101,9 +102,9 @@ export function makeSpaShower() {
   const root = new THREE.Group();
   root.name = 'spa_shower';
   const loader = new THREE.TextureLoader();
-  const stonePBR = loadPBR(loader, './assets/ph/concrete_pavement', 2.2, 2.2);
+  const stonePBR = loadPBR(loader, './assets/real3d/tile', 3.4, 3.4);
   const wallPBR = loadPBR(loader, './assets/ph/painted_plaster_wall', 2.0, 1.5);
-  const oakPBR = loadPBR(loader, './assets/bm/weathered_brown_planks', 1.2, 1.0);
+  const oakPBR = loadPBR(loader, './assets/real3d/oak', 1.4, 1.4);
 
   // Seamless continuous slate tile floor (userData.ground — NO ugly floating curb slab!)
   const floor = new THREE.Mesh(
@@ -149,12 +150,10 @@ export function makeSpaShower() {
   }
   root.add(nicheBack);
 
-  // Frameless glass partition panel (matte-black slim channel!)
+  // Frameless glass partition panel with REAL sliding droplet & condensation GLSL shader!
   const matteBlack = new THREE.MeshStandardMaterial({ color: '#1b1d21', roughness: 0.32, metalness: 0.78 });
-  const glass = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.95, 2.45),
-    new THREE.MeshPhysicalMaterial({ color: '#dff2ff', roughness: 0.08, transparent: true, opacity: 0.18, side: THREE.DoubleSide }),
-  );
+  const dropletFX = makeDropletGlassMat({ steamAmount: 0.48, opacity: 0.54, tint: '#dcf2ff' });
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.45), dropletFX.material);
   glass.position.set(0.28, 1.24, -0.58); glass.rotation.y = Math.PI / 2; glass.userData.noOcclude = true;
   const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, 0.96), matteBlack);
   railTop.position.set(0.28, 2.46, -0.58); railTop.userData.noOcclude = true;
@@ -218,10 +217,11 @@ export function makeSpaShower() {
     }
     drops.instanceMatrix.needsUpdate = true;
     steam.update(t, camera, lerp(1.35, 0.25, k));
+    dropletFX.update(t, lerp(0.58, 0.18, k));
     shaft.update(t);
     dust.update(t);
   }
-  return { root, update };
+  return { root, update, grounds: [floor] };
 }
 
 /** S6: Fogged backlit LED bathroom mirror with real canvas-animated 00:00 -> 20:00 timer! */

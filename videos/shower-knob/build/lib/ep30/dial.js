@@ -103,9 +103,25 @@ export function makeDialSet() {
   const root = new THREE.Group();
   root.name = 'dial_set';
 
-  // Honed travertine tiled back wall (warm architectural luxury)
-  const tileTex = makeTileTex();
-  const wallMat = new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.72, metalness: 0.04 });
+  // Photo-scanned CC0 Poly Haven architectural tile wall (real micro-roughness & normal relief!)
+  const loader = new THREE.TextureLoader();
+  const prep = (url, srgb) => {
+    const tx = loader.load(url);
+    tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+    tx.repeat.set(2.4, 2.4);
+    tx.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tx.anisotropy = 4;
+    return tx;
+  };
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: prep('./assets/real3d/tile_col.jpg', true),
+    normalMap: prep('./assets/real3d/tile_nrm.jpg', false),
+    roughnessMap: prep('./assets/real3d/tile_rough.jpg', false),
+    color: '#ebe4d8',
+    roughness: 0.78,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    metalness: 0.04,
+  });
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.2), wallMat);
   wall.position.set(0, 0, -0.34);
   wall.receiveShadow = true;

@@ -28,6 +28,8 @@ Everything is code: Three.js in headless Chromium (Playwright with SwiftShader),
 | `lib/cinematic.js` | **11 Cinematic Words toolkit (Rule 21):** `makeCinemaEnv` (PMREM IBL), `makeVolumetricShaft`, `makeDustMotes`, `makeVaporPlume` | Reuse |
 | `lib/film.js` + `lib/water.js` | 32-pass GPU path-accumulating film renderer (Rule 18): true DOF, motion blur, soft shadows, AgX, bloom, planar/sky water | Reuse |
 | `lib/hosthd.js` | MakeHuman HD host (52 face shapes, strand hair, beard, layered eyes, SSS skin, `easyWrist`) | Reuse |
+| `lib/rig.js` | **Rule 24 rig upgrade:** `solveFootIK`, `plantFeetOnGround`, `sampleGround`, `applyLookAt`, `springFilter`, `springSecondary`, `guardLimbClothCollision`, `updateRiggedHost` | Reuse |
+| `lib/showerfx.js` | Realistic GLSL shower glass droplet trails, condensation mist & Fresnel sheen (`makeDropletGlassMat`) | Reuse |
 | `lib/alive.js` | Natural + snappy acting: `idle`, `saccade`, `filterArms`, `actBeat`, `snapExpr`, `eyelineLead` | Reuse |
 | `main.film.js` | Canonical movie-shot entry point (`film.js` + `hosthd.js` + `portal` joins + real ray-parity `contact()` + optional `W0.captionY`) | Copy to `main.js` for new episodes |
 | `lib/town.js`, `lib/nature.js`, `lib/props.js` | The house kit (mint-and-coral house, car, mailbox, trees), grass, flowers, bushes, clouds, signs and fonts | Reuse, extend |

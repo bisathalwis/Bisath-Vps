@@ -12,7 +12,7 @@ const WARPF = path.join(__dirname, 'warp.json');
 const EVJ = JSON.parse(fs.readFileSync(path.join(__dirname, 'events.json')));
 const DUR = EVJ.warp ? JSON.parse(fs.readFileSync(WARPF)).dur : (EVJ.scene_end ?? 60);  // output length after an optional warp
 const TOTAL = Math.round(DUR * FPS);
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav', '.otf': 'font/otf', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream', '.png': 'image/png', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wav': 'audio/wav', '.otf': 'font/otf', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.hdr': 'application/octet-stream', '.png': 'image/png', '.gltf': 'model/gltf+json', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream' };
 
 function parseFrames(spec) {
   if (spec === 'all') return Array.from({ length: TOTAL }, (_, k) => k);

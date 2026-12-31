@@ -11,10 +11,12 @@
 //   S8 (210,0,0):  3 sculpted steaming ceramic espresso cups vs electric-cyan 100% wake-up lightning meter!
 //   S9 (240,0,0):  Symmetrical matte-black & copper opposite plumbing switchboard!
 import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { v3, lerp, smooth, ramp } from './core.js';
 import { makeHostHD } from './hosthd.js';
 import { EXPR } from './human.js';
 import { actBeat, snapExpr, eyelineLead } from './alive.js';
+import { updateRiggedHost } from './rig.js';
 import { crashZoom, orbitReveal, impactShake, applyFocus } from './zack.js';
 import { makeCinemaEnv } from './cinematic.js';
 import { makeDialSet } from './ep30/dial.js';
@@ -28,9 +30,9 @@ export const END = 53.88;
 export const J = {
   s2_sw:    2.85,  // "and your body hits an emergency switch!"
   s3_hot:   5.90,  // "Boiling hot?"
-  s4_vaso:  8.45,  // "Every blood vessel under your skin throws its doors wide open."
+  s4_vaso:  7.85,  // "Every blood vessel under your skin throws its doors wide open."
   s5_musc: 10.85,  // "Heat rushes out, your muscles go floppy..."
-  s6_clk:  13.35,  // "and suddenly you've wasted twenty minutes."
+  s6_clk:  13.65,  // "and suddenly you've wasted twenty minutes."
   s1_blue: 16.00,  // "Now nudge it one millimeter toward blue!"
   s4_cold: 18.30,  // "Freezing cold! Your brain slams every skin vessel shut..."
   s7_hrt:  23.15,  // "Blood sprints straight back to protect your heart... gasp!"
@@ -100,10 +102,28 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#141210');
 
-  const envRoom = makeCinemaEnv(renderer, 'bedroom');
+  let envRoom = makeCinemaEnv(renderer, 'bedroom');
   const envBio  = makeCinemaEnv(renderer, 'organ');
   scene.environment = envRoom;
   scene.environmentIntensity = 0.88;
+
+  // Load real photographed CC0 Poly Haven bathroom HDRI into PMREMGenerator!
+  const hdrReady = new Promise((resolve) => {
+    const pm = new THREE.PMREMGenerator(renderer);
+    pm.compileEquirectangularShader();
+    new RGBELoader().load(
+      './assets/real3d/bathroom_1k.hdr',
+      (hdr) => {
+        const rt = pm.fromEquirectangular(hdr);
+        envRoom = rt.texture;
+        hdr.dispose();
+        pm.dispose();
+        resolve(true);
+      },
+      undefined,
+      () => { pm.dispose(); resolve(false); },
+    );
+  });
 
   const dial = makeDialSet();       dial.root.position.copy(OFF.dial);     scene.add(dial.root);
   const emg  = makeEmergencyStage(); emg.root.position.copy(OFF.emg);      scene.add(emg.root);
@@ -142,10 +162,10 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       case 'emg': {
         const u = ease(t, J.s2_sw, J.s3_hot);
         c = {
-          pos: v3(OFF.emg.x + lerp(-0.42, 0.24, u), lerp(1.52, 1.48, u), lerp(3.45, 2.75, u)),
-          look: v3(OFF.emg.x + 0.16, 1.38, 0.05),
-          fov: t >= 3.10 && t < 3.6 ? crashZoom(t, 3.10, 0.22, 48, 42, { overshoot: 0.16 }) : lerp(49, 44, u),
-          roll: lerp(0.02, -0.02, u),
+          pos: v3(OFF.emg.x + lerp(-0.32, 0.04, u), lerp(1.52, 1.48, u), lerp(3.75, 3.35, u)),
+          look: v3(OFF.emg.x + 0.14, 1.38, 0.05),
+          fov: t >= 3.10 && t < 3.6 ? crashZoom(t, 3.10, 0.22, 48, 43, { overshoot: 0.15 }) : lerp(51, 47, u),
+          roll: lerp(0.015, -0.015, u),
         };
         break;
       }
@@ -333,7 +353,15 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       const arms = s === 'emg'
         ? { L: { fk: [0.15, 0.12, 0.32, 0] }, R: { fk: [0.85 * reach + 0.25, 0.28, 0.35, 0] } }
         : { L: { fk: [0.35, 0.28, 0.55, 0] }, R: { fk: [0.35, 0.28, 0.55, 0] } };
-      host.update(t, { expr, arms, look: lk });
+      updateRiggedHost(
+        host, t, { expr, arms, look: lk },
+        {
+          grounds: emg.grounds,
+          lookTarget: lk,
+          lookWeight: 0.72,
+          rootPosFn: () => v3(hx, 0, 0.05),
+        },
+      );
       focusTarget = v3(hx, 1.50, 0.05);
       subjects = [['host_face', focusTarget, host.root]];
       focus = [['host_face', focusTarget, host.root, 0.92]];
@@ -354,7 +382,16 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         const arms = s === 'spa_melt'
           ? { L: { fk: [0.22, 0.14, 0.42, 0] }, R: { fk: [0.28, 0.14, 0.46, 0] } }
           : { L: { fk: [0.18, 0.14, 0.38, 0] }, R: { fk: [0.46, 0.20, 0.55, 0] } };
-        host.update(t, { expr, arms, look: camera ? camera.position.clone() : v3(hx, 1.55, 2.5) });
+        const lookPt = camera ? camera.position.clone() : v3(hx, 1.55, 2.5);
+        updateRiggedHost(
+          host, t, { expr, arms, look: lookPt },
+          {
+            grounds: spa.grounds,
+            lookTarget: lookPt,
+            lookWeight: 0.65,
+            rootPosFn: () => v3(hx, 0, 0.18),
+          },
+        );
         focusTarget = v3(hx, 1.52, 0.18);
         subjects = [['host_face', focusTarget, host.root]];
         focus = [['host_face', focusTarget, host.root, 0.92]];
@@ -441,8 +478,10 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     update,
     film,
     overlay,
+    ready: Promise.all([hdrReady, hrt.ready]),
+    captionY: 0.72, // Zack-style lower-center captions (Rule 24)
     title: null,
     hilite: new Set(['ONE', 'MILLIMETER', 'EMERGENCY', 'SWITCH', 'BOILING', 'HOT', 'WIDE', 'OPEN', 'FLOPPY', 'TWENTY', 'MINUTES', 'BLUE', 'FREEZING', 'COLD', 'SHUT', 'HEART', 'GASP', 'ICE', 'LAVA', 'COFFEES', 'OPPOSITE', 'PLUMBING', 'STEAMS', 'LIKE', 'COMMENT']),
-    cta: { t0: 48.25, t1: 52.8, lines: ['LIKE HOT 🔥 · COMMENT COLD 🧊'], y: 1650 },
+    cta: { t0: 48.25, t1: 52.8, lines: ['LIKE HOT 🔥 · COMMENT COLD 🧊'], y: 1660 },
   };
 }

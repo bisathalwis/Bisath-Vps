@@ -413,6 +413,15 @@ Standing art & animation direction from the creator: *"copy zack d animation sty
 - **10-beat short arc (28–42 s sweet spot):** Frame-1 instant visual contradiction/event (readable muted) → immediate action → complication → inside cutaway → glowing proof → escalation → twist (`~70%`) → scale payoff → debate angle → hard loop.
 - **Captions:** keep top `0.18` by default (Rule 20); `main.film.js` exposes optional `W0.captionY` (`0.72`) only when the creator asks for lower-center captions.
 
+## 24. Production Rig, Real CC0 Assets & Lower-Center Captions (31 Dec 2026)
+
+Standing upgrade approved by the creator: *"foot ik, ground aliment, look at, sring bones, cloth collision... hyper realistic. real room, real objectts, real human body language... real anotomy, real water"* + chose **lower-center captions (`0.72`)**.
+
+- **Humanoid rig (`lib/rig.js`):** every MakeHuman HD host shot runs through `updateRiggedHost(...)` — **analytical two-bone Foot IK** (`solveFootIK`), **ground normal alignment** (`plantFeetOnGround` / `sampleGround`), **multi-joint anatomical Look-At** (`applyLookAt`: chest 20% → neck 35% → head 45% + eyes lead), **pure-`t` spring-bone secondary motion** (`springSecondary` / `springFilter`), and **body-cloth capsule collision guard** (`guardLimbClothCollision`).
+- **Real CC0 assets (`studio/assets/real3d/`):** photographed interior/bathroom HDRIs (`bathroom_1k.hdr`, `studio_interior_1k.hdr` via `RGBELoader` + `PMREMGenerator`), photo-scanned Poly Haven PBR tiles/oak (`tile_*.jpg`, `oak_*.jpg`), and CC0 binary glTF anatomy (`anatomical_heart.glb` from Mint.gg) — always logged in `SOURCES.md`.
+- **Real shower glass FX (`lib/showerfx.js`):** multi-layer sliding droplets, condensation mist patches, pseudo-normal refraction glints & Fresnel edge sheen (`makeDropletGlassMat`).
+- **Captions default:** **lower-center (`0.72 * H`)** across `main.film.js` and new episodes (badges sit cleanly below at `0.85 * H` or above — zero face or pill overlap).
+
 
 
 

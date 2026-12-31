@@ -60,7 +60,7 @@ function drawCaption(g, t) {
   if (!c) return;
   const age = t - c.start;
   const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
-  const capY = W0.captionY ?? 0.18; // Default top (Rule 20). Set captionY: 0.72 in world.js for Zack-style lower-center.
+  const capY = W0.captionY ?? 0.72; // Default lower-center (Zack D. style, Rule 24). Override via captionY in world.js.
   g.save();
   g.translate(W / 2, H * capY);
   g.scale(sc, sc);
@@ -127,12 +127,15 @@ export async function setup() {
   camera = new THREE.PerspectiveCamera(46, W / H, 0.04, 180);
   const HOSTD = await loadHost('./assets/host');
   W0 = buildWorld(renderer, EVENTS, LINES, HOSTD);
-  await new Promise((res) => {
-    let done = false;
-    const finish = () => { if (!done) { done = true; res(); } };
-    THREE.DefaultLoadingManager.onLoad = finish;
-    setTimeout(finish, 4000);
-  });
+  await Promise.all([
+    W0.ready || Promise.resolve(),
+    new Promise((res) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; res(); } };
+      THREE.DefaultLoadingManager.onLoad = finish;
+      setTimeout(finish, 6000);
+    }),
+  ]);
   window.__W0 = W0; window.__THREE = THREE;
   film = makeFilm(renderer, W0.scene, camera, W, H, {});
   window.__film = film;

@@ -4,6 +4,7 @@
 //     vs electric-cyan wake-up LIGHTNING BOLT meter slamming to 100%!
 // S9: Symmetrical matte-black & brushed-copper TWIN PLUMBING SWITCHBOARD ("opposite plumbing switches!")
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { lerp, clamp, canvasTex, smooth } from '../core.js';
 import { makeStudioDome, makeFresnelGlowMat, makeOrganicSSSMat, makeFlowArrow } from '../zack.js';
 import { makeVaporPlume } from '../cinematic.js';
@@ -71,6 +72,41 @@ export function makeHeartLungsSet() {
   heart.add(lv, rv, ra, la, aorta, svc, ivc, pulm, cor, ...archBranches);
   root.add(heart);
 
+  // Load real CC0 anatomical human heart GLB (Mint.gg, 1.77 MB) and swap seamlessly when loaded!
+  const realHeartHolder = new THREE.Group();
+  realHeartHolder.position.copy(heart.position);
+  realHeartHolder.visible = false;
+  root.add(realHeartHolder);
+  let activeHeart = heart;
+  const heartReady = new Promise((resolve) => {
+    new GLTFLoader().load(
+      './assets/real3d/anatomical_heart.glb',
+      (gltf) => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        model.scale.setScalar(1.35 / maxDim);
+        box.setFromObject(model);
+        const center = box.getCenter(new THREE.Vector3());
+        model.position.sub(center);
+        model.traverse((o) => {
+          if (o.isMesh && o.material) {
+            o.material.roughness = Math.min(o.material.roughness ?? 0.35, 0.35);
+            o.userData.noOcclude = true;
+          }
+        });
+        realHeartHolder.add(model);
+        heart.visible = false;
+        realHeartHolder.visible = true;
+        activeHeart = realHeartHolder;
+        resolve(true);
+      },
+      undefined,
+      () => resolve(false), // keep procedural fallback cleanly if missing
+    );
+  });
+
   // Translucent Fresnel-glow LUNGS flanking the heart — visibly SNAP OPEN on "gasp!"
   const lungMat = makeFresnelGlowMat({
     baseColor: '#d97a8c', glowColor: '#ffb0c4', power: 2.2, glowStrength: 0.85,
@@ -88,13 +124,13 @@ export function makeHeartLungsSet() {
   const lungL = makeLung(-1);
   const lungR = makeLung(1);
 
-  // Crisp subtle ribcage contour arcs framing the chest cavity
-  const ribMat = new THREE.MeshStandardMaterial({ color: '#e6e0d6', roughness: 0.52, transparent: true, opacity: 0.26 });
+  // Crisp subtle ribcage contour arcs wrapping cleanly around BOTH lungs (symmetrical behind/flanks!)
+  const ribMat = new THREE.MeshStandardMaterial({ color: '#e6e0d6', roughness: 0.52, transparent: true, opacity: 0.24 });
   for (let i = 0; i < 4; i++) {
     const y = -0.38 + i * 0.30;
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(1.18 - Math.abs(i - 1.5) * 0.08, 0.022, 10, 48, Math.PI * 1.15), ribMat);
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(1.18 - Math.abs(i - 1.5) * 0.08, 0.020, 10, 48, Math.PI * 1.25), ribMat);
     rib.rotation.x = Math.PI / 2;
-    rib.rotation.z = -Math.PI * 0.58;
+    rib.rotation.z = -Math.PI * 1.125; // centered behind heart across BOTH left & right lungs!
     rib.position.set(0, y, -0.10);
     root.add(rib);
   }
@@ -124,7 +160,7 @@ export function makeHeartLungsSet() {
     const bpm = lerp(1.2, 2.8, sprint);
     const beat = Math.pow(Math.max(0, Math.sin(t * bpm * Math.PI)), 4);
     const sc = 1 + (0.09 + 0.09 * sprint) * beat;
-    heart.scale.set(sc, sc * 1.03, sc);
+    activeHeart.scale.set(sc, sc * 1.03, sc);
 
     const lungSc = 1 + 0.28 * smooth(gasp) + 0.04 * Math.sin(t * 2.0);
     lungL.scale.set(lungSc, lungSc, lungSc);
@@ -135,7 +171,7 @@ export function makeHeartLungsSet() {
     gaspMist.update(t, camera, gasp * 1.15);
   }
 
-  return { root, update };
+  return { root, update, ready: heartReady };
 }
 
 /** S8: 3 sculpted ceramic espresso cups on saucers vs electric-cyan wake-up lightning meter! */

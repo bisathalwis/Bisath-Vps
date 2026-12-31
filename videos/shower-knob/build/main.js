@@ -55,7 +55,7 @@ function drawCaption(g, t) {
   const age = t - c.start;
   const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
   g.save();
-  g.translate(W / 2, H * 0.18); // captions on top
+  g.translate(W / 2, H * (W0.captionY ?? 0.72)); // Zack-style lower-center captions (Rule 24)
   g.scale(sc, sc);
   g.font = '900 100px Inter';
   g.textBaseline = 'middle';
@@ -120,13 +120,15 @@ export async function setup() {
   camera = new THREE.PerspectiveCamera(46, W / H, 0.04, 180);
   const HOSTD = await loadHost('./assets/host');
   W0 = buildWorld(renderer, EVENTS, LINES, HOSTD);
-  // Wait for all Poly Haven 2K bedroom textures to finish loading before Frame 1 renders!
-  await new Promise((res) => {
-    let done = false;
-    const finish = () => { if (!done) { done = true; res(); } };
-    THREE.DefaultLoadingManager.onLoad = finish;
-    setTimeout(finish, 4000);
-  });
+  await Promise.all([
+    W0.ready || Promise.resolve(),
+    new Promise((res) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; res(); } };
+      THREE.DefaultLoadingManager.onLoad = finish;
+      setTimeout(finish, 5000);
+    }),
+  ]);
   window.__W0 = W0; window.__THREE = THREE;
   film = makeFilm(renderer, W0.scene, camera, W, H, {});
   window.__film = film;
@@ -329,7 +331,7 @@ export function check(i) {
     const ndc = p.clone().project(camera);
     if (Math.abs(ndc.x) > 0.90 || ndc.y > 0.85 || ndc.y < -0.90 || ndc.z > 1) {
       out.miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
-    } else if (name === 'host_face' && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
+    } else if (name === 'host_face' && (W0.captionY ?? 0.72) < 0.35 && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
       out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
     }
   }
