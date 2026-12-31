@@ -191,14 +191,21 @@ export function makeHostHD(data, look = {}, seed = 7) {
   const denimC = canvasTex(512, 512, (g, w, h) => { const r = mulberry(6); g.fillStyle = L.jeans; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '160,178,206' : '10,16,30'},${r() * 0.075})`; g.fillRect(r() * w, r() * h, 1.5, 5 + r() * 9); } }, { repeat: [14, 14] });
   const stitch = (m, body, key) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRest; varying vec3 vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aRest;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <color_fragment>', '#include <color_fragment>\n' + body); }; m.customProgramCacheKey = () => key; return m; };
   const nY = meta.joints.neck[1], nZ = meta.joints.neck[2], fz = (x) => x.toFixed(4);
-  const poloM = stitch(new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.86, bumpMap: knit, bumpScale: 0.6, sheen: 0.5, sheenColor: C('#5a5a68'), sheenRoughness: 0.5, side: THREE.DoubleSide }), `
+  const poloM = stitch(new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.90, bumpMap: knit, bumpScale: 1.45, sheen: 0.78, sheenColor: C(L.polo).lerp(C('#ffffff'), 0.42), sheenRoughness: 0.62, side: THREE.DoubleSide }), `
     float ax = abs( vR.x ); float ny = vR.y - ${fz(nY)};
     ${L.closed ? '' : `if ( vR.z > ${fz(nZ + 0.02)} && ax < 0.40 * ( vR.y - ${fz(nY - 0.108)} ) ) discard;`}                       // the open placket
     if ( ny > -0.012 - 0.34 * ( vR.z - ${fz(nZ)} ) ) discard;                                                // neckline, under the collar
     if ( vR.z > 0.0 && ny < -0.02 && vR.y > ${fz(nY - 0.215)} ) { float e = min( abs( ax - 0.0165 ), abs( vR.x + 0.0135 ) + 0.0006 ); diffuseColor.rgb *= mix( 0.35, 1.0, smoothstep( 0.0004, 0.0016, e ) ); }
-    { float e = abs( vR.y - ${fz(meta.cut.hem + 0.022)} ); diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0003, 0.0014, e ) ); }`, L.closed ? 'poloC' : 'polo');
-  const jeansM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: denimC, roughness: 0.88, bumpMap: twill, bumpScale: 0.8, side: THREE.DoubleSide });
-  const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.5, clearcoat: 0.15, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: '#d9d4ca', roughness: 0.75 });
+    { float weave = 0.94 + 0.12 * fract(sin(dot(floor(vR * 950.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453); float crease = 0.94 + 0.06 * sin(vR.y * 54.0 + vR.x * 16.0); diffuseColor.rgb *= weave * crease; }
+    { float e = abs( vR.y - ${fz(meta.cut.hem + 0.022)} ); diffuseColor.rgb *= mix( 0.55, 1.0, smoothstep( 0.0003, 0.0014, e ) ); }`, L.closed ? 'poloC2' : 'polo2');
+  const jeansM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: denimC, roughness: 0.88, bumpMap: twill, bumpScale: 1.15, sheen: 0.38, sheenColor: C('#7a8da8'), sheenRoughness: 0.72, side: THREE.DoubleSide });
+  if (L.mud) stitch(jeansM, `
+    { float hh = vR.y; float n2 = fract(sin(dot(floor(vR * 1100.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453), lo = 0.5 + 0.25 * sin(vR.x * 23.0 + 1.7 * sin(vR.y * 11.0)) + 0.25 * sin(vR.z * 27.0 + vR.y * 9.0 + 1.3 * sin(vR.x * 17.0));
+      float line = ${(L.mud).toFixed(3)} + 0.018 * sin(vR.x * 31.0 + vR.z * 27.0) + 0.010 * sin(vR.x * 73.0); float wetJ = 1.0 - smoothstep(line, line + 0.03, hh); diffuseColor.rgb *= mix(1.0, 0.50, wetJ); float dens = wetJ * mix(0.10, 0.62, smoothstep(0.75, 0.05, hh)) * mix(0.45, 1.0, lo), coat = max(smoothstep(1.0 - dens, 1.0 - dens + 0.25, n2), dens * 0.62); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.235, 0.170, 0.110) * (0.78 + 0.44 * n2), coat); }`, 'jeansmud');
+  else stitch(jeansM, `if ( vR.y > ${fz(meta.cut.hem + 0.012)} ) discard;`, 'jeanscut' + meta.cut.hem);   // trousers end just under the shirt, so they cannot poke through it in a squat
+  const shoeGrain = tile(256, (g, w, h) => { const r = mulberry(19); g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 6500; i++) { const v = Math.floor(96 + r() * 68); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(r() * w, r() * h, 0.9 + r() * 1.4, 0, 7); g.fill(); } }, 6);
+  const soleGrain = tile(256, (g, w, h) => { const r = mulberry(23); g.fillStyle = '#828282'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 6) { g.fillStyle = `rgba(255,255,255,${0.12 + r() * 0.1})`; g.fillRect(0, y, w, 2); } for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${r() * 0.12})`; g.fillRect(r() * w, r() * h, 2, 2); } }, 5);
+  const shoeM = new THREE.MeshPhysicalMaterial({ color: L.shoes, roughness: 0.46, clearcoat: 0.22, clearcoatRoughness: 0.36, bumpMap: shoeGrain, bumpScale: 0.65, side: THREE.DoubleSide }), soleM = new THREE.MeshStandardMaterial({ color: L.sole || '#d9d4ca', roughness: 0.80, bumpMap: soleGrain, bumpScale: 0.85 });
   const piece = (n, m) => { const o = skinned(A[n + '_pos'], A[n + '_skinIndex'], A[n + '_skinWeight'], A[n + '_vert'], A[n + '_uv'], A[n + '_tri'], m); o.name = n; return o; };
   const shoes = [], socks = [];
   { // cut the neck opening out of the mesh itself: the AO and depth passes can't see a shader discard, and drew the hidden edge as a line across the neck
@@ -206,7 +213,13 @@ export function makeHostHD(data, look = {}, seed = 7) {
     const nq = Q.length / 3, off = new Uint8Array(nq), nb = new Int32Array(nq).fill(-1); for (let v = 0; v < nq; v++) off[v] = out(Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]) ? 1 : 0;
     const keep = []; for (let i = 0; i < tr.length; i += 3) { const v = [vt[tr[i]], vt[tr[i + 1]], vt[tr[i + 2]]], n = off[v[0]] + off[v[1]] + off[v[2]]; if (n === 3) continue; keep.push(tr[i], tr[i + 1], tr[i + 2]); if (n) for (const a of v) if (off[a]) for (const b of v) if (!off[b]) nb[a] = b; }
     const R = Float32Array.from(Q); for (let v = 0; v < nq; v++) if (nb[v] >= 0) { let lo = 0, hi = 1; const a = nb[v] * 3, b = v * 3, at = (f, k) => R[a + k] + (R[b + k] - R[a + k]) * f; for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (out(at(m, 0), at(m, 1), at(m, 2))) hi = m; else lo = m; } for (let k = 0; k < 3; k++) Q[b + k] = at(lo, k); }
-    A.shirt_tri = Uint32Array.from(keep); }
+    A.shirt_tri = Uint32Array.from(keep);
+    { // no bumps on the chest: the front of the shirt follows a smooth height field (a local plane fit, so it never sinks into the body)
+      const F = [], Z = []; for (let v = 0; v < nq; v++) if (R[v * 3 + 2] > 0 && R[v * 3 + 1] < nY - 0.04 && Math.abs(R[v * 3]) < 0.26) F.push(v); const sg = 0.03;
+      for (let v = 0; v < nq; v++) { const x = R[v * 3], y = R[v * 3 + 1], z = R[v * 3 + 2], W2 = z < 0.03 ? 0 : smooth((0.150 - Math.abs(x)) / 0.05) * smooth((-0.07 - (y - nY)) / 0.05) * smooth((y - nY + 0.45) / 0.12); if (W2 < 0.002) continue;
+        let a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, p = 0, q = 0, r = 0; for (const u of F) { const dx = R[u * 3] - x, dy = R[u * 3 + 1] - y, d2 = dx * dx + dy * dy; if (d2 > 0.0061) continue; const g = Math.exp(-d2 / (2 * sg * sg)), h = R[u * 3 + 2]; a += g; b += g * dx; c += g * dy; d += g * dx * dx; e += g * dx * dy; f += g * dy * dy; p += g * h; q += g * h * dx; r += g * h * dy; }
+        const D = a * (d * f - e * e) - b * (b * f - c * e) + c * (b * e - c * d); if (Math.abs(D) < 1e-12) continue; Z.push([v, W2 * ((p * (d * f - e * e) - b * (q * f - r * e) + c * (q * e - r * d)) / D - z + 0.008)]); }
+      for (const [v, k] of Z) Q[v * 3 + 2] += k; } }
   const cloth = { shirt: piece('shirt', poloM), collar: piece('collar', new THREE.MeshPhysicalMaterial({ color: L.polo, roughness: 0.82, sheen: 0.5, sheenColor: C('#5a5a68'), side: THREE.DoubleSide })), jeans: piece('jeans', jeansM) };
   // sneakers: lofted from the foot's own length and direction, riding on the ankle and toe joints
   for (const side of ['L', 'R']) {
@@ -223,7 +236,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
       const G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G2.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); G2.setIndex(ix); G2.computeVertexNormals(); const o = new THREE.Mesh(G2, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.92, sheen: 0.6, sheenColor: C('#fff0d0'), side: THREE.DoubleSide })); o.castShadow = o.receiveShadow = true; o.name = 'sock'; q.add(o); }
     loft(st, ([z, w, h, b], u) => { const a = Math.PI * u; return [b * -s + w * sq(Math.cos(a), 0.75), 0.018 + (h - 0.018) * sq(Math.sin(a), 0.72), z]; }, 28, shoeM);
     loft(st.map(([z, w, h, b]) => [z + (z - 0.067) * 0.055, w * 1.06 + 0.0045 * smooth(w / 0.012), h, b]), ([z, w, , b], u) => { const a = 2 * Math.PI * u, up = 0.011 + 0.010 * smooth((z - 0.17) / 0.04) * 0.6; return [b * -s + w * sq(Math.cos(a), 0.4), up + 0.0145 * sq(Math.sin(a), 0.35) - (up - 0.0145 > 0 ? 0 : 0) + 0.0036, z]; }, 32, soleM);
-    const lace = new THREE.MeshStandardMaterial({ color: '#f7f5f0', roughness: 0.9 }), trim = new THREE.MeshPhysicalMaterial({ color: '#26262c', roughness: 0.7 });
+    const lace = new THREE.MeshStandardMaterial({ color: L.lace || '#f7f5f0', roughness: 0.9 }), trim = new THREE.MeshPhysicalMaterial({ color: '#26262c', roughness: 0.7 });
     for (let i = 0; i < 5; i++) { const z = 0.048 + i * 0.0145, [w, h, b] = topAt(z), P = []; for (let k = 0; k <= 8; k++) { const a = Math.PI * (0.5 + (k / 8 - 0.5) * 0.42); P.push(V3(b * -s + w * sq(Math.cos(a), 0.75), 0.018 + (h - 0.018) * sq(Math.sin(a), 0.72) + 0.0016, z + (i % 2 ? 0.002 : -0.002) * (k / 4 - 1))); } const o = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 16, 0.0021, 6), lace); o.castShadow = true; g.add(o); }
     const tab = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.034, 0.004), trim); tab.position.set(0, 0.074, -0.0625); tab.rotation.x = 0.16; g.add(tab);
   }
@@ -238,7 +251,7 @@ export function makeHostHD(data, look = {}, seed = 7) {
     wm.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vE;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvE = position;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vE;').replace('#include <color_fragment>', `#include <color_fragment>\n vec2 q = vE.xy / ${fz(eyeRad)}; diffuseColor.rgb *= mix( 0.42, 1.0, smoothstep( 0.62, 0.12, q.y ) ) * mix( 0.6, 1.0, smoothstep( 0.95, 0.55, abs( q.x ) ) );`); };
     const m = new THREE.Mesh(g, wm); m.receiveShadow = true; ball.add(m);
     const cg = new THREE.SphereGeometry(eyeRad * 1.004, 48, 36).rotateX(Math.PI / 2), cp = cg.attributes.position; for (let i = 0; i < cp.count; i++) { const an = Math.acos(clamp(cp.getZ(i) / (eyeRad * 1.004), -1, 1)); cp.setZ(i, cp.getZ(i) + 0.0011 * smooth((0.50 - an) / 0.38)); } cg.computeVertexNormals();
-    const cornea = new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.03, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1, envMapIntensity: 1.1 })); ball.add(cornea);
+    const cornea = new THREE.Mesh(cg, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.015, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, specularIntensity: 1.2, envMapIntensity: 1.85 })); ball.add(cornea);
     return { grp, ball, side: s };
   });
 
@@ -345,16 +358,16 @@ export function makeHostHD(data, look = {}, seed = 7) {
     one('jawOpen', clamp(open * 0.62 + (e.jaw || 0) * 0.25 + say * 0.30, 0, 0.95)); one('mouthFunnel', rd * 0.42 + vow * 0.22); one('mouthPucker', rd * 0.2 + talk * 0.12 * Math.max(0, Math.sin(t * 5.1))); both('mouthLowerDown', open * 0.25 * (1 - rd) + te * 0.6 + say * 0.18); both('mouthUpperUp', te * 0.5);
     both('mouthStretch', clamp((e.wide - 0.6) * 0.5, 0, 0.4) + te * 0.5);
     const up = Math.max(0, e.raise), dn = Math.max(0, -e.raise); one('browInnerUp', up * 0.6 + Math.max(0, e.angle) * 0.75); both('browOuterUp', up * 0.8 + Math.abs(e.skew || 0) * 0.35, (e.skew || 0)); both('browDown', dn * 0.7 + Math.max(0, -e.angle) * 0.7 + (e.squint || 0) * 0.12);
-    both('eyeSquint', 0.02 + (e.squint || 0) * 0.42 + (e.cheek || 0) * 0.12); both('cheekSquint', (e.cheek || 0) * 0.22); both('eyeWide', clamp(0.26 + (e.lid - 1) * 1.2, 0, 0.85)); both('eyeBlink', clamp(Math.max(blink, 0.03 + clamp((1 - e.lid) * 0.9, 0, 1)), 0, 1));
-    both('eyeLookDown', clamp(-pit * 2.4, 0, 1) * (1 - blink)); both('eyeLookUp', clamp(pit * 2.4, 0, 1) * (1 - blink));
+    both('eyeSquint', (0.02 + (e.squint || 0) * 0.42 + (e.cheek || 0) * 0.12) * (L.perky ? 0.12 : 1)); both('cheekSquint', (e.cheek || 0) * (L.perky ? 0.06 : 0.22)); both('eyeWide', L.perky ? 1.0 * (1 - blink) : clamp(0.26 + (e.lid - 1) * 1.2, 0, 0.85)); both('eyeBlink', clamp(Math.max(blink, L.perky ? 0 : 0.03 + clamp((1 - e.lid) * 0.9, 0, 1)), 0, 1));
+    both('eyeLookDown', clamp(-pit * 2.4, 0, 1) * (1 - blink) * (L.perky ? 0.35 : 1)); both('eyeLookUp', clamp(pit * 2.4, 0, 1) * (1 - blink));
     return w;
   }
 
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), qX = (a) => _q.setFromAxisAngle(V3(1, 0, 0), a);
   const blob = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(128, 128, (g, w) => { g.clearRect(0, 0, w, w); const q = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(0,0,0,0.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }) })); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.006; blob.renderOrder = 1; root.add(blob);
-  function poseHand(Hd, grip, point, spread) {
+  function poseHand(Hd, grip, point, spread, thumb = grip) {
     Hd.fingers.forEach((segs, i) => { const g = i === 0 && point ? grip * (1 - point) : grip; segs.forEach((b, k) => { const c = lerp([-0.10, -0.12, -0.10][k], [1.15, 1.45, 0.95][k], g) * (1 + 0.04 * (i - 1)); b.quaternion.copy(b.userData.rest); if (!k) b.quaternion.multiply(_q.setFromAxisAngle(V3(0, 0, 1), Hd.side * (1.5 - i) * -0.07 * (spread - g * 0.6))); b.quaternion.multiply(qX(-c)); }); });
-    Hd.thumb.forEach((b, k) => { b.quaternion.copy(b.userData.rest).multiply(qX(-lerp(-0.05, [0.35, 0.55, 0.6][k], grip))); });
+    Hd.thumb.forEach((b, k) => { b.quaternion.copy(b.userData.rest).multiply(qX(-lerp(-0.05, [0.35, 0.55, 0.6][k], thumb))); });
   }
   function ik(Arm, side, targetW, poleW) {                      // two-bone reach that keeps the elbow a hinge
     const par = Arm.clav; par.updateWorldMatrix(true, false); const M = par.matrixWorld.clone().invert(), T = targetW.clone().applyMatrix4(M), S = Arm.sh.position.clone(), [lu, lf] = LEN[side], to = T.sub(S), d = clamp(to.length(), Math.abs(lu - lf) + 1e-3, lu + lf - 1e-4), dir = to.normalize();
@@ -363,13 +376,14 @@ export function makeHostHD(data, look = {}, seed = 7) {
   }
   const H = {
     root, P: L, head, headJ, neck, chest, spine, hips, arms, legs, eyes, brows: [], LM, skin, hair, beard, cloth, hd: true, headG: head,
+    setSock(side, v) { const i = side === 'L' ? 0 : 1; shoes[i].visible = !v; socks[i].visible = !!v; },
     setSocks(v) { shoes.forEach((q) => { q.visible = !v; }); socks.forEach((q) => { q.visible = !!v; }); },
     update(t, o = {}) {
       if (o.pos) root.position.copy(o.pos); if (o.yaw !== undefined) root.rotation.y = o.yaw; if (o.scale) root.scale.setScalar(o.scale); root.visible = o.visible !== false;
       const e = o.expr || EXPR.neutral, talk = o.talk || 0, br = Math.sin(t * 1.6 + seed) * 0.5 + 0.5, wgt = o.weight || 0, lau = o.laugh || 0, w = o.walk || 0;
       chest.scale.set(1 + br * 0.006, 1 + br * 0.004, 1 + br * 0.012); neck.scale.set(1 / chest.scale.x, 1 / chest.scale.y, 1 / chest.scale.z);
       const lb = lau * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 5.2)) * (0.75 + 0.25 * Math.sin(t * 2.3 + seed));
-      spine.rotation.set((o.lean || 0) * 0.6 + Math.sin(t * 0.8 + seed) * 0.008 - lau * 0.06 + lb * 0.05, (o.twistY || 0) * 0.5, Math.sin(t * 0.6 + seed * 2) * 0.010 - wgt * 0.035 + (o.side || 0) * 0.5); chest.rotation.set((o.lean || 0) * 0.4, (o.twistY || 0) * 0.5, (o.side || 0) * 0.5); hips.rotation.set(0, 0, wgt * 0.045); hips.position.y = hipY;
+      spine.rotation.set((o.lean || 0) * 0.6 + Math.sin(t * 0.8 + seed) * 0.008 - lau * 0.06 + lb * 0.05, (o.twistY || 0) * 0.5, Math.sin(t * 0.6 + seed * 2) * 0.010 - wgt * 0.035 + (o.side || 0) * 0.5); chest.rotation.set((o.lean || 0) * 0.4, (o.twistY || 0) * 0.5, (o.side || 0) * 0.5); hips.rotation.set(0, 0, wgt * 0.045); hips.position.y = o.sit ? o.sit + 0.07 : hipY;   // seated before the arms reach and the eyes aim
       chest.position.y = (chest.userData.y0 ?? (chest.userData.y0 = chest.position.y)) + lb * 0.010;
       const nod = (o.nod || 0) + Math.sin(t * 0.9 + seed) * 0.016 + talk * 0.03 * Math.sin(t * 9) - lau * 0.1 - lb * 0.05, turn = (o.turn || 0) + Math.sin(t * 0.5 + seed) * 0.025, tilt = (o.tilt || 0) + Math.sin(t * 0.7) * 0.012;
       neck.rotation.set(nod * 0.4, turn * 0.4, tilt * 0.4); headJ.rotation.set(nod * 0.6, turn * 0.6, tilt * 0.6);       // the neck shares the turn
@@ -384,21 +398,20 @@ export function makeHostHD(data, look = {}, seed = 7) {
         const twist = a.twist ?? s * -Math.PI / 2 * 0.9;                                                     // 0 = palm to the shoulder when the elbow bends, -s*PI = palm away
         Ar.tw.quaternion.setFromAxisAngle(V3(0, 1, 0), (twist - Ar.twist0) * 0.55);
         Ar.wr.quaternion.setFromEuler(_e.set(0, twist, 0)).multiply(qX(a.wrist || 0));
-        if (a.aim) { Ar.el.updateWorldMatrix(true, false); const y = a.aim.f.clone().normalize().negate(), zz = a.aim.p.clone().addScaledVector(y, -a.aim.p.dot(y)).normalize(), x = y.clone().cross(zz), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, zz)); const eq = Ar.el.getWorldQuaternion(new THREE.Quaternion()).invert(); q.premultiply(eq); Ar.wr.quaternion.copy(q); const e2 = new THREE.Euler().setFromQuaternion(q, 'YXZ'); let d = e2.y - Ar.twist0; d = Math.atan2(Math.sin(d), Math.cos(d)); Ar.tw.quaternion.setFromAxisAngle(V3(0, 1, 0), clamp(d, -2.4, 2.4) * 0.55); }
-        poseHand(Ar.hand, a.grip ?? 0.2, a.point || 0, a.spread || 0);
+        Ar.want = a.aim ? a.aim.f.clone().normalize() : null; if (a.aim) { Ar.el.updateWorldMatrix(true, false); if (a.easyWrist) { const fd = Ar.wr.getWorldPosition(V3()).sub(Ar.el.getWorldPosition(V3())).normalize(), f0 = Ar.want, an = fd.angleTo(f0), lim = 0.84, to = an > lim ? lim + (an - lim) * 0.25 : an; if (to < an) a.aim.f = f0.clone().applyAxisAngle(f0.clone().cross(fd).normalize(), (an - to) * a.easyWrist); } /* a wrist bends about 70 degrees, no more */ const y = a.aim.f.clone().normalize().negate(), zz = a.aim.p.clone().addScaledVector(y, -a.aim.p.dot(y)).normalize(), x = y.clone().cross(zz), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, zz)); const eq = Ar.el.getWorldQuaternion(new THREE.Quaternion()).invert(); q.premultiply(eq); Ar.wr.quaternion.copy(q); const e2 = new THREE.Euler().setFromQuaternion(q, 'YXZ'); let d = e2.y - Ar.twist0; d = Math.atan2(Math.sin(d), Math.cos(d)); Ar.tw.quaternion.setFromAxisAngle(V3(0, 1, 0), clamp(d, -2.4, 2.4) * 0.55); }
+        poseHand(Ar.hand, a.grip ?? 0.2, a.point || 0, a.spread || 0, a.thumb);
       }
       const cyc = ((o.phase || 0) % 1 + 1) % 1, gs = (x, m, sd) => Math.exp(-0.5 * ((x - m) / sd) ** 2);       // the gait curves of human.js
       const gait = (p) => [(10 + 20 * Math.cos(2 * Math.PI * p) + 6 * gs(p, 0.86, 0.08)) * D2R, (15 * gs(p, 0.14, 0.07) + 60 * gs(p, 0.72, 0.11) + 4) * D2R, (-6 * gs(p, 0.02, 0.04) + 9 * gs(p, 0.42, 0.1) - 17 * gs(p, 0.62, 0.05) + 4 * gs(p, 0.85, 0.08)) * D2R];
       for (const side of ['L', 'R']) {
         const Lg = legs[side], s = side === 'L' ? 1 : -1, set = (b, x, z) => b.quaternion.setFromEuler(_e.set(x, 0, z)).multiply(b.userData.rest);
-        if (o.legs) { const u = o.legs[side]; set(Lg.hp, -u.hip, s * -(u.out ?? 0.06)); set(Lg.kn, u.knee, 0); set(Lg.an, -(u.foot || 0), 0); continue; }
+        if (o.legs) { const u = o.legs[side]; set(Lg.hp, -u.hip, s * -(u.out ?? 0.06)); set(Lg.kn, u.knee, 0); set(Lg.an, -(u.foot || 0), 0); if (u.hpQ) { Lg.hp.quaternion.copy(u.hpQ); Lg.kn.quaternion.copy(u.knQ); } if (u.anQ) Lg.an.quaternion.copy(u.anQ); continue; }
         if (o.sit) { const sp = o.spread ?? 0.1; set(Lg.hp, -1.5, -s * sp); set(Lg.kn, o.legsOut ? 0.06 : 1.5 + (o.tuck || 0) * (s > 0 ? 1 : 0.6), 0); set(Lg.an, 0, s * sp); continue; }
         const relax = Math.max(0, wgt * s) * 0.22 * (1 - w), [gh2, gk, ga] = gait((cyc + (s > 0 ? 0 : 0.5)) % 1);
         set(Lg.hp, -(gh2 * w) - relax * 0.45, s * 0.045 - wgt * 0.045 * (1 - w)); const kx = gk * w + 0.03 * (1 - w) + relax; set(Lg.kn, kx, 0); set(Lg.an, -ga * w - (1 - w) * kx * 0.3, -s * 0.045);
       }
       if (w > 0 && !o.sit) { const a2 = 2 * Math.PI * cyc; hips.rotation.y = Math.sin(a2) * 4 * D2R * w; hips.rotation.z += Math.sin(2 * a2) * 2.5 * D2R * w; spine.rotation.y = -Math.sin(a2) * 5 * D2R * w; spine.rotation.x += 3 * D2R * w;
         for (const side of ['L', 'R']) { const u = o.arms && o.arms[side]; if (u && u.target) continue; const sw = Math.sin(a2 + Math.PI / 2) * (side === 'L' ? 1 : -1) * 0.32 * w; arms[side].sh.rotation.x -= sw; arms[side].el.rotation.x -= (0.12 + Math.max(0, sw) * 0.5) * w; } }
-      if (o.sit) hips.position.y = (o.sit + 0.07) / 1;
     },
   };
   for (const side of ['L', 'R']) arms[side].twist0 = new THREE.Euler().setFromQuaternion(arms[side].hc, 'YXZ').y;   // the forearm's twist in the mesh's own pose

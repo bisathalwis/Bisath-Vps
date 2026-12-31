@@ -401,6 +401,19 @@ Standing art-direction rule from the creator: *"from now on our house should be 
 - **Curated minimal dressing (never cluttered, never bare):** a few sculpted hero objects per surface (stoneware ceramics, ribbed glass, wooden board, matte vase with olive/green stems, one potted minimalist plant) plus the episode's story props.
 - **Never** build dated, rustic, dark-dreary, or plastic-box interiors for house sets again.
 
+## 23. Zack D. Films-Style Animation & Storytelling Toolkit (31 Dec 2026)
+
+Standing art & animation direction from the creator: *"copy zack d animation style on youtube. watch his videos. understand camera movements, character animations, transations, storytelling style. and upgrade our enviroment to create videos like tht."*
+
+- **Use `lib/zack.js` + `lib/alive.js` + `main.film.js` (synced in `studio/template/`):** copy the *craft* (never scripts, phrasing, or branding — Rules §8 & §17). Full breakdown: `videos/_style/zack-animation-style.md`.
+- **Camera momentum:** continuous macro-to-micro dives (`macroDive`), 2–5 frame crash zooms with overshoot (`crashZoom`), orbital arcs (`orbitReveal`), dramatic scale pull-backs (`scalePullback`), non-mutating `camSpline`, and damped `impactShake`.
+- **Seamless transitions:** pure physical fly-through portals (`kind: 'portal'` in `JOINS`) and smooth cross-section peels (`applyCutaway`) — zero lazy black cuts.
+- **Visual clarity & shaders:** seamless gradient studio domes (`makeStudioDome` — bright cyan `day`, deep `bio`, `dark`, `space` — alongside cozy house rooms per Rule 22), Fresnel inner edge-glow (`makeFresnelGlowMat`), wet organic SSS (`makeOrganicSSSMat`), glowing 3D directional arrows (`makeFlowArrow`), pulsing tubes (`makePulseTube`), and 3-point `4096` lighting (`makeStageLights`).
+- **Weighted snappy acting:** anticipation → snap → overshoot → settle (`actBeat`), crisp 3-frame expression switches (`snapExpr`), and eyeline-leads-head (`eyelineLead`).
+- **10-beat short arc (28–42 s sweet spot):** Frame-1 instant visual contradiction/event (readable muted) → immediate action → complication → inside cutaway → glowing proof → escalation → twist (`~70%`) → scale payoff → debate angle → hard loop.
+- **Captions:** keep top `0.18` by default (Rule 20); `main.film.js` exposes optional `W0.captionY` (`0.72`) only when the creator asks for lower-center captions.
+
+
 
 
 
