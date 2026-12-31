@@ -8,11 +8,12 @@ description: Start a new "What if?" episode — topic ideas, then Stage 1 (scrip
    - Read `docs/STATUS.md` and `videos/WHAT-IF.md`.
    - If an earlier episode is still waiting for approval, mention it in one line, then carry on.
 2. **Pick the topic.**
-   - If the creator didn't name one, offer **10 numbered "What if?" ideas** (backlog first, then fresh ones). Each idea gets:
+   - If the creator didn't name one, run live **Uplika `search_youtube_videos`** (`format: "shorts"`, `period: "1y"`, `order: "viewCount"`, `country: "US"`, Rule 19) and offer **10 numbered ideas** ranked by small-channel growth ratio, comment-argument potential, and likes. Each idea gets:
      - a title;
-     - the shocking answer (a number said to "you");
-     - the true twist;
-     - one line on why it should hook.
+     - the Frame-1 visual contradiction & hook;
+     - the unpaid "wait… what?" loop chain + true twist;
+     - the harmless **tribe-war / myth-bust comment debate** + **like identity hook**;
+     - real Uplika numbers (top views, views-to-subs ratio).
    - Then STOP and wait for a number.
 3. **Research the facts.**
    - Web-search every number and claim, and keep the sources.
@@ -34,12 +35,16 @@ description: Start a new "What if?" episode — topic ideas, then Stage 1 (scrip
    - "Facts behind each claim", with the sources.
    - **Two alternative stories**, one line each.
    - **The hero is the host** (`PRESETS.host`), from episode 4 on.
-6. **Self-check the script:**
+6. **Self-check the script (Curiosity, Likes & Comment Arguments):**
    - Would a viewer swipe at any line? Rewrite it.
-   - Does every line show something on screen?
-   - Is the opening line the punchiest?
-   - Is every number sourced?
-   - Is there no copied wording from any reference?
+   - **Frame 1 = visual contradiction**, not polite setup (start mid-weirdness / mid-mistake).
+   - **Open an unpaid "why?" loop every 4–6 s** (close one mystery and open the next in the same breath — never feel "finished" before the end).
+   - **Show the proof physically** (an object transforming, breaking, tilting, or leaking — never lecture over a static prop).
+   - **One screenshot-worthy "Aha!" payoff frame** that earns a reflex like or share.
+   - **Identity-linked like prompt** (*"Like if you still eat it anyway"* > *"Like and subscribe"*).
+   - **Built-in comment argument:** harmless tribe war (*Team A vs. B vs. C*) or childhood/family myth-bust + **1 unspoken visual Easter egg** in the background (e.g., odd clock time `2:47`, hidden prop clue) sharp viewers will point out.
+   - Does the last line run mid-motion straight back into `n0` (invisible loop)?
+   - Is every number sourced? Is there no copied wording from any reference?
 7. **Update the records.**
    - `STAGES.md`: Stage 1 is "Waiting for your approval".
    - `videos/WHAT-IF.md`: add the episode row.

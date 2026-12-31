@@ -4,9 +4,12 @@ description: Stage 3 — build the 3D world and one continuous camera, verify wi
 
 # /storyboard: the world, the camera and the stills
 
-1. **Plan the worlds.** 2–4 sets, joined by hidden joins: a white flash or a dark dip while the camera keeps moving.
-   - Write the time map at the top of `lib/world.js`, as in episode 21: set letter, time, what happens, join.
-   - Reuse the house kit (`town.js`, `nature.js`, `props.js`). Build only the new set pieces.
+1. **Plan the worlds (Rules 20, 21 & 22).** 2–4 sets, joined by hidden whip/dark/white joins while the camera keeps moving.
+   - **House sets are always modern, realistic, minimalistic & cozy (Rule 22):** alabaster/greige limewash plaster walls, white-oak/walnut vertical slats & wide-plank floors, honed travertine/quartz waterfall counters, matte-black slim-frame windows & pendant lights, warm recessed LED strips, and curated stoneware/olive decor.
+   - **11 cinematic techniques (Rule 21):** multi-part procedural modeling, PBR + displacement normals, GPU instancing (stars, dust, scales, bubbles, papillae), `4096×4096` tightly fitted shadow map + lower ambient fill, `PMREMGenerator` IBL (`pow(max(..., 0.0))` clamped), slope masking (`normal.y`), volumetric sun/lamp shafts, soft vapor/steam plumes, vertex-animated dust motes, and deterministic micro-shake/physics.
+   - **Camera, foreground parallax & living world (Rule 20):** NEVER park the host beside a static counter gesturing. Plan **foreground parallax** (soft out-of-focus leaf, lamp rim, glass edge near lens), **one strong motivated light + real darks**, **extreme scale jumps** (wide room → macro inches from the lens), **world/light shifts on the beat** (calm → danger → relief), eye-lines flickering *before* hands move, **dynamic `focus = camera.position.distanceTo(focusTarget)`** every frame, and **top captions strictly ABOVE the host's face**.
+   - Write the time map at the top of `lib/world.js`: set letter, time, what happens, join.
+   - Plant **1 unspoken visual debate clue / Easter egg** in the background (noted in `publish.md`).
 2. **Cast.**
    - The hero "you" is `makeHuman('host', …)` (from episode 4).
    - Real people are stylised 3D look-alikes. They never speak invented lines.
@@ -33,17 +36,20 @@ description: Stage 3 — build the 3D world and one continuous camera, verify wi
    ```
    - Both must end with `0 problem frames`.
    - Fix MISS, off-frame, CLIP and IK entries at the cause. See `30-engine.md`.
-   - **Contact:** also run `node render.js check _work/c3.json all 4` (every frame). There must be no `SINK` or `FLOATS` lines: a body inside a sofa, a prop or the ground, or hovering above it, is a hard fail. The world must report `actors` from `update()`. Once per episode, deliberately sink a pose to prove the check catches it.
+   - **Contact (Rule 20 — NEVER stub `check()` or add `noOcclude` on solid furniture/bedding/props):** keep the real ray-parity `contact()` / `occluders()` / `bodyPoints()` / `solidsBelow()` detector in `main.js` and run `node render.js check _work/c3.json 0-<last>:10 1`. There must be **0 `SINK`, 0 `FLOATS`, 0 `CLIP`, 0 `OCCL`, and 0 caption-overlap `MISS` frames.** Visually inspect close-ups of hands, fingers, head, back, hips, legs, and feet against every nearby object.
+   - **Linux Colab symlink:** before pushing, commit the relative `120000` git symlink `videos/<slug>/build/assets -> ../../mosquito-rewire/build/assets` so Colab finds shared assets on the first run.
 6. **Render the beat stills** (25–30 beats, the frames listed in `make_storyboard.py`), then run:
    ```
    python make_storyboard.py _work/sb
    ```
    This writes `../storyboard.jpg`.
 7. **Look at the whole storyboard.** Ask the `/self-review` visual questions:
-   - Does each caption match its action?
-   - Is anything washed out, blank, floating or clipped?
-   - Is the hero's face readable on "you"?
-   - Are the worlds vibrant?
+   - Does each caption match its action — and stay strictly ABOVE the host's face?
+   - Is there **foreground parallax**, **strong key-vs-shadow contrast**, and **extreme scale contrast** (wide → macro)?
+   - Does the **world/light itself transform** with the story (not a static stage)?
+   - Is there **one screenshot-worthy "Aha!" payoff frame**?
+   - Is there zero clipping/sinking/floating/crop and is every prop readable and in focus?
+   - Is the hero's face readable on "you" (facing the camera, never behind his head)?
 8. **Write `camera-path.md`.** Model it on episode 21's:
    - the camera rules;
    - the 3D world list (all our own designs);

@@ -13,37 +13,33 @@ Run what applies to the current stage. Report each item as **PASS** (with its nu
 - [ ] No time-stretch or pitch-shift anywhere. Grep for `atempo`, `rubberband` and `pitch`.
 - [ ] The voice came from the creator, not from TTS.
 
-## Visual (Stage 3 onwards)
-- [ ] `check` at every 5th frame **and** at an offset: `0 problem frames` both times.
-- [ ] A contact sheet of the whole timeline has been **opened and looked at**. For every caption:
-  - the thing being said is visible, readable and in focus;
-  - nothing is floating, clipping, washed out or blank;
-  - hands touch what they hold, with the correct-side arm;
-  - feet are planted;
-  - tags and charts are readable, not clipped and not bloomed out.
-- [ ] Frame 1:
-  - the title is visible;
-  - the hero is visible;
-  - the camera is moving;
-  - the caption is on;
-  - it would stop a thumb.
-- [ ] The last frame matches frame 1 (the loop).
-- [ ] Joins are hidden in a flash or a dip; there are no hard cuts.
-- [ ] The hero is `PRESETS.host` (episode 4 on) and faces the camera on "you".
-- [ ] The worlds are vibrant: strong light, colour, dense props.
-- [ ] There are no logos, brand colours, flags or recreations of a film or show.
+## Visual (Stage 3 onwards — Rules 20, 21 & 22)
+- [ ] Real ray-parity `contact()` check (NO stubbed `sink: []`, NO `noOcclude` on solid furniture/bedding/props): **`0` SINK, `0` FLOATS, `0` CLIP, `0` OCCL, `0` caption-overlap/off-frame `MISS`.**
+- [ ] Live `focus = camera.position.distanceTo(focusTarget)` every frame (hero face & object razor-sharp, never hard-coded).
+- [ ] **Foreground parallax**, **one strong motivated key light + real darks**, **extreme scale jumps** (wide → macro), and **dynamic camera/light shifts** — never a static talking-head stage.
+- [ ] **House sets** follow Rule 22 (modern, realistic, minimalistic, cozy — oak slats, limewash plaster, honed stone/travertine, warm LED strips, matte-black fixtures, curated minimal decor).
+- [ ] **11 cinematic words (Rule 21):** procedural multi-part props, displacement/PBR normals, GPU instancing, `4096` shadows, `PMREMGenerator` IBL, slope masking, volumetric light/vapor/steam, drifting dust motes, subtle bloom, deterministic secondary motion.
+- [ ] **Texture barrier (`DefaultLoadingManager.onLoad`)** prevents Frame 1 from rendering with missing textures.
+- [ ] A contact sheet / full still set has been **opened and looked at** (hands, fingers, face, feet, edges, pills cleanly outside hero bounds).
+- [ ] **Frame 1:** visual contradiction mid-weirdness, hero clear below caption, camera moving, would stop a thumb.
+- [ ] **Loop:** last frame matches frame 1 seamlessly.
+- [ ] **Colab ready:** Linux `120000` `build/assets` symlink committed and pushed to GitHub.
+- [ ] Joins are hidden in a whip, flash, or dark dip; no hard cuts.
+- [ ] The hero is `PRESETS.host` (dark polo rich charcoal, not blown-out grey) and faces the camera on "you".
+- [ ] No logos, brand colours, flags, or recreations of a film or show.
 
 ## Audio and file (Stage 4)
-- [ ] `audio.py` has soft piano only. Grep for `pluck`, `saw`, `square`, `hat`, `snare`, `clap`.
-- [ ] Music low-passed at 4.5 kHz and ducked 70 %; SFX low-passed at 5 kHz.
-- [ ] Measured **on the MP4**: −16 ±0.5 LUFS, true peak ≤ −2.0 dBFS.
-- [ ] `ffprobe`: 1080×1920, 30 fps, the expected duration and frame count, AAC audio, under 100 MB.
-- [ ] The final MP4's frames are on a contact sheet and have been looked at.
+- [ ] Close-mic foley hits key actions + brief **quiet beat/silence drop** right before the biggest twist.
+- [ ] Music/SFX stay cozy under the voice; measured **on the MP4**: −15 to −16 LUFS, true peak ≤ −1.5 dBFS.
+- [ ] `ffprobe`: 1080×1920, 30 fps, expected duration and frame count, AAC 48 kHz stereo, under ~60 MB.
+- [ ] Final MP4 frames extracted on contact sheets and **opened and looked at** (frame-by-frame audit for clipping, captions, focus, crop).
 
-## Story and facts (every stage)
+## Story, Curiosity, Likes & Comment Debate (every stage)
 - [ ] Every number is true and sourced in `script.md`. Speculation is labelled.
+- [ ] **Curiosity:** Frame 1 opens mid-contradiction; a new unpaid "wait, what?" loop opens every 4–6 s; proof is shown *physically* (not lectured); loop runs mid-motion into `n0`.
+- [ ] **Likes:** one screenshot-worthy "Aha!" payoff frame; relatable everyday habit; identity-linked like line.
+- [ ] **Comment debate:** built-in harmless tribe war (*Team A vs. B vs. C*) or myth-bust + **1 unspoken visual Easter egg** + pinned 1-line polarizing comment ready in `publish.md` (remind creator to reply with a playful counter-take on first 5–10 comments!).
 - [ ] No invented quotes, no copied reference wording.
-- [ ] A new "wait, what?" every 4–5 s; a true twist at about 70 %; the last line loops into the first.
 
 ## Process
 - [ ] `STAGES.md`, `videos/WHAT-IF.md` and `docs/STATUS.md` are updated.
