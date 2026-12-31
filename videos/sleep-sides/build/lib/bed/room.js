@@ -116,18 +116,18 @@ export function makeBedroom() {
   mV.userData.noOcclude = mH.userData.noOcclude = winMoon.userData.noOcclude = true;
   root.add(winGlow, mV, mH, winMoon);
 
-  // Bed frame + rich walnut headboard
+  // Bed frame + rich walnut headboard (REAL solid colliders — NO noOcclude!)
   const woodMat = new THREE.MeshStandardMaterial({ ...framePBR, color: '#8f6544', roughness: 0.66 });
   const bedBase = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.24, 2.18), woodMat);
+  bedBase.name = 'bed_base';
   bedBase.position.set(0, 0.22, -0.05);
   bedBase.castShadow = bedBase.receiveShadow = true;
-  bedBase.userData.noOcclude = true;
   root.add(bedBase);
 
   const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.08, 0.11), woodMat);
+  headboard.name = 'headboard';
   headboard.position.set(0, 0.78, -1.16);
   headboard.castShadow = headboard.receiveShadow = true;
-  headboard.userData.noOcclude = true;
   root.add(headboard);
 
   // Soft linen mattress (top surface at y = 0.56 m)
@@ -135,37 +135,41 @@ export function makeBedroom() {
     new THREE.BoxGeometry(1.68, 0.24, 2.08),
     new THREE.MeshStandardMaterial({ ...linenPBR, color: '#dcd8d0', roughness: 0.92 }),
   );
+  matTop.name = 'mattress';
   matTop.position.set(0, 0.44, -0.05);
   matTop.castShadow = matTop.receiveShadow = true;
-  matTop.userData.noOcclude = true;
   root.add(matTop);
 
-  // Two soft pillows
+  // Two soft pillows placed cleanly under/beside the head (real solid colliders!)
+  // Top surface sits comfortably below the rotated skull so he rests ON them without sinking.
   const pillowMat = new THREE.MeshStandardMaterial({ ...linenPBR, color: '#f2ede4', roughness: 0.90 });
-  for (const px of [-0.42, 0.42]) {
-    const p = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 16), pillowMat);
-    p.scale.set(1.22, 0.34, 0.80);
-    p.position.set(px, 0.63, -0.82);
+  const pillows = [];
+  for (const [px, nm] of [[-0.46, 'pillow_L'], [0.46, 'pillow_R']]) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.30, 24, 16), pillowMat);
+    p.name = nm;
+    p.scale.set(1.12, 0.16, 0.72);
+    p.position.set(px, 0.585, -0.82);
     p.castShadow = p.receiveShadow = true;
-    p.userData.noOcclude = true;
     root.add(p);
+    pillows.push(p);
   }
 
-  // Folded navy-slate duvet blanket covering lower legs
+  // Folded plaid throw blanket draped neatly on the RIGHT/FOOT side corner of the bed —
+  // completely CLEAR of the host's legs, calves, feet & fingers! (Wait: also add a soft flat fitted sheet visual.)
   const duvet = new THREE.Mesh(
-    new THREE.BoxGeometry(1.74, 0.16, 1.02),
+    new THREE.BoxGeometry(1.74, 0.08, 0.24),
     new THREE.MeshStandardMaterial({ ...blanketPBR, color: '#3b4f6e', roughness: 0.94 }),
   );
-  duvet.position.set(0, 0.61, 0.56);
+  duvet.name = 'duvet';
+  duvet.position.set(0, 0.59, 0.96); // neatly rolled/folded at the foot edge past his heels
   duvet.castShadow = duvet.receiveShadow = true;
-  duvet.userData.noOcclude = true;
   root.add(duvet);
 
-  // Nightstand on right side (+X), close enough to always appear in establishing & reaction shots!
+  // Nightstand on right side (+X) — real solid collider!
   const ns = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.58, 0.46), woodMat);
-  ns.position.set(1.06, 0.29, -0.76);
+  ns.name = 'nightstand_R';
+  ns.position.set(1.18, 0.29, -0.76);
   ns.castShadow = ns.receiveShadow = true;
-  ns.userData.noOcclude = true;
   root.add(ns);
 
   // Warm glowing brass bedside lamp (hero storytelling light!)
@@ -173,12 +177,14 @@ export function makeBedroom() {
     new THREE.CylinderGeometry(0.085, 0.115, 0.24, 24),
     new THREE.MeshStandardMaterial({ color: '#cfa35a', metalness: 0.78, roughness: 0.24 }),
   );
-  lampBase.position.set(1.06, 0.70, -0.84);
+  lampBase.name = 'lamp_base';
+  lampBase.position.set(1.18, 0.70, -0.84);
   const lampStem = new THREE.Mesh(
     new THREE.CylinderGeometry(0.018, 0.018, 0.26, 12),
     new THREE.MeshStandardMaterial({ color: '#cfa35a', metalness: 0.82, roughness: 0.22 }),
   );
-  lampStem.position.set(1.06, 0.85, -0.84);
+  lampStem.name = 'lamp_stem';
+  lampStem.position.set(1.18, 0.85, -0.84);
   const lampShade = new THREE.Mesh(
     new THREE.CylinderGeometry(0.115, 0.175, 0.23, 28, 1, true),
     new THREE.MeshStandardMaterial({
@@ -189,13 +195,15 @@ export function makeBedroom() {
       side: THREE.DoubleSide,
     }),
   );
-  lampShade.position.set(1.06, 0.99, -0.84);
-  lampBase.userData.noOcclude = lampStem.userData.noOcclude = lampShade.userData.noOcclude = true;
+  lampShade.name = 'lamp_shade';
+  lampShade.position.set(1.18, 0.99, -0.84);
+  lampShade.userData.noOcclude = true; // hollow open-ended shade
   root.add(lampBase, lampStem, lampShade);
 
   // Open late-night pizza box + cheesy triangular slice on the nightstand!
   const pizzaGroup = new THREE.Group();
-  pizzaGroup.position.set(0.98, 0.59, -0.52);
+  pizzaGroup.name = 'pizza_group';
+  pizzaGroup.position.set(1.10, 0.59, -0.54);
   pizzaGroup.rotation.y = -0.32;
   const boxBottom = new THREE.Mesh(
     new THREE.BoxGeometry(0.34, 0.025, 0.34),
@@ -226,19 +234,22 @@ export function makeBedroom() {
     pep.userData.noOcclude = true;
     pizzaGroup.add(pep);
   }
-  boxBottom.userData.noOcclude = boxLid.userData.noOcclude = slice.userData.noOcclude = true;
+  boxBottom.name = 'pizza_box_bottom';
+  boxLid.name = 'pizza_box_lid';
+  slice.name = 'pizza_slice';
   pizzaGroup.add(boxBottom, boxLid, slice);
   root.add(pizzaGroup);
 
   // Digital bedside alarm clock glowing "2:47" amber-red on left side nightstand
   const nsL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.54, 0.44), woodMat);
+  nsL.name = 'nightstand_L';
   nsL.position.set(-1.14, 0.27, -0.82);
   nsL.castShadow = nsL.receiveShadow = true;
-  nsL.userData.noOcclude = true;
   const clockBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.16, 0.075, 0.065),
     new THREE.MeshStandardMaterial({ color: '#1a1e24', roughness: 0.42 }),
   );
+  clockBody.name = 'alarm_clock';
   clockBody.position.set(-1.08, 0.58, -0.78);
   clockBody.rotation.y = 0.35;
   const clockFace = new THREE.Mesh(
@@ -247,7 +258,7 @@ export function makeBedroom() {
   );
   clockFace.position.set(-1.068, 0.58, -0.748);
   clockFace.rotation.y = 0.35;
-  clockBody.userData.noOcclude = clockFace.userData.noOcclude = true;
+  clockFace.userData.noOcclude = true;
   root.add(nsL, clockBody, clockFace);
 
   // Smartphone with cool screen glow resting near right pillow
@@ -255,9 +266,9 @@ export function makeBedroom() {
     new THREE.BoxGeometry(0.08, 0.012, 0.16),
     new THREE.MeshStandardMaterial({ color: '#151c29', emissive: '#5ca0ff', emissiveIntensity: 0.9, roughness: 0.20 }),
   );
-  phone.position.set(0.62, 0.57, -0.60);
+  phone.name = 'phone';
+  phone.position.set(0.68, 0.57, -0.58);
   phone.rotation.y = -0.35;
-  phone.userData.noOcclude = true;
   root.add(phone);
 
   // Balanced cinematic lighting: warm lamp key + cool moonlight rim + SOFT distant bounce (keeps dark polo rich black!)

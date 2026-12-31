@@ -219,8 +219,17 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       expr = t < 33.3 ? (EXPR.confused || EXPR.neutral) : t < 38.0 ? EXPR.neutral : t < 41.9 ? (EXPR.happy || EXPR.neutral) : (EXPR.smug || EXPR.happy || EXPR.neutral);
     }
 
-    const breath = 0.008 * Math.sin(t * 2.0);
-    host.root.position.set(0, 0.66 + breath, 0.96);
+    // Host rests PHYSICALLY ON TOP of the mattress (y = 0.56) at EVERY roll angle!
+    // Lift spine centerline by shoulder radius * |sin(rollY)| so the lower shoulder, hip & arm NEVER pierce the mattress.
+    const breath = 0.004 * Math.sin(t * 2.0);
+    const liftY = 0.695 + 0.145 * Math.abs(Math.sin(rollY)) + breath;
+    // Slight arm tuck when rolled onto a side so lower arm sits cleanly ABOVE y = 0.56!
+    if (rollY < -0.35) {
+      arms = { ...arms, L: { fk: [Math.max(arms.L.fk[0], 0.24), Math.max(arms.L.fk[1], 0.10), Math.max(arms.L.fk[2], 0.35), 0] }, R: { fk: [Math.max(arms.R.fk[0], 0.16), Math.max(arms.R.fk[1], 0.08), Math.max(arms.R.fk[2], 0.30), 0] } };
+    } else if (rollY > 0.35) {
+      arms = { ...arms, R: { fk: [Math.max(arms.R.fk[0], 0.24), Math.max(arms.R.fk[1], 0.10), Math.max(arms.R.fk[2], 0.35), 0] }, L: { fk: [Math.max(arms.L.fk[0], 0.16), Math.max(arms.L.fk[1], 0.08), Math.max(arms.L.fk[2], 0.30), 0] } };
+    }
+    host.root.position.set(0, liftY, 0.84);
     host.root.rotation.set(-Math.PI / 2, rollY, 0);
     const tgt = focusTarget(t);
     host.update(t, { expr, arms, look: v3(0.0, 1.65, 1.1) });
@@ -229,7 +238,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       focusDist: 2.2,
       subjects: [['host_face', tgt, host.root]],
       focus: [['host_face', tgt, host.root, 0.88]],
-      actors: [['host', host.root, { air: true }]],
+      actors: [['host', host.root, { air: false }]],
     };
   }
 

@@ -370,4 +370,10 @@ From the frame-by-frame audit of Ep 28 (`sleep-sides`): the creator said "B and 
 - **Rich dark polo lighting:** keep `#17171b` polo looking rich charcoal-black — never blow it out grey with a hot point light parked right above the chest.
 - **No raw cut tube ends or cropped hero organs in X-ray cutaways:** close/taper ends smoothly, give anatomical context (subtle translucent torso/ribcage silhouette), keep the *entire* hero organ + leaking bubbles/particles comfortably inside the safe frame, place guide outlines *outside* the surface (never intersecting inside), and place status pills cleanly outside the hero silhouette (zero overlap).
 - **NEVER return empty `actors: [], subjects: [], focus: []` to bypass `render.js check`:** wire real world-space positions for caption-overlap, occlusion, framing, and clipping checks so QA actually catches errors before Colab renders.
+- **Characters NEVER pass through ANY object — ZERO stripped `check()` functions (hard rule, 31 Dec 2026):** the creator said *"person is going throgh the objects. do not make tht mistake ever again."*
+  - **NEVER** replace `main.js`'s real ray-parity `contact()` / `occluders()` / `bodyPoints()` detector with a stub that hard-codes `sink: []` or `clip: []`.
+  - **NEVER** set `userData.noOcclude = true` on solid furniture, mattresses, pillows, blankets, headboards, walls, nightstands, or props that a character touches or lies near. Only sky domes, thin floor rugs/rings, and translucent X-ray shells may use `noOcclude`.
+  - **ALWAYS** measure the character's exact rotated world-space bounding box (`Box3`) and vertex extrema when lying, sitting, or rolling — size/position pillows, mattress, blanket, and nightstand from those measured numbers with real clearance, never eyeball guesses.
+  - **Gate before pushing ANY episode:** run the **real** `contact()` `render.js check` across the full timeline and confirm **`0` SINKS, `0` CLIPS, `0` POKES OUT** — AND visually inspect close-up renders of hands, fingers, head, back, hips, legs, and feet against every nearby object.
+
 

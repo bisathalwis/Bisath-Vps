@@ -213,23 +213,137 @@ export function renderFrame(i) {
   return out2d.toDataURL('image/jpeg', window.__q || 0.97);
 }
 
+const ray = new THREE.Raycaster();
+function occluders(scene) {
+  scene.traverse((o) => {
+    if (o.isMesh && o.material && !o.material.isShaderMaterial) {
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.side = THREE.DoubleSide; });
+    }
+  });
+  const list = [];
+  scene.traverse((o) => {
+    let vis = true;
+    for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
+    if (vis && o.isMesh && !o.isSkinnedMesh && !o.userData.noOcclude && !(o.material && o.material.transparent && o.material.opacity < 0.5) && !(o.material && o.material.isShaderMaterial)) {
+      list.push(o);
+    }
+  });
+  return list;
+}
+const isUnder = (o, root) => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
+const label = (o) => {
+  const n = [];
+  for (let p = o; p && n.length < 3; p = p.parent) n.push(p.name || p.type);
+  const w = o.getWorldPosition(new THREE.Vector3());
+  return `${n.join('<')}@${w.x.toFixed(2)},${w.y.toFixed(2)},${w.z.toFixed(2)}`;
+};
+const _samp = new WeakMap(), UPV = new THREE.Vector3(0, 1, 0), DNV = new THREE.Vector3(0, -1, 0);
+const DIRS = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].map((q) => new THREE.Vector3(...q));
+
+function bodyPoints(root) {
+  const pts = [];
+  root.traverse((m) => {
+    if (!m.isMesh || !m.geometry?.attributes?.position || ['hair', 'beard', 'brow'].includes(m.name) || m.userData.noBody) return;
+    for (let p = m; p; p = p.parent) if (!p.visible) return;
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+    if (mat && (mat.depthWrite === false || (mat.transparent && mat.opacity < 0.5))) return;
+    const pos = m.geometry.attributes.position;
+    let idx = _samp.get(m.geometry);
+    if (!idx) {
+      idx = [];
+      const src = m.geometry.index, tot = src ? src.count : pos.count;
+      const n = Math.min(m.isSkinnedMesh ? 480 : 32, tot), st = tot / n;
+      for (let k = 0; k < n; k++) { const q = Math.floor(k * st); idx.push(src ? src.getX(q) : q); }
+      _samp.set(m.geometry, idx);
+    }
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld);
+    for (const i of idx) {
+      const v = m.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(m.matrixWorld);
+      if (m.isSkinnedMesh) { pts.push(v); continue; }
+      const d = c.clone().sub(v); const L = d.length();
+      if (L > 0.012) v.addScaledVector(d, 0.012 / L);
+      pts.push(v);
+    }
+  });
+  return pts;
+}
+
+function solidsBelow(pts, solids) {
+  let best = Infinity;
+  for (const p of [...pts].sort((a, b) => a.y - b.y).slice(0, 48)) {
+    ray.near = 0; ray.far = 2; ray.set(p, DNV);
+    const h = ray.intersectObjects(solids, false)[0];
+    if (h) best = Math.min(best, h.distance);
+  }
+  return best;
+}
+
+function contact(name, root, list, opt = {}) {
+  const res = [];
+  root.updateMatrixWorld(true);
+  const pts = bodyPoints(root);
+  if (!pts.length) return res;
+  const abox = new THREE.Box3().setFromPoints(pts).expandByScalar(0.02);
+  const solids = list.filter((m) => !m.userData.ground && !m.userData.room && !m.isInstancedMesh && !isUnder(m, root) && (() => {
+    if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+    return m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld).intersectsBox(abox);
+  })());
+  const count = new Map();
+  for (const p of pts) for (const m of solids) {
+    ray.near = 0; ray.far = Infinity;
+    ray.set(p, UPV); const up = ray.intersectObject(m, false).length; if (!(up & 1)) continue;
+    ray.set(p, DNV); const dn = ray.intersectObject(m, false).length; if (!(dn & 1)) continue;
+    let dep = Infinity;
+    for (const d of DIRS) { ray.set(p, d); const h = ray.intersectObject(m, false)[0]; if (h) dep = Math.min(dep, h.distance); }
+    if (dep < 0.004) continue;
+    const c0 = count.get(m) || { n: 0, p: new THREE.Vector3(), d: 0 };
+    c0.n++; c0.d = Math.max(c0.d, dep); c0.p.add(p); count.set(m, c0);
+  }
+  for (const [m, c0] of count) {
+    const c = c0.p.divideScalar(c0.n);
+    const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    res.push(`${name} SINKS into ${label(m)} (${c0.n} pts, ${(c0.d * 100).toFixed(1)} cm deep, around ${c.toArray().map((x) => x.toFixed(2)).join()}, box y ${b.min.y.toFixed(2)}-${b.max.y.toFixed(2)})`);
+  }
+  if (!opt.air && solids.length) {
+    const seat = solidsBelow(pts, solids);
+    if (seat > 0.055 && seat < 10) res.push(`${name} FLOATS ${((seat - 0.01) * 100).toFixed(1)} cm above nearest solid`);
+  }
+  return res;
+}
+
 export function check(i) {
   const t = i / FPS;
   const { info } = stage(t);
   W0.scene.updateMatrixWorld(true);
-  const miss = [], occl = [];
+  const list = occluders(W0.scene);
+  const out = { t: +t.toFixed(2), occl: [], clip: [], ik: [], miss: [], sink: [] };
+  for (const [name, p, root] of info.subjects || []) {
+    const d = p.clone().sub(camera.position), dist = d.length();
+    ray.set(camera.position, d.normalize()); ray.near = 0; ray.far = Math.max(0.01, dist - 0.15);
+    const hit = ray.intersectObjects(list, false).find((h) => !isUnder(h.object, root));
+    if (hit) out.occl.push(`${name} by ${label(hit.object)} at ${hit.distance.toFixed(2)}/${dist.toFixed(2)}`);
+  }
   for (const [name, p] of info.focus || []) {
     const ndc = p.clone().project(camera);
     if (Math.abs(ndc.x) > 0.90 || ndc.y > 0.85 || ndc.y < -0.90 || ndc.z > 1) {
-      miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+      out.miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
     } else if (name === 'host_face' && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
-      miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+      out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
     }
   }
+  for (const [x, y] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const dir = new THREE.Vector3(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+    ray.set(camera.position, dir); ray.near = 0; ray.far = 0.12;
+    const hit = ray.intersectObjects(list, false)[0];
+    if (hit) { out.clip.push(`${x},${y} ${label(hit.object)} ${hit.distance.toFixed(3)}`); break; }
+  }
+  for (const [name, root, opt] of info.actors || []) out.sink.push(...contact(name, root, list, opt || {}));
   const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
-  const angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);
-  const speed = +(a.pos.distanceTo(b.pos) * FPS).toFixed(1);
-  return { t: +t.toFixed(2), occl, clip: [], ik: [], miss, sink: [], angv, speed, cam: [camera.position.x, camera.position.y, camera.position.z].map((x) => +x.toFixed(2)) };
+  out.angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);
+  out.speed = +(a.pos.distanceTo(b.pos) * FPS).toFixed(1);
+  out.cam = [camera.position.x, camera.position.y, camera.position.z].map((x) => +x.toFixed(2));
+  return out;
 }
 
 export function pose(i) { stage(i / FPS); W0.scene.updateMatrixWorld(true); }
