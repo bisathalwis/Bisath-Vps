@@ -229,6 +229,17 @@ The same test found a second one: the fog under water used the previous pass's c
 Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 degree bend.
 **Rule:** measure the angle between forearm and hand over the whole video. Above about 60 degrees, turn the hand with the forearm and let the thing it holds stay upright (`easyWrist` in `lib/hosthd.js`).
 
+## 50. "this gonna get viral in -10million" — Ep 30 looked like 2 primitive shapes for 54 seconds (31 Dec 2026)
+- **Symptom:** The rendered `shower-knob.mp4` had only 2 recycled scenes (a bare bathroom corner + two straight PVC pipes with a pink sphere "heart" and spaghetti-stick rain), host never touched the knob, blank beige wall sweeps (`01s, 04s, 52s`), host sliced in half (`03s, 51s`), tube swallowing bottom pill (`15s`), double-headed overlapping arrows (`t_19s.jpg`), knob turning blue during `"steams"` (`47s`), and 6–10 s holds with ZERO new visual events matching spoken lines ("twenty minutes", "muscles go floppy", "three coffees").
+- **Root cause:** Treated `0 problem frames` and 6 cherry-picked stills as proof of quality; layered `zack.js` camera calls on top of bare primitive geometry instead of building a distinct, bespoke visual event for every 2–4 s beat.
+- **Fix (standing standard for ALL future episodes):**
+  1. **New visual event every 2–4 s** matching the exact noun/verb spoken (never hold one tube/corner for 8–10 s).
+  2. **No blank wall sweeps, no half-cropped hosts, no pill/label collisions** — inspect a **1 fps full-video contact sheet** (not 6 cherry-picked stills!) before pushing to Colab.
+  3. **No raw primitives as hero anatomy/props** (never a sphere as a heart, never straight PVC cylinders as blood vessels, never flat sticks as rain, never a sticker box on a cylinder as a hero dial).
+  4. **Sync prop state to the spoken words** (never blue during `"steams"`) and flip arrow/shader modes cleanly without mid-transition double-mesh glitches.
+  5. **Characters physically interact** with hero props (hand turns knob, body reacts to steam/frost) — never stand stiffly dressed in sneakers beside a running shower for 20 seconds.
+- **Catch:** Full-timeline 1 fps contact sheet inspection + line-by-line visual audit table BEFORE delivering any storyboard or Colab link.
+
 ## Template for new entries
 
 ```
