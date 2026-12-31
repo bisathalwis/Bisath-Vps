@@ -189,6 +189,7 @@ export function renderFrame(i) {
   renderAt(o, 0.5, still ? 1 : Math.min(SAMPLES, 8));
   g.globalAlpha = 1; g.drawImage(renderer.domElement, 0, 0);
   for (const j of JOINS) {
+    if (j.kind === 'portal') continue; // pure physical camera fly-through (no flash/dip/whip smear!)
     if (j.kind === 'whip') {
       const a = t < j.t ? smooth(ramp(t, j.t - 0.12, j.t)) : 1 - smooth(ramp(t, j.t, j.t + 0.14));
       if (a > 0.01 && Math.abs(t - j.t) < 0.45) {

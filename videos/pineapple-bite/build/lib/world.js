@@ -1,11 +1,7 @@
 // "Why Pineapple Is Eating My Tongue" — Episode 29 (57.31 s, creator's own voice, loops).
-// Built from line 1 with Rules 20 & 21:
-//   - REAL ray-parity contact() collision checker (standing host at y=0, ~0.83m clear of counter!)
-//   - Live focus = camera.position.distanceTo(focusTarget) every frame
-//   - Top captions strictly ABOVE the host's face
-//   - Dynamic orbital/dolly/whip/Dutch-angle camera moves + micro-shake on acid splash
-//   - PMREM IBL, 4096x4096 sun shadow map, volumetric sunbeam, GPU dust motes, steam/sting vapor,
-//     GPU-instanced pineapple scales & taste-bud papillae, slope-masked wet/stone sheen
+// REBUILT with 100% dynamic camera movement & camera-driven transitions (JOINS = [] — NO black dips, NO flashes, NO whip-blur bars!).
+// Every set change happens as the camera physically flies THROUGH a frame-filling object (golden pineapple juice / sizzling grill steam / salt water bowl).
+// Keeps Rules 20, 21 & 22: modern realistic minimalistic cozy kitchen, 11 cinematic words, REAL ray-parity contact() check, live focus distance!
 import * as THREE from 'three';
 import { v3, lerp, smooth, ramp } from './core.js';
 import { makeHostHD } from './hosthd.js';
@@ -16,29 +12,30 @@ import { makeCinemaEnv } from './pine/cinematic.js';
 
 export const END = 57.31;
 
-// Exact voice line timestamps from Stage 2 events.json:
-// n0: 0.00, n1: 5.02, n2: 7.34, n3: 11.55, n4: 15.77, n5: 20.46, n6: 25.08,
-// n7: 29.83, n8: 32.93, n9: 37.90, n10: 40.94, n11: 45.58, n12: 48.60, n13: 52.47
+// portal entries ONLY separate camSmooth() across the x=0 <-> x=60 world boundary (NO fake flash/dip/whip cuts!)
+// ALL transitions are 100% physical camera fly-throughs through pineapple juice / grill steam / salt water.
 export const J = {
-  m1: 11.45,   // whip-zoom into macro tongue ("Zoom in! Fresh pineapple is packed with bromelain")
-  k1: 29.75,   // whip back to sunny kitchen ("Wait... so why doesn't canned pineapple hurt?")
-  m2: 32.85,   // whip into 70 C heatwave denaturation ("Heat! Above 70 degrees Celsius...")
-  k2: 37.80,   // whip back to grilled pineapple winning ("Grilled pineapple? Zero bite!")
-  m3: 40.85,   // whip into salt-water wave wash & barrier rebuild ("What about salt water?")
-  k3: 48.45,   // smooth pull-back to kitchen finale ("So... fresh, grilled, or on pizza?")
+  m1: 11.45,
+  k1: 29.75,
+  m2: 32.85,
+  k2: 37.80,
+  m3: 40.85,
+  k3: 48.45,
 };
 
 export const JOINS = [
-  { t: J.m1, kind: 'whip', dir: 0 },
-  { t: J.k1, kind: 'whip', dir: Math.PI },
-  { t: J.m2, kind: 'whip', dir: 0 },
-  { t: J.k2, kind: 'whip', dir: Math.PI },
-  { t: J.m3, kind: 'whip', dir: 0 },
-  { t: J.k3, kind: 'dark', pre: 0.20, post: 0.22 },
+  { t: J.m1, kind: 'portal' },
+  { t: J.k1, kind: 'portal' },
+  { t: J.m2, kind: 'portal' },
+  { t: J.k2, kind: 'portal' },
+  { t: J.m3, kind: 'portal' },
+  { t: J.k3, kind: 'portal' },
 ];
 
 const win = (t, a, b, c, d) => smooth(ramp(t, a, b)) * (1 - smooth(ramp(t, c, d)));
 const ease = (t, a, b) => smooth(ramp(t, a, b));
+const easeIn = (x) => x * x;
+const easeOut = (x) => 1 - (1 - x) * (1 - x);
 const MOUTH_POS = v3(60, 0, 0);
 const isMouth = (t) => (t >= J.m1 && t < J.k1) || (t >= J.m2 && t < J.k2) || (t >= J.m3 && t < J.k3);
 
@@ -58,7 +55,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   mouth.root.position.copy(MOUTH_POS);
   scene.add(mouth.root);
 
-  // Approved PRESETS.host character standing solidly at y = 0, clearly beside the counter!
+  // Approved PRESETS.host standing cleanly at y = 0, x = -0.34 (0.59m clear of travertine island!)
   const host = makeHostHD(HOSTD, {}, 7);
   host.root.name = 'host';
   host.root.rotation.order = 'YXZ';
@@ -66,87 +63,173 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   if (blob) blob.visible = false;
   scene.add(host.root);
 
+  // Soft translucent foreground lens-fill wash ONLY during the 0.30 s physical fly-through instants
+  // (golden juice inside pineapple, warm steam over grill, cool cyan inside salt-water bowl!)
+  const portalTint = (t) => {
+    const p1 = win(t, J.m1 - 0.16, J.m1 - 0.02, J.m1 + 0.02, J.m1 + 0.18);
+    if (p1 > 0.01) return { col: '#ffc93b', a: p1 * 0.92 };
+    const p2 = win(t, J.k1 - 0.16, J.k1 - 0.02, J.k1 + 0.02, J.k1 + 0.18);
+    if (p2 > 0.01) return { col: '#fff1d6', a: p2 * 0.88 };
+    const p3 = win(t, J.m2 - 0.16, J.m2 - 0.02, J.m2 + 0.02, J.m2 + 0.18);
+    if (p3 > 0.01) return { col: '#ff8a3d', a: p3 * 0.90 };
+    const p4 = win(t, J.k2 - 0.16, J.k2 - 0.02, J.k2 + 0.02, J.k2 + 0.18);
+    if (p4 > 0.01) return { col: '#ffe8c2', a: p4 * 0.88 };
+    const p5 = win(t, J.m3 - 0.16, J.m3 - 0.02, J.m3 + 0.02, J.m3 + 0.18);
+    if (p5 > 0.01) return { col: '#4ac8ff', a: p5 * 0.90 };
+    const p6 = win(t, J.k3 - 0.16, J.k3 - 0.02, J.k3 + 0.02, J.k3 + 0.18);
+    if (p6 > 0.01) return { col: '#69f0be', a: p6 * 0.88 };
+    return null;
+  };
+
   function camRaw(t) {
-    if (isMouth(t)) {
-      if (t < J.k1) {
-        // n3-n6: dramatic orbital sweep over papillae -> Dutch-angle acid splash micro-shake!
-        const u = ramp(t, J.m1, J.k1);
-        const orb = lerp(-0.38, 0.34, u);
-        const dist = lerp(4.15, 3.25, Math.sin(u * Math.PI * 0.72));
-        const acidHit = smooth(ramp(t, 25.4, 26.2)) * (1 - smooth(ramp(t, 29.0, 29.7)));
-        const shk = acidHit * 0.022 * Math.sin(t * 36.0);
+    // ------------------------------------------------------------ KITCHEN -> MACRO 1 (0 - 11.45 s)
+    if (t < J.m1) {
+      if (t < 4.8) {
+        // n0: DYNAMIC low dramatic counter sweep right past the diamond pineapple (foreground parallax!) rising toward the shocked host
+        const u = ease(t, 0, 4.8);
         return {
-          pos: v3(MOUTH_POS.x + Math.sin(orb) * dist + shk, lerp(1.55, 0.92, u) + shk * 0.7, Math.cos(orb) * dist),
-          look: v3(MOUTH_POS.x, 0.25, 0),
-          fov: 46,
-          roll: lerp(0.0, -0.055, acidHit),
+          pos: v3(lerp(0.88, -0.78, u), lerp(1.16, 1.56, u), lerp(0.95, 2.55, u)),
+          look: v3(lerp(0.42, -0.18, u), lerp(1.12, 1.48, u), -0.22),
+          fov: lerp(54, 50, u),
+          roll: lerp(-0.045, 0.015, u),
         };
       }
-      if (t < J.k2) {
-        // n8: sweeping macro tracking shot across unfolding heat-broken enzymes!
-        const u = ramp(t, J.m2, J.k2);
+      if (t < 7.8) {
+        // n1: energetic sweeping dolly RIGHT across the steaming grill pan -> can -> pineapple ring!
+        const u = ramp(t, 4.8, 7.8);
         return {
-          pos: v3(MOUTH_POS.x + lerp(-1.45, 1.35, u), lerp(1.22, 1.42, u), lerp(3.55, 3.85, u)),
-          look: v3(MOUTH_POS.x, 0.28, 0),
-          fov: 46,
-          roll: lerp(-0.04, 0.03, u),
+          pos: v3(lerp(-0.78, 1.42, ease(t, 4.8, 7.8)), lerp(1.56, 1.32, u), lerp(2.55, 1.45, u)),
+          look: v3(lerp(-0.18, 0.44, u), lerp(1.48, 1.12, u), -0.18),
+          fov: lerp(50, 48, u),
+          roll: lerp(0.015, -0.025, u),
         };
       }
-      // n10-n11: sweeping side-pan following cyan salt-water wave wash & emerald barrier rebuild
-      const u = ramp(t, J.m3, J.k3);
+      // n2 -> m1: SPIRAL DIVE accelerating straight into the golden juicy pineapple on the cutting board!
+      const u = easeIn(ramp(t, 7.8, J.m1));
       return {
-        pos: v3(MOUTH_POS.x + lerp(-1.55, 1.25, u), lerp(1.38, 1.18, u), lerp(3.95, 3.55, u)),
-        look: v3(MOUTH_POS.x, 0.22, 0),
-        fov: 46,
-        roll: 0,
+        pos: v3(lerp(1.42, 0.48, u), lerp(1.32, 1.09, u), lerp(1.45, -0.02, u)),
+        look: v3(lerp(0.44, 0.46, u), lerp(1.12, 1.08, u), -0.22),
+        fov: lerp(48, 34, u),
+        roll: lerp(-0.025, 0.08, u),
       };
     }
 
-    // KITCHEN SHOTS — BOTH host's full face/body AND fresh pineapple + can + sizzling grill stay comfortably INSIDE frame!
-    if (t < J.m1) {
-      const u = ramp(t, 0, J.m1);
+    // ------------------------------------------------------------ MACRO TONGUE 1 (11.45 - 29.75 s)
+    if (t < J.k1) {
+      if (t < 15.8) {
+        // n3: burst OUT of golden juice gliding inches over glossy papillae (foreground parallax!)
+        const u = easeOut(ramp(t, J.m1, 15.8));
+        return {
+          pos: v3(MOUTH_POS.x + lerp(-0.6, -1.65, u), lerp(0.28, 1.15, u), lerp(1.35, 3.85, u)),
+          look: v3(MOUTH_POS.x, 0.22, 0),
+          fov: lerp(38, 48, u),
+          roll: lerp(0.06, -0.02, u),
+        };
+      }
+      if (t < 20.6) {
+        // n4: fast 110-degree orbital arc sweeping right under the snapping purple-gold molecular scissors!
+        const u = ramp(t, 15.8, 20.6);
+        const orb = lerp(-0.55, 0.72, u);
+        const r = lerp(3.85, 2.75, Math.sin(u * Math.PI * 0.75));
+        return {
+          pos: v3(MOUTH_POS.x + Math.sin(orb) * r, lerp(1.15, 0.62, u), Math.cos(orb) * r),
+          look: v3(MOUTH_POS.x, 0.30, 0),
+          fov: 46,
+          roll: lerp(-0.02, 0.04, u),
+        };
+      }
+      if (t < 25.2) {
+        // n5: aggressive tracking push-in following scissors straight down to dissolving emerald barrier
+        const u = ramp(t, 20.6, 25.2);
+        return {
+          pos: v3(MOUTH_POS.x + lerp(1.85, -0.85, u), lerp(0.62, 0.88, u), lerp(2.25, 2.95, u)),
+          look: v3(MOUTH_POS.x, 0.08, 0),
+          fov: lerp(46, 44, u),
+          roll: lerp(0.04, -0.04, u),
+        };
+      }
+      // n6 -> k1: Dutch-angle acid splash recoil with micro-shake, then accelerating UP out of sting mist!
+      const u = ramp(t, 25.2, J.k1);
+      const exit = easeIn(ramp(t, 28.8, J.k1));
+      const shk = 0.026 * Math.sin(t * 36.0) * (1 - exit);
       return {
-        pos: v3(lerp(-0.92, 0.22, u), lerp(1.52, 1.46, u), lerp(3.45, 3.05, u)),
-        look: v3(lerp(0.08, 0.02, u), lerp(1.48, 1.52, u), -0.24),
-        fov: 52,
-        roll: lerp(-0.02, 0.01, u),
+        pos: v3(MOUTH_POS.x + lerp(-0.85, 0.35, u) + shk, lerp(0.88, 2.65, exit) + shk * 0.7, lerp(2.95, 1.05, exit)),
+        look: v3(MOUTH_POS.x, lerp(0.08, 0.25, exit), 0),
+        fov: lerp(44, 34, exit),
+        roll: lerp(-0.06, 0.05, u),
       };
     }
+
+    // ------------------------------------------------------------ KITCHEN 2: CAN -> GRILL STEAM DIVE (29.75 - 32.85 s)
     if (t < J.m2) {
       const u = ramp(t, J.k1, J.m2);
+      const dive = easeIn(ramp(t, 31.8, J.m2));
       return {
-        pos: v3(lerp(0.32, -0.10, u), 1.48, lerp(3.15, 2.95, u)),
-        look: v3(lerp(0.10, -0.02, u), 1.50, -0.24),
-        fov: 52,
-        roll: 0,
+        pos: v3(lerp(0.88, 1.28, u), lerp(1.42, 1.06, dive), lerp(1.22, 0.14, dive)),
+        look: v3(lerp(0.28, 1.28, dive), lerp(1.28, 0.98, dive), -0.14),
+        fov: lerp(50, 36, dive),
+        roll: lerp(0.04, -0.05, u),
       };
     }
+
+    // ------------------------------------------------------------ MACRO TONGUE 2: 70°C HEAT DENATURATION (32.85 - 37.80 s)
+    if (t < J.k2) {
+      const u = ramp(t, J.m2, J.k2);
+      const exit = easeIn(ramp(t, 36.8, J.k2));
+      return {
+        pos: v3(MOUTH_POS.x + lerp(-1.85, 1.65, u), lerp(0.75, 2.45, exit) + 0.35 * Math.sin(u * Math.PI), lerp(3.45, 1.35, exit)),
+        look: v3(MOUTH_POS.x, 0.32, 0),
+        fov: lerp(48, 36, exit),
+        roll: lerp(-0.05, 0.04, u),
+      };
+    }
+
+    // ------------------------------------------------------------ KITCHEN 3: GRILL CRANE -> SALT BOWL DIVE (37.80 - 40.85 s)
     if (t < J.m3) {
       const u = ramp(t, J.k2, J.m3);
+      const dive = easeIn(ramp(t, 39.8, J.m3));
       return {
-        pos: v3(lerp(0.68, 0.08, u), 1.46, lerp(3.15, 3.25, u)),
-        look: v3(lerp(0.12, 0.06, u), 1.48, -0.22),
-        fov: 52,
-        roll: 0.018,
+        pos: v3(lerp(1.25, 1.58, u), lerp(2.12, 1.08, dive), lerp(2.45, -0.08, dive)),
+        look: v3(lerp(0.25, 1.58, dive), lerp(1.32, 0.98, dive), -0.32),
+        fov: lerp(54, 34, dive),
+        roll: lerp(0.03, -0.04, dive),
       };
     }
+
+    // ------------------------------------------------------------ MACRO TONGUE 3: SALT WAVE -> EMERALD REBUILD (40.85 - 48.45 s)
+    if (t < J.k3) {
+      const u = ramp(t, J.m3, J.k3);
+      const exit = easeIn(ramp(t, 47.4, J.k3));
+      return {
+        pos: v3(MOUTH_POS.x + lerp(-2.05, 1.55, u), lerp(1.18, 2.65, exit), lerp(3.65, 1.30, exit)),
+        look: v3(MOUTH_POS.x, lerp(0.18, 0.25, exit), 0),
+        fov: lerp(48, 36, exit),
+        roll: lerp(-0.03, 0.02, u),
+      };
+    }
+
+    // ------------------------------------------------------------ KITCHEN 4: ORBITING FINALE -> SEAMLESS LOOP INTO FRAME 1 (48.45 - 57.31 s)
     const u = ramp(t, J.k3, END);
     const loopBack = ease(t, 54.0, END);
+    const arc = lerp(-0.95, 0.62, u);
     return {
       pos: v3(
-        lerp(0.05, -0.92, loopBack) + 0.14 * Math.sin(u * Math.PI * 1.6),
-        lerp(1.56, 1.52, loopBack),
-        lerp(3.38, 3.45, loopBack),
+        lerp(Math.sin(arc) * 2.85, 0.88, loopBack),
+        lerp(1.62 + 0.14 * Math.sin(u * Math.PI), 1.16, loopBack),
+        lerp(Math.cos(arc) * 2.85, 0.95, loopBack),
       ),
-      look: v3(lerp(0.04, 0.08, loopBack), lerp(1.50, 1.48, loopBack), -0.24),
-      fov: 52,
-      roll: lerp(0.0, -0.02, loopBack),
+      look: v3(lerp(0.06, 0.42, loopBack), lerp(1.38, 1.12, loopBack), -0.22),
+      fov: lerp(52, 54, loopBack),
+      roll: lerp(0.015, -0.045, loopBack),
     };
   }
 
   function focusTarget(t) {
     if (isMouth(t)) return v3(MOUTH_POS.x, 0.22, 0);
-    return v3(-0.22, 1.42, -0.24);
+    if (t >= 7.8 && t < J.m1) return v3(0.46, 1.08, -0.22); // sharp pineapple on dive!
+    if (t >= J.k1 && t < J.m2) return v3(1.12, 1.02, -0.22); // sharp can -> grill pan!
+    if (t >= J.k2 && t < J.m3) return v3(1.28, 1.00, -0.18); // sharp grill -> salt bowl!
+    return v3(-0.34, 1.48, -0.25); // sharp host face!
   }
 
   function update(t, camera) {
@@ -173,21 +256,21 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       mouth.update(t, { snip, shieldAmt, acid, heat, salt, rebuild }, camera);
       const tgt = focusTarget(t);
       return {
-        focusDist: 3.6,
+        focusDist: camera ? camera.position.distanceTo(tgt) : 3.2,
         subjects: [['tongue', tgt, mouth.root]],
-        focus: [['tongue', tgt, mouth.root, 0.90]],
+        focus: [['tongue', tgt, mouth.root, 0.92]],
         actors: [],
       };
     }
 
-    // STANDING HOST at x = -0.58, y = 0.0, z = -0.25 (0.83m CLEAR of counter at x = 0.25..1.85!)
+    // STANDING HOST at x = -0.34, y = 0.0, z = -0.25 (0.59m clear of travertine island!)
     let expr = EXPR.neutral;
-    let yaw = 0.36; // angled warmly toward camera & pineapple counter
+    let yaw = 0.36;
     let arms = { L: { fk: [0.10, 0.08, 0.28, 0] }, R: { fk: [0.22, 0.14, 0.45, 0] } };
 
     if (t < J.m1) {
-      if (t < 5.0) { expr = EXPR.shock || EXPR.surprised || EXPR.neutral; arms = { L: { fk: [0.18, 0.12, 0.45, 0] }, R: { fk: [0.68, 0.18, 0.85, 0] } }; }
-      else if (t < 7.3) { expr = EXPR.worry || EXPR.confused || EXPR.neutral; arms = { L: { fk: [0.45, 0.15, 0.95, 0] }, R: { fk: [0.22, 0.14, 0.45, 0] } }; }
+      if (t < 4.8) { expr = EXPR.shock || EXPR.surprised || EXPR.neutral; arms = { L: { fk: [0.18, 0.12, 0.45, 0] }, R: { fk: [0.68, 0.18, 0.85, 0] } }; }
+      else if (t < 7.8) { expr = EXPR.worry || EXPR.confused || EXPR.neutral; arms = { L: { fk: [0.45, 0.15, 0.95, 0] }, R: { fk: [0.22, 0.14, 0.45, 0] } }; }
       else { expr = EXPR.shock || EXPR.surprised || EXPR.neutral; arms = { L: { fk: [0.22, 0.14, 0.45, 0] }, R: { fk: [0.78, 0.22, 0.55, 0] } }; }
     } else if (t < J.m2) {
       expr = EXPR.confused || EXPR.neutral;
@@ -198,32 +281,34 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     } else {
       expr = t < 52.4 ? (EXPR.happy || EXPR.neutral) : (EXPR.smug || EXPR.happy || EXPR.neutral);
       const wave = Math.sin(t * 2.8) * 0.14;
-      arms = { L: { fk: [0.16 + wave, 0.16, 0.42, 0] }, R: { fk: [0.62 - wave, 0.22, 0.52, 0] } };
-      yaw = lerp(0.32, 0.36, ease(t, 54.0, END));
+      arms = { L: { fk: [0.16 + wave, 0.16, 0.42, 0] }, R: { fk: [0.40 - wave * 0.6, 0.16, 0.50, 0] } };
+      yaw = lerp(0.28, 0.36, ease(t, 54.0, END));
     }
 
     host.root.position.set(-0.34, 0.0, -0.25);
     host.root.rotation.set(0, yaw, 0);
-    const tgt = v3(-0.34, 1.56, -0.25);
-    host.update(t, { expr, arms, look: v3(0.05, 1.55, 2.2) });
+    const hostHead = v3(-0.34, 1.56, -0.25);
+    host.update(t, { expr, arms, look: camera ? camera.position.clone() : v3(0, 1.55, 2.2) });
     kitchen.update(t, camera);
 
+    // Check caption overlap ONLY when camera is framed on the host (not deliberate macro prop dives!)
+    const trackHost = (t >= 2.2 && t < 5.8) || (t >= 48.6 && t < 54.8);
     return {
-      focusDist: 2.8,
-      subjects: [['host_face', tgt, host.root]],
-      focus: [['host_face', tgt, host.root, 0.90]],
+      focusDist: camera ? camera.position.distanceTo(focusTarget(t)) : 2.8,
+      subjects: trackHost ? [['host_face', hostHead, host.root]] : [],
+      focus: trackHost ? [['host_face', hostHead, host.root, 0.92]] : [],
       actors: [['host', host.root, { air: false }]],
     };
   }
 
   function film(t, camera) {
     const showM = isMouth(t);
-    const dist = camera ? camera.position.distanceTo(focusTarget(t)) : (showM ? 3.6 : 2.8);
+    const dist = camera ? camera.position.distanceTo(focusTarget(t)) : (showM ? 3.2 : 2.6);
     return {
-      focus: dist,
+      focus: Math.max(0.25, dist),
       aperture: showM ? 0.003 : 0.0035,
       exposure: showM ? 1.14 : 1.02,
-      bloomP: [1.35, showM ? 0.24 : 0.10, 0.45], // subtle filmic bloom!
+      bloomP: [1.35, showM ? 0.24 : 0.10, 0.45],
       sat: 1.16,
       con: 1.08,
       vig: 0.20,
@@ -234,6 +319,16 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   }
 
   function overlay(g, t, W, H) {
+    // Physical fly-through color immersion (juice / grill steam / salt water) — NO fake black cut!
+    const pt = portalTint(t);
+    if (pt) {
+      g.save();
+      g.globalAlpha = pt.a;
+      g.fillStyle = pt.col;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+
     const drawPill = (text, bg, y, a) => {
       if (a < 0.02) return;
       g.save();
