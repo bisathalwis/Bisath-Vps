@@ -392,5 +392,15 @@ Requested by the creator from `https://www.davidmedia.de/free/train`: *"update t
 10. **GPU Particles:** vertex-shader-animated instanced dust/snow/spark motes (4 random seeds per particle) catching the directional key & practical beams.
 11. **Procedural Physics & Secondary Motion:** pure function of `t` (no black-box physics libraries) for slosh, recoil, falling debris, vapor puffs, and subtle micro camera shake on impacts.
 
+## 22. House Aesthetic: Modern, Realistic, Minimalistic & Cozy (31 Dec 2026)
+
+Standing art-direction rule from the creator: *"from now on our house should be modern realitic minimalistic cozy house."*
+
+- **Palette & materials:** warm alabaster / greige limewash plaster walls, natural **white-oak or warm walnut** vertical wood slats & wide-plank floors, **honed cream travertine / quartz** waterfall countertops, **handleless matte-charcoal/taupe** millwork with recessed shadow-gap toe kicks, **matte-black architectural accents** (slim window frames, minimal pendant lights, faucets, hardware), and soft **linen / bouclé** neutral textiles.
+- **Cozy architectural lighting:** warm recessed **LED cove / under-shelf strip glows** (`2700–3000 K`), sleek matte-black pendant light pools, golden morning/evening window sunbeams, and drifting dust motes — balanced with deep soft `4096` shadows so rooms feel serene, lived-in, and cinematic.
+- **Curated minimal dressing (never cluttered, never bare):** a few sculpted hero objects per surface (stoneware ceramics, ribbed glass, wooden board, matte vase with olive/green stems, one potted minimalist plant) plus the episode's story props.
+- **Never** build dated, rustic, dark-dreary, or plastic-box interiors for house sets again.
+
+
 
 
