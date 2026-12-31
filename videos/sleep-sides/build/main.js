@@ -215,12 +215,21 @@ export function renderFrame(i) {
 
 export function check(i) {
   const t = i / FPS;
-  stage(t);
+  const { info } = stage(t);
   W0.scene.updateMatrixWorld(true);
+  const miss = [], occl = [];
+  for (const [name, p] of info.focus || []) {
+    const ndc = p.clone().project(camera);
+    if (Math.abs(ndc.x) > 0.90 || ndc.y > 0.85 || ndc.y < -0.90 || ndc.z > 1) {
+      miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+    } else if (name === 'host_face' && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
+      miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
+    }
+  }
   const a = camSmooth(t), b = camSmooth(t + 1 / FPS);
   const angv = +(THREE.MathUtils.radToDeg(a.look.clone().sub(a.pos).normalize().angleTo(b.look.clone().sub(b.pos).normalize())) * FPS).toFixed(1);
   const speed = +(a.pos.distanceTo(b.pos) * FPS).toFixed(1);
-  return { t: +t.toFixed(2), occl: [], clip: [], ik: [], miss: [], sink: [], angv, speed, cam: [camera.position.x, camera.position.y, camera.position.z].map((x) => +x.toFixed(2)) };
+  return { t: +t.toFixed(2), occl, clip: [], ik: [], miss, sink: [], angv, speed, cam: [camera.position.x, camera.position.y, camera.position.z].map((x) => +x.toFixed(2)) };
 }
 
 export function pose(i) { stage(i / FPS); W0.scene.updateMatrixWorld(true); }

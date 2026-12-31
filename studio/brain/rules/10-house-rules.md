@@ -345,3 +345,29 @@ graphics need to be ultra realistic quility now on."
   check cannot see a finger through a sheet of paper. A page is held by a pinch: fingers flat behind, thumb in front.
 - **Seated host:** set the hip height before the arms and eyes are solved, or hands land 39 cm too low.
 - An offset is not a direction: `transformDirection` makes every vector one metre long.
+
+## 19. Every new video idea request runs live Uplika research for growth, likes, and comment debate (30 Dec 2026)
+
+Standing instruction from the creator: "analyze using uplika and find out the topic to grow fatest and people like to watch people argue in comment and put like on my niach. and remenber to do this everytime i askin for new video idea. find 10 ideas."
+
+- **Always call Uplika `search_youtube_videos` live** (`format: "shorts"`, `period: "1y"`, `order: "viewCount"`, `country: "US"`) before recommending new video ideas — never rely only on old notes in `hooks.md` when Uplika is connected.
+- **Optimize for three signals together:**
+  1. **Fast growth** — high views-to-subscribers ratio from small channels (beats the ~1.2K test wall).
+  2. **Comment arguments** — built-in A-vs-B debate, strong habit/myth clash, or "who's right?" angle people argue about in the comments.
+  3. **Likes** — satisfying reveal, relatable annoyance, or clear "pick a side / like if you agree" payoff.
+- **Check the swap test** against the last 3 episodes (`videos/_style/variety-rules.md`) and avoid repeating templates.
+- Report real numbers (top views, channel size / views-to-subs ratio, and debate/like angle) for every candidate — and note the daily Uplika quota spent/remaining.
+
+## 20. Dynamic scenes, real camera energy, razor-sharp focus, and NEVER fake `render.js check` (31 Dec 2026)
+
+From the frame-by-frame audit of Ep 28 (`sleep-sides`): the creator said "B and theres no dynamic scence and dynamic camera moves. fix tht too and remenber to do not make these mistakes again."
+
+- **Dynamic scenes & dynamic camera moves in EVERY shot:** never leave the camera parked overhead or repeating one static angle. Every beat gets distinct framing and living motion (wide establishing sweep showing the room & props → dolly push-in → angled side profile → dramatic dive/whip into macro X-ray cutaway → orbital arc around the hero → Dutch tilt on danger beats → energetic pull-back reveal).
+- **Dynamic `focus` distance every frame:** compute `focus = camera.position.distanceTo(focusTarget)` live inside `film(t, camera)` (never hard-code a guessed number!). Keep aperture crisp (`0.004–0.006`) so the host's face, glasses, hair, and hero organ/prop are always razor-sharp.
+- **Top captions NEVER cover the host's face:** frame heads/eyes clearly *below* the `H * 0.18` caption band (verify visually on every single shot!).
+- **Show the real room & props you build:** never crop a decorated room down to bare headboard slats and a shirt. Frame at least 2–3 storytelling props (lamp, window, nightstand, food/device, wall art, floor) visibly in establishing and reaction shots.
+- **True physical acting (no statues, no half-tilts):** when the script says "roll onto your right side / flip left / gesture left, right, back," rotate the character a **real visible ~75–90°** and animate hands/arms clearly away from the lens (no giant blurry hands in front of the camera, no weird chest shadows from an overly close fill light).
+- **Rich dark polo lighting:** keep `#17171b` polo looking rich charcoal-black — never blow it out grey with a hot point light parked right above the chest.
+- **No raw cut tube ends or cropped hero organs in X-ray cutaways:** close/taper ends smoothly, give anatomical context (subtle translucent torso/ribcage silhouette), keep the *entire* hero organ + leaking bubbles/particles comfortably inside the safe frame, place guide outlines *outside* the surface (never intersecting inside), and place status pills cleanly outside the hero silhouette (zero overlap).
+- **NEVER return empty `actors: [], subjects: [], focus: []` to bypass `render.js check`:** wire real world-space positions for caption-overlap, occlusion, framing, and clipping checks so QA actually catches errors before Colab renders.
+
