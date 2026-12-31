@@ -422,6 +422,13 @@ Standing upgrade approved by the creator: *"foot ik, ground aliment, look at, sr
 - **Real shower glass FX (`lib/showerfx.js`):** multi-layer sliding droplets, condensation mist patches, pseudo-normal refraction glints & Fresnel edge sheen (`makeDropletGlassMat`).
 - **Captions default:** **lower-center (`0.72 * H`)** across `main.film.js` and new episodes (badges sit cleanly below at `0.85 * H` or above — zero face or pill overlap).
 
+## 25. Continuous Improvement via Internet Research on Every Episode (31 Dec 2026)
+
+Standing order from the creator: *"improve it better and beter reserching internet everytime."*
+
+- **Before building every new episode**, search the web for better **CC0 3D models** (Poly Haven, Mint.gg, NIH 3D, BodyParts3D), **higher-detail PBR textures & HDRIs**, **Three.js shader/lighting/animation upgrades**, and **top-performing reference videos in the niche** — so every episode visibly beats the previous one.
+- **Log every newly adopted asset & technique** in `SOURCES.md` and `studio/brain/rules/30-engine.md`, and push reusable improvements straight into `studio/template/`.
+
 
 
 
