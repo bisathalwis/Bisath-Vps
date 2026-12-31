@@ -376,4 +376,21 @@ From the frame-by-frame audit of Ep 28 (`sleep-sides`): the creator said "B and 
   - **ALWAYS** measure the character's exact rotated world-space bounding box (`Box3`) and vertex extrema when lying, sitting, or rolling — size/position pillows, mattress, blanket, and nightstand from those measured numbers with real clearance, never eyeball guesses.
   - **Gate before pushing ANY episode:** run the **real** `contact()` `render.js check` across the full timeline and confirm **`0` SINKS, `0` CLIPS, `0` POKES OUT** — AND visually inspect close-up renders of hands, fingers, head, back, hips, legs, and feet against every nearby object.
 
+## 21. The 11 Cinematic Words — Movie-Shot Visual Quality Standard (31 Dec 2026)
+
+Requested by the creator from `https://www.davidmedia.de/free/train`: *"update the visual qulity as this site saying."* Every new episode (from Ep 28 rebuild onward) applies these 11 Three.js techniques inside our `film.js` AgX pipeline:
+
+1. **Procedural Modeling:** build multi-part, exact silhouettes (trim, finials, drawer pulls, crust/toppings, bezels, creases, folds) — never bare boxes/cylinders/spheres.
+2. **Displacement:** real height/normal displacement on terrain, linen, pillows, plaster, and organic surfaces so light rakes across physical ridges.
+3. **GPU Instancing:** `InstancedMesh` for repeated details (dust motes, foliage, stars, bubbles, droplets, embers) in single draw calls.
+4. **PBR Materials:** believable `roughness`/`metalness` plus procedural 3D noise via `onBeforeCompile` (grain along beams, wear, micro-bump normals) under **AgX filmic tone mapping**.
+5. **Shadow Mapping (`4096×4096`):** tightly fitted orthographic shadow frustum centred on the hero action, tuned `bias`/`normalBias` (zero acne, zero gaps), and **lower sky/ambient fill** so shadows stay deep and readable.
+6. **Image-Based Lighting (`PMREMGenerator`):** bake a matching sky/room environment shader (clamp every `pow(max(x, 0.0), ...)`!) into `scene.environment`, align sun/moon light colour & direction to it, and drop flat muddy ambient lights.
+7. **Slope Masking:** blend dust, wetness, frost, snow, or specular pooling using noise-broken `smoothstep(0.50, 0.72, worldNormal.y)` so horizontal tops react differently from vertical sides.
+8. **Volumetric Light:** depth-softened height fog, lamp cones, and window/sun shafts modulated with moving noise and ray-start jitter — **keep bloom subtle** so glow comes from the air, not a filter.
+9. **Raymarched / Volumetric Smoke & Vapor:** layered soft drifting vapor/steam/smoke wisps lit warmly from nearby sources instead of hard white spheres.
+10. **GPU Particles:** vertex-shader-animated instanced dust/snow/spark motes (4 random seeds per particle) catching the directional key & practical beams.
+11. **Procedural Physics & Secondary Motion:** pure function of `t` (no black-box physics libraries) for slosh, recoil, falling debris, vapor puffs, and subtle micro camera shake on impacts.
+
+
 

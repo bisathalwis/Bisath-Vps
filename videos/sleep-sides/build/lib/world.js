@@ -8,6 +8,7 @@ import { makeHostHD } from './hosthd.js';
 import { EXPR } from './human.js';
 import { makeBedroom } from './bed/room.js';
 import { makeOrganSet } from './bed/organ.js';
+import { makeCinemaEnv } from './bed/cinematic.js';
 
 export const END = 46.11;
 
@@ -36,7 +37,12 @@ const isOrgan = (t) => (t >= J.cut1 && t < J.bed1) || (t >= J.cut2 && t < J.bed2
 
 export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#0c121e');
+  scene.background = new THREE.Color('#090f1c');
+  // Bake matching PMREMGenerator IBL cube maps (davidmedia.de/free/train Principle #6!)
+  const bedEnv = makeCinemaEnv(renderer, 'bedroom');
+  const orgEnv = makeCinemaEnv(renderer, 'organ');
+  scene.environment = bedEnv;
+  scene.environmentIntensity = 0.95;
 
   const bed = makeBedroom();
   scene.add(bed.root);
@@ -69,10 +75,12 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         };
       }
       if (t < J.bed2) {
-        // n4: wide Dutch-angle push-in (ENTIRE tilted stomach + leaking bubbles stay inside viewport!)
+        // n4: wide Dutch-angle push-in + subtle reflux surge micro-shake (Principle #11!)
         const u = ramp(t, J.cut2, J.bed2);
+        const surge = smooth(ramp(t, 16.0, 16.6));
+        const shk = surge * 0.016 * Math.sin(t * 32.0);
         return {
-          pos: v3(ORGAN_POS.x + lerp(-0.35, 0.35, u), lerp(0.24, 0.10, u), lerp(4.45, 3.95, u)),
+          pos: v3(ORGAN_POS.x + lerp(-0.35, 0.35, u) + shk, lerp(0.24, 0.10, u) + shk * 0.6, lerp(4.45, 3.95, u)),
           look: v3(ORGAN_POS.x + 0.06, 0.08, 0),
           fov: 46,
           roll: lerp(0.0, -0.065, u),
@@ -143,11 +151,12 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     return v3(0.0, 0.78, -0.58); // host's face/head on the pillow
   }
 
-  function update(t) {
+  function update(t, camera) {
     const showOrg = isOrgan(t);
     bed.root.visible = !showOrg;
     host.root.visible = !showOrg;
     organ.root.visible = showOrg;
+    scene.environment = showOrg ? orgEnv : bedEnv;
 
     if (showOrg) {
       let angle = 0, danger = 0, safe = 0, jAlpha = 0, arrowAlpha = 0, wave = 0.020, leak = 0;
@@ -169,7 +178,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         arrowAlpha = win(t, 25.1, 25.6, 29.4, 29.9);
         wave = 0.015;
       }
-      organ.update(t, { angle, danger, safe, jAlpha, arrowAlpha, wave, leak });
+      organ.update(t, { angle, danger, safe, jAlpha, arrowAlpha, wave, leak }, camera);
       const tgt = focusTarget(t);
       return {
         focusDist: 4.0,
@@ -233,6 +242,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     host.root.rotation.set(-Math.PI / 2, rollY, 0);
     const tgt = focusTarget(t);
     host.update(t, { expr, arms, look: v3(0.0, 1.65, 1.1) });
+    bed.update(t, camera);
 
     return {
       focusDist: 2.2,
@@ -249,8 +259,8 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     return {
       focus: dist,
       aperture: showOrg ? 0.003 : 0.004,
-      exposure: showOrg ? 1.10 : 1.06,
-      bloomP: [1.15, showOrg ? 0.34 : 0.18, 0.55],
+      exposure: showOrg ? 1.12 : 1.04,
+      bloomP: [1.35, showOrg ? 0.24 : 0.11, 0.45], // subtle filmic bloom — light comes from volumetric air, not glow filter!
       sat: 1.14,
       con: 1.08,
       vig: 0.22,
