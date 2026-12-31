@@ -1,14 +1,18 @@
 // "Cold Shower vs. Hot Shower" — Episode 30 (53.88 s, creator's own clean voice, loops).
-// Built from line 1 with Rules 20, 21 & 22 + our upgraded workflow:
-//   - Modern, realistic, minimalistic, cozy spa bathroom (oak slats, LED cove, rain shower, 3 espresso-cup Easter egg!)
-//   - 100% dynamic camera-movement fly-through transitions (portal entries ONLY split camSmooth — NO fake cuts/black dips!)
-//   - Macro skin blood-vessel cutaway (vasodilation wide crimson <-> vasoconstriction icy blue + pulsing heart core + split-switch twist!)
-//   - REAL ray-parity contact() collision check (host planted at y=0, well clear of shower & bench!)
-//   - Live focus = camera.position.distanceTo(focusTarget) every frame
+// UPGRADED with Rule 23 (Zack D. Films-inspired camera, acting & cutaway craft):
+//   - macroDive() plunging into the glowing RED dial ring & ICY BLUE dial ring
+//   - crashZoom() overshoot FOV snaps on hook twist, cold-shock slam, heart sprint & split twist
+//   - impactShake() deterministic micro-shake on clicks & cold shock
+//   - orbitReveal() curved parallax crane shot in the cozy Rule 22 spa bathroom (3 espresso cups Easter egg!)
+//   - scalePullback() dramatic orbiting finale looping straight back to Frame 1 knob
+//   - actBeat(), snapExpr() & eyelineLead() weighted snappy acting (eyes lead head!)
+//   - REAL ray-parity contact() collision check (host planted at y=0, 0 sinks/floats!)
 import * as THREE from 'three';
 import { v3, lerp, smooth, ramp } from './core.js';
 import { makeHostHD } from './hosthd.js';
 import { EXPR } from './human.js';
+import { actBeat, snapExpr, eyelineLead } from './alive.js';
+import { macroDive, crashZoom, orbitReveal, scalePullback, impactShake, applyFocus } from './zack.js';
 import { makeBathroom } from './bath/bathroom.js';
 import { makeVesselSet } from './bath/vessels.js';
 import { makeCinemaEnv } from './bath/cinematic.js';
@@ -37,10 +41,31 @@ export const JOINS = [
 
 const win = (t, a, b, c, d) => smooth(ramp(t, a, b)) * (1 - smooth(ramp(t, c, d)));
 const ease = (t, a, b) => smooth(ramp(t, a, b));
-const easeIn = (x) => x * x;
-const easeOut = (x) => 1 - (1 - x) * (1 - x);
 const VESSEL_POS = v3(60, 0, 0);
+const KNOB_POS = v3(1.02, 1.18, -1.10);
+const HOST_HEAD = v3(-0.48, 1.56, 0.16);
 const isVessel = (t) => (t >= J.v1 && t < J.b1) || (t >= J.v2 && t < J.b2) || (t >= J.v3 && t < J.b3);
+
+// Deterministic hit times for subtle micro-shake (knob jerks, cold slam, heart burst, twist!)
+const SHAKE_HITS = [
+  { t: 0.92, amp: 0.018 },
+  { t: 16.35, amp: 0.022 },
+  { t: 18.65, amp: 0.042 },
+  { t: 23.30, amp: 0.028 },
+  { t: 38.80, amp: 0.026 },
+];
+
+// Snappy Zack-style expression timeline (3-frame crisp hits!)
+const EXPR_KEYS = [
+  [0.00, EXPR.shock || EXPR.surprised || EXPR.neutral],
+  [5.90, EXPR.neutral],
+  [16.02, EXPR.nervous || EXPR.worried || EXPR.neutral],
+  [27.85, EXPR.smug || EXPR.smile || EXPR.neutral],
+  [32.25, EXPR.excited || EXPR.grin || EXPR.neutral],
+  [35.15, EXPR.ohno || EXPR.shock || EXPR.neutral],
+  [43.12, EXPR.smile || EXPR.neutral],
+  [48.33, EXPR.smug || EXPR.smile || EXPR.neutral],
+];
 
 export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const scene = new THREE.Scene();
@@ -49,7 +74,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const bEnv = makeCinemaEnv(renderer, 'bedroom');
   const vEnv = makeCinemaEnv(renderer, 'organ');
   scene.environment = bEnv;
-  scene.environmentIntensity = 0.85;
+  scene.environmentIntensity = 0.88;
 
   const bath = makeBathroom();
   scene.add(bath.root);
@@ -66,127 +91,99 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   if (blob) blob.visible = false;
   scene.add(host.root);
 
-  // Smooth lens-fill portal immersion wash (glowing red hot water / icy blue cold shock / split glow)
   const portalTint = (t) => {
-    const p1 = win(t, J.v1 - 0.14, J.v1 - 0.02, J.v1 + 0.02, J.v1 + 0.16);
+    const p1 = win(t, J.v1 - 0.13, J.v1 - 0.02, J.v1 + 0.02, J.v1 + 0.15);
     if (p1 > 0.01) return { col: '#ff5233', a: p1 * 0.90 };
-    const p2 = win(t, J.b1 - 0.14, J.b1 - 0.02, J.b1 + 0.02, J.b1 + 0.16);
+    const p2 = win(t, J.b1 - 0.13, J.b1 - 0.02, J.b1 + 0.02, J.b1 + 0.15);
     if (p2 > 0.01) return { col: '#ffd9b3', a: p2 * 0.86 };
-    const p3 = win(t, J.v2 - 0.14, J.v2 - 0.02, J.v2 + 0.02, J.v2 + 0.16);
+    const p3 = win(t, J.v2 - 0.13, J.v2 - 0.02, J.v2 + 0.02, J.v2 + 0.15);
     if (p3 > 0.01) return { col: '#3bcaff', a: p3 * 0.90 };
-    const p4 = win(t, J.b2 - 0.14, J.b2 - 0.02, J.b2 + 0.02, J.b2 + 0.16);
+    const p4 = win(t, J.b2 - 0.13, J.b2 - 0.02, J.b2 + 0.02, J.b2 + 0.15);
     if (p4 > 0.01) return { col: '#c4efff', a: p4 * 0.86 };
-    const p5 = win(t, J.v3 - 0.14, J.v3 - 0.02, J.v3 + 0.02, J.v3 + 0.16);
+    const p5 = win(t, J.v3 - 0.13, J.v3 - 0.02, J.v3 + 0.02, J.v3 + 0.15);
     if (p5 > 0.01) return { col: '#ffe1b8', a: p5 * 0.86 };
-    const p6 = win(t, J.b3 - 0.14, J.b3 - 0.02, J.b3 + 0.02, J.b3 + 0.16);
+    const p6 = win(t, J.b3 - 0.13, J.b3 - 0.02, J.b3 + 0.02, J.b3 + 0.15);
     if (p6 > 0.01) return { col: '#d4f0ff', a: p6 * 0.86 };
     return null;
   };
 
   function camRaw(t) {
-    // ------------------------------------------------------------ n0: KNOB CLOSE-UP -> FULL SPA REVEAL -> RED DIVE (0 - 5.90 s)
+    const shake = impactShake(t, SHAKE_HITS, { decay: 10.5, freq: 44 });
+    let c;
+
+    // ------------------------------------------------------------ n0: HOOK KNOB -> CRASH ZOOM -> SCALE PULLBACK -> RED MACRO DIVE
     if (t < J.v1) {
       if (t < 2.9) {
-        // Frame 1 hook: tight dramatic shot right on the matte-black dial knob twisting 1mm with glowing RED ring!
-        const u = easeOut(ramp(t, 0, 2.9));
-        return {
-          pos: v3(lerp(0.86, -0.35, u), lerp(1.20, 1.56, u), lerp(-0.18, 2.55, u)),
-          look: v3(lerp(1.02, 0.14, u), lerp(1.22, 1.38, u), lerp(-1.10, -0.32, u)),
-          fov: lerp(42, 54, u),
-          roll: lerp(-0.04, 0.01, u),
-        };
+        c = scalePullback(t, 0.0, 2.9, v3(0.74, 1.24, -0.28), v3(-0.22, 1.54, 3.05), KNOB_POS, v3(0.06, 1.32, -0.28), { fovNear: 40, fovFar: 56, curve: 1.1 });
+        if (t >= 0.90 && t < 1.32) c.fov = crashZoom(t, 0.90, 0.24, c.fov, c.fov - 5.5, { overshoot: 0.14 });
+      } else {
+        c = macroDive(t, 2.9, J.v1, v3(-0.22, 1.54, 3.05), v3(1.02, 1.18, -0.44), v3(0.06, 1.32, -0.28), KNOB_POS, { fovOuter: 56, fovInner: 33, curve: 1.9, roll: -0.04 });
       }
-      // Accelerate straight back INTO the glowing red shower knob ring!
-      const u = easeIn(ramp(t, 2.9, J.v1));
-      return {
-        pos: v3(lerp(-0.35, 1.02, u), lerp(1.56, 1.18, u), lerp(2.55, -0.42, u)),
-        look: v3(lerp(0.14, 1.02, u), lerp(1.38, 1.18, u), lerp(-0.32, -1.12, u)),
-        fov: lerp(54, 34, u),
-        roll: lerp(0.01, -0.05, u),
-      };
     }
-
-    // ------------------------------------------------------------ MACRO 1: VASODILATION (BOILING HOT, 5.90 - 16.02 s)
-    if (t < J.b1) {
+    // ------------------------------------------------------------ MACRO 1: VASODILATION (WIDE HOT + OUTWARD ARROWS)
+    else if (t < J.b1) {
       const u = ramp(t, J.v1, J.b1);
-      const exit = easeIn(ramp(t, 15.0, J.b1));
-      return {
-        pos: v3(VESSEL_POS.x + lerp(-1.85, 1.65, u), lerp(0.85, 1.25, Math.sin(u * Math.PI * 0.8)), lerp(3.45, 1.45, exit) + 0.35 * Math.sin(u * Math.PI)),
-        look: v3(VESSEL_POS.x + lerp(-0.2, 0.3, u), 0.15, 0),
-        fov: lerp(48, 36, exit),
-        roll: lerp(-0.025, 0.03, u),
-      };
+      const center = v3(VESSEL_POS.x + lerp(-0.12, 0.18, u), 0.12, 0);
+      if (t < 14.9) {
+        c = orbitReveal(t, J.v1, 14.9, center, { radius0: 4.18, radius1: 3.78, height0: 0.96, height1: 1.18, arc0: -0.44, arc1: 0.38, fov0: 50, fov1: 45, rollAmp: 0.02 });
+      } else {
+        const tgt = v3(VESSEL_POS.x, 0.12, 0);
+        c = macroDive(t, 14.9, J.b1, v3(VESSEL_POS.x + 1.45, 1.15, 3.15), v3(VESSEL_POS.x, 0.25, 1.55), tgt, tgt, { fovOuter: 45, fovInner: 36, curve: 1.6 });
+      }
     }
-
-    // ------------------------------------------------------------ n3: BLUE KNOB SNAP DIVE (16.02 - 18.32 s)
-    if (t < J.v2) {
-      const u = ramp(t, J.b1, J.v2);
-      const dive = easeIn(ramp(t, 17.5, J.v2));
-      return {
-        pos: v3(lerp(0.62, 1.02, u), lerp(1.32, 1.18, dive), lerp(0.32, -0.48, dive)),
-        look: v3(1.02, 1.18, -1.12),
-        fov: lerp(46, 34, dive),
-        roll: lerp(0.04, -0.05, dive),
-      };
+    // ------------------------------------------------------------ n3: BLUE KNOB SNAP DIVE
+    else if (t < J.v2) {
+      c = macroDive(t, J.b1, J.v2, v3(0.62, 1.32, 0.34), v3(1.02, 1.18, -0.48), KNOB_POS, KNOB_POS, { fovOuter: 46, fovInner: 33, curve: 2.1, roll: -0.04 });
+      if (t >= 16.32 && t < 16.8) c.fov = crashZoom(t, 16.32, 0.20, c.fov, c.fov - 5.5, { overshoot: 0.18 });
     }
-
-    // ------------------------------------------------------------ MACRO 2: VASOCONSTRICTION + HEART SPRINT (18.32 - 27.85 s)
-    if (t < J.b2) {
-      const u = ramp(t, J.v2, J.b2);
-      const shk = smooth(ramp(t, 18.5, 19.3)) * (1 - smooth(ramp(t, 22.8, 23.6))) * 0.028 * Math.sin(t * 38.0);
+    // ------------------------------------------------------------ MACRO 2: VASOCONSTRICTION + HEART SPRINT ARROWS
+    else if (t < J.b2) {
       const trackHeart = ease(t, 23.2, 26.8);
-      const exit = easeIn(ramp(t, 26.9, J.b2));
-      return {
-        pos: v3(VESSEL_POS.x + lerp(-1.45, 2.25, trackHeart) + shk, lerp(0.95, 0.45, trackHeart) + shk * 0.7, lerp(3.65, 2.55, trackHeart) - exit * 1.1),
-        look: v3(VESSEL_POS.x + lerp(0.0, 2.15, trackHeart), 0.12, 0),
-        fov: lerp(48, 36, exit),
-        roll: lerp(-0.045, 0.025, trackHeart),
-      };
+      const focusX = VESSEL_POS.x + lerp(0.0, 2.05, trackHeart);
+      if (t < 26.8) {
+        c = {
+          pos: v3(VESSEL_POS.x + lerp(-1.25, 2.25, trackHeart), lerp(0.92, 0.46, trackHeart), lerp(3.85, 2.85, trackHeart)),
+          look: v3(focusX, 0.12, 0),
+          fov: lerp(50, 42, trackHeart),
+          roll: lerp(-0.04, 0.025, trackHeart),
+        };
+        if (t >= 18.60 && t < 19.2) c.fov = crashZoom(t, 18.60, 0.22, 50, 39, { overshoot: 0.20 });
+        if (t >= 23.28 && t < 23.8) c.fov = crashZoom(t, 23.28, 0.22, c.fov, c.fov - 6.0, { overshoot: 0.15 });
+      } else {
+        const tgt = v3(VESSEL_POS.x + 2.05, 0.12, 0);
+        c = macroDive(t, 26.8, J.b2, v3(VESSEL_POS.x + 2.25, 0.46, 2.85), v3(VESSEL_POS.x + 2.15, 0.14, 1.48), tgt, tgt, { fovOuter: 42, fovInner: 35, curve: 1.7 });
+      }
+    }
+    // ------------------------------------------------------------ n6-n8: HIGH 3/4 SPA CRANE (HOST + 3 CUPS + SHOWER KNOB ALL IN FRAME!)
+    else if (t < J.v3) {
+      const ctr = v3(0.08, 1.26, -0.32);
+      if (t < 37.5) {
+        c = orbitReveal(t, J.b2, 37.5, ctr, { radius0: 3.45, radius1: 3.22, height0: 0.56, height1: 0.34, arc0: -0.22, arc1: 0.16, fov0: 58, fov1: 54, rollAmp: 0.015 });
+      } else {
+        c = macroDive(t, 37.5, J.v3, v3(0.60, 1.60, 2.86), v3(1.02, 1.18, -0.45), ctr, KNOB_POS, { fovOuter: 54, fovInner: 33, curve: 2.0 });
+      }
+    }
+    // ------------------------------------------------------------ MACRO 3: SPLIT OPPOSITE SWITCHES TWIST!
+    else if (t < J.b3) {
+      const center = v3(VESSEL_POS.x, 0.12, 0);
+      if (t < 42.2) {
+        c = orbitReveal(t, J.v3, 42.2, center, { radius0: 4.10, radius1: 3.85, height0: 1.15, height1: 1.55, arc0: -0.22, arc1: 0.22, fov0: 50, fov1: 45, rollAmp: 0.01 });
+        if (t >= 38.75 && t < 39.25) c.fov = crashZoom(t, 38.75, 0.22, c.fov, c.fov - 5.5, { overshoot: 0.16 });
+      } else {
+        c = macroDive(t, 42.2, J.b3, v3(VESSEL_POS.x + 0.85, 1.62, 3.65), v3(VESSEL_POS.x + 0.1, 0.35, 1.55), center, center, { fovOuter: 45, fovInner: 35, curve: 1.8 });
+      }
+    }
+    // ------------------------------------------------------------ n10-n11: ORBITING SPA FINALE -> SEAMLESS LOOP TO FRAME 1 KNOB!
+    else if (t < 50.8) {
+      const ctr = v3(0.08, 1.28, -0.32);
+      c = orbitReveal(t, J.b3, 50.8, ctr, { radius0: 3.42, radius1: 3.24, height0: 0.28, height1: 0.22, arc0: -0.22, arc1: 0.14, fov0: 58, fov1: 54, rollAmp: 0.012 });
+    } else {
+      c = macroDive(t, 50.8, END, v3(0.52, 1.50, 2.88), v3(0.74, 1.24, -0.28), v3(0.08, 1.28, -0.32), KNOB_POS, { fovOuter: 54, fovInner: 40, curve: 1.6, roll: -0.04 });
     }
 
-    // ------------------------------------------------------------ n6-n8: HIGH 3/4 SPA CRANE (TEAM ICE vs TEAM LAVA, 27.85 - 38.55 s)
-    if (t < J.v3) {
-      const u = ramp(t, J.b2, J.v3);
-      const dive = easeIn(ramp(t, 37.6, J.v3));
-      const arc = lerp(-0.72, 0.48, u);
-      return {
-        pos: v3(
-          lerp(Math.sin(arc) * 2.55, 1.02, dive),
-          lerp(1.92 - 0.32 * Math.sin(u * Math.PI), 1.18, dive),
-          lerp(Math.cos(arc) * 2.75, -0.45, dive),
-        ),
-        look: v3(lerp(0.08, 1.02, dive), lerp(1.28, 1.18, dive), lerp(-0.36, -1.12, dive)),
-        fov: lerp(54, 34, dive),
-        roll: lerp(0.02, -0.02, u),
-      };
-    }
-
-    // ------------------------------------------------------------ MACRO 3: SPLIT OPPOSITE SWITCHES (38.55 - 43.12 s)
-    if (t < J.b3) {
-      const u = ramp(t, J.v3, J.b3);
-      const exit = easeIn(ramp(t, 42.2, J.b3));
-      return {
-        pos: v3(VESSEL_POS.x + lerp(-0.85, 0.85, u), lerp(1.35, 1.85, u), lerp(3.45, 1.85, exit)),
-        look: v3(VESSEL_POS.x, 0.14, 0),
-        fov: lerp(48, 36, exit),
-        roll: 0,
-      };
-    }
-
-    // ------------------------------------------------------------ n10-n11: ORBITING SPA FINALE -> SEAMLESS LOOP TO FRAME 1 KNOB! (43.12 - 53.88 s)
-    const u = ramp(t, J.b3, END);
-    const loopBack = ease(t, 50.8, END);
-    const arc = lerp(-0.62, 0.48, u);
-    return {
-      pos: v3(
-        lerp(Math.sin(arc) * 2.55, 0.86, loopBack),
-        lerp(1.56, 1.20, loopBack),
-        lerp(Math.cos(arc) * 2.65, -0.18, loopBack),
-      ),
-      look: v3(lerp(0.12, 1.02, loopBack), lerp(1.36, 1.22, loopBack), lerp(-0.36, -1.10, loopBack)),
-      fov: lerp(52, 42, loopBack),
-      roll: lerp(0.015, -0.04, loopBack),
-    };
+    c.pos.add(shake);
+    c.look.addScaledVector(shake, 0.45);
+    return c;
   }
 
   function focusTarget(t) {
@@ -194,8 +191,8 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       const xOff = (t >= J.v2 && t < J.b2) ? lerp(0.0, 2.05, ease(t, 23.2, 26.8)) : 0.0;
       return v3(VESSEL_POS.x + xOff, 0.12, 0);
     }
-    if (t < 2.2 || (t >= J.b1 && t < J.v2) || t >= 51.0) return v3(1.02, 1.18, -1.10);
-    return v3(-0.48, 1.48, 0.16);
+    if (t < 2.2 || (t >= J.b1 && t < J.v2) || t >= 51.0) return KNOB_POS.clone();
+    return HOST_HEAD.clone();
   }
 
   function update(t, camera) {
@@ -208,19 +205,18 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     if (showV) {
       let tempL = 0, tempR = 0, sprint = 0;
       if (t < J.b1) {
-        tempL = tempR = 0.0; // boiling hot wide open!
+        tempL = tempR = 0.0;
       } else if (t < J.b2) {
-        const freeze = smooth(ramp(t, 18.4, 19.6));
-        tempL = tempR = freeze;
+        tempL = tempR = smooth(ramp(t, 18.4, 19.6));
         sprint = smooth(ramp(t, 23.0, 24.4));
       } else {
-        tempL = 0.0; // HOT crimson left
-        tempR = 1.0; // COLD icy blue right!
+        tempL = 0.0; // HOT crimson left + outward arrows!
+        tempR = 1.0; // COLD icy cyan right + inward arrows!
       }
       vessels.update(t, camera, { tempL, tempR, sprint });
       const tgt = focusTarget(t);
       return {
-        focusDist: camera ? camera.position.distanceTo(tgt) : 3.2,
+        focusDist: applyFocus(camera, tgt),
         subjects: [['vessels', tgt, vessels.root]],
         focus: [['vessels', tgt, vessels.root, 0.92]],
         actors: [],
@@ -237,48 +233,48 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
 
     bath.update(t, camera, temp);
 
-    // Host standing cleanly at (-0.48, 0, 0.16) — wide clear of shower & oak bench!
-    let expr = EXPR.neutral;
-    let yaw = 0.42;
-    let arms = { L: { fk: [0.10, 0.08, 0.28, 0] }, R: { fk: [0.22, 0.12, 0.45, 0] } };
-    if (t < J.v1) {
-      expr = EXPR.shock || EXPR.surprised || EXPR.neutral;
-      arms = { L: { fk: [0.16, 0.14, 0.38, 0] }, R: { fk: [0.58, 0.18, 0.65, 0] } };
-    } else if (t < J.v2) {
-      expr = EXPR.worry || EXPR.fear || EXPR.neutral;
-    } else if (t < J.v3) {
-      expr = t < 35.0 ? (EXPR.happy || EXPR.neutral) : (EXPR.shock || EXPR.excited || EXPR.neutral);
-      arms = { L: { fk: [0.22, 0.18, 0.48, 0] }, R: { fk: [0.35, 0.16, 0.52, 0] } };
-    } else {
-      expr = t < 48.3 ? (EXPR.happy || EXPR.neutral) : (EXPR.smug || EXPR.happy || EXPR.neutral);
-      const wv = Math.sin(t * 2.6) * 0.12;
-      arms = { L: { fk: [0.18 + wv, 0.16, 0.40, 0] }, R: { fk: [0.34 - wv, 0.18, 0.48, 0] } };
-    }
+    // Weighted snappy Zack-style acting using actBeat(), snapExpr() & eyelineLead()!
+    const expr = snapExpr(EXPR_KEYS, t, { snapDur: 0.10 });
+    const g1 = actBeat(t, 0.70, { hold: 1.6 });
+    const g2 = actBeat(t, 28.6, { hold: 2.0 });
+    const g3 = actBeat(t, 35.2, { hold: 1.4 });
+    const g4 = actBeat(t, 43.8, { hold: 2.2 });
+
+    const yaw = 0.42 + 0.12 * g1 - 0.10 * g2 + 0.08 * g4;
+    const arms = {
+      L: { fk: [0.12 + 0.18 * g2 + 0.14 * g4, 0.10 + 0.08 * g3, 0.30 + 0.24 * g2, 0] },
+      R: { fk: [0.22 + 0.38 * g1 + 0.20 * g3 + 0.16 * g4, 0.12 + 0.08 * g1, 0.42 + 0.28 * g1 + 0.16 * g4, 0] },
+    };
+
+    // Eyeline darts toward knob / camera 120 ms BEFORE head/arms turn!
+    const lookTargetAt = (tt) => {
+      if (tt < 2.1 || (tt >= J.b1 && tt < J.v2) || tt >= 50.5) return KNOB_POS.clone();
+      return camera ? camera.position.clone() : v3(0, 1.55, 2.2);
+    };
+    const lookPt = eyelineLead(t, lookTargetAt, { lead: 0.12 });
 
     host.root.position.set(-0.48, 0.0, 0.16);
     host.root.rotation.set(0, yaw, 0);
-    const hostHead = v3(-0.48, 1.56, 0.16);
-    host.update(t, { expr, arms, look: camera ? camera.position.clone() : v3(0, 1.55, 2.2) });
+    host.update(t, { expr, arms, look: lookPt });
 
     const trackHost = (t >= 2.1 && t < 3.4) || (t >= 28.5 && t < 36.8) || (t >= 44.0 && t < 50.0);
     return {
-      focusDist: camera ? camera.position.distanceTo(focusTarget(t)) : 2.8,
-      subjects: trackHost ? [['host_face', hostHead, host.root]] : [],
-      focus: trackHost ? [['host_face', hostHead, host.root, 0.92]] : [],
+      focusDist: applyFocus(camera, focusTarget(t)),
+      subjects: trackHost ? [['host_face', HOST_HEAD.clone(), host.root]] : [],
+      focus: trackHost ? [['host_face', HOST_HEAD.clone(), host.root, 0.92]] : [],
       actors: [['host', host.root, { air: false }]],
     };
   }
 
   function film(t, camera) {
     const showV = isVessel(t);
-    const dist = camera ? camera.position.distanceTo(focusTarget(t)) : (showV ? 3.2 : 2.6);
     return {
-      focus: Math.max(0.25, dist),
-      aperture: showV ? 0.003 : 0.0035,
-      exposure: showV ? 1.12 : 1.04,
-      bloomP: [1.35, showV ? 0.24 : 0.12, 0.45],
-      sat: 1.16,
-      con: 1.08,
+      focus: applyFocus(camera, focusTarget(t), { minDist: 0.25 }),
+      aperture: showV ? 0.0028 : 0.0034,
+      exposure: showV ? 1.14 : 1.05,
+      bloomP: [1.32, showV ? 0.26 : 0.12, 0.46],
+      sat: 1.18,
+      con: 1.09,
       vig: 0.20,
       water: false,
       mirror: false,

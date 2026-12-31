@@ -72,3 +72,44 @@ export function laughAt(t, ranges) {
   for (const [a, b, k = 1] of ranges) { if (t < a || t > b + 0.35) continue; const i = Math.min(1, (t - a) / 0.15), o = t > b ? 1 - (t - b) / 0.35 : 1; v = Math.max(v, k * i * o); }
   return v;
 }
+// ---------------------------------------------------------------- Zack-style snappy weighted acting helpers (pure t)
+/**
+ * Signed anticipation -> fast snap -> overshoot -> settle envelope for gestures, head turns, recoils.
+ * Returns ~ -0.22 during anticipation, peaks ~1.16 at overshoot, settles at 1.0, returns to 0 after hold+settle.
+ */
+export function actBeat(t, t0, { anticipate = 0.12, action = 0.16, hold = 0.55, settle = 0.28, back = 0.22, over = 0.16 } = {}) {
+  const d = t - t0;
+  if (d < 0) return 0;
+  if (d < anticipate) { const u = d / Math.max(1e-4, anticipate); return -back * Math.sin(u * Math.PI * 0.5); }
+  const a0 = d - anticipate;
+  if (a0 < action) { const u = a0 / Math.max(1e-4, action), e = u * u * (3 - 2 * u); return -back + (1 + over + back) * e; }
+  const h0 = a0 - action;
+  if (h0 < hold) { const u = Math.min(1, h0 / 0.14); return 1 + over * (1 - u * u * (3 - 2 * u)); }
+  const s0 = h0 - hold;
+  if (s0 < settle) { const u = s0 / Math.max(1e-4, settle); return 1 - u * u * (3 - 2 * u); }
+  return 0;
+}
+/**
+ * Snappy expression timeline (3-frame crisp hit instead of slow mushy fades).
+ * list: [[t0, exprObj], ...] sorted by time.
+ */
+export function snapExpr(list, t, { snapDur = 0.10 } = {}) {
+  if (!list || !list.length) return {};
+  let a = list[0][1];
+  let out = { ...a };
+  for (let i = 1; i < list.length; i++) {
+    if (t < list[i][0]) break;
+    const u = Math.min(1, (t - list[i][0]) / Math.max(1e-4, snapDur));
+    const k = u * u * (3 - 2 * u);
+    const b = list[i][1];
+    a = out; out = {};
+    for (const key of Object.keys({ ...a, ...b })) out[key] = (a[key] ?? 0) + ((b[key] ?? 0) - (a[key] ?? 0)) * k;
+  }
+  return out;
+}
+/**
+ * Eyes dart toward the next target ~120 ms BEFORE the head/arms turn (alive, filmic acting).
+ */
+export function eyelineLead(t, targetFn, { lead = 0.12 } = {}) {
+  return targetFn(t + lead);
+}

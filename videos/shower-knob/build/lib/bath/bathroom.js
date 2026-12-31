@@ -154,8 +154,8 @@ export function makeBathroom() {
   const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.118, 0.012, 14, 36), ringMat);
   glowRing.position.set(1.02, 1.18, -1.115);
   glowRing.userData.noOcclude = true;
-  const knobLight = new THREE.PointLight('#ff4b2b', 4.0, 2.8, 1.8);
-  knobLight.position.set(1.02, 1.18, -0.96);
+  const knobLight = new THREE.PointLight('#ff4b2b', 2.4, 2.8, 1.8);
+  knobLight.position.set(1.02, 1.38, -0.98);
   mixBar.userData.noOcclude = true;
   root.add(mixBar, knobPivot, glowRing, knobLight);
 
@@ -225,7 +225,10 @@ export function makeBathroom() {
   key.shadow.normalBias = 0.016;
 
   const hemi = new THREE.HemisphereLight('#90b8f0', '#4f3a2a', 0.36);
-  root.add(key, hemi);
+  // Crisp cool rim backlight separates our dark-polo host cleanly against the oak slats (Rule 23!)
+  const rim = new THREE.DirectionalLight('#b4dcff', 1.55);
+  rim.position.set(2.4, 2.8, -2.2);
+  root.add(key, hemi, rim);
 
   function update(t, camera, temp = 0.0) {
     // temp: 0.0 = BOILING HOT (warm red/amber) | 1.0 = FREEZING COLD (icy electric cyan!)
