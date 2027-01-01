@@ -240,6 +240,12 @@ Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 
   5. **Characters physically interact** with hero props (hand turns knob, body reacts to steam/frost) — never stand stiffly dressed in sneakers beside a running shower for 20 seconds.
 - **Catch:** Full-timeline 1 fps contact sheet inspection + line-by-line visual audit table BEFORE delivering any storyboard or Colab link.
 
+## 51. "there is no actions... the guy is just standin... camera didnt move vith the gum" (ep 32 `swallowed-gum`, 1 Jan 2027)
+- **Symptom:** The narrator said *"You just swallowed your gum"* while the host stood idly behind the desk with no gum, no hand-to-mouth swallow, no gulp recoil, and a wide static/orbital camera that never tracked the gum down the throat, into the acid splash, or through the peristalsis tunnel.
+- **Root cause:** Built the room and anatomy sets cleanly, but defaulted to idle host arm sway and generic orbiting cameras around each set instead of choreographing the exact physical verb and locking the camera onto the moving hero prop.
+- **Fix:** Added a real pink gum prop entering the host's mouth (`0.0–1.25 s`) with arm raise → gulp recoil → panic spread, camera tracking hand→mouth→recoil→throat dive, vertical gum-chase down the ghosted BodyParts3D stomach, acid plunge + radial splash ring + bounce, and a live ride-along chase camera beside the gum through the squeezing peristalsis wave rings (`38c5ef3`).
+- **Catch:** **Rule 27** — before pushing any storyboard or Colab render, inspect keyframes at **every major spoken verb timestamp** and verify (a) the physical action visibly happens on screen and (b) the camera focuses on and moves WITH it.
+
 ## Template for new entries
 
 ```

@@ -449,6 +449,14 @@ Synthesized from 142 inspected frames across 36 top-performing 3D videos (full s
 - **Lighting & narrative color script:** drive mood shifts with `makeStoryColorScript` (desaturated → warm → chiaroscuro → payoff), carve practical pools with `makeChiaroscuroPool`, and separate silhouettes with `makeHorizonHazeLayers`.
 - **2–4 s visual event gate:** every beat stays ≤ **4.0 s** (`validateShotBeatSheet` + `cinematic_audit.py`); Frame 1 stages the complete bizarre contradiction + anchor prop readable with sound off.
 
+## 27. Always Perform the Spoken Action & Chase It With the Camera (1 Jan 2027 — HARD RULE)
+
+Standing order from the creator after Ep 32 (`swallowed-gum`): *"always remenber. do actions when saying and focus the camera on tht action and move with it. add this to lessons and do not make this mistake ever again ok?"*
+
+- **Perform every spoken verb physically ON SCREEN at the exact timestamp it is spoken:** if the narrator says *"swallow gum"*, the host raises a real gum wad to their mouth, opens wide, gulps, and recoils. Never leave a character standing idly behind a desk while the narration describes an action!
+- **Focus the camera ON the action and physically move WITH it:** track the hero object/hand into the mouth, dive down the throat, ride alongside the falling/moving object through cutaways and tunnels, and push/recoil/shake with the physical impact. Never park the camera on a distant static orbit while the action happens elsewhere.
+- **Storyboard gate before Colab:** inspect keyframes specifically at the **exact verb timestamps** (e.g., hand raising, contact/entry, splash/impact, recoil, ride-along) — if the action isn't unmistakably visible and chased by the lens, rebuild that beat before pushing.
+
 
 
 
