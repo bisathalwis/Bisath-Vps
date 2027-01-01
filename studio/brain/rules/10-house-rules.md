@@ -506,6 +506,17 @@ Standing order from the creator after reviewing Ep 32 (`swallowed-gum`): *"u for
 13. **Set Dressing (clean, modern, realistic — Rule 22 + Rule 29):** real architectural grounding (subtle oak/walnut/tile accents, minimal potted plant, frosted daylight window, chrome hardware, branching surface blood vessels on organs) kept softly separated behind the crisp hero silhouette (zero clutter, zero UI banners).
 14. **ALWAYS-FLYING Dynamic Camera Movement (NO steady slow drifts):** every shot must continuously **fly, dive, swoop, bank, orbit (60–130°), crane, or whip-track** across and around the subject chasing the spoken action — creating constant parallax and curiosity from Frame 1 to the loop!
 
+## 31. Blender 5.x Cycles GPU + Pixar/Disney Animation & Pro Editing Standard (1 Jan 2027 — HARD RULE)
+
+Standing direction from the creator: *"ok use blender... learn everything to know realistic pixar disney level animation and rebuild this episode. we can use our colab gpu so make it realistic. and epic storytelling. and active characters acting smooth motions. learn to be a professional animator and video editor."* Full playbook: **`studio/brain/rules/31-pixar-blender-animation.md`**.
+
+- **Engine:** **Blender 5.3 Cycles** (`AgX` + `Medium High Contrast` / `Punchy`, Principled BSDF v2 Random-Walk SSS + Transmission + Coat + Sheen, true shutter Motion Blur, Compositor Node Group Glare, OpenImageDenoise). Full renders run on **Colab T4/L4/A100 GPU (`CUDA`/`OPTIX`)**; local machine renders low-sample verification stills.
+- **Character Look Sacred:** Import our exact approved MakeHuman HD host directly from `host.json` + `host.bin` (exact skin, hair, beard, glasses, black polo, jeans, white trainers, 52 bones, AND all **52 ARKit/FACS shape keys**!).
+- **Pixar 12 Principles & Acting:** ALWAYS animate with **Anticipation (3–8 f)**, **Overshoot & Settle (4–8%)**, **Offset/Overlapping keys** (`eyes → +3f head → +5f chest → +8f elbow → +10f wrist → +12f cloth`), **curved Bezier arcs** (Blender 5.x Slotted Actions API!), **hips-first weight shifts**, **asymmetric 80/20 FACS emotions** (Duchenne smiles = AU6+AU12!), **1–2 f eye saccades**, **purposeful asymmetric blinks**, and **moving holds** (continuous breathing — ZERO dead statue frames!).
+- **Pro Film & Thriller Editing:** Match on Action, **J-cuts/L-cuts** in audio, 180-degree spatial continuity, Accordion pacing (compress → dread pause → explosive release), and rotating shot scales (`wide → medium → close → macro`).
+- **Standing Channel Rule (Rule 14 locked):** All new episodes are for the **Curious Frame channel** (*"no more personal videos"*).
+
+
 
 
 
