@@ -485,6 +485,28 @@ After auditing `swallowed-gum.mp4` against 49 real Zack D. Films Shorts and dire
 - **Shutter-clamp hard rule:** `renderAt` MUST clamp every shutter sample strictly inside `segOf(o)` so zero double-exposed ghost frames bleed across scene joins.
 - **2.5–4.0 s shot rhythm:** zero 9–12 s static holds; end on a funny, instant everyday visual payoff (e.g., glossy white ceramic toilet bowl).
 
+## 30. Mandatory 14-Pillar Craft Checklist & Always-Flying Dynamic Camera (1 Jan 2027 — HARD RULE)
+
+Standing order from the creator after reviewing Ep 32 (`swallowed-gum`): *"u forot to add procedural geometry, gpu instancing, pbr matireals, planar reflections, inverse kinematics, partical simulation, subsurfacw scattering, volumetric lighting,per object motion blur.character sculpting, cloth simulation, pbr texturing, set dressing, partical simulation. and dont forget aain in future videos. write this down. and i need dynamic camera moment always moving. not a steady slow camera. always flying acros the subject making curiosity."*
+
+**Every episode from Ep 32 onward MUST actively enable and visually verify ALL 14 pillars (never skip, stub, or turn off `objectMotionBlur`):**
+
+1. **Procedural Geometry:** sculpted organic shapes (`makeSculptedBlobGeo`, `makeCutawayTube`, `makeChamferBoxGeo`, branching surface veins/rugae) — zero bare primitives.
+2. **GPU Instancing (`makeGPUInstancedField`):** single-draw-call `InstancedMesh` fields with deterministic `aInstSeed` + GPU vertex sway (villi, ciliary ridges, rising acid micro-bubbles, sunlit dust motes, suspended micro-droplets).
+3. **PBR Materials (`makeAdvancedPBRMat`):** physical clearcoat, sheen, metalness/roughness, micro-grain roughness modulation, and slope-masked top wetness/polish under AgX + HDRI PMREM IBL.
+4. **PBR Texturing:** real photo-scanned Poly Haven CC0 maps (`map`, `normalMap`, `roughnessMap` from `./assets/real3d/` — tiles, oak, walnut) + high-res procedural canvas normal/bump/albedo maps on organs, porcelain, skin, and fabric.
+5. **Planar Reflections (`makePlanarReflector`):** real Fresnel oblique-clipped reflections on polished studio and glazed bathroom tile floors (cached per shutter instant `t` via `setTimeTag(t)`).
+6. **Inverse Kinematics (`solveArmIK` + `solveFootIK` in `lib/rig.js`):** hands lock onto real 3D props (`handTargets`) and feet plant cleanly on raycast floors with ground normal alignment.
+7. **Particle Simulation (`makeParticleSim`):** closed-form deterministic GPU physics (splash bursts, dissolving sparkles, droplets with gravity/drag/bounce, ambient motes in shafts).
+8. **Subsurface Scattering (`makeSubsurfaceMat`):** dual-lobe SSS + forward backlighting transmission on organs, skin, ears, mucosal walls, cartilage, and translucent chewed props.
+9. **Volumetric Lighting (`makeVolumetricLight`):** raymarched 3D FBM daylight/studio shafts with Henyey-Greenstein scattering — tuned cleanly to keep Rule 29's bright Zack D. Films readability (never dark/muddy).
+10. **Per-Object Motion Blur (`objectMotionBlur: true`):** NEVER disable per-object velocity blur in `world.js`; tag fast hero props with `motionBlurScale: 1.2–1.6` for crisp directional velocity trails clamped strictly inside `segOf(o)`.
+11. **Character Sculpting:** preserve the exact approved MakeHuman HD sculpted host (`makeHostHD`: 52 face shapes, strand hair, trimmed beard, pore bump, mottled skin, clear glasses) — enhance with sculpted rim lighting and SSS, NEVER change his appearance.
+12. **Cloth Simulation (`attachClothSim` + `guardLimbClothCollision` in `lib/rig.js`):** deterministic GPU vertex-shader fabric ripple/sway on `host.cloth.shirt` driven by breathing, torso turn, and recoil velocity + analytical torso/limb collision guard.
+13. **Set Dressing (clean, modern, realistic — Rule 22 + Rule 29):** real architectural grounding (subtle oak/walnut/tile accents, minimal potted plant, frosted daylight window, chrome hardware, branching surface blood vessels on organs) kept softly separated behind the crisp hero silhouette (zero clutter, zero UI banners).
+14. **ALWAYS-FLYING Dynamic Camera Movement (NO steady slow drifts):** every shot must continuously **fly, dive, swoop, bank, orbit (60–130°), crane, or whip-track** across and around the subject chasing the spoken action — creating constant parallax and curiosity from Frame 1 to the loop!
+
+
 
 
 

@@ -290,12 +290,68 @@ export function guardLimbClothCollision(host, { torsoRadius = 0.19, margin = 0.0
 }
 
 /**
+ * 5b. Deterministic GPU Vertex-Shader Cloth Simulation (Rule 30).
+ * Injects soft organic ripple, breathing expansion & motion-lag sway onto the MakeHuman HD shirt/hem/sleeves.
+ * 100% deterministic pure function of `t` (safe across parallel Colab workers, zero CPU overhead!).
+ */
+export function attachClothSim(host) {
+  const shirt = host?.cloth?.shirt;
+  if (!shirt || !shirt.material || shirt.userData._clothAttached) return null;
+  shirt.userData._clothAttached = true;
+
+  const uniforms = {
+    uClothT: { value: 0 },
+    uClothAmp: { value: 0.0085 },
+    uClothSway: { value: new THREE.Vector3(0, 0, 0) },
+  };
+
+  const mat = shirt.material;
+  const prevCompile = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, renderer) => {
+    if (prevCompile) prevCompile.call(mat, sh, renderer);
+    sh.uniforms.uClothT = uniforms.uClothT;
+    sh.uniforms.uClothAmp = uniforms.uClothAmp;
+    sh.uniforms.uClothSway = uniforms.uClothSway;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uClothT, uClothAmp;\nuniform vec3 uClothSway;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        // Weight cloth motion heaviest along lower hem (y ~ 0.90..1.18) and sleeves (|x| > 0.20)
+        float hemW = smoothstep(1.28, 0.90, position.y);
+        float sleeveW = smoothstep(0.18, 0.34, abs(position.x)) * smoothstep(1.48, 1.15, position.y);
+        float cW = clamp(hemW + sleeveW * 0.65, 0.0, 1.0);
+        float fold1 = sin(position.x * 22.0 + uClothT * 3.4 + position.y * 8.0);
+        float fold2 = cos(position.z * 18.0 - uClothT * 2.6 + position.y * 12.0);
+        float breath = sin(uClothT * 2.1) * 0.0035 * smoothstep(1.0, 1.35, position.y) * smoothstep(1.52, 1.32, position.y);
+        transformed.x += (fold1 * uClothAmp + uClothSway.x) * cW;
+        transformed.z += (fold2 * uClothAmp * 1.15 + uClothSway.z) * cW + breath * max(0.0, sign(position.z));
+        transformed.y += (sin(uClothT * 4.2 + position.x * 16.0) * uClothAmp * 0.28 + uClothSway.y) * cW;`);
+  };
+  const prevKey = typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey.bind(mat) : null;
+  mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|clothsim_v1';
+  mat.needsUpdate = true;
+
+  shirt.userData._clothUniforms = uniforms;
+  return uniforms;
+}
+
+/** Update deterministic cloth ripples & inertial lag sway each frame. */
+export function updateClothSim(host, t, { sway = [0, 0, 0], amp = 0.0085 } = {}) {
+  const u = host?.cloth?.shirt?.userData?._clothUniforms;
+  if (!u) return;
+  u.uClothT.value = t;
+  u.uClothAmp.value = amp;
+  u.uClothSway.value.set(sway[0] || 0, sway[1] || 0, sway[2] || 0);
+}
+
+/**
  * All-in-one cinematic character update helper:
  *   1. Base pose update (`host.update`)
  *   2. Spring-bone velocity secondary motion
  *   3. Multi-joint anatomical Look-At
  *   4. Analytical Foot IK + Ground Alignment
- *   5. Body-cloth limb-torso collision guard
+ *   5. Analytical Arm/Hand IK (`handTargets`)
+ *   6. Body-cloth limb-torso collision guard
+ *   7. Deterministic GPU Cloth Simulation (`attachClothSim` + `updateClothSim`)
  */
 export function updateRiggedHost(host, t, poseOpts, {
   grounds = [],
@@ -306,9 +362,20 @@ export function updateRiggedHost(host, t, poseOpts, {
   handTargets = null,
   enableFootIK = true,
   enableClothGuard = true,
+  enableClothSim = true,
+  clothAmp = 0.0085,
 } = {}) {
   host.update(t, poseOpts);
-  if (rootPosFn) springSecondary(host, rootPosFn, t);
+  let clothSway = [0, 0, 0];
+  if (rootPosFn) {
+    springSecondary(host, rootPosFn, t);
+    const p0 = rootPosFn(t), p1 = rootPosFn(t - 0.05);
+    clothSway = [
+      clamp(-(p0.x - p1.x) * 0.25, -0.025, 0.025),
+      clamp(-(p0.y - p1.y) * 0.15, -0.015, 0.015),
+      clamp(-(p0.z - p1.z) * 0.25, -0.025, 0.025),
+    ];
+  }
   if (lookTarget) applyLookAt(host, lookTarget, { weight: lookWeight });
   if (enableFootIK && grounds.length) plantFeetOnGround(host, grounds, { stepLift });
   if (handTargets) {
@@ -320,4 +387,8 @@ export function updateRiggedHost(host, t, poseOpts, {
     }
   }
   if (enableClothGuard) guardLimbClothCollision(host);
+  if (enableClothSim) {
+    attachClothSim(host);
+    updateClothSim(host, t, { sway: clothSway, amp: clothAmp });
+  }
 }
