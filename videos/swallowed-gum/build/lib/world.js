@@ -1,354 +1,390 @@
-// "Swallowed Gum: The 7-Year Lie" — Episode 32 (55.36 s, creator's clean zero-tag voice, loops).
-// Showcases ALL 6 Rule 26 Cinematic 3D Upgrades (from our 31-video benchmark!):
-//   - makeGhostShell (real BodyParts3D stomach fades into glowing cyan wireframe!)
-//   - makeExplodeRig (rare blockage gum+coins cluster!)
-//   - handheldDrift (organic breathing micro-drift on every shot!)
-//   - rackFocus (smooth DoF pull between gum & stomach wall!)
-//   - makeStudioGrid (dark clinical radial-fade coordinate grid floor!)
-//   - lerpColorScript (warm study -> emerald acid -> crimson blockage -> teal safe verdict!)
+// "Swallowed Gum: The 7-Year Lie" — Episode 32 COMPLETE REBUILD (Rule 29: Clean Zack D. Films Craft!)
+//   - 14 crisp, fast shots (2.5–4.5 s avg) matching EVERY spoken phrase!
+//   - Bright sky-blue anatomy backdrops (#5bb3dc -> #d4f0fa) + clean soft-grey host studio (#d5dde4 -> #f2f5f7)!
+//   - ZERO UI banners, ZERO black text boxes, ZERO red CTA pills, ZERO wireframe glitches, ZERO dark voids!
+//   - Exact MakeHuman HD host look UNCHANGED — acting naturally (looking down clutching gut, gulping, smiling)!
+//   - Signature deep-crimson ridged rugae stomach cutaway + golden-amber gastric acid + porcelain toilet payoff!
+//   - Shutter samples clamped strictly inside segOf(o) in main.js -> ZERO double-exposed ghost bleed!
 import * as THREE from 'three';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { v3, lerp, smooth, ramp } from './core.js';
 import { makeHostHD } from './hosthd.js';
 import { EXPR } from './human.js';
-import { actBeat, snapExpr, eyelineLead } from './alive.js';
+import { snapExpr, eyelineLead } from './alive.js';
 import { updateRiggedHost } from './rig.js';
-import { crashZoom, orbitReveal, impactShake, handheldDrift, rackFocus, lerpColorScript, applyFocus } from './zack.js';
+import { crashZoom, orbitReveal, impactShake, handheldDrift, applyFocus } from './zack.js';
 import { makeCinemaEnv } from './cinematic.js';
-import { makeRoomSet, makeStomachGhostSet, makeAcidBathSet, makePeristalsisSet, makeBlockageSet, makeSafeSet } from './ep32/sets.js';
+import {
+  makeCleanHostStudio,
+  makeWholeStomachSet,
+  makeEsophagusSet,
+  makeAcidCutawaySet,
+  makeIntestinesOverviewSet,
+  makeSmoothGutTunnelSet,
+  makeCleanBlockageSet,
+  makeToiletPayoffSet,
+} from './ep32/sets.js';
 
 export const END = 55.36;
 
+// 14 crisp Zack D. Films beat boundaries aligned strictly to spoken words!
 export const J = {
-  ghost:    4.74,   // "Every teacher swore... Relax! Follow the piece down right now."
-  acid:    14.01,   // "Stomach acid splashes it... rubber base? Acid can't touch a single bit!"
-  wave:    25.91,   // "Because your gut doesn't wait around... peristalsis... corn skins and seeds!"
-  block:   37.97,   // "Swallow tons of wads or coins habitually? Rare blockages."
-  safe:    43.69,   // "One accidental piece? Totally harmless!"
-  outro:   46.47,   // "Be honest — how many pieces did you swallow as a kid? Comment below!"
-  loop:    50.60,   // "Like if an adult scared you too... the second you swallowed your gum!"
+  gutWorry:  2.25,  // "...and your brain screams, seven years!" (host clutches gut, looks DOWN)
+  stomach3d: 4.74,  // "Every teacher swore it glues to your stomach until next decade."
+  relax:     9.44,  // "Relax. That's completely fake!"
+  esoph:    12.10,  // "Follow the piece down right now."
+  acid:     14.01,  // "Stomach acid splashes it — strips sugar and flavor in minutes."
+  acidMac:  18.60,  // "The chewy rubber base? Acid can't touch a single bit!"
+  exitLook: 22.28,  // "Wait... if nothing digests it, why isn't it stuck forever?"
+  gutFull:  25.91,  // "Because your gut doesn't wait around to melt it!"
+  wave:     28.52,  // "Strong muscle waves called peristalsis squeeze it right down the tunnel."
+  corn:     33.85,  // "Right beside corn skins and seeds — usually out in just a few days!"
+  block:    37.97,  // "Swallow tons of wads or coins habitually? Rare blockages."
+  toilet:   43.69,  // "One accidental piece? Totally harmless!" (glossy white porcelain bowl!)
+  outro:    46.47,  // "Be honest — how many pieces did you swallow as a kid?"
+  outroCU:  50.60,  // "Like if an adult scared you too... the second you swallowed your gum!"
 };
 
 export const JOINS = Object.values(J).map((t) => ({ t, kind: 'portal' }));
 
 const OFF = {
-  room:  v3(0, 0, 0),
-  ghost: v3(30, 0, 0),
-  acid:  v3(60, 0, 0),
-  wave:  v3(90, 0, 0),
-  block: v3(120, 0, 0),
-  safe:  v3(150, 0, 0),
+  host:    v3(0, 0, 0),
+  stomach: v3(30, 0, 0),
+  esoph:   v3(60, 0, 0),
+  acid:    v3(90, 0, 0),
+  gut:     v3(120, 0, 0),
+  wave:    v3(150, 0, 0),
+  block:   v3(180, 0, 0),
+  toilet:  v3(210, 0, 0),
 };
 
 const ease = (t, a, b) => smooth(ramp(t, a, b));
 
 function activeSet(t) {
-  if (t < J.ghost) return 'hook';
-  if (t < J.acid)  return 'ghost';
-  if (t < J.wave)  return 'acid';
-  if (t < J.block) return 'wave';
-  if (t < J.safe)  return 'block';
-  if (t < J.outro) return 'safe';
-  if (t < J.loop)  return 'outro';
-  return 'loop';
+  if (t < J.gutWorry)  return 'hook';
+  if (t < J.stomach3d) return 'gutWorry';
+  if (t < J.relax)     return 'stomach3d';
+  if (t < J.esoph)     return 'relax';
+  if (t < J.acid)      return 'esoph';
+  if (t < J.acidMac)   return 'acid';
+  if (t < J.exitLook)  return 'acidMac';
+  if (t < J.gutFull)   return 'exitLook';
+  if (t < J.wave)      return 'gutFull';
+  if (t < J.corn)      return 'wave';
+  if (t < J.block)     return 'corn';
+  if (t < J.toilet)    return 'block';
+  if (t < J.outro)     return 'toilet';
+  if (t < J.outroCU)   return 'outro';
+  return 'outroCU';
 }
 
 const EXPR_KEYS = [
   [0.0,  EXPR.ohno || EXPR.surprised || EXPR.neutral],
+  [2.25, EXPR.nervous || EXPR.ohno || EXPR.neutral],
+  [9.44, EXPR.smile || EXPR.neutral],
   [46.5, EXPR.smug || EXPR.smile || EXPR.neutral],
   [50.6, EXPR.excited || EXPR.smile || EXPR.neutral],
 ];
 
-const COLOR_SCRIPT = [
-  { t: 0.0,  keyCol: '#ffe6c4', rimCol: '#88ccff', sat: 1.14, exposure: 1.05 }, // warm cozy study
-  { t: 14.0, keyCol: '#e8ffcb', rimCol: '#9ce835', sat: 1.22, exposure: 1.08 }, // acidic emerald stomach
-  { t: 26.0, keyCol: '#ffe0ea', rimCol: '#ff7fb2', sat: 1.18, exposure: 1.06 }, // peristalsis wave tunnel
-  { t: 38.0, keyCol: '#ffcab8', rimCol: '#ff4256', sat: 1.20, exposure: 1.04 }, // rare blockage tension
-  { t: 43.7, keyCol: '#dcfff0', rimCol: '#42ffaa', sat: 1.16, exposure: 1.09 }, // safe relief verdict
-  { t: 50.6, keyCol: '#ffe6c4', rimCol: '#88ccff', sat: 1.14, exposure: 1.05 }, // return to warm study
-];
-
 export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0f16);
+  scene.background = new THREE.Color('#78c5e8');
+  scene.environment = makeCinemaEnv(renderer, 'studio');
+  scene.environmentIntensity = 0.72;
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
-  let envStudy = makeCinemaEnv(renderer);
-  let envStudio = envStudy;
-  const rgbe = new RGBELoader();
-  const loadHdr = (u) => new Promise((res) => rgbe.load(u, (tex) => {
-    tex.mapping = THREE.EquirectangularReflectionMapping;
-    const rt = pmrem.fromEquirectangular(tex).texture;
-    tex.dispose(); res(rt);
-  }, undefined, () => res(null)));
-  const hdrReady = Promise.all([
-    loadHdr('./assets/real3d/study_1k.hdr'),
-    loadHdr('./assets/real3d/studio_interior_1k.hdr'),
-  ]).then(([a, b]) => { if (a) envStudy = a; if (b) envStudio = b; scene.environment = envStudy; });
+  const hStudio = makeCleanHostStudio();       hStudio.root.position.copy(OFF.host);
+  const sWhole  = makeWholeStomachSet();       sWhole.root.position.copy(OFF.stomach);
+  const esoph   = makeEsophagusSet();          esoph.root.position.copy(OFF.esoph);
+  const acidCut = makeAcidCutawaySet();        acidCut.root.position.copy(OFF.acid);
+  const gutFull = makeIntestinesOverviewSet(); gutFull.root.position.copy(OFF.gut);
+  const tunnel  = makeSmoothGutTunnelSet();    tunnel.root.position.copy(OFF.wave);
+  const block   = makeCleanBlockageSet();      block.root.position.copy(OFF.block);
+  const toilet  = makeToiletPayoffSet();       toilet.root.position.copy(OFF.toilet);
 
-  const room  = makeRoomSet();         room.root.position.copy(OFF.room);
-  const ghost = makeStomachGhostSet(); ghost.root.position.copy(OFF.ghost);
-  const acid  = makeAcidBathSet();     acid.root.position.copy(OFF.acid);
-  const wave  = makePeristalsisSet();  wave.root.position.copy(OFF.wave);
-  const block = makeBlockageSet();     block.root.position.copy(OFF.block);
-  const safe  = makeSafeSet();         safe.root.position.copy(OFF.safe);
+  scene.add(hStudio.root, sWhole.root, esoph.root, acidCut.root, gutFull.root, tunnel.root, block.root, toilet.root);
 
-  scene.add(room.root, ghost.root, acid.root, wave.root, block.root, safe.root);
-
+  // EXACT approved MakeHuman HD host (appearance 100% UNCHANGED!)
   const host = makeHostHD(HOSTD, {}, 7);
   host.root.name = 'host';
   host.root.position.set(0, 0, -0.35);
   scene.add(host.root);
-  const grounds = room.floor ? [room.floor] : [];
+  const grounds = [hStudio.floor];
 
   function camRaw(t) {
     const s = activeSet(t);
-    const drift = handheldDrift(t, { ampPos: 0.015, ampRoll: 0.005 });
+    const drift = handheldDrift(t, { ampPos: 0.011, ampRoll: 0.003 });
     const shk = impactShake(t, [
-      { t: 0.85, amp: 0.025, dur: 0.24 },
-      { t: 14.9, amp: 0.030, dur: 0.28 },
-      { t: 20.5, amp: 0.024, dur: 0.24 },
-      { t: 42.6, amp: 0.042, dur: 0.34 },
+      { t: 0.85, amp: 0.020, dur: 0.22 },
+      { t: 14.85, amp: 0.024, dur: 0.24 },
+      { t: 44.35, amp: 0.016, dur: 0.18 },
     ]);
 
     let c;
     switch (s) {
       case 'hook': {
-        // ACTED GUM-CHASE CAMERA: tight on hand/gum entering mouth (0-0.8s) -> recoil on gulp (0.8-2.2s) -> plunge toward throat (2.2-4.74s)!
-        if (t < 0.85) {
-          const u = ease(t, 0, 0.85);
-          c = {
-            pos: v3(lerp(0.42, 0.18, u), lerp(1.58, 1.56, u), lerp(1.55, 1.38, u)),
-            look: v3(lerp(0.08, 0.0, u), lerp(1.52, 1.56, u), -0.22),
-            fov: lerp(42, 38, u),
-            roll: lerp(0.015, -0.010, u),
-          };
-        } else if (t < 2.2) {
-          const u = ease(t, 0.85, 2.2);
-          c = {
-            pos: v3(lerp(0.18, -0.28, u), lerp(1.56, 1.52, u), lerp(1.38, 2.65, u)),
-            look: v3(0.0, lerp(1.54, 1.44, u), -0.35),
-            fov: lerp(38, 50, u),
-            roll: lerp(-0.010, 0.012, u),
-          };
-        } else {
-          // Dive straight toward host's throat/chest to chase the swallowed gum inside!
-          const u = ease(t, 2.2, J.ghost);
-          c = {
-            pos: v3(lerp(-0.28, 0.0, u), lerp(1.52, 1.32, u), lerp(2.65, 1.52, u)),
-            look: v3(0.0, lerp(1.44, 1.24, u), -0.35),
-            fov: lerp(50, 40, u),
-            roll: lerp(0.012, 0.0, u),
-          };
-        }
+        // Tight 3/4 MCU on hand raising tiny gum to open mouth -> swallow!
+        const u = ease(t, 0, J.gutWorry);
+        c = {
+          pos: v3(lerp(0.55, 0.24, u), lerp(1.56, 1.54, u), lerp(1.58, 1.48, u)),
+          look: v3(0.0, lerp(1.50, 1.52, u), -0.32),
+          fov: lerp(42, 40, u),
+          roll: lerp(0.01, -0.008, u),
+        };
         break;
       }
-      case 'ghost': {
-        // Physically follow the FALLING GUM down the esophagus into the ghosted BodyParts3D stomach!
-        const drop = smooth(ramp(t, J.ghost, J.acid - 0.5));
-        const gy = 0.82 - drop * 1.15;
-        const gx = Math.sin(drop * Math.PI * 1.8) * 0.14;
+      case 'gutWorry': {
+        // Crisp Zack D. angle: host clutching stomach, looking DOWN in panic!
+        const u = ease(t, J.gutWorry, J.stomach3d);
         c = {
-          pos: v3(OFF.ghost.x + lerp(-0.95, 0.82, drop), lerp(0.95, -0.05, drop), lerp(3.45, 3.15, drop)),
-          look: v3(OFF.ghost.x + gx * 0.5, lerp(0.45, Math.max(-0.1, gy + 0.18), drop), 0.08),
-          fov: lerp(48, 46, drop),
-          roll: lerp(-0.015, 0.014, drop),
+          pos: v3(lerp(-0.34, 0.12, u), lerp(1.48, 1.44, u), lerp(2.05, 1.85, u)),
+          look: v3(0.0, lerp(1.36, 1.32, u), -0.32),
+          fov: lerp(44, 42, u),
+          roll: 0,
+        };
+        break;
+      }
+      case 'stomach3d': {
+        // Bright sky-blue studio orbiting glossy crimson BodyParts3D stomach + falling gum
+        c = orbitReveal(t, J.stomach3d, J.relax, v3(OFF.stomach.x, 0.0, 0), {
+          radius0: 3.45, radius1: 3.05, height0: 0.35, height1: 0.15,
+          arc0: -0.28, arc1: 0.24, fov0: 46, fov1: 44, rollAmp: 0.008,
+        });
+        break;
+      }
+      case 'relax': {
+        // Host smiles warmly, hands relaxed off gut!
+        const u = ease(t, J.relax, J.esoph);
+        c = {
+          pos: v3(lerp(0.18, -0.14, u), lerp(1.54, 1.52, u), lerp(1.92, 1.76, u)),
+          look: v3(0.0, 1.48, -0.35),
+          fov: lerp(42, 40, u),
+          roll: 0,
+        };
+        break;
+      }
+      case 'esoph': {
+        // Chase tiny gum plunging straight down pink esophagus next to teal trachea!
+        const u = ease(t, J.esoph, J.acid);
+        c = {
+          pos: v3(OFF.esoph.x + lerp(-0.22, 0.18, u), lerp(0.85, -0.75, u), lerp(2.85, 2.65, u)),
+          look: v3(OFF.esoph.x - 0.05, lerp(0.65, -0.82, u), 0),
+          fov: 46,
+          roll: 0,
         };
         break;
       }
       case 'acid': {
-        // Chase the gum splashing DOWN into the churning GLSL acid (14.0-14.9s), then orbit tight!
-        if (t < 15.1) {
-          const u = ease(t, J.acid, 15.1);
-          c = {
-            pos: v3(OFF.acid.x + lerp(-0.35, 0.15, u), lerp(1.25, 0.28, u), lerp(3.55, 2.95, u)),
-            look: v3(OFF.acid.x, lerp(0.75, 0.02, u), 0),
-            fov: lerp(50, 44, u),
-            roll: lerp(0.018, -0.012, u),
-          };
-        } else {
-          c = orbitReveal(t, 15.1, J.wave, v3(OFF.acid.x, 0.12, 0), {
-            radius0: 3.45, radius1: 3.15, height0: 0.36, height1: 0.22,
-            arc0: 0.16, arc1: -0.28, fov0: 46, fov1: 48, rollAmp: -0.014,
-          });
-          if (t >= 20.2 && t < 20.8) c.fov = crashZoom(t, 20.2, 0.20, 48, 42, { overshoot: 0.14 });
-        }
+        // Signature Zack D. cutaway stomach framing: full J-shaped crimson rugae + golden acid splash!
+        const u = ease(t, J.acid, J.acidMac);
+        c = {
+          pos: v3(OFF.acid.x + lerp(-0.18, 0.06, u), lerp(0.24, -0.12, u), lerp(4.10, 3.55, u)),
+          look: v3(OFF.acid.x + 0.06, lerp(0.02, -0.22, u), 0.02),
+          fov: 46,
+          roll: 0,
+        };
+        break;
+      }
+      case 'acidMac': {
+        // Tight macro push right onto the untouched cream-white rubber gum bobbing in amber acid!
+        const u = ease(t, J.acidMac, J.exitLook);
+        c = {
+          pos: v3(OFF.acid.x + lerp(0.35, -0.25, u), lerp(-0.28, -0.34, u), lerp(2.25, 1.92, u)),
+          look: v3(OFF.acid.x - 0.02, -0.40, 0.08),
+          fov: t >= 18.6 && t < 19.2 ? crashZoom(t, 18.6, 0.22, 46, 39, { overshoot: 0.12 }) : lerp(44, 40, u),
+          roll: 0,
+        };
+        break;
+      }
+      case 'exitLook': {
+        // Side-tracking toward the pyloric exit valve as gum glides up & out right!
+        const u = ease(t, J.exitLook, J.gutFull);
+        c = {
+          pos: v3(OFF.acid.x + lerp(-0.18, 0.65, u), lerp(-0.24, -0.16, u), lerp(2.85, 2.95, u)),
+          look: v3(OFF.acid.x + lerp(0.05, 0.45, u), lerp(-0.38, -0.32, u), 0.08),
+          fov: 46,
+          roll: 0,
+        };
+        break;
+      }
+      case 'gutFull': {
+        // Clean reveal of real glossy crimson BodyParts3D intestines!
+        c = orbitReveal(t, J.gutFull, J.wave, v3(OFF.gut.x, 0.0, 0), {
+          radius0: 3.95, radius1: 3.55, height0: 0.28, height1: 0.16,
+          arc0: -0.25, arc1: 0.22, fov0: 48, fov1: 46, rollAmp: 0.008,
+        });
         break;
       }
       case 'wave': {
-        // LIVE RIDE-ALONG CHASE CAMERA tracking right beside the pink gum through peristalsis rings!
-        const wp = Math.max(0, Math.min(1, (t - 28.4) / 8.8));
-        const gx = -1.25 + wp * 2.5;
-        const u = ease(t, J.wave, J.block);
+        // Ride-along camera chasing tiny gum as peristalsis waves squeeze directly behind it!
+        const u = ease(t, J.wave, J.corn);
         c = {
-          pos: v3(OFF.wave.x + gx * 0.72 + lerp(-0.35, 0.25, u), lerp(0.32, 0.16, u), lerp(4.15, 3.65, u)),
-          look: v3(OFF.wave.x + gx * 0.65, 0.10, 0.36),
-          fov: lerp(52, 48, u),
-          roll: lerp(-0.014, 0.014, u),
+          pos: v3(OFF.wave.x + lerp(-1.35, 0.22, u), lerp(0.28, 0.12, u), lerp(2.65, 2.35, u)),
+          look: v3(OFF.wave.x + lerp(-1.25, 0.22, u), 0.0, 0.04),
+          fov: 46,
+          roll: 0,
+        };
+        break;
+      }
+      case 'corn': {
+        // Continues ride-along tracking corn kernels + seeds beside the gum!
+        const u = ease(t, J.corn, J.block);
+        c = {
+          pos: v3(OFF.wave.x + lerp(0.22, 1.38, u), lerp(0.12, 0.22, u), lerp(2.35, 2.58, u)),
+          look: v3(OFF.wave.x + lerp(0.22, 1.38, u), -0.02, 0.04),
+          fov: 46,
+          roll: 0,
         };
         break;
       }
       case 'block': {
-        c = orbitReveal(t, J.block, J.safe, v3(OFF.block.x, 0.08, 0), {
-          radius0: 3.45, radius1: 3.05, height0: 0.32, height1: 0.20,
-          arc0: -0.26, arc1: 0.26, fov0: 50, fov1: 46, rollAmp: 0.020,
-        });
+        // Tight dramatic shot on jammed cluster of gum wads & coins!
+        const u = ease(t, J.block, J.toilet);
+        c = {
+          pos: v3(OFF.block.x + lerp(-0.35, 0.35, u), lerp(0.18, 0.10, u), lerp(2.75, 2.35, u)),
+          look: v3(OFF.block.x, 0.0, 0),
+          fov: 46,
+          roll: lerp(-0.015, 0.015, u),
+        };
         break;
       }
-      case 'safe': {
-        const u = ease(t, J.safe, J.outro);
+      case 'toilet': {
+        // SIGNATURE ZACK D. FILMS PAYOFF: unmistakable glossy white porcelain toilet in clean elevated 3/4 view!
+        const u = ease(t, J.toilet, J.outro);
         c = {
-          pos: v3(OFF.safe.x + lerp(-0.22, 0.22, u), lerp(0.24, 0.18, u), lerp(3.45, 3.05, u)),
-          look: v3(OFF.safe.x, 0.12, 0),
-          fov: lerp(48, 45, u),
+          pos: v3(OFF.toilet.x + lerp(0.92, 0.48, u), lerp(1.92, 1.66, u), lerp(2.10, 1.78, u)),
+          look: v3(OFF.toilet.x, -0.05, -0.12),
+          fov: lerp(46, 44, u),
           roll: 0,
         };
         break;
       }
       case 'outro': {
-        const u = ease(t, J.outro, J.loop);
+        const u = ease(t, J.outro, J.outroCU);
         c = {
-          pos: v3(OFF.room.x + lerp(0.38, -0.28, u), lerp(1.50, 1.48, u), lerp(2.98, 2.82, u)),
-          look: v3(OFF.room.x + 0.04, 1.38, -0.35),
-          fov: lerp(50, 48, u),
+          pos: v3(lerp(-0.24, 0.22, u), lerp(1.52, 1.50, u), lerp(2.05, 1.88, u)),
+          look: v3(0.0, 1.44, -0.35),
+          fov: 44,
           roll: 0,
         };
         break;
       }
-      default: { // loop -> Frame 1
-        const u = ease(t, J.loop, END);
+      default: { // outroCU -> warm close smirk looping smoothly to Frame 1
+        const u = ease(t, J.outroCU, END);
         c = {
-          pos: v3(OFF.room.x + lerp(-0.28, -0.48, u), lerp(1.48, 1.54, u), lerp(2.82, 2.75, u)),
-          look: v3(OFF.room.x + 0.04, 1.38, -0.35),
-          fov: lerp(48, 48, u),
-          roll: lerp(0, -0.012, u),
+          pos: v3(lerp(0.22, 0.55, u), lerp(1.50, 1.56, u), lerp(1.88, 1.58, u)),
+          look: v3(0.0, 1.50, -0.32),
+          fov: lerp(42, 42, u),
+          roll: 0,
         };
         break;
       }
     }
 
     c.pos.add(drift.pos).add(shk);
-    c.look.addScaledVector(shk, 0.35);
+    c.look.addScaledVector(shk, 0.25);
     c.roll = (c.roll || 0) + drift.roll;
     return c;
   }
 
   function update(t, camera) {
     const s = activeSet(t);
-    const inRoom = s === 'hook' || s === 'outro' || s === 'loop';
-    room.root.visible  = inRoom;
-    ghost.root.visible = s === 'ghost';
-    acid.root.visible  = s === 'acid';
-    wave.root.visible  = s === 'wave';
-    block.root.visible = s === 'block';
-    safe.root.visible  = s === 'safe';
-    host.root.visible  = inRoom;
-    scene.environment  = inRoom ? envStudy : envStudio;
+    const inHost    = s === 'hook' || s === 'gutWorry' || s === 'relax' || s === 'outro' || s === 'outroCU';
+    const inStom    = s === 'stomach3d';
+    const inEsoph   = s === 'esoph';
+    const inAcid    = s === 'acid' || s === 'acidMac' || s === 'exitLook';
+    const inGutFull = s === 'gutFull';
+    const inWave    = s === 'wave' || s === 'corn';
+    const inBlock   = s === 'block';
+    const inToilet  = s === 'toilet';
 
-    let focusTarget = v3(0, 1.38, -0.35);
+    hStudio.root.visible = inHost;
+    sWhole.root.visible  = inStom;
+    esoph.root.visible   = inEsoph;
+    acidCut.root.visible = inAcid;
+    gutFull.root.visible = inGutFull;
+    tunnel.root.visible  = inWave;
+    block.root.visible   = inBlock;
+    toilet.root.visible  = inToilet;
+    host.root.visible    = inHost;
+
+    let focusTarget = v3(0, 1.48, -0.35);
     let subjects = [], focus = [], actors = [];
 
-    if (inRoom) {
-      room.update(t);
+    if (inHost) {
+      hStudio.update(t);
       host.root.position.set(0, 0, -0.35);
-      // Real Analytical Two-Bone Arm IK (`handTargets`) + Foot IK (`grounds`):
-      // Right hand physically grips & carries `room.gumWorldPos` into mouth, then both hands IK-recoil to throat!
-      let bodyRotY = s === 'hook' ? 0.12 : 0.0;
-      let arms;
+      let bodyRotY = 0.0;
+      let lookPt = camera ? camera.position.clone() : v3(0, 1.5, 2.0);
+      let arms = { L: { fk: [0.16, 0.14, 0.34, 0] }, R: { fk: [0.16, 0.14, 0.34, 0] } };
       let handTargets = null;
+
       if (s === 'hook') {
+        bodyRotY = 0.18;
         if (t < 0.72) {
-          const p = smooth(ramp(t, 0.0, 0.65));
-          arms = {
-            L: { fk: [0.22, 0.16, 0.38, 0], grip: 0.25 },
-            R: { fk: [0.85, 0.25, 0.65, 0], grip: 0.78 },
-          };
-          // Exact 3D world-space Two-Bone Arm IK lock onto the moving pink gum wad!
-          const gPos = room.gumWorldPos;
-          handTargets = {
-            R: {
-              target: v3(gPos.x + 0.065, gPos.y - 0.025, gPos.z + 0.035),
-              poleDirW: v3(0.65, -0.55, 0.12),
-              weight: 0.96,
-              clavicleLift: 0.36,
-            },
-          };
-          bodyRotY = lerp(0.18, 0.04, p);
-        } else if (t < 1.55) {
-          const p = smooth(ramp(t, 0.72, 1.05));
-          arms = {
-            L: { fk: [0.55, 0.25, 0.55, 0], grip: 0.35, spread: 0.5 },
-            R: { fk: [0.65, 0.25, 0.55, 0], grip: 0.35, spread: 0.5 },
-          };
-          // Both hands IK-reach straight toward throat/collarbone on the shocked gulp!
-          handTargets = {
-            L: { target: v3(lerp(-0.22, -0.09, p), lerp(1.18, 1.38, p), -0.18), weight: p * 0.92 },
-            R: { target: v3(lerp(0.14, 0.09, p), lerp(1.48, 1.39, p), -0.18), weight: 0.92 },
-          };
+          arms = { L: { fk: [0.12, 0.14, 0.28, 0] }, R: { fk: [0.72, 0.18, 0.58, 0], grip: 0.78 } };
+          handTargets = { R: { target: hStudio.gumPos.clone().add(v3(0.06, -0.035, 0.045)), weight: 0.94, clavicleLift: 0.22 } };
+          lookPt = hStudio.gumPos.clone();
         } else {
-          const w = Math.sin(t * 7.5) * 0.04;
-          arms = {
-            L: { fk: [0.85, 0.34, 0.62, 0], spread: 0.7 },
-            R: { fk: [0.88, 0.34, 0.62, 0], spread: 0.7 },
-          };
-          const openP = smooth(ramp(t, 1.55, 1.95));
+          const p = smooth(ramp(t, 0.72, 1.15));
+          arms = { L: { fk: [0.12, 0.14, 0.28, 0] }, R: { fk: [0.55, 0.15, 0.45, 0] } };
           handTargets = {
-            L: { target: v3(lerp(-0.09, -0.44, openP), lerp(1.38, 1.24 + w, openP), lerp(-0.18, -0.12, openP)), weight: 0.88 },
-            R: { target: v3(lerp(0.09, 0.44, openP), lerp(1.39, 1.24 - w, openP), lerp(-0.18, -0.12, openP)), weight: 0.88 },
+            R: { target: v3(lerp(0.12, 0.04, p), lerp(1.46, 1.38, p), -0.18), weight: 0.90 },
           };
         }
-      } else {
-        const act = actBeat(t, 46.8, { hold: 1.5 });
-        const wave = Math.sin(t * 4.5) * 0.05;
-        arms = {
-          L: { fk: [0.42, 0.22, 0.48, 0], spread: 0.3 },
-          R: { fk: [0.85 * act + 0.38, 0.28, 0.65, 0], point: 0.85, grip: 0.65 },
-        };
+      } else if (s === 'gutWorry') {
+        // EXACT Zack D. Films pose: looking DOWN at stomach, hands clutching gut in worry!
+        bodyRotY = -0.06;
+        lookPt = v3(0.0, 0.95, 0.12);
         handTargets = {
-          R: { target: v3(0.24 + wave, 1.24 + 0.16 * act, -0.06), weight: 0.85 },
+          L: { target: v3(-0.08, 1.16, -0.14), weight: 0.94 },
+          R: { target: v3(0.08, 1.14, -0.13), weight: 0.94 },
         };
+      } else if (s === 'relax') {
+        bodyRotY = 0.04;
+        arms = { L: { fk: [0.14, 0.16, 0.28, 0], spread: 0.3 }, R: { fk: [0.16, 0.16, 0.30, 0], spread: 0.3 } };
+      } else {
+        // Warm playful outro
+        const w = Math.sin(t * 3.8) * 0.04;
+        handTargets = { R: { target: v3(0.24 + w, 1.24, -0.05), weight: 0.80 } };
+        arms = { L: { fk: [0.22, 0.16, 0.36, 0] }, R: { fk: [0.55, 0.22, 0.55, 0], point: 0.7 } };
       }
+
       host.root.rotation.set(0, bodyRotY, 0);
       const expr = snapExpr(EXPR_KEYS, t, { snapDur: 0.10 });
-      const lk = eyelineLead(t, () => camera ? camera.position.clone() : v3(0, 1.5, 2.6), { lead: 0.10 });
-      updateRiggedHost(
-        host, t, { expr, arms, look: lk },
-        { grounds, lookTarget: lk, lookWeight: 0.76, handTargets, rootPosFn: () => v3(0, 0, -0.35) },
-      );
-      focusTarget = v3(0, 1.50, -0.35);
+      const lk = eyelineLead(t, () => lookPt, { lead: 0.10 });
+      updateRiggedHost(host, t, { expr, arms, look: lk }, { grounds, lookTarget: lk, lookWeight: s === 'gutWorry' ? 0.95 : 0.72, handTargets, rootPosFn: () => v3(0, 0, -0.35) });
+      focusTarget = v3(0, 1.48, -0.35);
       subjects = [['host_face', focusTarget, host.root]];
       focus = [['host_face', focusTarget, host.root, 0.90]];
       actors = [['host', host.root, { air: false }]];
     }
-    if (s === 'ghost') { ghost.update(t); focusTarget = v3(OFF.ghost.x, 0.08, 0); }
-    if (s === 'acid')  { acid.update(t);  focusTarget = v3(OFF.acid.x, 0.05, 0); }
-    if (s === 'wave')  { wave.update(t);  focusTarget = v3(OFF.wave.x, 0.02, 0.18); }
-    if (s === 'block') { block.update(t); focusTarget = v3(OFF.block.x, 0.08, 0); }
-    if (s === 'safe')  { safe.update(t);  focusTarget = v3(OFF.safe.x, 0.12, 0); }
+
+    if (inStom)    { sWhole.update(t);  focusTarget = v3(OFF.stomach.x, 0.0, 0); }
+    if (inEsoph)   { esoph.update(t);   focusTarget = esoph.gum.getWorldPosition(v3()); }
+    if (inAcid)    { acidCut.update(t); focusTarget = acidCut.gum.getWorldPosition(v3()); }
+    if (inGutFull) { gutFull.update(t); focusTarget = v3(OFF.gut.x, 0.0, 0); }
+    if (inWave)    { tunnel.update(t);  focusTarget = tunnel.gum.getWorldPosition(v3()); }
+    if (inBlock)   { block.update(t);   focusTarget = v3(OFF.block.x, 0.0, 0); }
+    if (inToilet)  { toilet.update(t);  focusTarget = v3(OFF.toilet.x, -0.18, 0.04); }
 
     return { focusDist: applyFocus(camera, focusTarget), subjects, focus, actors };
   }
 
   function film(t, camera) {
-    const cs = lerpColorScript(t, COLOR_SCRIPT);
-    const baseDist = applyFocus(camera, camRaw(t).look, { minDist: 0.25 });
-    const fDist = (t >= 10.5 && t <= 12.2) ? rackFocus(t, 10.5, 1.5, baseDist + 0.65, baseDist) : baseDist;
     return {
-      focus: fDist,
-      aperture: 0.0024,
-      exposure: cs.exposure,
-      bloomP: [1.30, 0.20, 0.45],
-      sat: cs.sat,
-      con: 1.08,
-      vig: 0.18,
+      focus: applyFocus(camera, camRaw(t).look, { minDist: 0.20 }),
+      aperture: 0.0020,
+      exposure: 1.06,
+      bloomP: [1.55, 0.08, 0.35], // clean film look, zero neon glow haze!
+      sat: 1.12,
+      con: 1.05,
+      vig: 0.10,
       water: false, mirror: false, under: false,
+      motionBlurStrength: 0.65,
     };
   }
 
-  function overlay(g, t, W, H) {
-    // Minimal clean captions handled by main.js (0.72 H); keep extra chrome super clean!
-  }
+  // Rule 29: ZERO UI banners, ZERO text boxes, ZERO bottom pills!
+  function overlay() {}
 
   return {
     scene,
@@ -356,10 +392,12 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     update,
     film,
     overlay,
-    ready: Promise.all([hdrReady, ghost.ready, wave.ready]),
+    ready: Promise.all([sWhole.ready, gutFull.ready]),
     captionY: 0.72,
+    captionStyle: 'zack', // sleek clean white sentence-case captions!
+    objectMotionBlur: false, // rely on real shutter-clamped multi-pass blur for crystal clean silhouettes!
     title: null,
-    hilite: new Set(['SWALLOWED', 'GUM', 'SEVEN', 'YEARS', 'FAKE', 'ACID', 'SUGAR', 'RUBBER', 'PERISTALSIS', 'MUSCLE', 'DAYS', 'BLOCKAGES', 'HARMLESS', 'LIKE']),
-    cta: { t0: 50.65, t1: 54.6, lines: ['HOW MANY PIECES? COMMENT 👇'], y: 1660 },
+    hilite: new Set([]),
+    cta: null,
   };
 }

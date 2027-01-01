@@ -1,11 +1,43 @@
-// Ep 32: Real BodyParts3D Stomach & Intestines Loader + Procedural FBM Gum + Dual-Lobe SSS + Bubbling Acid GLSL
+// Ep 32 — Clean Zack D. Films-Craft Anatomy Assets (Rule 29):
+//   - Deep crimson wet cross-section stomach with sealed continuous back wall,
+//     full sculpted horizontal rugae folds, thick pale-pink sliced muscular wall rim,
+//     and rich translucent golden-amber gastric acid pool!
+//   - Clean parametric thick-walled cutaway tube helper (ALWAYS opens cleanly toward +Z, zero sawtooth edges!)
+//   - Tiny, realistic chewed off-white/cream-pink gum (~1/14th stomach width — NOT a baseball meat-wad!)
+//   - Clean BodyParts3D stomach.glb & intestines.glb loader (preserved quantized buffers!)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { makeSculptedBlobGeo, makeSubsurfaceMat } from '../vfx9.js';
 
-/** Load a BodyParts3D organ GLB safely (matrixAutoUpdate=false preserves quantized buffers!) */
-export function loadOrganGLB(url, name, { targetSize = 1.6, matFactory } = {}) {
+/** Bright, clean Zack D. Films sky-blue gradient studio backdrop (NOT dark sci-fi void!) */
+export function makeSkyStudioDome({ top = '#4fa8d6', mid = '#7ec9eb', bot = '#dff4fc', radius = 26 } = {}) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uTop: { value: new THREE.Color(top) },
+      uMid: { value: new THREE.Color(mid) },
+      uBot: { value: new THREE.Color(bot) },
+    },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTop, uMid, uBot;
+      varying vec3 vD;
+      void main(){
+        float h = clamp(vD.y * 0.5 + 0.5, 0.0, 1.0);
+        vec3 col = h < 0.52 ? mix(uBot, uMid, h / 0.52) : mix(uMid, uTop, (h - 0.52) / 0.48);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 20), mat);
+  m.userData.noOcclude = true;
+  return m;
+}
+
+/** Load BodyParts3D organ GLB safely (zero double-scaling!) */
+export function loadOrganGLB(url, name, { targetSize = 2.0, matFactory } = {}) {
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
   const holder = new THREE.Group();
@@ -13,148 +45,372 @@ export function loadOrganGLB(url, name, { targetSize = 1.6, matFactory } = {}) {
   let loaded = false;
 
   const ready = new Promise((resolve) => {
-    loader.load(
-      url,
-      (gltf) => {
-        gltf.scene.updateMatrixWorld(true);
-        const raw = new THREE.Group();
-        let count = 0;
-        gltf.scene.traverse((obj) => {
-          if (!obj.isMesh) return;
-          const mat = matFactory ? matFactory(obj.name || '', count) : makeSubsurfaceMat({
-            color: '#d96b75', sssColor: '#ff3b2f', thickness: 0.82, roughness: 0.28, clearcoat: 0.65,
-          });
-          const m = new THREE.Mesh(obj.geometry, mat);
-          m.castShadow = true;
-          m.receiveShadow = true;
-          m.matrixAutoUpdate = false;
-          m.matrix.copy(obj.matrixWorld);
-          m.matrixWorldNeedsUpdate = true;
-          raw.add(m);
-          count++;
+    loader.load(url, (gltf) => {
+      gltf.scene.updateMatrixWorld(true);
+      const raw = new THREE.Group();
+      let count = 0;
+      gltf.scene.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const mat = matFactory ? matFactory(obj.name || '', count) : makeSubsurfaceMat({
+          color: '#b82522', sssColor: '#ff4838', thickness: 0.72, wrap: 0.45, roughness: 0.24, clearcoat: 0.72,
         });
-        raw.updateMatrixWorld(true);
-        const bx = new THREE.Box3().setFromObject(raw);
-        const sz = bx.getSize(new THREE.Vector3());
-        const ctr = bx.getCenter(new THREE.Vector3());
-        const s = targetSize / Math.max(sz.x, sz.y, sz.z, 0.001);
-        const pivot = new THREE.Group();
-        raw.position.set(-ctr.x, -ctr.y, -ctr.z);
-        pivot.add(raw);
-        pivot.scale.setScalar(s);
-        holder.add(pivot);
-        loaded = count > 0;
-        console.log(`[BodyParts3D] ${name}: loaded ${count} meshes, scale=${s.toFixed(3)}`);
-        resolve(loaded);
-      },
-      undefined,
-      (err) => {
-        console.warn(`[BodyParts3D] ${name} load failed:`, err);
-        resolve(false);
-      },
-    );
+        const m = new THREE.Mesh(obj.geometry, mat);
+        m.castShadow = true; m.receiveShadow = true;
+        m.matrixAutoUpdate = false;
+        m.matrix.copy(obj.matrixWorld);
+        m.matrixWorldNeedsUpdate = true;
+        raw.add(m);
+        count++;
+      });
+      raw.updateMatrixWorld(true);
+      const bx = new THREE.Box3().setFromObject(raw);
+      const sz = bx.getSize(new THREE.Vector3());
+      const ctr = bx.getCenter(new THREE.Vector3());
+      const s = targetSize / Math.max(sz.x, sz.y, sz.z, 0.001);
+      const pivot = new THREE.Group();
+      raw.position.set(-ctr.x, -ctr.y, -ctr.z);
+      pivot.add(raw);
+      pivot.scale.setScalar(s);
+      holder.add(pivot);
+      loaded = count > 0;
+      resolve(loaded);
+    }, undefined, () => resolve(false));
   });
 
   return { group: holder, ready, isLoaded: () => loaded };
 }
 
-/** Custom GLSL bubbling gastric acid surface shader (Rule 25 research!) */
-export function makeAcidFluidMat() {
-  return new THREE.ShaderMaterial({
-    uniforms: {
-      uTime: { value: 0.0 },
-      uDeep: { value: new THREE.Color('#1f3b08') },
-      uBright: { value: new THREE.Color('#9ce835') },
-      uBubble: { value: new THREE.Color('#e6ff94') },
-    },
+/** Tiny, realistic chewed off-white / cream-pink gum wad (NO giant meat-wad!) */
+const _tinyGumA = makeSculptedBlobGeo({ radius: 0.085, widthSegs: 28, heightSegs: 20, squash: [1.18, 0.84, 0.96], amp: 0.014, seed: 11 });
+const _tinyGumB = makeSculptedBlobGeo({ radius: 0.055, widthSegs: 20, heightSegs: 16, squash: [1.10, 0.90, 0.95], amp: 0.010, seed: 23 });
+export function makeRealisticGum({ scale = 1.0, color = '#ece2d4' } = {}) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color,
+    roughness: 0.28,
+    metalness: 0.0,
+    clearcoat: 0.78,
+    clearcoatRoughness: 0.14,
+    sheen: 0.22,
+    sheenColor: new THREE.Color('#fff5eb'),
+  });
+  const a = new THREE.Mesh(_tinyGumA, mat);
+  const b = new THREE.Mesh(_tinyGumB, mat); b.position.set(0.055, 0.018, 0.022);
+  const c = new THREE.Mesh(_tinyGumB, mat); c.position.set(-0.048, -0.016, -0.018); c.scale.setScalar(0.88);
+  for (const m of [a, b, c]) { m.castShadow = true; m.receiveShadow = true; m.userData.noOcclude = true; }
+  g.add(a, b, c);
+  g.scale.setScalar(scale);
+  return { group: g, mat };
+}
+
+/**
+ * Clean thick-walled cutaway tube along ANY 3D CatmullRomCurve3 — ALWAYS opens cleanly toward +Z!
+ * Returns { group, innerGeo, restData, setPinch(fn) } with ZERO sawtooth edges and crisp pale-pink cut rims.
+ */
+export function makeCutawayTube(curve, {
+  tubularSegments = 96,
+  arcSegments = 28,
+  innerRadius = 0.36,
+  thickness = 0.075,
+  openHalfAngle = 0.92, // radians left open around +Z
+  innerMat,
+  outerMat,
+  rimMat,
+} = {}) {
+  const outerRadius = innerRadius + thickness;
+  const g = new THREE.Group();
+  const frames = curve.computeFrenetFrames(tubularSegments, false);
+
+  // Build world-oriented local basis per sample so angle phi=0 ALWAYS points toward +Z (toward camera!)
+  const centers = [];
+  const rights = [];
+  const ups = [];
+  const worldZ = new THREE.Vector3(0, 0, 1);
+  for (let i = 0; i <= tubularSegments; i++) {
+    const u = i / tubularSegments;
+    const p = curve.getPointAt(u);
+    const T = frames.tangents[i].clone().normalize();
+    // Up-in-plane orthogonal to tangent and worldZ:
+    const U = new THREE.Vector3().crossVectors(worldZ, T).normalize();
+    if (U.lengthSq() < 0.001) U.set(0, 1, 0);
+    const Z = new THREE.Vector3().crossVectors(T, U).normalize();
+    if (Z.z < 0) { Z.negate(); U.negate(); }
+    centers.push(p);
+    ups.push(U);
+    rights.push(Z); // Z points toward camera (+Z)
+  }
+
+  const phiStart = openHalfAngle;
+  const phiEnd = Math.PI * 2 - openHalfAngle;
+
+  function buildSurface(r, flipWinding) {
+    const verts = [];
+    const uvs = [];
+    const idx = [];
+    const basePts = []; // { u, x, y, z, iT, rad }
+    for (let i = 0; i <= tubularSegments; i++) {
+      const u = i / tubularSegments;
+      const c = centers[i], U = ups[i], Z = rights[i];
+      for (let j = 0; j <= arcSegments; j++) {
+        const v = j / arcSegments;
+        const phi = phiStart + v * (phiEnd - phiStart);
+        const dx = Math.cos(phi) * Z.x + Math.sin(phi) * U.x;
+        const dy = Math.cos(phi) * Z.y + Math.sin(phi) * U.y;
+        const dz = Math.cos(phi) * Z.z + Math.sin(phi) * U.z;
+        verts.push(c.x + dx * r, c.y + dy * r, c.z + dz * r);
+        uvs.push(u * 4.0, v);
+        basePts.push({ u, cx: c.x, cy: c.y, cz: c.z, dx, dy, dz, r });
+      }
+    }
+    const stride = arcSegments + 1;
+    for (let i = 0; i < tubularSegments; i++) {
+      for (let j = 0; j < arcSegments; j++) {
+        const a = i * stride + j;
+        const b = a + stride;
+        const c = b + 1;
+        const d = a + 1;
+        if (flipWinding) idx.push(a, c, b, a, d, c);
+        else idx.push(a, b, c, a, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return { geo, basePts };
+  }
+
+  function buildRimStrip(phi) {
+    const verts = [];
+    const uvs = [];
+    const idx = [];
+    const basePts = [];
+    for (let i = 0; i <= tubularSegments; i++) {
+      const u = i / tubularSegments;
+      const c = centers[i], U = ups[i], Z = rights[i];
+      const dx = Math.cos(phi) * Z.x + Math.sin(phi) * U.x;
+      const dy = Math.cos(phi) * Z.y + Math.sin(phi) * U.y;
+      const dz = Math.cos(phi) * Z.z + Math.sin(phi) * U.z;
+      verts.push(c.x + dx * innerRadius, c.y + dy * innerRadius, c.z + dz * innerRadius);
+      basePts.push({ u, cx: c.x, cy: c.y, cz: c.z, dx, dy, dz, r: innerRadius });
+      uvs.push(u * 4.0, 0);
+      verts.push(c.x + dx * outerRadius, c.y + dy * outerRadius, c.z + dz * outerRadius);
+      basePts.push({ u, cx: c.x, cy: c.y, cz: c.z, dx, dy, dz, r: outerRadius });
+      uvs.push(u * 4.0, 1);
+    }
+    for (let i = 0; i < tubularSegments; i++) {
+      const a = i * 2, b = a + 2, c = b + 1, d = a + 1;
+      idx.push(a, b, c, a, c, d);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return { geo, basePts };
+  }
+
+  const inner = buildSurface(innerRadius, true);
+  const outer = buildSurface(outerRadius, false);
+  const rimA = buildRimStrip(phiStart);
+  const rimB = buildRimStrip(phiEnd);
+
+  const iMesh = new THREE.Mesh(inner.geo, innerMat);
+  const oMesh = new THREE.Mesh(outer.geo, outerMat);
+  const rAMesh = new THREE.Mesh(rimA.geo, rimMat);
+  const rBMesh = new THREE.Mesh(rimB.geo, rimMat);
+  for (const m of [iMesh, oMesh, rAMesh, rBMesh]) {
+    m.castShadow = true; m.receiveShadow = true;
+  }
+  g.add(oMesh, iMesh, rAMesh, rBMesh);
+
+  const parts = [inner, outer, rimA, rimB];
+  function applyScale(scaleFn) {
+    for (const part of parts) {
+      const attr = part.geo.attributes.position;
+      for (let k = 0; k < part.basePts.length; k++) {
+        const bp = part.basePts[k];
+        const s = scaleFn(bp.u, bp.cx);
+        const nr = bp.r * s;
+        attr.setXYZ(k, bp.cx + bp.dx * nr, bp.cy + bp.dy * nr, bp.cz + bp.dz * nr);
+      }
+      attr.needsUpdate = true;
+      part.geo.computeVertexNormals();
+    }
+  }
+
+  return { group: g, applyScale };
+}
+
+/**
+ * Helper: normalize ShapeGeometry UVs cleanly into [0,1]x[0,1] based on bounding box
+ * so rugae folds & acid shaders NEVER clip or distort!
+ */
+function normalizeShapeUVs(geo) {
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const dx = Math.max(0.001, bb.max.x - bb.min.x);
+  const dy = Math.max(0.001, bb.max.y - bb.min.y);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, (pos.getX(i) - bb.min.x) / dx, (pos.getY(i) - bb.min.y) / dy);
+  }
+  uv.needsUpdate = true;
+  return geo;
+}
+
+/**
+ * SIGNATURE ZACK D. FILMS STOMACH CROSS-SECTION (matches the 60.8M-view reference!)
+ * Sealed continuous deep-crimson J-shaped cavity with thick pale-pink muscular wall rim,
+ * full procedural ridged horizontal interior rugae folds (zero sky leaks!),
+ * AND rich translucent golden-amber gastric acid pool!
+ */
+export function makeStomachCutaway() {
+  const g = new THREE.Group();
+  g.name = 'zack_stomach_cutaway';
+
+  // Single continuous closed J-shaped OUTER contour
+  const outer = new THREE.Shape();
+  outer.moveTo(-0.36, 1.42);
+  outer.lineTo(-0.36, 0.78);
+  outer.bezierCurveTo(-0.96, 0.62, -1.14, -0.06, -0.88, -0.66);
+  outer.bezierCurveTo(-0.62, -1.24, 0.24, -1.24, 0.74, -0.82);
+  outer.bezierCurveTo(1.06, -0.54, 1.18, -0.18, 1.32, -0.12);
+  outer.lineTo(1.32, 0.14);
+  outer.bezierCurveTo(1.08, 0.12, 0.90, 0.04, 0.74, -0.08);
+  outer.bezierCurveTo(0.46, -0.28, 0.06, -0.28, -0.06, 0.18);
+  outer.bezierCurveTo(-0.14, 0.48, -0.08, 0.78, -0.06, 1.42);
+  outer.closePath();
+
+  // Single uniformly inset INNER cavity hole (thick solid pale-pink cut rim!)
+  const inner = new THREE.Path();
+  inner.moveTo(-0.27, 1.40);
+  inner.lineTo(-0.27, 0.74);
+  inner.bezierCurveTo(-0.82, 0.56, -0.98, -0.04, -0.74, -0.58);
+  inner.bezierCurveTo(-0.50, -1.08, 0.20, -1.08, 0.64, -0.72);
+  inner.bezierCurveTo(0.92, -0.46, 1.04, -0.12, 1.30, -0.04);
+  inner.lineTo(1.30, 0.07);
+  inner.bezierCurveTo(1.02, 0.04, 0.82, -0.04, 0.64, -0.18);
+  inner.bezierCurveTo(0.36, -0.40, -0.06, -0.40, -0.18, 0.12);
+  inner.bezierCurveTo(-0.24, 0.44, -0.17, 0.78, -0.16, 1.40);
+  inner.closePath();
+
+  const wallShape = outer.clone();
+  wallShape.holes.push(inner);
+
+  const rimMat = new THREE.MeshPhysicalMaterial({ color: '#f2b8b2', roughness: 0.34, clearcoat: 0.30 });
+  const outerMat = makeSubsurfaceMat({ color: '#a81e1b', sssColor: '#ff4232', thickness: 0.78, wrap: 0.45, roughness: 0.22, clearcoat: 0.80 });
+
+  // Solid front-cut muscular rim + rounded outer crimson wall
+  const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
+    depth: 0.48,
+    bevelEnabled: true,
+    bevelThickness: 0.042,
+    bevelSize: 0.025,
+    bevelSegments: 5,
+    curveSegments: 40,
+  });
+  wallGeo.translate(0, 0, -0.24);
+  const wall = new THREE.Mesh(wallGeo, [rimMat, outerMat]);
+  wall.castShadow = true; wall.receiveShadow = true;
+  g.add(wall);
+
+  // Full sealed deep-crimson BACK SHELL (extruded outer contour sitting cleanly behind cavity -> ZERO sky leaks!)
+  const rugaeTex = (() => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#7e1212'; ctx.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 26) {
+      const gr = ctx.createLinearGradient(0, y, 0, y + 26);
+      gr.addColorStop(0, '#4f0808');
+      gr.addColorStop(0.38, '#bf2a25');
+      gr.addColorStop(0.62, '#eb5b52');
+      gr.addColorStop(1, '#580a0a');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= 512; x += 24) ctx.lineTo(x, y + Math.sin(x * 0.04 + y * 0.09) * 6);
+      ctx.lineTo(512, y + 26);
+      ctx.lineTo(0, y + 26);
+      ctx.closePath(); ctx.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+
+  const rugaeMat = new THREE.MeshPhysicalMaterial({
+    map: rugaeTex, bumpMap: rugaeTex, bumpScale: 0.08,
+    roughness: 0.16, clearcoat: 0.92, clearcoatRoughness: 0.08,
+    emissive: 0x3b0505, emissiveIntensity: 0.22,
+  });
+
+  // Back wall spans the ENTIRE outer shape slightly behind center so ZERO gaps ever appear
+  const backGeo = normalizeShapeUVs(new THREE.ShapeGeometry(outer, 40));
+  const backWall = new THREE.Mesh(backGeo, rugaeMat);
+  backWall.position.z = -0.22;
+  g.add(backWall);
+
+  // Also add solid deep-red rear cap so orbiting never sees backface inside
+  const rearCap = new THREE.Mesh(new THREE.ShapeGeometry(outer, 36), outerMat);
+  rearCap.position.z = -0.26;
+  rearCap.rotation.y = Math.PI;
+  rearCap.scale.x = -1;
+  g.add(rearCap);
+
+  // Rich translucent GOLDEN-AMBER GASTRIC ACID POOL filling bottom cavity!
+  const acidShape = new THREE.Shape();
+  acidShape.moveTo(-0.88, -0.26);
+  acidShape.bezierCurveTo(-0.92, -0.68, -0.52, -1.08, 0.10, -1.08);
+  acidShape.bezierCurveTo(0.54, -1.06, 0.88, -0.78, 1.00, -0.26);
+  acidShape.lineTo(-0.88, -0.26);
+  acidShape.closePath();
+
+  const acidUniforms = { uTime: { value: 0 } };
+  const acidMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: acidUniforms,
     vertexShader: /* glsl */ `
       uniform float uTime;
       varying vec2 vUv;
-      varying vec3 vNorm;
-      varying vec3 vView;
       void main() {
         vUv = uv;
         vec3 p = position;
-        float w = sin(p.x * 6.5 + uTime * 3.1) * cos(p.z * 6.0 - uTime * 2.4) * 0.045;
-        float b = sin(p.x * 16.0 - uTime * 5.2) * sin(p.z * 14.0 + uTime * 4.5) * 0.018;
-        p.y += w + b;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        vNorm = normalize(normalMatrix * normal);
-        vView = normalize(-mv.xyz);
-        gl_Position = projectionMatrix * mv;
+        if (uv.y > 0.88) p.y += sin(p.x * 7.5 + uTime * 3.8) * 0.025 + cos(p.x * 13.0 - uTime * 2.6) * 0.012;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
       uniform float uTime;
-      uniform vec3 uDeep, uBright, uBubble;
       varying vec2 vUv;
-      varying vec3 vNorm;
-      varying vec3 vView;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       void main() {
-        vec2 uv = vUv * 5.0;
-        float sw = 0.5 + 0.5 * sin(uv.x * 2.4 + uTime * 1.4 + cos(uv.y * 2.2 - uTime * 1.1));
-        vec3 col = mix(uDeep, uBright, smoothstep(0.15, 0.9, sw));
-        vec2 buv = vUv * 12.0;
-        buv.y -= uTime * 1.2;
-        vec2 gv = fract(buv) - 0.5;
-        vec2 id = floor(buv);
+        vec3 deep = vec3(0.76, 0.44, 0.06);
+        vec3 mid  = vec3(0.95, 0.72, 0.14);
+        vec3 top  = vec3(1.00, 0.88, 0.36);
+        vec3 col = vUv.y < 0.65 ? mix(deep, mid, vUv.y / 0.65) : mix(mid, top, (vUv.y - 0.65) / 0.35);
+        vec2 buv = vUv * vec2(15.0, 11.0);
+        buv.y -= uTime * 1.4;
+        vec2 id = floor(buv), gv = fract(buv) - 0.5;
         float r = hash(id);
         float d = length(gv);
-        float ring = smoothstep(0.24, 0.19, d) - smoothstep(0.16, 0.11, d);
-        col += uBubble * ring * step(0.62, r) * 1.35;
-        float fr = pow(clamp(1.0 - abs(dot(vView, normalize(vNorm))), 0.0, 1.0), 2.5);
-        col += uBubble * fr * 0.42;
-        gl_FragColor = vec4(col, 0.90);
+        float b = smoothstep(0.18, 0.07, d) * step(0.74, r);
+        col += vec3(1.0, 0.97, 0.76) * b * 0.72;
+        // Thin bright amber surface meniscus at top edge
+        col += vec3(1.0, 0.96, 0.78) * smoothstep(0.93, 1.0, vUv.y) * 0.45;
+        gl_FragColor = vec4(col, 0.74);
       }
     `,
-    transparent: true,
-    side: THREE.DoubleSide,
   });
-}
+  const acidGeo = normalizeShapeUVs(new THREE.ShapeGeometry(acidShape, 36));
+  const acid = new THREE.Mesh(acidGeo, acidMat);
+  acid.position.z = 0.05;
+  acid.userData.noOcclude = true;
+  g.add(acid);
 
-// Shared procedural FBM-sculpted bubblegum geometries
-const _gumCoreGeo = makeSculptedBlobGeo({ radius: 0.18, squash: [1.24, 0.82, 0.96], amp: 0.024, seed: 13 });
-const _gumLobeAGeo = makeSculptedBlobGeo({ radius: 0.11, squash: [1.10, 0.88, 0.95], amp: 0.018, seed: 29 });
-const _gumLobeBGeo = makeSculptedBlobGeo({ radius: 0.10, squash: [1.05, 0.90, 1.02], amp: 0.018, seed: 43 });
-
-/** Procedural FBM-sculpted chewed pink bubblegum wad with Dual-Lobe Subsurface Scattering! */
-export function makeGumWad({ scale = 1.0, shield = false, motionBlurScale = 1.35 } = {}) {
-  const g = new THREE.Group();
-  const gumMat = makeSubsurfaceMat({
-    color: '#ff5ca0',
-    sssColor: '#ff9ec9',
-    thickness: 0.88,
-    wrap: 0.58,
-    power: 2.8,
-    transScale: 1.45,
-    roughness: 0.19,
-    clearcoat: 0.88,
-    clearcoatRoughness: 0.10,
-  });
-
-  const core = new THREE.Mesh(_gumCoreGeo, gumMat);
-  const lobe1 = new THREE.Mesh(_gumLobeAGeo, gumMat);
-  lobe1.position.set(0.13, 0.04, 0.05);
-  const lobe2 = new THREE.Mesh(_gumLobeBGeo, gumMat);
-  lobe2.position.set(-0.12, -0.04, -0.04);
-  for (const m of [core, lobe1, lobe2]) {
-    m.castShadow = true;
-    m.receiveShadow = true;
-    m.userData.motionBlurScale = motionBlurScale;
-  }
-  g.add(core, lobe1, lobe2);
-
-  let shieldMesh = null;
-  if (shield) {
-    shieldMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.29, 32, 24),
-      new THREE.MeshBasicMaterial({ color: 0x56f0ff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false }),
-    );
-    shieldMesh.scale.set(1.22, 0.95, 1.05);
-    shieldMesh.userData.noOcclude = true;
-    g.add(shieldMesh);
-  }
-  g.scale.setScalar(scale);
-  return { group: g, gumMat, shieldMesh };
+  return { group: g, update(t) { acidUniforms.uTime.value = t; } };
 }

@@ -29,10 +29,12 @@ let renderer, camera, out2d, outCtx, W0, EVENTS, LINES;
 let CHUNKS = [];
 function buildCaptions() {
   CHUNKS = [];
+  const isZack = W0?.captionStyle === 'zack';
   for (const [key, start] of Object.entries(EVENTS.vo)) {
     if (!EVENTS.captioned.includes(key)) continue;
     const { text, duration } = LINES[key];
-    const words = text.replace(/\?!/g, '?').toUpperCase().split(/\s+/);
+    const cleanText = text.replace(/\?!/g, '?');
+    const words = (isZack ? cleanText : cleanText.toUpperCase()).split(/\s+/).filter(Boolean);
     const wts = words.map((w) => w.length + 2 + (/[,.!?]$/.test(w) ? 3 : 0));
     const total = wts.reduce((a, b) => a + b, 0);
     let acc = 0;
@@ -45,7 +47,21 @@ function buildCaptions() {
     if (heard && heard.length === words.length) times = heard.map(([, a]) => start + a);
     let i = 0;
     while (i < words.length) {
-      const take = (i + 1 < words.length && !/[,.!?]$/.test(words[i]) && words[i].length + words[i + 1].length <= 12) ? 2 : 1;
+      let take = 1;
+      if (isZack) {
+        let len = words[i].length;
+        while (
+          take < 3 &&
+          i + take < words.length &&
+          !/[,.!?]$/.test(words[i + take - 1]) &&
+          len + 1 + words[i + take].length <= 16
+        ) {
+          len += 1 + words[i + take].length;
+          take++;
+        }
+      } else {
+        take = (i + 1 < words.length && !/[,.!?]$/.test(words[i]) && words[i].length + words[i + 1].length <= 12) ? 2 : 1;
+      }
       CHUNKS.push({
         words: words.slice(i, i + take),
         start: times[i],
@@ -59,30 +75,42 @@ function buildCaptions() {
 function drawCaption(g, t) {
   const c = CHUNKS.find((k) => t >= k.start && t < k.end);
   if (!c) return;
+  const isZack = W0?.captionStyle === 'zack';
   const age = t - c.start;
-  const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
-  const capY = W0.captionY ?? 0.72; // Default lower-center (Zack D. style, Rule 24). Override via captionY in world.js.
+  const sc = isZack
+    ? (age < 0.05 ? lerp(0.92, 1.03, age / 0.05) : age < 0.12 ? lerp(1.03, 1.0, (age - 0.05) / 0.07) : 1)
+    : (age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1);
+  const capY = W0.captionY ?? 0.72; // Default lower-center (Zack D. style, Rule 24/29). Override via captionY in world.js.
   g.save();
   g.translate(W / 2, H * capY);
   g.scale(sc, sc);
-  g.font = '900 100px Inter';
+  g.font = isZack ? '800 68px Inter' : '900 100px Inter';
   g.textBaseline = 'middle';
   const widths = c.words.map((w) => g.measureText(w).width);
-  const space = 24;
+  const space = isZack ? 18 : 24;
   const total = widths.reduce((a, b) => a + b, 0) + space * (c.words.length - 1);
   const fit = Math.min(1, (W - 96) / total);
   g.scale(fit, fit);
   let x = -total / 2;
   c.words.forEach((w, i) => {
-    const clean = w.replace(/[^A-Z0-9$'-]/g, '').replace(/'S$/, '');
-    const isHi = W0.hilite?.has(clean);
+    const clean = w.toUpperCase().replace(/[^A-Z0-9$'-]/g, '').replace(/'S$/, '');
+    const isHi = !isZack && W0.hilite?.has(clean);
     g.lineJoin = 'round';
-    g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
-    g.lineWidth = 22; g.strokeStyle = '#000';
-    g.strokeText(w, x, 0);
-    g.shadowColor = 'transparent';
-    g.fillStyle = isHi ? '#ffd400' : '#ffffff';
-    g.fillText(w, x, 0);
+    if (isZack) {
+      g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+      g.lineWidth = 12; g.strokeStyle = 'rgba(10,13,18,0.92)';
+      g.strokeText(w, x, 0);
+      g.shadowColor = 'transparent';
+      g.fillStyle = '#ffffff';
+      g.fillText(w, x, 0);
+    } else {
+      g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+      g.lineWidth = 22; g.strokeStyle = '#000';
+      g.strokeText(w, x, 0);
+      g.shadowColor = 'transparent';
+      g.fillStyle = isHi ? '#ffd400' : '#ffffff';
+      g.fillText(w, x, 0);
+    }
     x += widths[i] + space;
   });
   g.restore();
@@ -116,8 +144,7 @@ export async function setup() {
   EVENTS = await (await fetch('events.json')).json();
   DUR = EVENTS.scene_end ?? 45;
   LINES = await (await fetch('audio/vo/lines.json')).json();
-  buildCaptions();
-  await document.fonts.load('900 100px Inter');
+  await Promise.all([document.fonts.load('900 100px Inter'), document.fonts.load('800 68px Inter')]);
   renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   SAMPLES = window.__samples || 32;
   renderer.setPixelRatio(1);
@@ -128,6 +155,7 @@ export async function setup() {
   camera = new THREE.PerspectiveCamera(46, W / H, 0.04, 180);
   const HOSTD = await loadHost('./assets/host');
   W0 = buildWorld(renderer, EVENTS, LINES, HOSTD);
+  buildCaptions();
   await Promise.all([
     W0.ready || Promise.resolve(),
     new Promise((res) => {
@@ -176,7 +204,7 @@ function stage(t) {
 }
 
 function renderAt(o, shutter, MT) {
-  const [lo] = segOf(o);
+  const [lo, hi] = segOf(o);
   const useObjMB = (window.__forceMBlur || !window.__still) && mblur && (W0.objectMotionBlur !== false);
   if (useObjMB) {
     const tPrev = Math.max(lo, o - (shutter * 0.9) / FPS);
@@ -188,7 +216,8 @@ function renderAt(o, shutter, MT) {
   film.begin();
   let F = null;
   for (let m = 0, k = 0; m < MT; m++) {
-    const tt = Math.max(0, Math.min(DUR - 1e-4, o + ((m + 0.5) / MT - 0.5) * shutter / FPS));
+    // Clamp shutter samples strictly inside segOf(o) so ZERO double-exposed ghost frames bleed across portal cuts!
+    const tt = Math.max(lo, Math.min(hi, Math.min(DUR - 1e-4, o + ((m + 0.5) / MT - 0.5) * shutter / FPS)));
     const { info } = stage(tt);
     F = W0.film(tt, camera);
     for (const e = Math.round((m + 1) * SAMPLES / MT); k < e; k++) {

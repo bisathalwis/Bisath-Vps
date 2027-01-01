@@ -471,6 +471,20 @@ Standing rendering upgrade requested by the creator: *"add procedural geometry, 
 8. **Volumetric Lighting (`makeVolumetricLight`):** 6-step raymarched 3D FBM air-density god-rays and spotlight cones with Henyey-Greenstein anisotropic forward phase scattering.
 9. **Per-Object Motion Blur (`makePerObjectMotionBlur` in `vfx9.js` + `film.js` + `main.film.js`):** per-mesh (`matrixWorld`) and per-bone (`SkinnedMesh` `boneTexture`) screen-space velocity G-buffer clamped safely inside `segOf(t)` (zero portal-cut ghosting!) + 12-tap McGuire depth-aware directional HDR blur before Bloom & AgX.
 
+## 29. Clean Zack D. Films Visual Grammar — Ban UI Clutter, Dark Voids & Bad Proportions (1 Jan 2027 — HARD RULE)
+
+After auditing `swallowed-gum.mp4` against 49 real Zack D. Films Shorts and directly inspected frames (`videos/_style/zack-d-30-frame-study.md`), the creator ordered: *"copy his exact style... and dont change our character apperance."*
+
+- **Bright clean backdrops (ban dark sci-fi voids & prison-bar slats):**
+  - Anatomy/cutaway shots use crisp **sky-blue gradient (`#5bb3dc → #d4f0fa`)** so deep-crimson wet organs pop effortlessly.
+  - Host shots use clean bright **soft light-grey/white studio (`#d5dde4 → #f0f4f7`)** or real sunlit locations — **never** grey vertical stripe walls or dark wireframe grids.
+- **ZERO UI banners, text boxes, status pills, or bottom CTA bars:** the 3D cross-section, color-coding, and character acting tell 100% of the story.
+- **Exact realistic scale & cross-sections:** swallowed objects must be **physically tiny** relative to organs (`~1/14th` stomach width); cutaways use **thick pale-pink sliced rims**, **ridged deep-crimson interior rugae**, and **translucent amber/gold gastric liquid** (never flat green slabs, floating white rice sticks, or broken wireframe ghosts).
+- **Natural character acting (keep `makeHostHD` look 100% unchanged):** host looks **at the action** (e.g., down at stomach, clutching gut/chest in worry, hand to mouth on swallow, relaxed smile on relief) — never mannequin arms spread wide staring dead at the lens!
+- **Sleek subtle captions:** lower-center (`0.72 H`), **sentence-case crisp white (`68px`, thin dark stroke)**, 1–3 words — never chunky screaming 100px ALL-CAPS blocks covering the hero.
+- **Shutter-clamp hard rule:** `renderAt` MUST clamp every shutter sample strictly inside `segOf(o)` so zero double-exposed ghost frames bleed across scene joins.
+- **2.5–4.0 s shot rhythm:** zero 9–12 s static holds; end on a funny, instant everyday visual payoff (e.g., glossy white ceramic toilet bowl).
+
 
 
 
