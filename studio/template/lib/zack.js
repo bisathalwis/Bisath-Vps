@@ -384,3 +384,157 @@ export function makeStageLights(parent, { mode = 'studio', shadowSize = 4096, ex
   parent.add(key, rim, hemi);
   return { key, rim, hemi };
 }
+
+// ---------------------------------------------------------------- 5. Rule 26: 30-Video Cinematic 3D Benchmark Upgrades
+// Distilled from Zack D. Films, Matt Rittman, Jared Owen, Animagraffs, fern, Blender Studio, TAIKO & Pixar.
+
+/**
+ * Ghost / Wireframe Shell Peel (Animagraffs / Jared Owen):
+ * Smoothly fades an outer opaque mesh/group into a crisp translucent wireframe silhouette (progress 0..1)
+ * so internal anatomy/mechanics are revealed with zero hard cut.
+ */
+export function makeGhostShell(target, { wireColor = '#66e4ff', minOpacity = 0.08 } = {}) {
+  const entries = [];
+  target.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (entries.some((e) => e.m === m)) continue;
+      entries.push({ m, baseOp: m.opacity ?? 1, baseTrans: !!m.transparent, baseDW: m.depthWrite !== false });
+    }
+    const wire = new THREE.LineSegments(
+      new THREE.EdgesGeometry(o.geometry, 24),
+      new THREE.LineBasicMaterial({ color: wireColor, transparent: true, opacity: 0.0, depthWrite: false }),
+    );
+    wire.userData.noOcclude = true;
+    o.add(wire);
+    entries.push({ wire });
+  });
+  return {
+    update(progress = 0) {
+      const p = clamp01(progress);
+      for (const e of entries) {
+        if (e.wire) {
+          e.wire.material.opacity = p * 0.72;
+          e.wire.visible = p > 0.02;
+        } else {
+          e.m.transparent = e.baseTrans || p > 0.01;
+          e.m.opacity = lerp(e.baseOp, minOpacity, p);
+          e.m.depthWrite = p < 0.05 ? e.baseDW : false;
+        }
+      }
+    },
+  };
+}
+
+/**
+ * Exploded-View Assembly Convergence (Matt Rittman / Animagraffs):
+ * Records each part's rest position and explodes/reassembles it along custom radial offsets with staggered overshoot.
+ * parts: Array<{ obj: THREE.Object3D, dir: THREE.Vector3, dist?: number }>
+ */
+export function makeExplodeRig(parts, { stagger = 0.08 } = {}) {
+  const items = parts.map((p, i) => ({
+    obj: p.obj,
+    rest: p.obj.position.clone(),
+    dir: p.dir.clone().normalize(),
+    dist: p.dist ?? 0.45,
+    delay: i * stagger,
+  }));
+  return {
+    update(progress = 0) {
+      for (const it of items) {
+        const u = clamp01((progress - it.delay) / Math.max(0.25, 1 - it.delay));
+        const s = u < 1 ? (1 - Math.pow(1 - u, 3)) : 1;
+        it.obj.position.copy(it.rest).addScaledVector(it.dir, it.dist * s);
+      }
+    },
+  };
+}
+
+/**
+ * Organic Handheld Camera Micro-Drift (Blender Studio / Ian Hubert / Pixar):
+ * Pure-t multi-frequency breathing & micro-roll so no camera shot ever feels like a dead tripod.
+ */
+export function handheldDrift(t, { ampPos = 0.014, ampRoll = 0.0045, speed = 1.0 } = {}) {
+  const s = t * speed;
+  return {
+    pos: new THREE.Vector3(
+      (Math.sin(s * 1.17) * 0.6 + Math.sin(s * 2.41 + 1.3) * 0.4) * ampPos,
+      (Math.cos(s * 0.89 + 0.5) * 0.65 + Math.sin(s * 1.93) * 0.35) * ampPos,
+      (Math.sin(s * 0.73 + 2.1) * 0.5) * ampPos,
+    ),
+    roll: (Math.sin(s * 0.83) * 0.65 + Math.cos(s * 1.71) * 0.35) * ampRoll,
+  };
+}
+
+/** Cinematic Rack Focus Pull (Pixar / Matt Rittman): smooth foreground <-> background DoF shift. */
+export function rackFocus(t, t0, dur, distNear, distFar) {
+  const u = clamp01((t - t0) / Math.max(dur, 1e-4));
+  const s = u * u * (3 - 2 * u);
+  return lerp(distNear, distFar, s);
+}
+
+/**
+ * Radial-Fade Clinical / CAD Studio Coordinate Grid Floor (Jared Owen / Animagraffs):
+ * Grounds floating mechanical & anatomical cutaways in 3D space without harsh rectangular edges.
+ */
+export function makeStudioGrid({ size = 14, color = '#2bd4ff', opacity = 0.24, y = -0.72 } = {}) {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uColor: { value: new THREE.Color(color) },
+      uOpacity: { value: opacity },
+      uRadius: { value: size * 0.46 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vXZ;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vXZ = position.xz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vXZ;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uRadius;
+      void main() {
+        vec2 g = abs(fract(vXZ * 2.0 - 0.5) - 0.5) / fwidth(vXZ * 2.0);
+        float line = 1.0 - min(min(g.x, g.y), 1.0);
+        float dist = length(vXZ);
+        float fade = 1.0 - smoothstep(uRadius * 0.25, uRadius, dist);
+        float a = line * fade * uOpacity;
+        if (a < 0.005) discard;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+  });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  mesh.position.y = y;
+  mesh.userData.noOcclude = true;
+  return mesh;
+}
+
+/**
+ * Color-Script Mood Interpolator (Blender Studio / TAIKO Studios):
+ * Smoothly interpolates narrative color/lighting palettes across story acts.
+ * keys: Array<{ t, keyCol, rimCol, sat, exposure }>
+ */
+export function lerpColorScript(t, keys) {
+  if (!keys || !keys.length) return { keyCol: new THREE.Color('#fff4e6'), rimCol: new THREE.Color('#88ccff'), sat: 1.15, exposure: 1.06 };
+  let a = keys[0], b = keys[keys.length - 1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (t >= keys[i].t && t <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; break; }
+  }
+  const u = a === b ? 0 : clamp01((t - a.t) / Math.max(b.t - a.t, 1e-4));
+  const s = u * u * (3 - 2 * u);
+  return {
+    keyCol: new THREE.Color(a.keyCol).lerp(new THREE.Color(b.keyCol), s),
+    rimCol: new THREE.Color(a.rimCol).lerp(new THREE.Color(b.rimCol), s),
+    sat: lerp(a.sat ?? 1.15, b.sat ?? 1.15, s),
+    exposure: lerp(a.exposure ?? 1.06, b.exposure ?? 1.06, s),
+  };
+}

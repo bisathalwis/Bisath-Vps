@@ -429,6 +429,27 @@ Standing order from the creator: *"improve it better and beter reserching intern
 - **Before building every new episode**, search the web for better **CC0 3D models** (Poly Haven, Mint.gg, NIH 3D, BodyParts3D), **higher-detail PBR textures & HDRIs**, **Three.js shader/lighting/animation upgrades**, and **top-performing reference videos in the niche** — so every episode visibly beats the previous one.
 - **Log every newly adopted asset & technique** in `SOURCES.md` and `studio/brain/rules/30-engine.md`, and push reusable improvements straight into `studio/template/`.
 
+## 26. 30-Video Cinematic 3D Animation Benchmark Standards (1 Jan 2027)
+
+Distilled from analyzing **30+ top cinematic 3D animation videos** (>870M+ views across Zack D. Films, Matt Rittman, Jared Owen, Animagraffs, fern, Hoog, Blender Studio, TAIKO Studios, Pixar, and Ian Hubert — full breakdown in `videos/_style/cinematic-3d-benchmark-30.md`):
+
+- **Zero dead-tripod shots:** layer subtle `handheldDrift(t)` breathing/micro-roll on hero shots and use `rackFocus(...)` for foreground-to-background depth shifts.
+- **Invisible mechanical & anatomical transitions:** use `makeGhostShell` (outer body fades into translucent glowing wireframe, Animagraffs/Jared Owen style), `makeExplodeRig` (radial exploded-view convergence, Matt Rittman style), and `applyCutaway` peels instead of jarring cuts.
+- **Color-script storytelling (`lerpColorScript`):** shift key/rim light hue, saturation, and exposure across acts (e.g., warm sunlit setup → cool clinical X-ray tension → golden triumph, Blender Studio / TAIKO style).
+- **Grounded studio voids (`makeStudioGrid`):** when isolating floating mechanical/anatomical cutaways in a dark void, anchor them over a radial-fade clinical coordinate grid floor with high-contrast 3-point rim lighting.
+- **Silhouette & focal hierarchy (fern / Pixar):** keep background props cohesive and muted so the single hero subject, glowing cutaway, or directional force arrow reads instantaneously on mobile at 0.2 s.
+
+## 26. 36-Video Cinematic Craft Upgrade (1 Jan 2027)
+
+Synthesized from 142 inspected frames across 36 top-performing 3D videos (full study: `videos/_style/cinematic-36-study.md`, contact sheets: `reference/cinematic-36/`). Reuse `studio/template/lib/cinema36.js` (pure `t`, NaN-safe `pow(max(..., 0.0))`) and audit every storyboard with `studio/tools/cinematic_audit.py`:
+
+- **Camera variety:** use `dollyZoom` (twist/dread), `rackFocus` (clue → reaction pull), `focalPunch` (wide panic or telephoto deadpan), `parallaxFrame` (low eye-level scale), and `deadpanSnap` (fast glide + breathing creep). Rotate at least **3 shot scales** (`wide`/`medium`/`close`/`macro`) every ~10 s.
+- **Seamless transitions:** pair `portal` and `applyCutaway` with `ghostPeel` (blueprint shell fade), `explodedView` (local-axis part spread), and `drawPhysicalWipe` (solid lens-plane occluder sweep) — zero lazy cuts or fake fades.
+- **Anti-primitive modeling & visual hierarchy:** build hardware with `makeBeveledBlock` and closed `makeLatheVessel` (zero raw boxes or open PVC cylinders); code roles with `makeColorCodedMat` (`structural` muted vs `active`/`hero` vivid); mark named parts with `makeHighlightOutline`; show flow/heat/force with `makeAirflowRibbon`.
+- **Lighting & narrative color script:** drive mood shifts with `makeStoryColorScript` (desaturated → warm → chiaroscuro → payoff), carve practical pools with `makeChiaroscuroPool`, and separate silhouettes with `makeHorizonHazeLayers`.
+- **2–4 s visual event gate:** every beat stays ≤ **4.0 s** (`validateShotBeatSheet` + `cinematic_audit.py`); Frame 1 stages the complete bizarre contradiction + anchor prop readable with sound off.
+
+
 
 
 
