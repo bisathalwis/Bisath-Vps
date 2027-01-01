@@ -128,6 +128,81 @@ export function plantFeetOnGround(host, grounds, { soleDepth = 0.026, stepLift =
 }
 
 /**
+ * 2b. Analytical Two-Bone Arm & Hand Inverse Kinematics (Law of Cosines shoulder -> elbow -> wrist + clavicle lift + easyWrist).
+ * Runs AFTER spine/Look-At/Foot-IK so the wrist & palm lock onto exact 3D world coordinates (`targetW`)!
+ */
+export function solveArmIK(host, side, targetW, {
+  poleDirW = null,
+  weight = 1.0,
+  clavicleLift = 0.32,
+  palmDirW = null,
+  fingerDirW = null,
+} = {}) {
+  const Ar = host?.arms?.[side];
+  if (!Ar?.clav || !Ar?.sh || !Ar?.el || !Ar?.wr || !targetW) return;
+  const s = side === 'L' ? -1 : 1;
+
+  // Natural anatomical clavicle elevation when reaching above chest height
+  Ar.clav.parent.updateWorldMatrix(true, false);
+  const shRestW = Ar.sh.getWorldPosition(_vA);
+  const liftAmt = clamp((targetW.y - (shRestW.y - 0.12)) / 0.55, -0.15, 1.0);
+  Ar.clav.quaternion.copy(Ar.clav.userData.rest).multiply(
+    _qA.setFromAxisAngle(new THREE.Vector3(0, 0, 1), s * clavicleLift * liftAmt),
+  );
+  Ar.clav.updateWorldMatrix(true, false);
+  _mInv.copy(Ar.clav.matrixWorld).invert();
+
+  const shLocal = Ar.sh.position.clone();
+  const tgtLocal = targetW.clone().applyMatrix4(_mInv);
+  const l1 = Math.max(0.05, Ar.el.position.length());
+  const l2 = Math.max(0.05, Ar.wr.position.length());
+
+  const to = tgtLocal.sub(shLocal);
+  const d = clamp(to.length(), Math.abs(l1 - l2) + 0.015, (l1 + l2) * 0.994);
+  const dir = to.normalize();
+
+  const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+  const angle = Math.acos(cosA);
+
+  // Natural outward-down-back elbow hinge pole vector
+  let pole = poleDirW
+    ? poleDirW.clone().transformDirection(_mInv)
+    : new THREE.Vector3(s * 0.55, -0.45, -0.55);
+  pole.addScaledVector(dir, -pole.dot(dir));
+  if (pole.lengthSq() < 1e-8) pole.set(0, -1, -0.2).addScaledVector(dir, -dir.dot(new THREE.Vector3(0, -1, -0.2)));
+  pole.normalize();
+
+  const uDir = dir.clone().multiplyScalar(Math.cos(angle)).addScaledVector(pole, Math.sin(angle)).normalize();
+  const fDir = dir.clone().multiplyScalar(d).addScaledVector(uDir, -l1).normalize();
+  const elbowBend = Math.acos(clamp(uDir.dot(fDir), -1, 1));
+
+  const qSh = frameFromDir(uDir, fDir);
+  const qEl = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -elbowBend);
+
+  const w = clamp(weight, 0, 1);
+  Ar.sh.quaternion.slerp(qSh, w);
+  Ar.el.quaternion.slerp(qEl, w);
+
+  // Optional natural wrist orientation clamped safely within anatomical 68 deg bend (Mistake #49 guard)
+  if (fingerDirW && palmDirW) {
+    Ar.el.updateWorldMatrix(true, false);
+    const forearmW = Ar.wr.getWorldPosition(_vB).sub(Ar.el.getWorldPosition(_vC)).normalize();
+    let fAim = fingerDirW.clone().normalize();
+    const bendAng = forearmW.angleTo(fAim);
+    if (bendAng > 1.18) {
+      const ax = fAim.clone().cross(forearmW).normalize();
+      if (ax.lengthSq() > 1e-6) fAim.applyAxisAngle(ax, bendAng - 1.18);
+    }
+    const yAx = fAim.clone().negate();
+    const zAx = palmDirW.clone().addScaledVector(yAx, -palmDirW.dot(yAx)).normalize();
+    const xAx = yAx.clone().cross(zAx).normalize();
+    const qWrW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAx, yAx, zAx));
+    const invElW = Ar.el.getWorldQuaternion(_qB).invert();
+    Ar.wr.quaternion.slerp(invElW.multiply(qWrW), w);
+  }
+}
+
+/**
  * 3. Multi-Joint Anatomical Look-At (chest 20% -> neck 35% -> head 45%, eyes lead!)
  * Clamped safely inside realistic human range-of-motion so the host never snaps unnaturally.
  */
@@ -228,6 +303,7 @@ export function updateRiggedHost(host, t, poseOpts, {
   lookWeight = 0.72,
   rootPosFn = null,
   stepLift = { L: 0, R: 0 },
+  handTargets = null,
   enableFootIK = true,
   enableClothGuard = true,
 } = {}) {
@@ -235,5 +311,13 @@ export function updateRiggedHost(host, t, poseOpts, {
   if (rootPosFn) springSecondary(host, rootPosFn, t);
   if (lookTarget) applyLookAt(host, lookTarget, { weight: lookWeight });
   if (enableFootIK && grounds.length) plantFeetOnGround(host, grounds, { stepLift });
+  if (handTargets) {
+    for (const side of ['L', 'R']) {
+      const ht = handTargets[side];
+      if (!ht) continue;
+      const tgt = ht.isVector3 ? ht : ht.target;
+      if (tgt) solveArmIK(host, side, tgt, ht.isVector3 ? {} : ht);
+    }
+  }
   if (enableClothGuard) guardLimbClothCollision(host);
 }

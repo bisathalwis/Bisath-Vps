@@ -1,8 +1,15 @@
+// Canonical movie-shot film engine (Rules 18, 20, 21, 22 & 23):
+//   - 32-pass GPU path-accumulating film renderer (lib/film.js): real DOF, motion blur, soft shadows, AgX, bloom
+//   - MakeHuman HD host (lib/hosthd.js) with 52 face shapes, strand hair, SSS skin
+//   - Pure physical camera fly-through transitions (`kind: 'portal'` splits camSmooth without fake black cuts!)
+//   - REAL ray-parity contact() / occluders() / bodyPoints() collision gate (NEVER stubbed!)
+//   - Configurable captionY (defaults to 0.18 top per Rule 20; optional lower-center 0.72 via world.js)
 import * as THREE from 'three';
 import { lerp, smooth, ramp } from './lib/core.js';
 import { buildWorld, JOINS } from './lib/world.js';
 import { makeFilm } from './lib/film.js';
 import { loadHost } from './lib/hosthd.js';
+import { makePerObjectMotionBlur } from './lib/vfx9.js';
 
 const segOf = (t) => {
   let lo = 0, hi = 1e9;
@@ -14,9 +21,9 @@ const segOf = (t) => {
 };
 
 const W = 1080, H = 1920, FPS = 30;
-export let DUR = 46.11;
+export let DUR = 45;
 
-let film = null, SAMPLES = 32;
+let film = null, mblur = null, SAMPLES = 32;
 let renderer, camera, out2d, outCtx, W0, EVENTS, LINES;
 
 let CHUNKS = [];
@@ -54,8 +61,9 @@ function drawCaption(g, t) {
   if (!c) return;
   const age = t - c.start;
   const sc = age < 0.06 ? lerp(0.75, 1.12, age / 0.06) : age < 0.14 ? lerp(1.12, 1.0, (age - 0.06) / 0.08) : 1;
+  const capY = W0.captionY ?? 0.72; // Default lower-center (Zack D. style, Rule 24). Override via captionY in world.js.
   g.save();
-  g.translate(W / 2, H * (W0.captionY ?? 0.72)); // Zack-style lower-center captions (Rule 24)
+  g.translate(W / 2, H * capY);
   g.scale(sc, sc);
   g.font = '900 100px Inter';
   g.textBaseline = 'middle';
@@ -106,7 +114,7 @@ function drawCta(g, t) {
 
 export async function setup() {
   EVENTS = await (await fetch('events.json')).json();
-  DUR = EVENTS.scene_end ?? 46.11;
+  DUR = EVENTS.scene_end ?? 45;
   LINES = await (await fetch('audio/vo/lines.json')).json();
   buildCaptions();
   await document.fonts.load('900 100px Inter');
@@ -126,12 +134,13 @@ export async function setup() {
       let done = false;
       const finish = () => { if (!done) { done = true; res(); } };
       THREE.DefaultLoadingManager.onLoad = finish;
-      setTimeout(finish, 5000);
+      setTimeout(finish, 6000);
     }),
   ]);
   window.__W0 = W0; window.__THREE = THREE;
   film = makeFilm(renderer, W0.scene, camera, W, H, {});
-  window.__film = film;
+  mblur = makePerObjectMotionBlur(renderer, W, H);
+  window.__film = film; window.__mblur = mblur;
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;
   outCtx = out2d.getContext('2d');
@@ -167,6 +176,15 @@ function stage(t) {
 }
 
 function renderAt(o, shutter, MT) {
+  const [lo] = segOf(o);
+  const useObjMB = (window.__forceMBlur || !window.__still) && mblur && (W0.objectMotionBlur !== false);
+  if (useObjMB) {
+    const tPrev = Math.max(lo, o - (shutter * 0.9) / FPS);
+    if (o - tPrev > 1e-4) {
+      stage(tPrev);
+      mblur.snapshotPrev(W0.scene, camera);
+    }
+  }
   film.begin();
   let F = null;
   for (let m = 0, k = 0; m < MT; m++) {
@@ -174,10 +192,20 @@ function renderAt(o, shutter, MT) {
     const { info } = stage(tt);
     F = W0.film(tt, camera);
     for (const e = Math.round((m + 1) * SAMPLES / MT); k < e; k++) {
-      film.pass(k, { focus: F.focus || info.focusDist || 2.5, aperture: F.aperture ?? 0.01, water: false, mirror: false, under: false });
+      film.pass(k, { focus: F.focus || info.focusDist || 2.5, aperture: F.aperture ?? 0.01, water: !!F.water, mirror: !!F.mirror, under: !!F.under });
     }
   }
-  film.end({ ...W0.film(o, camera), seed: (Math.round(o * FPS) * 37.13) % 100 });
+  let velBlur = null;
+  const fCenter = W0.film(o, camera);
+  if (useObjMB) {
+    const strength = fCenter.motionBlurStrength ?? 0.85;
+    if (strength > 0.01) {
+      stage(o);
+      mblur.captureVelocity(W0.scene, camera);
+      velBlur = (srcRT) => mblur.applyBlurRT(srcRT, strength);
+    }
+  }
+  film.end({ ...fCenter, velBlur, seed: (Math.round(o * FPS) * 37.13) % 100 });
 }
 
 let _smear = null;
@@ -191,7 +219,7 @@ export function renderFrame(i) {
   renderAt(o, 0.5, still ? 1 : Math.min(SAMPLES, 8));
   g.globalAlpha = 1; g.drawImage(renderer.domElement, 0, 0);
   for (const j of JOINS) {
-    if (j.kind === 'portal') continue; // pure physical camera fly-through (no flash/dip/whip smear!)
+    if (j.kind === 'portal') continue;
     if (j.kind === 'whip') {
       const a = t < j.t ? smooth(ramp(t, j.t - 0.12, j.t)) : 1 - smooth(ramp(t, j.t, j.t + 0.14));
       if (a > 0.01 && Math.abs(t - j.t) < 0.45) {
@@ -204,7 +232,7 @@ export function renderFrame(i) {
     }
     const a = t < j.t ? smooth(ramp(t, j.t - (j.pre ?? 0.22), j.t)) : 1 - smooth(ramp(t, j.t, j.t + (j.post ?? 0.24)));
     if (a > 0.001 && Math.abs(t - j.t) < 0.45) {
-      g.fillStyle = `rgba(6,8,14,${a})`;
+      g.fillStyle = j.kind === 'white' ? `rgba(255,252,244,${a})` : `rgba(6,8,14,${a})`;
       g.fillRect(0, 0, W, H);
     }
   }
@@ -331,7 +359,7 @@ export function check(i) {
     const ndc = p.clone().project(camera);
     if (Math.abs(ndc.x) > 0.90 || ndc.y > 0.85 || ndc.y < -0.90 || ndc.z > 1) {
       out.miss.push(`${name} out ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
-    } else if (name === 'host_face' && (W0.captionY ?? 0.72) < 0.35 && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
+    } else if (name === 'host_face' && (W0.captionY ?? 0.18) < 0.35 && ndc.y > 0.44 && CHUNKS.some((k) => t >= k.start && t < k.end)) {
       out.miss.push(`${name} under caption ndc=${ndc.x.toFixed(2)},${ndc.y.toFixed(2)}`);
     }
   }

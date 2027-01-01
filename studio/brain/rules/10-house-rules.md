@@ -457,6 +457,20 @@ Standing order from the creator after Ep 32 (`swallowed-gum`): *"always remenber
 - **Focus the camera ON the action and physically move WITH it:** track the hero object/hand into the mouth, dive down the throat, ride alongside the falling/moving object through cutaways and tunnels, and push/recoil/shake with the physical impact. Never park the camera on a distant static orbit while the action happens elsewhere.
 - **Storyboard gate before Colab:** inspect keyframes specifically at the **exact verb timestamps** (e.g., hand raising, contact/entry, splash/impact, recoil, ride-along) — if the action isn't unmistakably visible and chased by the lens, rebuild that beat before pushing.
 
+## 28. VFX-9 Cinematic Rendering Standard (`lib/vfx9.js` + `lib/rig.js` + `lib/film.js`, 1 Jan 2027)
+
+Standing rendering upgrade requested by the creator: *"add procedural geometry, gpu instancing, pbr matireals, planar reflections, inverse kinematics, partical simulation, subsurfacw scattering, volumetric lighting,per object motion blur."* Every episode from Ep 32 onward leverages these 9 capabilities:
+
+1. **Procedural Geometry (`makeChamferBoxGeo`, `makeSculptedBlobGeo`, `makeOrganicLumenGeo`):** beveled chamfered furniture/props (zero CG razor edges) and FBM-displaced multi-fold biological tissues & blobs with smooth recalculated normals.
+2. **GPU Instancing (`makeGPUInstancedField`):** single-draw-call `InstancedMesh` fields with deterministic `aInstSeed` (`vec4`) and GPU vertex-shader wave/sway animation (intestinal villi, slats, foliage, crystals).
+3. **Advanced PBR Materials (`makeAdvancedPBRMat`):** photo-scanned Poly Haven albedo/normal/roughness maps enhanced with 3D micro-grain roughness modulation, slope-masked top polish/wetness, and physical clearcoat under AgX + HDRI PMREM IBL.
+4. **Planar Reflections (`makePlanarReflector`):** Lengyel oblique near-plane clipped virtual mirror camera with 5-tap roughness softening and Schlick Fresnel falloff on polished studio/architectural floors (cached across DOF jitter passes per shutter time `t`).
+5. **Inverse Kinematics (`solveArmIK` + `solveFootIK` in `lib/rig.js`):** Analytical Two-Bone Law-of-Cosines Arm/Hand IK (with clavicle elevation & `easyWrist` guard, locking hands directly onto moving 3D props via `handTargets`) alongside Two-Bone Foot IK & ground normal alignment.
+6. **Particle Simulation (`makeParticleSim`):** closed-form deterministic GPU kinematics (initial velocity, gravity/buoyancy, exponential fluid drag, 3D vortex curl turbulence, and elastic surface bounce `bounceY`) evaluated strictly from `t` (safe across parallel Colab workers).
+7. **Subsurface Scattering (`makeSubsurfaceMat`):** dual-lobe thickness-aware forward backlighting transmission + red/coral diffuse terminator wrap + wet clearcoat on skin, organs, cartilage, and translucent props.
+8. **Volumetric Lighting (`makeVolumetricLight`):** 6-step raymarched 3D FBM air-density god-rays and spotlight cones with Henyey-Greenstein anisotropic forward phase scattering.
+9. **Per-Object Motion Blur (`makePerObjectMotionBlur` in `vfx9.js` + `film.js` + `main.film.js`):** per-mesh (`matrixWorld`) and per-bone (`SkinnedMesh` `boneTexture`) screen-space velocity G-buffer clamped safely inside `segOf(t)` (zero portal-cut ghosting!) + 12-tap McGuire depth-aware directional HDR blur before Bloom & AgX.
+
 
 
 

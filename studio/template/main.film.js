@@ -9,6 +9,7 @@ import { lerp, smooth, ramp } from './lib/core.js';
 import { buildWorld, JOINS } from './lib/world.js';
 import { makeFilm } from './lib/film.js';
 import { loadHost } from './lib/hosthd.js';
+import { makePerObjectMotionBlur } from './lib/vfx9.js';
 
 const segOf = (t) => {
   let lo = 0, hi = 1e9;
@@ -22,7 +23,7 @@ const segOf = (t) => {
 const W = 1080, H = 1920, FPS = 30;
 export let DUR = 45;
 
-let film = null, SAMPLES = 32;
+let film = null, mblur = null, SAMPLES = 32;
 let renderer, camera, out2d, outCtx, W0, EVENTS, LINES;
 
 let CHUNKS = [];
@@ -138,7 +139,8 @@ export async function setup() {
   ]);
   window.__W0 = W0; window.__THREE = THREE;
   film = makeFilm(renderer, W0.scene, camera, W, H, {});
-  window.__film = film;
+  mblur = makePerObjectMotionBlur(renderer, W, H);
+  window.__film = film; window.__mblur = mblur;
   out2d = document.createElement('canvas');
   out2d.width = W; out2d.height = H;
   outCtx = out2d.getContext('2d');
@@ -174,6 +176,15 @@ function stage(t) {
 }
 
 function renderAt(o, shutter, MT) {
+  const [lo] = segOf(o);
+  const useObjMB = (window.__forceMBlur || !window.__still) && mblur && (W0.objectMotionBlur !== false);
+  if (useObjMB) {
+    const tPrev = Math.max(lo, o - (shutter * 0.9) / FPS);
+    if (o - tPrev > 1e-4) {
+      stage(tPrev);
+      mblur.snapshotPrev(W0.scene, camera);
+    }
+  }
   film.begin();
   let F = null;
   for (let m = 0, k = 0; m < MT; m++) {
@@ -184,7 +195,17 @@ function renderAt(o, shutter, MT) {
       film.pass(k, { focus: F.focus || info.focusDist || 2.5, aperture: F.aperture ?? 0.01, water: !!F.water, mirror: !!F.mirror, under: !!F.under });
     }
   }
-  film.end({ ...W0.film(o, camera), seed: (Math.round(o * FPS) * 37.13) % 100 });
+  let velBlur = null;
+  const fCenter = W0.film(o, camera);
+  if (useObjMB) {
+    const strength = fCenter.motionBlurStrength ?? 0.85;
+    if (strength > 0.01) {
+      stage(o);
+      mblur.captureVelocity(W0.scene, camera);
+      velBlur = (srcRT) => mblur.applyBlurRT(srcRT, strength);
+    }
+  }
+  film.end({ ...fCenter, velBlur, seed: (Math.round(o * FPS) * 37.13) % 100 });
 }
 
 let _smear = null;

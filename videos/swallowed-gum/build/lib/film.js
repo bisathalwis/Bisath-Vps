@@ -74,9 +74,12 @@ export function makeFilm(renderer, scene, camera, W, H, { mirrorScale = 0.5, ao 
     renderer.setRenderTarget(ACC); add.render(renderer); n++;
     camera.position.copy(pos0); camera.projectionMatrix.copy(P0); camera.projectionMatrixInverse.copy(P0).invert(); camera.updateMatrixWorld(true); if (sun) { sun.position.copy(sun0); sun.updateMatrixWorld(true); } WATER.tMirror.value = null;
   }
-  // the average, then glow, film tone and a little grain, straight to the canvas
-  function end({ exposure = 1, bloomP = [1.4, 0.2, 0.6], sat = 1.15, con = 1.08, tint = null, wobble = 0, seed = 0, vig = 0.2 } = {}) {
-    resolve.material.uniforms.n.value = n; renderer.setRenderTarget(R1); resolve.render(renderer); [bloom.threshold, bloom.strength, bloom.radius] = bloomP; if (bloom.strength > 0) bloom.render(renderer, LDR, R1, 0, false);
+  // the average, optional per-object HDR velocity motion blur, then glow, film tone and a little grain, straight to the canvas
+  function end({ exposure = 1, bloomP = [1.4, 0.2, 0.6], sat = 1.15, con = 1.08, tint = null, wobble = 0, seed = 0, vig = 0.2, velBlur = null } = {}) {
+    resolve.material.uniforms.n.value = n; renderer.setRenderTarget(R1); resolve.render(renderer);
+    const hdrRT = velBlur ? velBlur(R1) : R1;
+    [bloom.threshold, bloom.strength, bloom.radius] = bloomP; if (bloom.strength > 0) bloom.render(renderer, LDR, hdrRT, 0, false);
+    FU.t.value = hdrRT.texture;
     FU.uExp.value = exposure; FU.uSat.value = sat; FU.uCon.value = con; FU.uWobble.value = wobble; FU.uVig.value = vig; uSeed.value = seed; if (tint) FU.uTint.value.set(...tint); else FU.uTint.value.set(1, 1, 1); renderer.toneMappingExposure = 1; renderer.setRenderTarget(null); finish.render(renderer); renderer.autoClear = true;
   }
   return { begin, pass, end, timing, halton };

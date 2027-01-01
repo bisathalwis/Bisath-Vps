@@ -252,46 +252,70 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     if (inRoom) {
       room.update(t);
       host.root.position.set(0, 0, -0.35);
-      // Real acted swallow body language: lean back/tilt on gulp, recoil hands to throat, expressive outro!
+      // Real Analytical Two-Bone Arm IK (`handTargets`) + Foot IK (`grounds`):
+      // Right hand physically grips & carries `room.gumWorldPos` into mouth, then both hands IK-recoil to throat!
       let bodyRotY = s === 'hook' ? 0.12 : 0.0;
       let arms;
+      let handTargets = null;
       if (s === 'hook') {
         if (t < 0.72) {
-          // Raise RIGHT arm carrying pink gum straight to mouth!
           const p = smooth(ramp(t, 0.0, 0.65));
           arms = {
-            L: { fk: [0.22, 0.16, 0.38, 0] },
-            R: { fk: [lerp(0.65, 1.38, p), lerp(0.22, 0.42, p), lerp(0.42, 0.92, p), 0] },
+            L: { fk: [0.22, 0.16, 0.38, 0], grip: 0.25 },
+            R: { fk: [0.85, 0.25, 0.65, 0], grip: 0.78 },
           };
-          bodyRotY = lerp(0.18, 0.05, p);
+          // Exact 3D world-space Two-Bone Arm IK lock onto the moving pink gum wad!
+          const gPos = room.gumWorldPos;
+          handTargets = {
+            R: {
+              target: v3(gPos.x + 0.065, gPos.y - 0.025, gPos.z + 0.035),
+              poleDirW: v3(0.65, -0.55, 0.12),
+              weight: 0.96,
+              clavicleLift: 0.36,
+            },
+          };
+          bodyRotY = lerp(0.18, 0.04, p);
         } else if (t < 1.55) {
-          // GULP! Both hands recoil up toward throat/chest in shock!
           const p = smooth(ramp(t, 0.72, 1.05));
           arms = {
-            L: { fk: [lerp(0.22, 0.95, p), lerp(0.16, 0.32, p), lerp(0.38, 0.78, p), 0] },
-            R: { fk: [lerp(1.38, 1.02, p), lerp(0.42, 0.34, p), lerp(0.92, 0.78, p), 0] },
+            L: { fk: [0.55, 0.25, 0.55, 0], grip: 0.35, spread: 0.5 },
+            R: { fk: [0.65, 0.25, 0.55, 0], grip: 0.35, spread: 0.5 },
+          };
+          // Both hands IK-reach straight toward throat/collarbone on the shocked gulp!
+          handTargets = {
+            L: { target: v3(lerp(-0.22, -0.09, p), lerp(1.18, 1.38, p), -0.18), weight: p * 0.92 },
+            R: { target: v3(lerp(0.14, 0.09, p), lerp(1.48, 1.39, p), -0.18), weight: 0.92 },
           };
         } else {
-          // Panic shrug / wide eyes as "seven years!" hits!
-          const w = Math.sin(t * 7.5) * 0.08;
+          const w = Math.sin(t * 7.5) * 0.04;
           arms = {
-            L: { fk: [0.85 + w, 0.34, 0.62, 0] },
-            R: { fk: [0.88 - w, 0.34, 0.62, 0] },
+            L: { fk: [0.85, 0.34, 0.62, 0], spread: 0.7 },
+            R: { fk: [0.88, 0.34, 0.62, 0], spread: 0.7 },
+          };
+          const openP = smooth(ramp(t, 1.55, 1.95));
+          handTargets = {
+            L: { target: v3(lerp(-0.09, -0.44, openP), lerp(1.38, 1.24 + w, openP), lerp(-0.18, -0.12, openP)), weight: 0.88 },
+            R: { target: v3(lerp(0.09, 0.44, openP), lerp(1.39, 1.24 - w, openP), lerp(-0.18, -0.12, openP)), weight: 0.88 },
           };
         }
       } else {
-        // Outro: lively counting / pointing gesture to camera!
         const act = actBeat(t, 46.8, { hold: 1.5 });
-        const wave = Math.sin(t * 4.5) * 0.12;
+        const wave = Math.sin(t * 4.5) * 0.05;
         arms = {
-          L: { fk: [0.42 + wave, 0.22, 0.48, 0] },
-          R: { fk: [0.85 * act + 0.38, 0.28, 0.65, 0] },
+          L: { fk: [0.42, 0.22, 0.48, 0], spread: 0.3 },
+          R: { fk: [0.85 * act + 0.38, 0.28, 0.65, 0], point: 0.85, grip: 0.65 },
+        };
+        handTargets = {
+          R: { target: v3(0.24 + wave, 1.24 + 0.16 * act, -0.06), weight: 0.85 },
         };
       }
       host.root.rotation.set(0, bodyRotY, 0);
       const expr = snapExpr(EXPR_KEYS, t, { snapDur: 0.10 });
       const lk = eyelineLead(t, () => camera ? camera.position.clone() : v3(0, 1.5, 2.6), { lead: 0.10 });
-      updateRiggedHost(host, t, { expr, arms, look: lk }, { grounds, lookTarget: lk, lookWeight: 0.76, rootPosFn: () => v3(0, 0, -0.35) });
+      updateRiggedHost(
+        host, t, { expr, arms, look: lk },
+        { grounds, lookTarget: lk, lookWeight: 0.76, handTargets, rootPosFn: () => v3(0, 0, -0.35) },
+      );
       focusTarget = v3(0, 1.50, -0.35);
       subjects = [['host_face', focusTarget, host.root]];
       focus = [['host_face', focusTarget, host.root, 0.90]];
