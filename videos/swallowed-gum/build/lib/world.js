@@ -115,37 +115,77 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     let c;
     switch (s) {
       case 'hook': {
-        const u = ease(t, 0, J.ghost);
-        c = {
-          pos: v3(lerp(-0.48, 0.34, u), lerp(1.54, 1.48, u), lerp(2.75, 3.05, u)),
-          look: v3(0.06, 1.38, -0.35),
-          fov: lerp(48, 52, u),
-          roll: lerp(-0.012, 0.010, u),
-        };
+        // ACTED GUM-CHASE CAMERA: tight on hand/gum entering mouth (0-0.8s) -> recoil on gulp (0.8-2.2s) -> plunge toward throat (2.2-4.74s)!
+        if (t < 0.85) {
+          const u = ease(t, 0, 0.85);
+          c = {
+            pos: v3(lerp(0.42, 0.18, u), lerp(1.58, 1.56, u), lerp(1.55, 1.38, u)),
+            look: v3(lerp(0.08, 0.0, u), lerp(1.52, 1.56, u), -0.22),
+            fov: lerp(42, 38, u),
+            roll: lerp(0.015, -0.010, u),
+          };
+        } else if (t < 2.2) {
+          const u = ease(t, 0.85, 2.2);
+          c = {
+            pos: v3(lerp(0.18, -0.28, u), lerp(1.56, 1.52, u), lerp(1.38, 2.65, u)),
+            look: v3(0.0, lerp(1.54, 1.44, u), -0.35),
+            fov: lerp(38, 50, u),
+            roll: lerp(-0.010, 0.012, u),
+          };
+        } else {
+          // Dive straight toward host's throat/chest to chase the swallowed gum inside!
+          const u = ease(t, 2.2, J.ghost);
+          c = {
+            pos: v3(lerp(-0.28, 0.0, u), lerp(1.52, 1.32, u), lerp(2.65, 1.52, u)),
+            look: v3(0.0, lerp(1.44, 1.24, u), -0.35),
+            fov: lerp(50, 40, u),
+            roll: lerp(0.012, 0.0, u),
+          };
+        }
         break;
       }
       case 'ghost': {
-        c = orbitReveal(t, J.ghost, J.acid, v3(OFF.ghost.x, 0.16, 0), {
-          radius0: 3.75, radius1: 3.55, height0: 0.36, height1: 0.22,
-          arc0: -0.30, arc1: 0.26, fov0: 50, fov1: 48, rollAmp: 0.012,
-        });
+        // Physically follow the FALLING GUM down the esophagus into the ghosted BodyParts3D stomach!
+        const drop = smooth(ramp(t, J.ghost, J.acid - 0.5));
+        const gy = 0.82 - drop * 1.15;
+        const gx = Math.sin(drop * Math.PI * 1.8) * 0.14;
+        c = {
+          pos: v3(OFF.ghost.x + lerp(-0.95, 0.82, drop), lerp(0.95, -0.05, drop), lerp(3.45, 3.15, drop)),
+          look: v3(OFF.ghost.x + gx * 0.5, lerp(0.45, Math.max(-0.1, gy + 0.18), drop), 0.08),
+          fov: lerp(48, 46, drop),
+          roll: lerp(-0.015, 0.014, drop),
+        };
         break;
       }
       case 'acid': {
-        c = orbitReveal(t, J.acid, J.wave, v3(OFF.acid.x, 0.12, 0), {
-          radius0: 3.65, radius1: 3.45, height0: 0.42, height1: 0.24,
-          arc0: 0.26, arc1: -0.24, fov0: 50, fov1: 48, rollAmp: -0.014,
-        });
-        if (t >= 20.2 && t < 20.8) c.fov = crashZoom(t, 20.2, 0.20, 49, 45, { overshoot: 0.12 });
+        // Chase the gum splashing DOWN into the churning GLSL acid (14.0-14.9s), then orbit tight!
+        if (t < 15.1) {
+          const u = ease(t, J.acid, 15.1);
+          c = {
+            pos: v3(OFF.acid.x + lerp(-0.35, 0.15, u), lerp(1.25, 0.28, u), lerp(3.55, 2.95, u)),
+            look: v3(OFF.acid.x, lerp(0.75, 0.02, u), 0),
+            fov: lerp(50, 44, u),
+            roll: lerp(0.018, -0.012, u),
+          };
+        } else {
+          c = orbitReveal(t, 15.1, J.wave, v3(OFF.acid.x, 0.12, 0), {
+            radius0: 3.45, radius1: 3.15, height0: 0.36, height1: 0.22,
+            arc0: 0.16, arc1: -0.28, fov0: 46, fov1: 48, rollAmp: -0.014,
+          });
+          if (t >= 20.2 && t < 20.8) c.fov = crashZoom(t, 20.2, 0.20, 48, 42, { overshoot: 0.14 });
+        }
         break;
       }
       case 'wave': {
+        // LIVE RIDE-ALONG CHASE CAMERA tracking right beside the pink gum through peristalsis rings!
+        const wp = Math.max(0, Math.min(1, (t - 28.4) / 8.8));
+        const gx = -1.25 + wp * 2.5;
         const u = ease(t, J.wave, J.block);
         c = {
-          pos: v3(OFF.wave.x + lerp(-1.1, 0.95, u), lerp(0.32, 0.18, u), lerp(4.15, 3.65, u)),
-          look: v3(OFF.wave.x + lerp(-0.4, 0.3, u), 0.02, 0.18),
+          pos: v3(OFF.wave.x + gx * 0.72 + lerp(-0.35, 0.25, u), lerp(0.32, 0.16, u), lerp(4.15, 3.65, u)),
+          look: v3(OFF.wave.x + gx * 0.65, 0.10, 0.36),
           fov: lerp(52, 48, u),
-          roll: lerp(-0.012, 0.012, u),
+          roll: lerp(-0.014, 0.014, u),
         };
         break;
       }
@@ -212,12 +252,46 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     if (inRoom) {
       room.update(t);
       host.root.position.set(0, 0, -0.35);
-      host.root.rotation.set(0, s === 'hook' ? 0.14 : 0.0, 0);
+      // Real acted swallow body language: lean back/tilt on gulp, recoil hands to throat, expressive outro!
+      let bodyRotY = s === 'hook' ? 0.12 : 0.0;
+      let arms;
+      if (s === 'hook') {
+        if (t < 0.72) {
+          // Raise RIGHT arm carrying pink gum straight to mouth!
+          const p = smooth(ramp(t, 0.0, 0.65));
+          arms = {
+            L: { fk: [0.22, 0.16, 0.38, 0] },
+            R: { fk: [lerp(0.65, 1.38, p), lerp(0.22, 0.42, p), lerp(0.42, 0.92, p), 0] },
+          };
+          bodyRotY = lerp(0.18, 0.05, p);
+        } else if (t < 1.55) {
+          // GULP! Both hands recoil up toward throat/chest in shock!
+          const p = smooth(ramp(t, 0.72, 1.05));
+          arms = {
+            L: { fk: [lerp(0.22, 0.95, p), lerp(0.16, 0.32, p), lerp(0.38, 0.78, p), 0] },
+            R: { fk: [lerp(1.38, 1.02, p), lerp(0.42, 0.34, p), lerp(0.92, 0.78, p), 0] },
+          };
+        } else {
+          // Panic shrug / wide eyes as "seven years!" hits!
+          const w = Math.sin(t * 7.5) * 0.08;
+          arms = {
+            L: { fk: [0.85 + w, 0.34, 0.62, 0] },
+            R: { fk: [0.88 - w, 0.34, 0.62, 0] },
+          };
+        }
+      } else {
+        // Outro: lively counting / pointing gesture to camera!
+        const act = actBeat(t, 46.8, { hold: 1.5 });
+        const wave = Math.sin(t * 4.5) * 0.12;
+        arms = {
+          L: { fk: [0.42 + wave, 0.22, 0.48, 0] },
+          R: { fk: [0.85 * act + 0.38, 0.28, 0.65, 0] },
+        };
+      }
+      host.root.rotation.set(0, bodyRotY, 0);
       const expr = snapExpr(EXPR_KEYS, t, { snapDur: 0.10 });
-      const act = actBeat(t, s === 'hook' ? 0.85 : 46.8, { hold: 1.4 });
       const lk = eyelineLead(t, () => camera ? camera.position.clone() : v3(0, 1.5, 2.6), { lead: 0.10 });
-      const arms = { L: { fk: [0.30, 0.18, 0.42, 0] }, R: { fk: [0.60 * act + 0.25, 0.22, 0.46, 0] } };
-      updateRiggedHost(host, t, { expr, arms, look: lk }, { grounds, lookTarget: lk, lookWeight: 0.72, rootPosFn: () => v3(0, 0, -0.35) });
+      updateRiggedHost(host, t, { expr, arms, look: lk }, { grounds, lookTarget: lk, lookWeight: 0.76, rootPosFn: () => v3(0, 0, -0.35) });
       focusTarget = v3(0, 1.50, -0.35);
       subjects = [['host_face', focusTarget, host.root]];
       focus = [['host_face', focusTarget, host.root, 0.90]];

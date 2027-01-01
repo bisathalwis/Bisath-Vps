@@ -64,6 +64,19 @@ export function makeRoomSet() {
   const gumPack = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.032, 0.12), packMat);
   gumPack.position.set(0.45, 0.78, 0.65);
 
+  // ACTED HERO GUM WAD: moves from hand -> mouth -> throat -> stomach!
+  const heroGum = makeGumWad({ scale: 0.22 });
+  heroGum.group.name = 'hero_hook_gum';
+  heroGum.group.traverse((o) => { o.userData.noOcclude = true; });
+
+  // Glowing swallow path indicator down the chest during the throat dive (1.2 -> 4.7s)
+  const throatRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.09, 0.012, 12, 32),
+    new THREE.MeshBasicMaterial({ color: 0xff70a6, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+  );
+  throatRing.rotation.x = Math.PI / 2;
+  throatRing.position.set(0, 1.48, -0.22);
+
   const table = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.06, 0.72), walnutMat);
   table.position.set(0, 0.73, 0.72); table.castShadow = true; table.receiveShadow = true;
   const legGeo = new THREE.BoxGeometry(0.055, 0.70, 0.58);
@@ -75,13 +88,43 @@ export function makeRoomSet() {
   const rim = new THREE.DirectionalLight(0x88ccff, 0.9); rim.position.set(2.5, 2.2, -1.8);
   const hemi = new THREE.HemisphereLight(0xfff1dd, 0x5c4c40, 0.55);
 
-  root.add(floor, wall, slat, alarm, table, lL, lR, gumPack, key, rim, hemi);
+  root.add(floor, wall, slat, alarm, table, lL, lR, gumPack, heroGum.group, throatRing, key, rim, hemi);
 
   function update(t) {
-    alarm.visible = t < 5.0;
-    alarm.scale.setScalar(1 + Math.sin(t * 9) * 0.04);
+    // Alarm pops right when brain screams "seven years!" (t >= 1.15s)
+    const showAlarm = t >= 1.15 && t < 5.0;
+    alarm.visible = showAlarm;
+    if (showAlarm) {
+      const pop = smooth(clamp((t - 1.15) / 0.22, 0, 1));
+      alarm.scale.setScalar((0.6 + pop * 0.4) * (1 + Math.sin(t * 11) * 0.045));
+    }
+
+    // Physical gum swallow animation (Frame 1 hand -> mouth -> gulp down throat!)
+    if (t < 0.72) {
+      // Realistic chewed gum wad flies cleanly into host's open mouth!
+      const p = smooth(clamp(t / 0.65, 0, 1));
+      heroGum.group.visible = true;
+      heroGum.group.position.set(0.14 * (1 - p), 1.48 + p * 0.08, -0.05 - p * 0.14);
+      heroGum.group.scale.setScalar(0.19 + (1 - p) * 0.05);
+      throatRing.material.opacity = 0;
+    } else if (t < 1.25) {
+      // Swallowed straight inside mouth & down throat!
+      const p = smooth(clamp((t - 0.72) / 0.48, 0, 1));
+      heroGum.group.visible = p < 0.92;
+      heroGum.group.position.set(0, 1.56 - p * 0.28, -0.19 - p * 0.10);
+      heroGum.group.scale.setScalar(Math.max(0.03, 0.19 * (1 - p * 0.75)));
+      throatRing.material.opacity = Math.sin(p * Math.PI) * 0.9;
+      throatRing.position.y = 1.52 - p * 0.26;
+    } else if (t >= 46.5 && t < 52.0) {
+      // Outro: cheeky repeat prop gum held near chest/hand
+      heroGum.group.visible = false;
+      throatRing.material.opacity = 0;
+    } else {
+      heroGum.group.visible = false;
+      throatRing.material.opacity = 0;
+    }
   }
-  return { root, floor, update };
+  return { root, floor, heroGum: heroGum.group, update };
 }
 
 /** Set 2: REAL BodyParts3D Stomach + makeGhostShell wireframe peel transition! */
@@ -119,16 +162,18 @@ export function makeStomachGhostSet() {
   root.add(key, rim, amb);
 
   function update(t) {
-    stomach.group.rotation.y = Math.sin(t * 0.55) * 0.24;
+    stomach.group.rotation.y = Math.sin(t * 0.55) * 0.20;
     // Ghost-shell peel fades real stomach walls into glowing wireframe during "Relax... Follow down!"
-    const gProg = smooth(clamp((t - 8.2) / 2.2, 0, 1));
+    const gProg = smooth(clamp((t - 7.8) / 2.2, 0, 1));
     if (ghost) ghost.update(gProg);
-    // Gum slides smoothly downward inside the ghosted stomach!
-    const drop = smooth(clamp((t - 10.6) / 2.8, 0, 1));
-    gum.group.position.set(Math.sin(t * 3.0) * 0.05, 0.55 - drop * 0.85, 0.08);
-    gum.group.rotation.set(t * 1.4, t * 0.9, 0);
+    // Gum physically falls down the esophagus straight into the stomach chamber!
+    const drop = smooth(clamp((t - 4.74) / 8.8, 0, 1));
+    const gy = 0.82 - drop * 1.15;
+    const gx = Math.sin(drop * Math.PI * 1.8) * 0.14;
+    gum.group.position.set(gx, gy, 0.14);
+    gum.group.rotation.set(t * 2.1, t * 1.2, t * 0.7);
   }
-  return { root, ready: stomach.ready, update };
+  return { root, ready: stomach.ready, gum: gum.group, update };
 }
 
 /** Set 3: Macro Bubbling GLSL Acid Bath & Unmeltable Rubber Base Shield! */
@@ -159,6 +204,13 @@ export function makeAcidBathSet() {
   ]);
   root.add(sugar);
 
+  // Radial acid splash ring bursting when gum hits the stomach acid at 14.9s!
+  const splashMat = new THREE.MeshBasicMaterial({ color: 0xd9ff6b, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false });
+  const splashRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.26, 40), splashMat);
+  splashRing.rotation.x = -Math.PI / 2;
+  splashRing.position.set(0, -0.22, 0);
+  root.add(splashRing);
+
   const badge = new THREE.Mesh(
     new THREE.PlaneGeometry(1.22, 0.32),
     new THREE.MeshBasicMaterial({ map: makeBadgeTex('RUBBER BASE: IMMUNE', 'SUGAR MELTS · BASE STAYS', '#9ce835'), transparent: true })
@@ -173,12 +225,30 @@ export function makeAcidBathSet() {
 
   function update(t) {
     acidMat.uniforms.uTime.value = t;
-    gum.group.position.y = 0.04 + Math.sin(t * 2.8) * 0.08;
-    gum.group.rotation.set(Math.sin(t * 1.4) * 0.25, t * 0.7, Math.cos(t * 1.1) * 0.2);
+    // Gum PHYSICALLY PLUNGES into the acid at 14.0 -> 14.9s, splashes, then bobs!
+    if (t < 14.9) {
+      const p = clamp((t - 14.01) / 0.89, 0, 1);
+      gum.group.position.set(0, 0.92 - p * p * 1.12, 0);
+    } else {
+      const dt = t - 14.9;
+      const bounce = Math.exp(-dt * 2.2) * Math.sin(dt * 12) * 0.26;
+      gum.group.position.set(0, 0.04 + bounce + Math.sin(t * 3.2) * 0.07, 0);
+    }
+    gum.group.rotation.set(Math.sin(t * 2.0) * 0.35, t * 1.1, Math.cos(t * 1.6) * 0.25);
+
+    // Acid splash ring bursts right at 14.9s impact!
+    const sdt = t - 14.9;
+    if (sdt >= 0 && sdt < 1.1) {
+      const sp = sdt / 1.1;
+      splashRing.scale.setScalar(0.8 + sp * 4.5);
+      splashMat.opacity = (1 - sp) * 0.92;
+    } else {
+      splashMat.opacity = 0;
+    }
 
     // Shield pulses cyan starting when acid can't touch the rubber base (~18.8s)!
     const sh = smooth(clamp((t - 18.7) / 0.5, 0, 1));
-    if (gum.shieldMesh) gum.shieldMesh.material.opacity = sh * (0.24 + 0.10 * Math.sin(t * 10));
+    if (gum.shieldMesh) gum.shieldMesh.material.opacity = sh * (0.28 + 0.12 * Math.sin(t * 11));
 
     // Sugar crystals strip away & float off during n3 (14.2 -> 18.8s)
     const diss = clamp((t - 14.4) / 4.2, 0, 1);
@@ -193,7 +263,7 @@ export function makeAcidBathSet() {
     }
     sugar.instanceMatrix.needsUpdate = true;
   }
-  return { root, update };
+  return { root, gum: gum.group, update };
 }
 
 /** Set 4: Real BodyParts3D Intestines + Peristalsis Wave Tunnel pushing gum beside corn & seeds! */
@@ -269,7 +339,7 @@ export function makePeristalsisSet() {
       r.scale.set(sq, sq, 1.0);
     });
   }
-  return { root, ready: intestines.ready, update };
+  return { root, ready: intestines.ready, gum: gum.group, update };
 }
 
 /** Set 5: Rare Blockage Warning using makeExplodeRig (dozens of gum wads + coins!) */
