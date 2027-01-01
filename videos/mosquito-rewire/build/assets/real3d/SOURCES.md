@@ -16,3 +16,5 @@
   - Original dataset: **BodyParts3D**, © The Database Center for Life Science (DBCLS), release 3.0 (20110915), licensed under [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en).
   - Adaptation: meshopt-compressed GLB via [organui/skeleton-3d](https://github.com/organui/skeleton-3d) (from STL conversions in `Kevin-Mattheus-Moerman/BodyParts3D`).
   - Citation: Mitsuhashi et al., *Nucleic Acids Research* 37 (2009), D782–D785. DOI: `10.1093/nar/gkn613`.
+- **`stomach.glb`** — Medically segmented human stomach (`222 KB`), BodyParts3D © DBCLS (CC BY-SA 2.1 Japan), adapted via [organui/stomach-3d](https://github.com/organui/stomach-3d).
+- **`intestines.glb`** — Medically segmented human small & large intestines (`478 KB`), BodyParts3D © DBCLS (CC BY-SA 2.1 Japan), adapted via [organui/intestines-3d](https://github.com/organui/intestines-3d).

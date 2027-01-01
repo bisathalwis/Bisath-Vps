@@ -1,0 +1,267 @@
+// "Swallowed Gum: The 7-Year Lie" — Episode 32 (55.36 s, creator's clean zero-tag voice, loops).
+// Showcases ALL 6 Rule 26 Cinematic 3D Upgrades (from our 31-video benchmark!):
+//   - makeGhostShell (real BodyParts3D stomach fades into glowing cyan wireframe!)
+//   - makeExplodeRig (rare blockage gum+coins cluster!)
+//   - handheldDrift (organic breathing micro-drift on every shot!)
+//   - rackFocus (smooth DoF pull between gum & stomach wall!)
+//   - makeStudioGrid (dark clinical radial-fade coordinate grid floor!)
+//   - lerpColorScript (warm study -> emerald acid -> crimson blockage -> teal safe verdict!)
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { v3, lerp, smooth, ramp } from './core.js';
+import { makeHostHD } from './hosthd.js';
+import { EXPR } from './human.js';
+import { actBeat, snapExpr, eyelineLead } from './alive.js';
+import { updateRiggedHost } from './rig.js';
+import { crashZoom, orbitReveal, impactShake, handheldDrift, rackFocus, lerpColorScript, applyFocus } from './zack.js';
+import { makeCinemaEnv } from './cinematic.js';
+import { makeRoomSet, makeStomachGhostSet, makeAcidBathSet, makePeristalsisSet, makeBlockageSet, makeSafeSet } from './ep32/sets.js';
+
+export const END = 55.36;
+
+export const J = {
+  ghost:    4.74,   // "Every teacher swore... Relax! Follow the piece down right now."
+  acid:    14.01,   // "Stomach acid splashes it... rubber base? Acid can't touch a single bit!"
+  wave:    25.91,   // "Because your gut doesn't wait around... peristalsis... corn skins and seeds!"
+  block:   37.97,   // "Swallow tons of wads or coins habitually? Rare blockages."
+  safe:    43.69,   // "One accidental piece? Totally harmless!"
+  outro:   46.47,   // "Be honest — how many pieces did you swallow as a kid? Comment below!"
+  loop:    50.60,   // "Like if an adult scared you too... the second you swallowed your gum!"
+};
+
+export const JOINS = Object.values(J).map((t) => ({ t, kind: 'portal' }));
+
+const OFF = {
+  room:  v3(0, 0, 0),
+  ghost: v3(30, 0, 0),
+  acid:  v3(60, 0, 0),
+  wave:  v3(90, 0, 0),
+  block: v3(120, 0, 0),
+  safe:  v3(150, 0, 0),
+};
+
+const ease = (t, a, b) => smooth(ramp(t, a, b));
+
+function activeSet(t) {
+  if (t < J.ghost) return 'hook';
+  if (t < J.acid)  return 'ghost';
+  if (t < J.wave)  return 'acid';
+  if (t < J.block) return 'wave';
+  if (t < J.safe)  return 'block';
+  if (t < J.outro) return 'safe';
+  if (t < J.loop)  return 'outro';
+  return 'loop';
+}
+
+const EXPR_KEYS = [
+  [0.0,  EXPR.ohno || EXPR.surprised || EXPR.neutral],
+  [46.5, EXPR.smug || EXPR.smile || EXPR.neutral],
+  [50.6, EXPR.excited || EXPR.smile || EXPR.neutral],
+];
+
+const COLOR_SCRIPT = [
+  { t: 0.0,  keyCol: '#ffe6c4', rimCol: '#88ccff', sat: 1.14, exposure: 1.05 }, // warm cozy study
+  { t: 14.0, keyCol: '#e8ffcb', rimCol: '#9ce835', sat: 1.22, exposure: 1.08 }, // acidic emerald stomach
+  { t: 26.0, keyCol: '#ffe0ea', rimCol: '#ff7fb2', sat: 1.18, exposure: 1.06 }, // peristalsis wave tunnel
+  { t: 38.0, keyCol: '#ffcab8', rimCol: '#ff4256', sat: 1.20, exposure: 1.04 }, // rare blockage tension
+  { t: 43.7, keyCol: '#dcfff0', rimCol: '#42ffaa', sat: 1.16, exposure: 1.09 }, // safe relief verdict
+  { t: 50.6, keyCol: '#ffe6c4', rimCol: '#88ccff', sat: 1.14, exposure: 1.05 }, // return to warm study
+];
+
+export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0f16);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  let envStudy = makeCinemaEnv(renderer);
+  let envStudio = envStudy;
+  const rgbe = new RGBELoader();
+  const loadHdr = (u) => new Promise((res) => rgbe.load(u, (tex) => {
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    const rt = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); res(rt);
+  }, undefined, () => res(null)));
+  const hdrReady = Promise.all([
+    loadHdr('./assets/real3d/study_1k.hdr'),
+    loadHdr('./assets/real3d/studio_interior_1k.hdr'),
+  ]).then(([a, b]) => { if (a) envStudy = a; if (b) envStudio = b; scene.environment = envStudy; });
+
+  const room  = makeRoomSet();         room.root.position.copy(OFF.room);
+  const ghost = makeStomachGhostSet(); ghost.root.position.copy(OFF.ghost);
+  const acid  = makeAcidBathSet();     acid.root.position.copy(OFF.acid);
+  const wave  = makePeristalsisSet();  wave.root.position.copy(OFF.wave);
+  const block = makeBlockageSet();     block.root.position.copy(OFF.block);
+  const safe  = makeSafeSet();         safe.root.position.copy(OFF.safe);
+
+  scene.add(room.root, ghost.root, acid.root, wave.root, block.root, safe.root);
+
+  const host = makeHostHD(HOSTD, {}, 7);
+  host.root.name = 'host';
+  host.root.position.set(0, 0, -0.35);
+  scene.add(host.root);
+  const grounds = room.floor ? [room.floor] : [];
+
+  function camRaw(t) {
+    const s = activeSet(t);
+    const drift = handheldDrift(t, { ampPos: 0.015, ampRoll: 0.005 });
+    const shk = impactShake(t, [
+      { t: 0.85, amp: 0.025, dur: 0.24 },
+      { t: 14.9, amp: 0.030, dur: 0.28 },
+      { t: 20.5, amp: 0.024, dur: 0.24 },
+      { t: 42.6, amp: 0.042, dur: 0.34 },
+    ]);
+
+    let c;
+    switch (s) {
+      case 'hook': {
+        const u = ease(t, 0, J.ghost);
+        c = {
+          pos: v3(lerp(-0.48, 0.34, u), lerp(1.54, 1.48, u), lerp(2.75, 3.05, u)),
+          look: v3(0.06, 1.38, -0.35),
+          fov: lerp(48, 52, u),
+          roll: lerp(-0.012, 0.010, u),
+        };
+        break;
+      }
+      case 'ghost': {
+        c = orbitReveal(t, J.ghost, J.acid, v3(OFF.ghost.x, 0.16, 0), {
+          radius0: 3.75, radius1: 3.55, height0: 0.36, height1: 0.22,
+          arc0: -0.30, arc1: 0.26, fov0: 50, fov1: 48, rollAmp: 0.012,
+        });
+        break;
+      }
+      case 'acid': {
+        c = orbitReveal(t, J.acid, J.wave, v3(OFF.acid.x, 0.12, 0), {
+          radius0: 3.65, radius1: 3.45, height0: 0.42, height1: 0.24,
+          arc0: 0.26, arc1: -0.24, fov0: 50, fov1: 48, rollAmp: -0.014,
+        });
+        if (t >= 20.2 && t < 20.8) c.fov = crashZoom(t, 20.2, 0.20, 49, 45, { overshoot: 0.12 });
+        break;
+      }
+      case 'wave': {
+        const u = ease(t, J.wave, J.block);
+        c = {
+          pos: v3(OFF.wave.x + lerp(-1.1, 0.95, u), lerp(0.32, 0.18, u), lerp(4.15, 3.65, u)),
+          look: v3(OFF.wave.x + lerp(-0.4, 0.3, u), 0.02, 0.18),
+          fov: lerp(52, 48, u),
+          roll: lerp(-0.012, 0.012, u),
+        };
+        break;
+      }
+      case 'block': {
+        c = orbitReveal(t, J.block, J.safe, v3(OFF.block.x, 0.08, 0), {
+          radius0: 3.45, radius1: 3.05, height0: 0.32, height1: 0.20,
+          arc0: -0.26, arc1: 0.26, fov0: 50, fov1: 46, rollAmp: 0.020,
+        });
+        break;
+      }
+      case 'safe': {
+        const u = ease(t, J.safe, J.outro);
+        c = {
+          pos: v3(OFF.safe.x + lerp(-0.22, 0.22, u), lerp(0.24, 0.18, u), lerp(3.45, 3.05, u)),
+          look: v3(OFF.safe.x, 0.12, 0),
+          fov: lerp(48, 45, u),
+          roll: 0,
+        };
+        break;
+      }
+      case 'outro': {
+        const u = ease(t, J.outro, J.loop);
+        c = {
+          pos: v3(OFF.room.x + lerp(0.38, -0.28, u), lerp(1.50, 1.48, u), lerp(2.98, 2.82, u)),
+          look: v3(OFF.room.x + 0.04, 1.38, -0.35),
+          fov: lerp(50, 48, u),
+          roll: 0,
+        };
+        break;
+      }
+      default: { // loop -> Frame 1
+        const u = ease(t, J.loop, END);
+        c = {
+          pos: v3(OFF.room.x + lerp(-0.28, -0.48, u), lerp(1.48, 1.54, u), lerp(2.82, 2.75, u)),
+          look: v3(OFF.room.x + 0.04, 1.38, -0.35),
+          fov: lerp(48, 48, u),
+          roll: lerp(0, -0.012, u),
+        };
+        break;
+      }
+    }
+
+    c.pos.add(drift.pos).add(shk);
+    c.look.addScaledVector(shk, 0.35);
+    c.roll = (c.roll || 0) + drift.roll;
+    return c;
+  }
+
+  function update(t, camera) {
+    const s = activeSet(t);
+    const inRoom = s === 'hook' || s === 'outro' || s === 'loop';
+    room.root.visible  = inRoom;
+    ghost.root.visible = s === 'ghost';
+    acid.root.visible  = s === 'acid';
+    wave.root.visible  = s === 'wave';
+    block.root.visible = s === 'block';
+    safe.root.visible  = s === 'safe';
+    host.root.visible  = inRoom;
+    scene.environment  = inRoom ? envStudy : envStudio;
+
+    let focusTarget = v3(0, 1.38, -0.35);
+    let subjects = [], focus = [], actors = [];
+
+    if (inRoom) {
+      room.update(t);
+      host.root.position.set(0, 0, -0.35);
+      host.root.rotation.set(0, s === 'hook' ? 0.14 : 0.0, 0);
+      const expr = snapExpr(EXPR_KEYS, t, { snapDur: 0.10 });
+      const act = actBeat(t, s === 'hook' ? 0.85 : 46.8, { hold: 1.4 });
+      const lk = eyelineLead(t, () => camera ? camera.position.clone() : v3(0, 1.5, 2.6), { lead: 0.10 });
+      const arms = { L: { fk: [0.30, 0.18, 0.42, 0] }, R: { fk: [0.60 * act + 0.25, 0.22, 0.46, 0] } };
+      updateRiggedHost(host, t, { expr, arms, look: lk }, { grounds, lookTarget: lk, lookWeight: 0.72, rootPosFn: () => v3(0, 0, -0.35) });
+      focusTarget = v3(0, 1.50, -0.35);
+      subjects = [['host_face', focusTarget, host.root]];
+      focus = [['host_face', focusTarget, host.root, 0.90]];
+      actors = [['host', host.root, { air: false }]];
+    }
+    if (s === 'ghost') { ghost.update(t); focusTarget = v3(OFF.ghost.x, 0.08, 0); }
+    if (s === 'acid')  { acid.update(t);  focusTarget = v3(OFF.acid.x, 0.05, 0); }
+    if (s === 'wave')  { wave.update(t);  focusTarget = v3(OFF.wave.x, 0.02, 0.18); }
+    if (s === 'block') { block.update(t); focusTarget = v3(OFF.block.x, 0.08, 0); }
+    if (s === 'safe')  { safe.update(t);  focusTarget = v3(OFF.safe.x, 0.12, 0); }
+
+    return { focusDist: applyFocus(camera, focusTarget), subjects, focus, actors };
+  }
+
+  function film(t, camera) {
+    const cs = lerpColorScript(t, COLOR_SCRIPT);
+    const baseDist = applyFocus(camera, camRaw(t).look, { minDist: 0.25 });
+    const fDist = (t >= 10.5 && t <= 12.2) ? rackFocus(t, 10.5, 1.5, baseDist + 0.65, baseDist) : baseDist;
+    return {
+      focus: fDist,
+      aperture: 0.0024,
+      exposure: cs.exposure,
+      bloomP: [1.30, 0.20, 0.45],
+      sat: cs.sat,
+      con: 1.08,
+      vig: 0.18,
+      water: false, mirror: false, under: false,
+    };
+  }
+
+  function overlay(g, t, W, H) {
+    // Minimal clean captions handled by main.js (0.72 H); keep extra chrome super clean!
+  }
+
+  return {
+    scene,
+    camRaw,
+    update,
+    film,
+    overlay,
+    ready: Promise.all([hdrReady, ghost.ready, wave.ready]),
+    captionY: 0.72,
+    title: null,
+    hilite: new Set(['SWALLOWED', 'GUM', 'SEVEN', 'YEARS', 'FAKE', 'ACID', 'SUGAR', 'RUBBER', 'PERISTALSIS', 'MUSCLE', 'DAYS', 'BLOCKAGES', 'HARMLESS', 'LIKE']),
+    cta: { t0: 50.65, t1: 54.6, lines: ['HOW MANY PIECES? COMMENT 👇'], y: 1660 },
+  };
+}

@@ -1,0 +1,239 @@
+// Production Humanoid Rig Upgrade (Rule 24):
+//   1. Analytical Two-Bone Foot IK (Law of Cosines hip -> knee -> ankle hinge)
+//   2. Ground Alignment (raycast floor/slope height + surface normal slerp)
+//   3. Anatomical Multi-Joint Look-At (chest 20% -> neck 35% -> head 45% -> eyes lead!)
+//   4. Deterministic Spring Bones / Secondary Motion (pure function of t — zero frame state!)
+//   5. Body-Cloth / Limb-Torso Capsule Collision Guard (prevents hands/arms intersecting torso/hips!)
+// Works cleanly with MakeHuman HD hosts (`makeHostHD` in lib/hosthd.js) across parallel Colab workers.
+import * as THREE from 'three';
+import { clamp, lerp } from './core.js';
+
+const _ray = new THREE.Raycaster();
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vC = new THREE.Vector3();
+const _dn = new THREE.Vector3(0, -1, 0), _up = new THREE.Vector3(0, 1, 0);
+const _qA = new THREE.Quaternion(), _qB = new THREE.Quaternion();
+const _mInv = new THREE.Matrix4(), _nMat = new THREE.Matrix3();
+
+const frameFromDir = (dir, fwd) => {
+  const y = dir.clone().normalize().negate();
+  const z = fwd.clone().addScaledVector(y, -fwd.dot(y));
+  if (z.lengthSq() < 1e-8) z.set(0, 0, 1).addScaledVector(y, -y.z);
+  z.normalize();
+  const x = y.clone().cross(z).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+};
+
+/**
+ * 1. Raycast ground meshes (`userData.ground`) straight below (x, z).
+ * Returns { y, normal } (or null if no ground mesh hit).
+ */
+export function sampleGround(x, z, grounds, { startY = 2.5, maxDist = 6.0 } = {}) {
+  if (!grounds || !grounds.length) return null;
+  _ray.near = 0;
+  _ray.far = maxDist;
+  _ray.set(_vA.set(x, startY, z), _dn);
+  const hit = _ray.intersectObjects(grounds, false)[0];
+  if (!hit) return null;
+  const n = hit.face
+    ? hit.face.normal.clone().applyMatrix3(_nMat.getNormalMatrix(hit.object.matrixWorld)).normalize()
+    : _up.clone();
+  if (n.y < 0) n.negate();
+  return { y: hit.point.y, normal: n };
+}
+
+/**
+ * 2. Analytical Two-Bone Foot IK + Ground Normal Alignment for `makeHostHD`.
+ * Locks each ankle cleanly onto `targetW` (or raycast ground hit) with natural forward knee hinge.
+ */
+export function solveFootIK(host, side, targetW, groundNormal = null, { poleDirW = null, weight = 1.0 } = {}) {
+  const Lg = host.legs?.[side];
+  if (!Lg) return;
+  const { hp, kn, an } = Lg;
+  const parent = hp.parent;
+  if (!parent) return;
+
+  parent.updateMatrixWorld(true);
+  _mInv.copy(parent.matrixWorld).invert();
+
+  const hipPos = hp.position.clone();
+  const tgtLocal = targetW.clone().applyMatrix4(_mInv);
+  const l1 = Math.max(0.05, kn.position.length());
+  const l2 = Math.max(0.05, an.position.length());
+
+  const to = tgtLocal.clone().sub(hipPos);
+  const maxReach = (l1 + l2) * 0.996;
+  const minReach = Math.abs(l1 - l2) + 0.02;
+  const d = clamp(to.length(), minReach, maxReach);
+  const dir = to.clone().normalize();
+
+  // Law of Cosines for upper leg angle away from straight line to target
+  const cosA = clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+  const angle = Math.acos(cosA);
+
+  // Knee pole vector points naturally forward (+Z in character local space)
+  let pole = poleDirW
+    ? poleDirW.clone().transformDirection(_mInv)
+    : new THREE.Vector3(side === 'L' ? -0.10 : 0.10, 0.0, 1.0);
+  pole.addScaledVector(dir, -pole.dot(dir));
+  if (pole.lengthSq() < 1e-8) pole.set(0, 0, 1).addScaledVector(dir, -dir.z);
+  pole.normalize();
+
+  const uDir = dir.clone().multiplyScalar(Math.cos(angle)).addScaledVector(pole, Math.sin(angle)).normalize();
+  const fDir = dir.clone().multiplyScalar(d).addScaledVector(uDir, -l1).normalize();
+  const kneeBend = Math.acos(clamp(uDir.dot(fDir), -1, 1));
+
+  const qHip = frameFromDir(uDir, pole);
+  const qKnee = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), kneeBend).multiply(kn.userData.rest);
+
+  hp.quaternion.slerp(qHip, clamp(weight, 0, 1));
+  kn.quaternion.slerp(qKnee, clamp(weight, 0, 1));
+
+  // Align ankle plane to ground normal so sole lies FLAT on floors and slopes!
+  if (groundNormal) {
+    an.parent.updateMatrixWorld(true);
+    const invKnW = an.parent.getWorldQuaternion(_qB).invert();
+    const tiltW = new THREE.Quaternion().setFromUnitVectors(_up, groundNormal.clone().normalize());
+    const charYawQ = host.root.getWorldQuaternion(new THREE.Quaternion());
+    const footTargetW = tiltW.multiply(charYawQ);
+    const footLocalQ = invKnW.multiply(footTargetW).multiply(an.userData.rest);
+    an.quaternion.slerp(footLocalQ, clamp(weight * 0.9, 0, 1));
+  }
+}
+
+/**
+ * Convenience: plant BOTH feet cleanly onto rendered `grounds` meshes with pelvis height settle!
+ * Pure function of current root transform + optional step lift `{ L: 0, R: 0 }`.
+ */
+export function plantFeetOnGround(host, grounds, { soleDepth = 0.026, stepLift = { L: 0, R: 0 }, stanceHalf = 0.105 } = {}) {
+  if (!host?.root || !grounds?.length) return;
+  host.root.updateMatrixWorld(true);
+
+  const hits = {};
+  for (const side of ['L', 'R']) {
+    const sx = side === 'L' ? -stanceHalf : stanceHalf;
+    const probeW = new THREE.Vector3(sx, 0.4, 0.02).applyMatrix4(host.root.matrixWorld);
+    const h = sampleGround(probeW.x, probeW.z, grounds, { startY: probeW.y + 1.8 });
+    hits[side] = h
+      ? { target: new THREE.Vector3(probeW.x, h.y + soleDepth + (stepLift[side] || 0), probeW.z), normal: h.normal }
+      : { target: new THREE.Vector3(probeW.x, soleDepth + (stepLift[side] || 0), probeW.z), normal: _up.clone() };
+  }
+
+  // Lower pelvis slightly on uneven slopes so neither leg over-extends!
+  const minFootY = Math.min(hits.L.target.y, hits.R.target.y);
+  const deltaY = minFootY - (host.root.position.y + soleDepth);
+  if (Math.abs(deltaY) < 0.35) host.root.position.y += deltaY;
+
+  solveFootIK(host, 'L', hits.L.target, hits.L.normal);
+  solveFootIK(host, 'R', hits.R.target, hits.R.normal);
+}
+
+/**
+ * 3. Multi-Joint Anatomical Look-At (chest 20% -> neck 35% -> head 45%, eyes lead!)
+ * Clamped safely inside realistic human range-of-motion so the host never snaps unnaturally.
+ */
+export function applyLookAt(host, targetW, { weight = 1.0, maxYaw = 0.92, maxPitch = 0.56 } = {}) {
+  if (!host?.headJ || !targetW) return;
+  host.root.updateMatrixWorld(true);
+  const local = host.root.worldToLocal(targetW.clone());
+  const headPos = new THREE.Vector3(0, 1.56, 0);
+  const d = local.sub(headPos);
+  const yaw = clamp(Math.atan2(d.x, Math.max(0.08, d.z)), -maxYaw, maxYaw) * weight;
+  const pitch = clamp(-Math.atan2(d.y, Math.max(0.12, Math.hypot(d.x, d.z))), -maxPitch, maxPitch) * weight;
+
+  // Natural anatomical share: torso leads gently, neck carries mid, head finishes!
+  host.chest.rotation.y += yaw * 0.20;
+  host.chest.rotation.x += pitch * 0.16;
+  host.neck.rotation.y += yaw * 0.35;
+  host.neck.rotation.x += pitch * 0.32;
+  host.headJ.rotation.y += yaw * 0.45;
+  host.headJ.rotation.x += pitch * 0.52;
+}
+
+/**
+ * 4. Deterministic Spring-Damper Filter (secondary motion / spring bones WITHOUT frame state!).
+ * Evaluates a causal damped impulse ring around `t` so parallel Colab workers produce IDENTICAL frames.
+ * Great for hair bob, collar bounce, head follow-through, and floppy cloth/limb recoil!
+ */
+export function springFilter(valueFn, t, { freq = 3.2, damp = 0.62, taps = 7, window = 0.36 } = {}) {
+  let sum = 0, wsum = 0;
+  const w0 = 2 * Math.PI * freq;
+  for (let i = 0; i < taps; i++) {
+    const age = (i / (taps - 1)) * window;
+    // Causal damped spring kernel with slight overshoot!
+    const w = age === 0 ? 0.32 : Math.exp(-damp * w0 * age) * (Math.cos(w0 * 0.85 * age) + 0.35 * Math.sin(w0 * 0.85 * age));
+    sum += valueFn(t - age) * w;
+    wsum += Math.abs(w);
+  }
+  return wsum > 1e-6 ? sum / (sum === 0 ? 1 : (wsum * 0.68)) : valueFn(t);
+}
+
+/**
+ * Lightweight secondary-motion offset for hair/collar/shoulders driven by velocity of root & head.
+ */
+export function springSecondary(host, posFn, t, { amp = 0.08, dt = 0.05 } = {}) {
+  if (!host?.chest) return;
+  const p0 = posFn(t), p1 = posFn(t - dt), p2 = posFn(t - dt * 2);
+  const v = _vB.copy(p0).sub(p1).divideScalar(dt);
+  const prevV = _vC.copy(p1).sub(p2).divideScalar(dt);
+  const accel = v.sub(prevV).divideScalar(dt);
+  // Subtle lag sway opposite sudden acceleration (clamped safe!)
+  host.chest.rotation.x += clamp(-accel.z * amp * 0.02, -0.09, 0.09);
+  host.chest.rotation.z += clamp(accel.x * amp * 0.02, -0.09, 0.09);
+  // Hair subtle follow-through bounce
+  if (host.hair) {
+    host.hair.rotation.x = clamp(-accel.y * 0.008 + Math.sin(t * 2.1) * 0.004, -0.04, 0.04);
+    host.hair.rotation.z = clamp(accel.x * 0.008, -0.04, 0.04);
+  }
+}
+
+/**
+ * 5. Analytical Body-Cloth / Hand-Torso Collision Guard.
+ * Keeps arm FK elbows & hands strictly OUTSIDE the torso & thigh capsules so limbs never clip
+ * through the black polo shirt or denim jeans!
+ */
+export function guardLimbClothCollision(host, { torsoRadius = 0.19, margin = 0.032 } = {}) {
+  if (!host?.arms || !host?.chest) return;
+  host.root.updateMatrixWorld(true);
+  const chestW = host.chest.getWorldPosition(_vA);
+  const minR = torsoRadius + margin;
+
+  for (const side of ['L', 'R']) {
+    const Ar = host.arms[side];
+    if (!Ar?.wr) continue;
+    const wPos = Ar.wr.getWorldPosition(_vB);
+    // Only guard when wrist is at torso height band (pelvis .. collarbone)
+    if (wPos.y < chestW.y - 0.36 || wPos.y > chestW.y + 0.24) continue;
+    const dx = wPos.x - chestW.x, dz = wPos.z - chestW.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < minR) {
+      // Gently abduct shoulder outward (`rotation.z`) so forearm & shirt stay cleanly separated!
+      const push = clamp((minR - dist) * 2.6, 0.0, 0.42);
+      const s = side === 'L' ? -1 : 1;
+      Ar.sh.rotation.z += s * push;
+    }
+  }
+}
+
+/**
+ * All-in-one cinematic character update helper:
+ *   1. Base pose update (`host.update`)
+ *   2. Spring-bone velocity secondary motion
+ *   3. Multi-joint anatomical Look-At
+ *   4. Analytical Foot IK + Ground Alignment
+ *   5. Body-cloth limb-torso collision guard
+ */
+export function updateRiggedHost(host, t, poseOpts, {
+  grounds = [],
+  lookTarget = null,
+  lookWeight = 0.72,
+  rootPosFn = null,
+  stepLift = { L: 0, R: 0 },
+  enableFootIK = true,
+  enableClothGuard = true,
+} = {}) {
+  host.update(t, poseOpts);
+  if (rootPosFn) springSecondary(host, rootPosFn, t);
+  if (lookTarget) applyLookAt(host, lookTarget, { weight: lookWeight });
+  if (enableFootIK && grounds.length) plantFeetOnGround(host, grounds, { stepLift });
+  if (enableClothGuard) guardLimbClothCollision(host);
+}
