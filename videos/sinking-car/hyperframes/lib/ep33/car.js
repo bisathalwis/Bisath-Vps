@@ -437,64 +437,89 @@ export function makeFloodedSedan() {
 
   /** Update interactive car physics strictly from `t` and beat timings `T` */
   function update(t, T) {
-    cabinWaterUniforms.uTime.value = t;
+    cabinWaterUniforms.uTime.value = t * 1.45;
 
-    // 1. Nose-first sinking trajectory (sits high at splash, tilts nose down as engine pulls it under!)
-    const sinkU = smooth(clamp(t / T.surface, 0, 1));
-    car.position.y = lerp(0.65, -2.85, Math.pow(sinkU, 1.25));
-    car.rotation.x = lerp(0.32, 0.58, sinkU) + Math.sin(t * 2.2) * 0.025;
-    car.rotation.z = Math.sin(t * 1.4) * 0.035;
+    // 1. REAL BRIDGE PLUNGE (0.0 -> 0.74s) -> VIOLENT SPLASH BOUNCE -> nose-first sink!
+    const sinkU = smooth(clamp((t - T.splash) / (T.surface - T.splash), 0, 1));
+    if (t < T.splash) {
+      const dropU = clamp(t / T.splash, 0, 1);
+      const accel = dropU * dropU;
+      car.position.y = lerp(2.85, 0.42, accel);
+      car.rotation.x = lerp(0.58, 0.44, accel);
+      car.rotation.z = lerp(-0.14, 0.04, accel);
+    } else {
+      const dt = t - T.splash;
+      const bounce = Math.exp(-dt * 2.4) * Math.sin(dt * 8.2) * 0.36;
+      const rock = Math.exp(-dt * 1.6) * Math.sin(dt * 6.5) * 0.14;
+      car.position.y = lerp(0.52, -2.95, Math.pow(sinkU, 1.18)) + bounce;
+      car.rotation.x = lerp(0.28, 0.64, sinkU) + Math.sin(t * 2.8) * 0.04 + rock;
+      car.rotation.z = Math.sin(t * 1.9) * 0.055 + Math.exp(-dt * 2.0) * Math.cos(dt * 7.2) * 0.11;
+    }
 
-    // 2. Cabin water floods upward past knees -> chest (never blocks upper camera at t=19s!)
-    const fillU = smooth(clamp((t - 1.2) / 31.0, 0, 1));
-    const waterY = lerp(0.04, 1.24, fillU);
+    // 2. Cabin water floods rapidly upward past knees -> chest with churning wave wobble!
+    const fillU = smooth(clamp((t - 1.1) / 29.0, 0, 1));
+    const waterY = lerp(0.04, 1.24, fillU) + Math.sin(t * 4.5) * 0.032 * smooth(clamp(t / 2.0, 0, 1));
     cabinWater.position.y = waterY;
+    cabinWater.rotation.x = -Math.PI / 2 + Math.sin(t * 3.1) * 0.04;
+    cabinWater.rotation.y = Math.cos(t * 2.6) * 0.035;
 
     // 3. Coffee cup bobs cleanly on far PASSENGER side (never photobombs camera!)
     if (waterY > 0.25) {
       cup.visible = true;
       cup.scale.setScalar(0.58);
       cup.position.set(
-        lerp(0.62, 0.54, smooth(clamp((t - 7.0) / 14.0, 0, 1))) + Math.sin(t * 2.6) * 0.04,
-        Math.min(waterY + 0.01, 0.92),
-        lerp(-0.28, -0.45, smooth(clamp((t - 7.0) / 14.0, 0, 1))) + Math.cos(t * 2.1) * 0.04,
+        lerp(0.62, 0.54, smooth(clamp((t - 7.0) / 14.0, 0, 1))) + Math.sin(t * 3.4) * 0.06,
+        Math.min(waterY + 0.02, 0.92),
+        lerp(-0.28, -0.45, smooth(clamp((t - 7.0) / 14.0, 0, 1))) + Math.cos(t * 2.8) * 0.06,
       );
-      cup.rotation.set(Math.sin(t * 3.1) * 0.55 + 0.75, t * 0.8, Math.cos(t * 2.4) * 0.45);
+      cup.rotation.set(Math.sin(t * 4.2) * 0.72 + 0.75, t * 1.4, Math.cos(t * 3.1) * 0.55);
     } else {
       cup.scale.setScalar(0.58);
       cup.position.set(0.54, 0.46, 0.14);
       cup.rotation.set(0, 0, 0);
     }
 
-    // 4. Driver door shudders slightly when yanked — NEVER opens!
-    if (t >= T.grabDoor && t < T.fillUp) {
-      driverDoorGroup.rotation.y = Math.max(0, Math.sin(t * 26.0)) * 0.018;
+    // 4. Driver door shudders HARD on 3 rhythmic yank pulls (4.4s, 5.1s, 5.9s) — NEVER opens!
+    if (t >= T.grabDoor && t < T.pinDoor) {
+      const p1 = Math.exp(-Math.pow((t - 4.42) / 0.12, 2));
+      const p2 = Math.exp(-Math.pow((t - 5.05) / 0.12, 2));
+      const p3 = Math.exp(-Math.pow((t - 5.88) / 0.14, 2));
+      driverDoorGroup.rotation.y = (p1 + p2 + p3 * 1.25) * 0.042 + Math.abs(Math.sin(t * 28.0)) * 0.012 * (p1 + p2 + p3);
     } else {
       driverDoorGroup.rotation.y = 0;
     }
 
-    // 5. Seatbelt unbuckles & retracts at T.seatbelt!
-    if (t >= T.seatbelt) {
-      const rp = smooth(clamp((t - T.seatbelt) / 0.35, 0, 1));
-      seatbelt.position.set(-0.44 - rp * 0.42, 0.72 + rp * 0.28, 0.02 - rp * 0.16);
-      seatbelt.scale.y = Math.max(0.1, 1 - rp * 0.72);
+    // 5. Seatbelt unbuckles & snaps upward at T.seatbelt + 0.9s!
+    if (t >= T.seatbelt + 0.85) {
+      const rp = smooth(clamp((t - (T.seatbelt + 0.85)) / 0.34, 0, 1));
+      seatbelt.position.set(-0.44 - rp * 0.44, 0.72 + rp * 0.34, 0.02 - rp * 0.18);
+      seatbelt.scale.y = Math.max(0.08, 1 - rp * 0.82);
     } else {
       seatbelt.position.set(-0.44, 0.72, 0.02);
       seatbelt.scale.y = 1.0;
     }
 
-    // 6. Motorized driver window rolls HALFWAY down at T.winSwitch, then FREEZES when power dies!
-    const winP = smooth(clamp((t - (T.seatbelt + 1.4)) / 2.2, 0, 1));
-    driverWindow.position.y = lerp(0.72, 0.36, winP); // stuck halfway!
+    // 6. Motorized driver window rolls HALFWAY down at 16.9s -> FREEZES dead at powerDie!
+    const winP = smooth(clamp((t - (T.seatbelt + 2.55)) / 1.9, 0, 1));
+    driverWindow.position.y = lerp(0.72, 0.34, winP);
 
-    // 7. Electronics flicker ONCE and die dark at T.powerDie!
-    const alive = t < T.powerDie ? 1.0 : (t < T.powerDie + 0.25 ? (Math.sin(t * 60) > 0 ? 0.6 : 0.05) : 0.0);
-    dashScreenMat.emissiveIntensity = 1.25 * alive;
-    winSwitchMat.emissiveIntensity = 1.8 * alive;
-    headLightMat.emissiveIntensity = 3.2 * (t < T.powerDie + 1.5 ? 1.0 : 0.15);
+    // 7. Electronics strobe-flicker 3x and die dark at T.powerDie!
+    let alive = 1.0;
+    if (t >= T.powerDie && t < T.powerDie + 2.90) {
+      const u = t - T.powerDie;
+      alive = 0.75 + 0.25 * Math.sin(u * 14.0);
+      if (u > 1.8 && u < 1.92) alive = 0.08;
+      if (u > 2.25 && u < 2.38) alive = 0.04;
+      if (u > 2.60 && u < 2.74) alive = 0.12;
+    } else if (t >= T.powerDie + 2.90) {
+      alive = 0.0;
+    }
+    dashScreenMat.emissiveIntensity = 1.45 * alive;
+    winSwitchMat.emissiveIntensity = 2.0 * alive;
+    headLightMat.emissiveIntensity = 3.4 * (t < T.powerDie + 3.2 ? 1.0 : 0.12);
 
-    // 8. Laminated front windshield spiderweb cracks appear on impact at T.laminated!
-    lam.uniforms.uCrack.value = smooth(clamp((t - (T.laminated + 0.5)) / 0.18, 0, 1));
+    // 8. Laminated front windshield spiderweb cracks RACE outward at 27.35s!
+    lam.uniforms.uCrack.value = smooth(clamp((t - 27.28) / 0.34, 0, 1));
 
     // 9. Tempered rear-left side window SHATTERS into 180+ shimmering pebbles at T.shatter!
     if (t < T.shatter) {
@@ -506,21 +531,21 @@ export function makeFloodedSedan() {
       const dt = t - T.shatter;
       for (let i = 0; i < shardCount; i++) {
         const s = shardData[i];
-        const drag = 1 - Math.exp(-dt * 2.2);
-        const px = s.p0.x + s.v.x * drag * 0.65;
-        const py = s.p0.y + s.v.y * drag * 0.55 - 0.5 * 2.8 * dt * dt * 0.25;
-        const pz = s.p0.z + s.v.z * drag * 0.65;
+        const drag = 1 - Math.exp(-dt * 1.9);
+        const px = s.p0.x + s.v.x * drag * 0.92;
+        const py = s.p0.y + s.v.y * drag * 0.72 - 0.5 * 2.4 * dt * dt * 0.22;
+        const pz = s.p0.z + s.v.z * drag * 0.92;
         _dm.position.set(px, py, pz);
-        _dm.rotation.set(s.rot.x * dt, s.rot.y * dt, s.rot.z * dt);
-        _dm.scale.setScalar(s.sc * Math.max(0.1, 1 - dt * 0.22));
+        _dm.rotation.set(s.rot.x * dt * 1.4, s.rot.y * dt * 1.4, s.rot.z * dt * 1.4);
+        _dm.scale.setScalar(s.sc * Math.max(0.08, 1 - dt * 0.16));
         _dm.updateMatrix();
         shardMesh.setMatrixAt(i, _dm.matrix);
       }
       shardMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // 10. Escape punch tool appears near driver's right hand for window strikes!
-    punchTool.visible = t >= T.hitCorner - 0.2 && t < T.swimOut;
+    // 10. Escape punch tool visible during window-strike sequence
+    punchTool.visible = t >= T.hitCorner - 0.1 && t < T.swimOut;
   }
 
   return {

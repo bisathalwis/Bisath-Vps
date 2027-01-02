@@ -139,25 +139,46 @@
       renderAt(0.0);
     })();
 
+    let lastRenderedT = -1;
+    function renderIfChanged(t) {
+      if (!readyFlag || !W0) return;
+      if (Math.abs(t - lastRenderedT) < 0.0005) return;
+      lastRenderedT = t;
+      renderAt(t);
+    }
+
     window.addEventListener('hf-seek', (e) => {
       const t = e.detail?.time ?? 0;
       if (!readyFlag && window.__hf.buildReady['scene3d']) {
         e.detail.waitUntil(
           window.__hf.buildReady['scene3d'].then(() => {
+            lastRenderedT = -1;
             renderAt(t);
           }),
         );
         return;
       }
-      renderAt(t);
+      renderIfChanged(t);
     });
 
-    // Register a lightweight paused timeline synced to the full 45.6s span so HyperFrames tracks duration cleanly
+    // Drive WebGL deterministically from BOTH hf-seek AND GSAP timeline onUpdate
+    // so live Play in HyperFrames Studio animates smoothly at full frame rate!
     window.__timelines = window.__timelines || {};
     const tl = gsap.timeline({ paused: true });
+    const clock = { t: 0 };
+    tl.to(
+      clock,
+      {
+        t: 45.6,
+        duration: 45.6,
+        ease: 'none',
+        onUpdate: () => renderIfChanged(clock.t),
+      },
+      0,
+    );
     tl.fromTo(
       '#ep33-vignette',
-      { opacity: 0.9 },
+      { opacity: 0.88 },
       { opacity: 1.0, duration: 45.5, ease: 'none' },
       0,
     );
