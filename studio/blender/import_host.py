@@ -42,17 +42,51 @@ def arr_from_bin(buf, meta_entry):
     return np.frombuffer(buf, dtype=dt, count=count, offset=off)
 
 def make_principled_mat(name, base_color, roughness=0.5, metallic=0.0, coat=0.0, coat_rough=0.1,
-                        sheen=0.0, sss=0.0, ior=1.45, transmission=0.0, bump_scale=0.0, bump_dist=0.002):
+                        sheen=0.0, sss=0.0, ior=1.45, transmission=0.0, bump_scale=0.0, bump_dist=0.002,
+                        rough_var=0.07, ao_strength=0.22):
+    """Principled BSDF v2 with guaranteed surface imperfections (procedural Noise->Roughness, subtle AO, micro-bump)."""
     m = bpy.data.materials.new(name=name)
     m.use_nodes = True
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = base_color
-    bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
+
+    # Subtle Ambient Occlusion crevice darkening into Base Color (skip pure transmissive glass)
+    if ao_strength > 0 and transmission < 0.5:
+        ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+        ao.samples = 8
+        ao.inputs["Distance"].default_value = 0.25
+        ao.inputs["Color"].default_value = base_color
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs["Factor"].default_value = ao_strength
+        mix.inputs[6].default_value = base_color
+        nt.links.new(ao.outputs["AO"], mix.inputs[7])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    else:
+        bsdf.inputs["Base Color"].default_value = base_color
+
+    # NEVER leave Roughness at exact 0.0 or 1.0 — always modulate via procedural Noise!
+    r_base = max(0.035, min(0.93, float(roughness)))
+    r_lo = max(0.025, r_base - rough_var)
+    r_hi = min(0.96, r_base + rough_var)
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    r_noise = nt.nodes.new("ShaderNodeTexNoise")
+    r_noise.inputs["Scale"].default_value = bump_scale if bump_scale > 0 else 48.0
+    r_noise.inputs["Detail"].default_value = 5.0
+    r_map = nt.nodes.new("ShaderNodeMapRange")
+    r_map.inputs["From Min"].default_value = 0.25
+    r_map.inputs["From Max"].default_value = 0.75
+    r_map.inputs["To Min"].default_value = r_lo
+    r_map.inputs["To Max"].default_value = r_hi
+    nt.links.new(tex_coord.outputs["Object"], r_noise.inputs["Vector"])
+    nt.links.new(r_noise.outputs["Fac"], r_map.inputs["Value"])
+    nt.links.new(r_map.outputs["Result"], bsdf.inputs["Roughness"])
+
     if "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = coat
-        bsdf.inputs["Coat Roughness"].default_value = coat_rough
+        bsdf.inputs["Coat Roughness"].default_value = max(0.03, coat_rough)
     if "Sheen Weight" in bsdf.inputs:
         bsdf.inputs["Sheen Weight"].default_value = sheen
     if "Subsurface Weight" in bsdf.inputs and sss > 0:
@@ -64,16 +98,14 @@ def make_principled_mat(name, base_color, roughness=0.5, metallic=0.0, coat=0.0,
         bsdf.inputs["IOR"].default_value = ior
     if "Transmission Weight" in bsdf.inputs:
         bsdf.inputs["Transmission Weight"].default_value = transmission
-    if bump_scale > 0:
-        tex_coord = nt.nodes.new("ShaderNodeTexCoord")
-        noise = nt.nodes.new("ShaderNodeTexNoise")
-        noise.inputs["Scale"].default_value = bump_scale
-        noise.inputs["Detail"].default_value = 6.0
+
+    # Subtle Bump map on non-transmissive surfaces (or explicit micro-bump)
+    b_scale = bump_scale if bump_scale > 0 else (36.0 if transmission < 0.5 else 0.0)
+    if b_scale > 0:
         bump = nt.nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = 0.16
+        bump.inputs["Strength"].default_value = 0.14 if bump_scale > 0 else 0.05
         bump.inputs["Distance"].default_value = bump_dist
-        nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
-        nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(r_noise.outputs["Fac"], bump.inputs["Height"])
         nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
 

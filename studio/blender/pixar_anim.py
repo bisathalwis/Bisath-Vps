@@ -1,20 +1,21 @@
 """
 Pixar / Disney 3D Character Animation & Pro Editing Library for Blender 5.x
-Implements:
+Enforces ALL 4 Senior TD Rules:
   - Safe Blender 5.0+ Slotted Actions / Layered F-Curves helpers (no deprecated action.fcurves!)
+  - Strict BEZIER eased handles on ALL keyframes (zero LINEAR interpolation anywhere!)
+  - Biomechanical lag offsets: pelvis/hips (+0f) -> spine (+3-5f) -> neck/clav (+7f) -> head/arms (+8-13f)
   - Anticipation -> Acceleration -> Overshoot -> Settle keyframing
-  - Staggered overlapping action offsets (eyes -> head -> chest -> shoulder -> elbow -> wrist)
+  - Continuous secondary motion: chest/shoulder breathing + hip weight shifts + micro head-nods!
   - Asymmetric 80/20 FACS facial acting presets (Duchenne smile, panic, strain, shock, relief)
-  - Continuous moving holds (breathing chest/shoulder/head motion — ZERO dead statues!)
   - Purposeful asymmetric blinks (2 f close, 4-5 f reopen) & 1-2 f eye saccades
-  - Cinematic flying camera Bezier splines with Match-on-Action & handheld breathing tremor!
+  - Organic handheld camera NOISE modifiers on camera rig Empties!
 """
 import math
 import bpy
 from mathutils import Euler, Vector
 
-# Safe cross-version F-curve iterator for Blender 4.x & 5.x+
 def iter_action_fcurves(action):
+    """Cross-version F-curve iterator for Blender 4.x and 5.x+ Slotted Actions."""
     if action is None:
         return
     fcurves = getattr(action, "fcurves", None)
@@ -29,12 +30,18 @@ def iter_action_fcurves(action):
                     yield fc
 
 def smooth_all_action_curves(action, interp="BEZIER"):
+    """NEVER use LINEAR interpolation — force smooth BEZIER eased in/out handles on every keyframe!"""
     for fc in iter_action_fcurves(action):
         for kp in fc.keyframe_points:
             kp.interpolation = interp
             kp.handle_left_type = "AUTO_CLAMPED"
             kp.handle_right_type = "AUTO_CLAMPED"
         fc.update()
+
+def smooth_every_action_in_scene():
+    """Force BEZIER eased curves across ALL actions in the .blend (character, car, water, camera, props)."""
+    for act in bpy.data.actions:
+        smooth_all_action_curves(act, interp="BEZIER")
 
 def key_bone_rot(arm_obj, bone_name, frame, euler_xyz, anticipation=None, overshoot_pct=0.0):
     """Set bone Euler rotation keyframe with optional anticipation & overshoot/settle!"""
@@ -57,17 +64,19 @@ def key_bone_rot(arm_obj, bone_name, frame, euler_xyz, anticipation=None, oversh
 
 def key_pose_staggered(arm_obj, base_frame, pose_dict, offsets=None, overshoot_pct=0.06):
     """
-    Pixar Overlapping Action! Stagger bone keys by natural kinetic lag:
-      eyes (+0f) -> head (+2f) -> neck (+3f) -> spine (+4f) -> clav/upperarm (+6f) -> lowerarm (+8f) -> hand (+10f)
+    Rule 1 Biomechanical Lag (hips move 3-5f BEFORE spine, spine 3-5f BEFORE head/arms!):
+      pelvis (+0f) -> spine_01 (+3f) -> spine_02 (+4f) -> spine_03 (+5f)
+      -> neck/clavicle (+7f) -> head/upperarm (+8f) -> lowerarm (+10f) -> hand (+12f)
     """
     if offsets is None:
         offsets = {
-            "head": 2, "neck_01": 3, "spine_03": 4, "spine_02": 5, "spine_01": 6, "pelvis": 0,
-            "clavicle_l": 5, "clavicle_r": 5,
-            "upperarm_l": 6, "upperarm_r": 6,
-            "lowerarm_l": 8, "lowerarm_r": 8,
-            "hand_l": 10, "hand_r": 10,
-            "thigh_l": 0, "thigh_r": 0, "calf_l": 2, "calf_r": 2, "foot_l": 4, "foot_r": 4,
+            "pelvis": 0,
+            "thigh_l": 0, "thigh_r": 1, "calf_l": 2, "calf_r": 3, "foot_l": 4, "foot_r": 5,
+            "spine_01": 3, "spine_02": 4, "spine_03": 5,
+            "neck_01": 7, "clavicle_l": 7, "clavicle_r": 7,
+            "head": 8, "upperarm_l": 8, "upperarm_r": 9,
+            "lowerarm_l": 10, "lowerarm_r": 11,
+            "hand_l": 12, "hand_r": 13,
         }
     for bname, rot_xyz in pose_dict.items():
         off = offsets.get(bname, 0)
@@ -151,16 +160,29 @@ def add_eye_saccades(eyes, keyframes_xyz):
             e_obj.keyframe_insert(data_path="rotation_euler", frame=int(frame))
 
 def add_breathing_hold(arm_obj, f_start, f_end, rate_hz=0.58, amp=0.048, fps=30):
-    """Continuous living chest/shoulder breathing curve (ZERO dead statue frames!)."""
-    step = max(3, int(fps / (rate_hz * 4)))
+    """Continuous living chest/shoulder breathing + hip weight shifts + subtle micro head-nods!"""
+    step = max(4, int(fps / (rate_hz * 4)))
     for f in range(int(f_start), int(f_end) + 1, step):
         t = f / fps
         ph = math.sin(2.0 * math.pi * rate_hz * t)
+        ph_hip = math.sin(2.0 * math.pi * (rate_hz * 0.42) * t + 0.8)
+        ph_nod = math.sin(2.0 * math.pi * (rate_hz * 0.65) * t + 1.4)
+        pelv = arm_obj.pose.bones.get("pelvis")
+        if pelv:
+            pelv.rotation_mode = "XYZ"
+            pelv.rotation_euler.y += ph_hip * amp * 0.35
+            pelv.keyframe_insert(data_path="rotation_euler", frame=f)
         sp = arm_obj.pose.bones.get("spine_02")
         if sp:
             sp.rotation_mode = "XYZ"
             sp.rotation_euler.x += ph * amp
+            sp.rotation_euler.z += ph_hip * amp * 0.25
             sp.keyframe_insert(data_path="rotation_euler", frame=f)
+        hd = arm_obj.pose.bones.get("head")
+        if hd:
+            hd.rotation_mode = "XYZ"
+            hd.rotation_euler.x += ph_nod * amp * 0.28
+            hd.keyframe_insert(data_path="rotation_euler", frame=f)
         for side, s in [("clavicle_l", -1), ("clavicle_r", 1)]:
             cl = arm_obj.pose.bones.get(side)
             if cl:
@@ -168,14 +190,27 @@ def add_breathing_hold(arm_obj, f_start, f_end, rate_hz=0.58, amp=0.048, fps=30)
                 cl.rotation_euler.y += s * ph * amp * 0.45
                 cl.keyframe_insert(data_path="rotation_euler", frame=f)
 
-def key_camera_shot(cam_obj, target_empty, frame, cam_pos, look_pos, lens_mm=32.0, roll_deg=0.0):
-    """Keyframe flying camera position, focal length, Dutch roll, and look-target empty."""
+def key_camera_shot(cam_obj, target_empty, frame, cam_pos, look_pos, lens_mm=35.0, roll_deg=0.0):
+    """Keyframe flying camera position, cinematic focal length, Dutch roll, and look-target empty."""
     cam_obj.location = Vector(cam_pos)
     cam_obj.data.lens = float(lens_mm)
     cam_obj.keyframe_insert(data_path="location", frame=int(frame))
     cam_obj.data.keyframe_insert(data_path="lens", frame=int(frame))
     target_empty.location = Vector(look_pos)
     target_empty.keyframe_insert(data_path="location", frame=int(frame))
-    # Subtle roll stored in custom constraint or rotation after track-to if needed
     cam_obj.rotation_euler.y = math.radians(roll_deg)
     cam_obj.keyframe_insert(data_path="rotation_euler", index=1, frame=int(frame))
+
+def add_handheld_noise_modifiers(cam_rig_obj, loc_strength=0.022, rot_strength=0.008, scale=36.0):
+    """Low-frequency NOISE modifiers on camera rig Empty for organic handheld drift (never static!)."""
+    act = cam_rig_obj.animation_data.action if cam_rig_obj.animation_data else None
+    if not act:
+        return
+    for fc in iter_action_fcurves(act):
+        if fc.data_path not in ("location", "rotation_euler"):
+            continue
+        mod = fc.modifiers.new(type="NOISE")
+        mod.scale = scale + fc.array_index * 7.0
+        mod.strength = loc_strength if fc.data_path == "location" else rot_strength
+        mod.phase = fc.array_index * 19.3 + 4.1
+        mod.depth = 2

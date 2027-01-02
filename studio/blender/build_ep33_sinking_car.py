@@ -22,6 +22,8 @@ from pixar_anim import (
     add_breathing_hold,
     key_camera_shot,
     smooth_all_action_curves,
+    smooth_every_action_in_scene,
+    add_handheld_noise_modifiers,
 )
 
 FPS = 30
@@ -109,7 +111,7 @@ def setup_cycles_and_agx(samples=24, res_pct=50):
     sc.render.resolution_y = 1920
     sc.render.resolution_percentage = res_pct
 
-    # GPU auto-detect (OPTIX -> CUDA -> CPU fallback!)
+    # Rule 4: Strict GPU execution (OPTIX -> CUDA, explicitly disabling CPU when GPU is present!)
     prefs = bpy.context.preferences.addons["cycles"].preferences
     device_found = False
     for dev_type in ("OPTIX", "CUDA"):
@@ -119,28 +121,33 @@ def setup_cycles_and_agx(samples=24, res_pct=50):
             gpus = [d for d in prefs.devices if d.type == dev_type]
             if gpus:
                 for d in prefs.devices:
-                    d.use = (d.type == dev_type)
+                    d.use = (d.type == dev_type)  # explicitly disables CPU fallback!
                 sc.cycles.device = "GPU"
                 device_found = True
-                print(f"[cycles] Using GPU backend: {dev_type} ({len(gpus)} device(s))")
+                print(f"[cycles] GPU LOCKED: {dev_type} ({len(gpus)} device(s), CPU disabled)")
                 break
         except Exception:
             pass
     if not device_found:
         sc.cycles.device = "CPU"
-        print("[cycles] Using CPU fallback (local preview)")
+        print("[cycles] Local CPU preview fallback (no CUDA/OPTIX GPU attached)")
 
     sc.cycles.samples = samples
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.adaptive_threshold = 0.02
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    sc.cycles.max_bounces = 8
-    sc.cycles.transmission_bounces = 10
-    sc.cycles.transparent_max_bounces = 16
-    sc.cycles.volume_bounces = 1
-    sc.cycles.glossy_bounces = 4
+    # Clamped indirect light bounces for fast Colab GPU speed without sacrificing realism!
+    sc.cycles.max_bounces = 6
     sc.cycles.diffuse_bounces = 4
+    sc.cycles.glossy_bounces = 4
+    sc.cycles.transmission_bounces = 4
+    sc.cycles.transparent_max_bounces = 8
+    sc.cycles.volume_bounces = 1
+    # Persistent data keeps static geometry loaded across every frame!
+    sc.render.use_persistent_data = True
+    # Print per-frame render progress cleanly to console!
+    sc.render.use_stamp = False
 
     # True film motion blur!
     sc.render.use_motion_blur = True
@@ -197,16 +204,45 @@ def setup_world_and_lights():
         sky.aerosol_density = 1.5
     sky.ozone_density = 1.2
     bg.inputs["Strength"].default_value = 0.55
-    nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
+    # Rule 2: Photorealistic HDRI World Environment (Poly Haven CC0!) blended with Nishita Sky!
+    hdri_path = os.path.join(TEX_DIR, "studio_interior_1k.hdr")
+    if os.path.exists(hdri_path):
+        env_tex = nt.nodes.new("ShaderNodeTexEnvironment")
+        env_tex.image = bpy.data.images.load(hdri_path)
+        mix_rgb = nt.nodes.new("ShaderNodeMix")
+        mix_rgb.data_type = "RGBA"
+        mix_rgb.inputs["Factor"].default_value = 0.35
+        nt.links.new(sky.outputs["Color"], mix_rgb.inputs[6])
+        nt.links.new(env_tex.outputs["Color"], mix_rgb.inputs[7])
+        nt.links.new(mix_rgb.outputs[2], bg.inputs["Color"])
+    else:
+        nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     nt.links.new(bg.outputs["Background"], out.inputs["Surface"])
 
-    # Cool overcast morning key sun + underwater turquoise bounce area light!
+    # Rule 2: Classic Cinematic THREE-POINT LIGHTING (Warm Key + Cool Soft Fill + Strong Rim/Back Light!)
+    # 1. Warm Key Sun (soft 4.5 deg penumbra)
     bpy.ops.object.light_add(type="SUN", location=(6, 8, 12), rotation=(math.radians(52), math.radians(-18), math.radians(32)))
-    sun = bpy.context.active_object
-    sun.name = "Key_Sun"
-    sun.data.energy = 3.2
-    sun.data.color = (0.90, 0.96, 1.0)
-    sun.data.angle = math.radians(4.5)
+    key_sun = bpy.context.active_object
+    key_sun.name = "ThreePt_WarmKey"
+    key_sun.data.energy = 3.2
+    key_sun.data.color = (1.0, 0.90, 0.78)  # ~4400 K warm key
+    key_sun.data.angle = math.radians(4.5)
+
+    # 2. Cool Soft Fill Area Light
+    bpy.ops.object.light_add(type="AREA", location=(-5.5, -4.5, 4.2), rotation=(math.radians(58), 0, math.radians(-42)))
+    fill_l = bpy.context.active_object
+    fill_l.name = "ThreePt_CoolFill"
+    fill_l.data.energy = 110.0
+    fill_l.data.color = (0.68, 0.85, 1.0)  # ~7800 K cool sky fill
+    fill_l.data.size = 3.5
+
+    # 3. Strong Rim / Back Light (separates dark hair/shoulders & sapphire car silhouette cleanly!)
+    bpy.ops.object.light_add(type="AREA", location=(-3.0, 5.2, 3.8), rotation=(math.radians(122), 0, math.radians(-24)))
+    rim_l = bpy.context.active_object
+    rim_l.name = "ThreePt_RimBack"
+    rim_l.data.energy = 260.0
+    rim_l.data.color = (0.90, 0.96, 1.0)
+    rim_l.data.size = 2.4
 
     # Underwater volumetric god-ray spotlights piercing down from the surface!
     for i, (lx, ly, lz, tgt_e) in enumerate([
@@ -580,21 +616,25 @@ def animate_pixar_host(host, sedan_root):
         (F(T["surface"]) - 3, (0.06, 0, 0.0)),
     ])
 
-    # Switch host cleanly out of car to sunlit river surface at T.surface (simple clean match-on-action!)
-    if rig.animation_data and rig.animation_data.action:
-        smooth_all_action_curves(rig.animation_data.action)
-    if body.data.shape_keys and body.data.shape_keys.animation_data and body.data.shape_keys.animation_data.action:
-        smooth_all_action_curves(body.data.shape_keys.animation_data.action)
+    # Switch host cleanly out of car to sunlit river surface & force BEZIER across ALL actions!
+    smooth_every_action_in_scene()
 
-def setup_flying_camera(sedan_root):
+def setup_flying_camera(sedan_root, host):
+    # Rule 3: Parent camera to dedicated Cam_Rig_Empty + low-frequency NOISE handheld drift + Focus_Eyes_Empty DoF!
     bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0.8))
     tgt = bpy.context.active_object; tgt.name = "Cam_Target"
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 1.2))
+    focus_eyes = bpy.context.active_object; focus_eyes.name = "Focus_Eyes_Empty"
+    bpy.ops.object.empty_add(type="PLAIN_AXES", location=(0, 0, 0))
+    cam_rig = bpy.context.active_object; cam_rig.name = "Cam_Rig_Empty"
+
     bpy.ops.object.camera_add(location=(-3.8, -4.8, 2.2))
     cam = bpy.context.active_object; cam.name = "Main_Camera"
+    cam.parent = cam_rig
     bpy.context.scene.camera = cam
-    cam.data.lens = 28.0
+    cam.data.lens = 35.0
     cam.data.dof.use_dof = True
-    cam.data.dof.focus_object = tgt
+    cam.data.dof.focus_object = focus_eyes
     cam.data.dof.aperture_fstop = 4.0
 
     trk = cam.constraints.new(type="TRACK_TO")
@@ -609,30 +649,35 @@ def setup_flying_camera(sedan_root):
         bpy.context.view_layer.update()
         return tuple(sedan_root.matrix_world @ Vector((lx, ly, lz)))
 
-    # Always-flying dynamic camera choreography across ALL 12 beats!
+    # Rule 3 Focal Lengths: 35mm for environmental storytelling, 50mm for character close-ups!
     shots = [
-        (1, (-3.8, -5.0, 2.0), car_w(1, 0, -0.4, 0.72), 26.0, -4.0),
-        (F(T["splash"]) + 24, (-2.6, -2.8, 0.95), car_w(F(T["splash"]) + 24, 0, -0.5, 0.55), 30.0, 3.0),
-        # Clean passenger-side interior views strictly INSIDE cabin (behind Windshield y=-0.58 -> ZERO haze!)
-        (F(T["grabDoor"]), car_w(F(T["grabDoor"]), 0.68, -0.30, 1.24), car_w(F(T["grabDoor"]), -0.44, 0.14, 1.18), 22.0, 3.0),
-        (F(T["pinDoor"]), car_w(F(T["pinDoor"]), -3.15, -0.85, 0.92), car_w(F(T["pinDoor"]), -0.72, 0.08, 0.86), 28.0, -4.5),
-        (F(T["fillUp"]), car_w(F(T["fillUp"]), 0.68, -0.28, 1.26), car_w(F(T["fillUp"]), -0.44, 0.12, 1.10), 22.0, 2.5),
-        (F(T["seatbelt"]), car_w(F(T["seatbelt"]), 0.66, -0.30, 1.24), car_w(F(T["seatbelt"]), -0.46, 0.10, 1.12), 24.0, -4.0),
-        (F(T["powerDie"]), car_w(F(T["powerDie"]), 0.66, -0.24, 1.28), car_w(F(T["powerDie"]), -0.46, 0.04, 1.10), 22.0, 2.5),
-        (F(T["laminated"]), car_w(F(T["laminated"]), -0.58, -1.95, 1.22), car_w(F(T["laminated"]), -0.38, -0.32, 1.08), 28.0, 4.0),
-        (F(T["tempered"]), car_w(F(T["tempered"]), -2.85, 0.35, 1.22), car_w(F(T["tempered"]), -0.82, 0.72, 1.04), 26.0, -5.0),
-        (F(T["shatter"]) + 10, car_w(F(T["shatter"]) + 10, -2.55, 1.28, 1.16), car_w(F(T["shatter"]) + 10, -0.88, 0.68, 1.02), 30.0, 5.5),
-        (F(T["swimOut"]), car_w(F(T["swimOut"]), -2.75, 1.85, 1.45), car_w(F(T["swimOut"]), -0.55, 0.45, 1.05), 24.0, -3.5),
-        (F(T["surface"]) + 12, (-2.6, -3.2, 1.05), car_w(F(T["surface"]) + 12, -0.35, -0.4, 0.65), 26.0, 2.0),
-        (END_FRAME, (2.2, -3.6, 1.35), car_w(END_FRAME, -0.35, -0.4, 0.55), 28.0, -2.0),
+        (1, (-3.8, -5.0, 2.0), car_w(1, 0, -0.4, 0.72), 35.0, -4.0),
+        (F(T["splash"]) + 24, (-2.6, -2.8, 0.95), car_w(F(T["splash"]) + 24, 0, -0.5, 0.55), 35.0, 3.0),
+        # Clean Rule-of-Thirds interior close-ups (50mm/35mm, strictly behind windshield y=-0.58!)
+        (F(T["grabDoor"]), car_w(F(T["grabDoor"]), 0.70, -0.28, 1.24), car_w(F(T["grabDoor"]), -0.42, 0.14, 1.18), 35.0, 3.0),
+        (F(T["pinDoor"]), car_w(F(T["pinDoor"]), -3.15, -0.85, 0.92), car_w(F(T["pinDoor"]), -0.72, 0.08, 0.86), 35.0, -4.5),
+        (F(T["fillUp"]), car_w(F(T["fillUp"]), 0.70, -0.26, 1.26), car_w(F(T["fillUp"]), -0.42, 0.12, 1.10), 35.0, 2.5),
+        (F(T["seatbelt"]), car_w(F(T["seatbelt"]), 0.68, -0.28, 1.24), car_w(F(T["seatbelt"]), -0.44, 0.10, 1.12), 50.0, -4.0),
+        (F(T["powerDie"]), car_w(F(T["powerDie"]), 0.68, -0.24, 1.28), car_w(F(T["powerDie"]), -0.44, 0.04, 1.10), 35.0, 2.5),
+        (F(T["laminated"]), car_w(F(T["laminated"]), -0.58, -1.95, 1.22), car_w(F(T["laminated"]), -0.38, -0.32, 1.08), 50.0, 4.0),
+        (F(T["tempered"]), car_w(F(T["tempered"]), -2.85, 0.35, 1.22), car_w(F(T["tempered"]), -0.82, 0.72, 1.04), 35.0, -5.0),
+        (F(T["shatter"]) + 10, car_w(F(T["shatter"]) + 10, -2.55, 1.28, 1.16), car_w(F(T["shatter"]) + 10, -0.88, 0.68, 1.02), 50.0, 5.5),
+        (F(T["swimOut"]), car_w(F(T["swimOut"]), -2.75, 1.85, 1.45), car_w(F(T["swimOut"]), -0.55, 0.45, 1.05), 35.0, -3.5),
+        (F(T["surface"]) + 12, (-2.6, -3.2, 1.05), car_w(F(T["surface"]) + 12, -0.35, -0.4, 0.65), 35.0, 2.0),
+        (END_FRAME, (2.2, -3.6, 1.35), car_w(END_FRAME, -0.35, -0.4, 0.55), 35.0, -2.0),
     ]
     for fr, cp, lp, lens, roll in shots:
         key_camera_shot(cam, tgt, fr, cp, lp, lens_mm=lens, roll_deg=roll)
+        # Smoothly animate Focus_Eyes_Empty onto host face/eyes (or window shatter point)!
+        focus_eyes.location = Vector(car_w(fr, -0.44, 0.14, 1.22)) if fr < F(T["tempered"]) else Vector(lp)
+        focus_eyes.keyframe_insert(data_path="location", frame=int(fr))
 
-    if cam.animation_data and cam.animation_data.action:
-        smooth_all_action_curves(cam.animation_data.action)
-    if tgt.animation_data and tgt.animation_data.action:
-        smooth_all_action_curves(tgt.animation_data.action)
+    # Subtle key on cam_rig so NOISE modifiers attach cleanly for organic handheld drift!
+    cam_rig.location = Vector((0, 0, 0)); cam_rig.keyframe_insert(data_path="location", frame=1)
+    cam_rig.rotation_euler = Euler((0, 0, 0), "XYZ"); cam_rig.keyframe_insert(data_path="rotation_euler", frame=1)
+    add_handheld_noise_modifiers(cam_rig, loc_strength=0.024, rot_strength=0.008, scale=36.0)
+
+    smooth_every_action_in_scene()
     return cam
 
 def main():
@@ -650,7 +695,7 @@ def main():
     build_river_environment()
     host = import_makehuman_host(HOST_DIR, collection_name="Host")
     animate_pixar_host(host, sedan)
-    setup_flying_camera(sedan)
+    setup_flying_camera(sedan, host)
 
     os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
@@ -659,7 +704,7 @@ def main():
     if mode == "preview":
         os.makedirs(PREVIEW_DIR, exist_ok=True)
         sc = bpy.context.scene
-        check_frames = [150, 680]
+        check_frames = [24, 680, 1008]
         for fr in check_frames:
             sc.frame_set(fr)
             sc.render.filepath = os.path.join(PREVIEW_DIR, f"c_{fr:04d}.jpg")
