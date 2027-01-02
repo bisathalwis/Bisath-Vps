@@ -34,17 +34,21 @@ export const T = {
   outro:    42.00,
 };
 
-// Seamless physical flying transitions — ZERO black cuts!
+// Seamless physical flying transitions & sharp thriller cuts — ZERO black frames!
 export const JOINS = [
+  { t: 0.90,        kind: 'portal' },
+  { t: 1.85,        kind: 'portal' }, // 1st-person POV #1: Windshield drowning!
   { t: T.grabDoor,  kind: 'portal' },
+  { t: 5.05,        kind: 'portal' }, // Macro Close-Up: Door handle yank!
   { t: T.pinDoor,   kind: 'portal' },
   { t: T.fillUp,    kind: 'portal' },
-  { t: T.seatbelt,  kind: 'portal' },
+  { t: T.seatbelt,  kind: 'portal' }, // 1st-person POV #2: Seatbelt buckle!
+  { t: 16.35,       kind: 'portal' }, // Macro Close-Up: Window switch!
   { t: T.powerDie,  kind: 'portal' },
   { t: T.hitCorner, kind: 'portal' },
-  { t: T.laminated, kind: 'portal' },
+  { t: T.laminated, kind: 'portal' }, // 1st-person POV #3: Windshield strike!
   { t: T.tempered,  kind: 'portal' },
-  { t: T.swimOut,   kind: 'portal' },
+  { t: T.swimOut,   kind: 'portal' }, // 1st-person POV #4: Underwater swim up!
   { t: T.surface,   kind: 'portal' },
   { t: T.outro,     kind: 'portal' },
 ];
@@ -158,33 +162,58 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     let c;
     switch (s) {
       case 'splash': {
-        // Sweeping action dive racing down off the bridge right alongside the falling blue sedan!
-        const u = ease(t, 0, T.grabDoor);
-        const ang = lerp(-0.92, 0.32, u);
-        c = {
-          pos: v3(Math.sin(ang) * lerp(4.8, 2.55, u), lerp(3.15, 0.78, u), Math.cos(ang) * lerp(4.9, 2.65, u)),
-          look: sedan.group.position.clone().add(v3(-0.08, 0.62, 0.25)),
-          fov: lerp(56, 44, u),
-          roll: lerp(-0.09, 0.055, u),
-        };
+        if (t < 0.90) {
+          // WIDE TRACKING BRIDGE CRASH -> guardrail smash (0.38s) -> airborne dive into river (0.88s)!
+          const u = ease(t, 0, 0.90);
+          c = {
+            pos: v3(lerp(-6.8, -3.8, u), lerp(7.2, 2.7, u), lerp(13.2, 3.0, u)),
+            look: sedan.group.position.clone().add(v3(0, 0.50, 0)),
+            fov: lerp(56, 48, u),
+            roll: lerp(-0.04, 0.07, u),
+          };
+        } else if (t < 1.85) {
+          // Underwater low follow showing splash shockwave & fish scattering!
+          const u = ease(t, 0.90, 1.85);
+          c = {
+            pos: v3(lerp(-4.2, -2.8, u), lerp(1.2, -0.55, u), lerp(3.4, 2.2, u)),
+            look: sedan.group.position.clone().add(v3(0, 0.65, 0)),
+            fov: lerp(52, 48, u),
+            roll: lerp(0.05, -0.04, u),
+          };
+        } else {
+          // 1ST-PERSON POV #1 — driver's eyes staring over wheel as water slams up the windshield!
+          const u = ease(t, 1.85, T.grabDoor);
+          c = {
+            pos: carToWorld(-0.36 + Math.sin(t * 7.0) * 0.02, 1.06, -0.02),
+            look: carToWorld(-0.28, lerp(0.84, 1.12, u), 1.85),
+            fov: lerp(64, 58, u),
+            roll: Math.sin(t * 5.2) * 0.05,
+          };
+        }
         break;
       }
       case 'grabDoor': {
-        // Dynamic sweeping push-in punching toward host's face & hands on EACH door yank!
-        const u = ease(t, T.grabDoor, T.pinDoor);
-        const yankPulse = Math.exp(-Math.pow((t - 4.42) / 0.22, 2))
-          + Math.exp(-Math.pow((t - 5.05) / 0.22, 2))
-          + Math.exp(-Math.pow((t - 5.88) / 0.24, 2));
-        c = {
-          pos: carToWorld(
-            lerp(0.82, 0.34, u) - yankPulse * 0.08,
-            lerp(1.32, 1.12, u),
-            lerp(1.12, 0.78, u) - yankPulse * 0.14,
-          ),
-          look: carToWorld(lerp(-0.34, -0.58, u), lerp(1.02, 0.90, u), lerp(-0.04, 0.10, u)),
-          fov: lerp(60, 48, u) - yankPulse * 4.5,
-          roll: lerp(0.06, -0.055, u),
-        };
+        if (t < 5.05) {
+          // Tight interior shot on panicked face + both hands lunging toward door!
+          const u = ease(t, T.grabDoor, 5.05);
+          c = {
+            pos: carToWorld(lerp(0.68, 0.36, u), lerp(1.24, 1.12, u), lerp(1.02, 0.80, u)),
+            look: carToWorld(lerp(-0.38, -0.58, u), lerp(1.00, 0.90, u), lerp(-0.02, 0.12, u)),
+            fov: lerp(58, 50, u),
+            roll: lerp(0.04, -0.04, u),
+          };
+        } else {
+          // MACRO CLOSE-UP right outside driver window looking straight in at hands yanking door handle!
+          const yankPulse = Math.exp(-Math.pow((t - 5.32) / 0.18, 2))
+            + Math.exp(-Math.pow((t - 6.12) / 0.18, 2))
+            + Math.exp(-Math.pow((t - 6.92) / 0.20, 2));
+          c = {
+            pos: carToWorld(-1.42 + yankPulse * 0.08, 1.08, 0.28),
+            look: carToWorld(-0.54, 0.90, 0.12),
+            fov: 50 - yankPulse * 4.5,
+            roll: -0.04 + Math.sin(t * 14.0) * 0.02 * yankPulse,
+          };
+        }
         break;
       }
       case 'pinDoor': {
@@ -211,14 +240,25 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         break;
       }
       case 'seatbelt': {
-        // Fast whip-tracking arc: face -> belt buckle -> glowing window switch -> rolling window!
-        const u = ease(t, T.seatbelt, T.powerDie);
-        c = {
-          pos: carToWorld(lerp(0.76, 0.22, u), lerp(1.30, 1.08, u), lerp(1.10, 0.82, u)),
-          look: carToWorld(lerp(-0.36, -0.62, u), lerp(0.96, 0.84, u), lerp(-0.04, 0.14, u)),
-          fov: lerp(60, 48, u),
-          roll: lerp(-0.065, 0.058, u),
-        };
+        if (t < 16.35) {
+          // Clean unobstructed close-up framing both hands popping the hip seatbelt buckle!
+          const u = ease(t, T.seatbelt, 16.35);
+          c = {
+            pos: carToWorld(lerp(0.32, 0.20, u), lerp(1.18, 1.12, u), lerp(0.56, 0.48, u)),
+            look: carToWorld(-0.42, lerp(0.76, 0.68, u), lerp(0.06, 0.02, u)),
+            fov: lerp(56, 52, u),
+            roll: lerp(-0.03, 0.03, u),
+          };
+        } else {
+          // MACRO CLOSE-UP on glowing blue window switch & half-open sliding driver window!
+          const u = ease(t, 16.35, T.powerDie);
+          c = {
+            pos: carToWorld(lerp(0.16, 0.02, u), lerp(1.06, 1.02, u), lerp(0.68, 0.54, u)),
+            look: carToWorld(-0.74, lerp(0.78, 0.96, u), 0.20),
+            fov: lerp(52, 46, u),
+            roll: lerp(0.04, -0.04, u),
+          };
+        }
         break;
       }
       case 'powerDie': {
@@ -245,13 +285,13 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         break;
       }
       case 'laminated': {
-        // Exterior-to-interior rapid sweep as spiderweb cracks race across windshield!
+        // 1ST-PERSON POV #3 — right behind striking fist as spiderweb cracks bloom across windshield!
         const u = ease(t, T.laminated, T.tempered);
         c = {
-          pos: carToWorld(lerp(-0.18, -1.35, u), lerp(1.24, 1.16, u), lerp(1.42, 2.15, u)),
-          look: carToWorld(-0.38, 1.02, 0.36),
-          fov: lerp(50, 42, u),
-          roll: lerp(0.062, -0.052, u),
+          pos: carToWorld(lerp(-0.22, -0.32, u), lerp(1.08, 1.10, u), lerp(-0.02, 0.08, u)),
+          look: carToWorld(-0.34, 1.02, 1.45),
+          fov: lerp(62, 54, u),
+          roll: lerp(0.04, -0.04, u),
         };
         break;
       }
@@ -267,15 +307,15 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         break;
       }
       case 'swimOut': {
-        // Kinetic rising underwater chase chasing swimming host out & UP toward bright sky!
+        // Dramatic low-angle underwater swim shot framing swimming host, swaying kelp, darting fish & bright surface!
         const u = ease(t, T.swimOut, T.surface);
         const sw = computeSwimmerWorld(t);
-        const ang = lerp(-1.15, -0.35, u);
+        const ang = lerp(-1.25, -0.35, u);
         c = {
-          pos: v3(sw.x + Math.sin(ang) * lerp(2.9, 2.3, u), lerp(-1.25, -0.32, u), sw.z + Math.cos(ang) * lerp(2.9, 2.5, u)),
-          look: v3(sw.x, sw.y + 0.92, sw.z),
-          fov: lerp(58, 48, u),
-          roll: lerp(0.065, -0.048, u),
+          pos: v3(sw.x + Math.sin(ang) * lerp(3.4, 2.5, u), lerp(-2.25, -0.65, u), sw.z + Math.cos(ang) * lerp(3.2, 2.6, u)),
+          look: v3(sw.x, sw.y + 0.85, sw.z),
+          fov: lerp(58, 50, u),
+          roll: lerp(0.055, -0.042, u),
         };
         break;
       }
@@ -310,7 +350,8 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   function update(t, camera) {
     sedan.update(t, T);
     sedan.group.updateMatrixWorld(true);
-    river.update(t, sedan.group.position);
+    const mouthW = host.headJ ? host.headJ.getWorldPosition(v3()).add(v3(0, -0.06, 0.09)) : null;
+    river.update(t, sedan.group.position, mouthW);
 
     const s = activeBeat(t);
     const inCar = t < T.swimOut;
@@ -509,6 +550,36 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
       host.chest.rotation.x += torsoPitch;
       host.chest.rotation.y += torsoYaw;
       host.chest.rotation.z += torsoRoll;
+    }
+
+    // REAL BREATH-HOLDING PHYSIOLOGY (13.8 -> 37.92s): cheeks puffed, mouth sealed tight, wide strained eyes!
+    // Then at surface (38.28s): mouth bursts WIDE OPEN gasping for air!
+    if (host.skin?.morphTargetDictionary && host.skin?.morphTargetInfluences) {
+      const md = host.skin.morphTargetDictionary;
+      const mi = host.skin.morphTargetInfluences;
+      const setM = (k, v) => { if (md[k] !== undefined) mi[md[k]] = v; };
+      if (t >= 13.8 && t < T.surface + 0.15) {
+        const puff = 0.78 + Math.sin(t * 2.2) * 0.12;
+        setM('jawOpen', 0.0);
+        setM('mouthClose', 0.95);
+        setM('mouthFunnel', 0.0);
+        setM('mouthLowerDownLeft', 0.0);
+        setM('mouthLowerDownRight', 0.0);
+        setM('mouthUpperUpLeft', 0.0);
+        setM('mouthUpperUpRight', 0.0);
+        setM('mouthPucker', 0.42);
+        setM('cheekPuff', puff);
+        setM('browInnerUp', 0.85);
+        setM('eyeWideLeft', 0.78);
+        setM('eyeWideRight', 0.78);
+      } else if (t >= T.surface + 0.15 && t < T.surface + 1.8) {
+        // Huge gasping inhale breakthrough!
+        const gasp = Math.exp(-(t - (T.surface + 0.15)) * 1.4);
+        setM('cheekPuff', 0.0);
+        setM('mouthClose', 0.0);
+        setM('jawOpen', 0.88 * gasp + 0.18);
+        setM('mouthFunnel', 0.55 * gasp);
+      }
     }
     if (inCar) {
       poseSeatedLegs(host, t);

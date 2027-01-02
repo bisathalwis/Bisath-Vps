@@ -480,21 +480,27 @@ export function makeFloodedSedan() {
   function update(t, T) {
     cabinWaterUniforms.uTime.value = t * 1.45;
 
-    // 1. REAL BRIDGE PLUNGE (0.0 -> 0.74s) -> VIOLENT SPLASH BOUNCE -> nose-first sink!
-    const sinkU = smooth(clamp((t - T.splash) / (T.surface - T.splash), 0, 1));
-    if (t < T.splash) {
-      const dropU = clamp(t / T.splash, 0, 1);
-      const accel = dropU * dropU;
-      car.position.y = lerp(2.85, 0.42, accel);
-      car.rotation.x = lerp(0.58, 0.44, accel);
-      car.rotation.z = lerp(-0.14, 0.04, accel);
+    // 1. REAL BRIDGE DRIVE (0.0 -> 0.38s) -> GUARDRAIL SMASH -> AIRBORNE LAUNCH -> RIVER SLAM (0.88s)!
+    const splashT = 0.88;
+    const sinkU = smooth(clamp((t - splashT) / (T.surface - splashT), 0, 1));
+    if (t < 0.38) {
+      // Speeding across yellow-lined bridge deck toward guardrail!
+      const u = clamp(t / 0.38, 0, 1);
+      car.position.set(0, 4.08, lerp(11.4, 6.2, u));
+      car.rotation.set(0.02, Math.PI, -0.05 * Math.sin(u * Math.PI));
+    } else if (t < splashT) {
+      // Airborne tumbling nose-first off broken bridge cliff into the river below!
+      const u = clamp((t - 0.38) / (splashT - 0.38), 0, 1);
+      car.position.set(0, lerp(4.08, 0.32, u * u), lerp(6.2, 0.1, u));
+      car.rotation.set(lerp(0.05, -0.62, u), Math.PI, lerp(-0.04, 0.12, u));
     } else {
-      const dt = t - T.splash;
-      const bounce = Math.exp(-dt * 2.4) * Math.sin(dt * 8.2) * 0.36;
-      const rock = Math.exp(-dt * 1.6) * Math.sin(dt * 6.5) * 0.14;
-      car.position.y = lerp(0.52, -2.95, Math.pow(sinkU, 1.18)) + bounce;
-      car.rotation.x = lerp(0.28, 0.64, sinkU) + Math.sin(t * 2.8) * 0.04 + rock;
-      car.rotation.z = Math.sin(t * 1.9) * 0.055 + Math.exp(-dt * 2.0) * Math.cos(dt * 7.2) * 0.11;
+      // Slam bounce -> smooth 180° nose-first settle under water!
+      const dt = t - splashT;
+      const turnU = smooth(clamp(dt / 0.85, 0, 1));
+      const bounce = Math.exp(-dt * 2.2) * Math.sin(dt * 8.0) * 0.42;
+      const rock = Math.exp(-dt * 1.5) * Math.sin(dt * 6.2) * 0.14;
+      car.position.set(0, lerp(0.56, -2.95, Math.pow(sinkU, 1.18)) + bounce, lerp(0.1, 0.0, turnU));
+      car.rotation.set(lerp(0.32, 0.62, sinkU) + Math.sin(t * 2.8) * 0.04 + rock, lerp(Math.PI, 0.0, turnU), Math.sin(t * 1.9) * 0.055 + Math.exp(-dt * 1.9) * Math.cos(dt * 7.2) * 0.11);
     }
 
     // 2. Cabin water floods rapidly upward past knees -> chest with churning wave wobble!

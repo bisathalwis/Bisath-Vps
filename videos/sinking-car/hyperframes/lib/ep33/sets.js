@@ -171,44 +171,133 @@ export function makeRiverWorld() {
   riverReflector.mesh.position.y = 0.015;
   root.add(riverReflector.mesh);
 
-  // ---- Set Dressing: Concrete Bridge Arch Piers, Guardrail, Broken Gap & Warm Lamps ----
-  const concMat = makeAdvancedPBRMat({ ...loadPBR('tile', 6, 1), color: '#8a9198', roughness: 0.74, clearcoat: 0.18 });
+  // ---- Set Dressing: Full Elevated Highway Bridge Deck, Yellow Lines, Piers, Broken Guardrail & Flying Smash Chunks ----
+  const concMat = makeAdvancedPBRMat({ color: '#7c828a', roughness: 0.82, clearcoat: 0.06, microScale: 4 });
+  const asphaltMat = new THREE.MeshStandardMaterial({ color: '#22262d', roughness: 0.62, metalness: 0.08 });
+  const yellowLineMat = new THREE.MeshBasicMaterial({ color: '#f5c638' });
   const oakMat = makeAdvancedPBRMat({ ...loadPBR('oak', 3, 2), color: '#5d4736', roughness: 0.85, clearcoat: 0.05 });
-  const railMat = makeAdvancedPBRMat({ color: '#cfd6dc', metalness: 0.90, roughness: 0.28, clearcoat: 0.25 });
-  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(40, 0.95, 5.4, { bevel: 0.09 }), concMat);
-  bridgeDeck.position.set(0, 3.6, 8.8); bridgeDeck.userData.noOcclude = true;
-  root.add(bridgeDeck);
+  const railMat = makeAdvancedPBRMat({ color: '#d4dbe2', metalness: 0.90, roughness: 0.28, clearcoat: 0.25 });
 
+  // Bridge sits at z = 6.2..14.0, road top at y = 4.08 so car literally DRIVES off it into the river!
+  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(44, 0.92, 7.8, { bevel: 0.09 }), concMat);
+  bridgeDeck.position.set(0, 3.52, 10.1); bridgeDeck.userData.noOcclude = true;
+  const roadTop = new THREE.Mesh(new THREE.PlaneGeometry(44, 7.2), asphaltMat);
+  roadTop.rotation.x = -Math.PI / 2; roadTop.position.set(0, 4.05, 10.1);
+  roadTop.userData.noOcclude = true;
+  root.add(bridgeDeck, roadTop);
+
+  // Dashed yellow highway center lines across the bridge deck (cleanly above asphalt, zero z-fight!)
+  for (let lx = -18; lx <= 18; lx += 3.2) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.20), yellowLineMat);
+    dash.rotation.x = -Math.PI / 2; dash.position.set(lx, 4.075, 10.1);
+    root.add(dash);
+  }
   // Support piers plunging down into the riverbed
   for (const px of [-10.5, 10.5]) {
-    const pier = new THREE.Mesh(makeChamferBoxGeo(1.8, 9.6, 3.2, { bevel: 0.10 }), concMat);
-    pier.position.set(px, -1.2, 8.8);
+    const pier = new THREE.Mesh(makeChamferBoxGeo(1.8, 9.6, 3.4, { bevel: 0.10 }), concMat);
+    pier.position.set(px, -1.2, 10.1);
     pier.userData.noOcclude = true;
     root.add(pier);
   }
 
-  // Double steel guardrails + bent snapped gap where car plunged through!
+  // Double steel guardrails + breakable smash gap at x = 0, z = 6.25!
   for (const ry of [4.45, 4.92]) {
-    const railL = new THREE.Mesh(makeChamferBoxGeo(14.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
-    railL.position.set(-10.8, ry, 6.25);
-    const railR = new THREE.Mesh(makeChamferBoxGeo(14.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
-    railR.position.set(10.8, ry, 6.25);
+    const railL = new THREE.Mesh(makeChamferBoxGeo(19.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railL.position.set(-12.2, ry, 6.25);
+    const railR = new THREE.Mesh(makeChamferBoxGeo(19.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railR.position.set(12.2, ry, 6.25);
     root.add(railL, railR);
   }
-  // Bent twisted rail hanging over water
-  const bentL = new THREE.Mesh(makeChamferBoxGeo(2.4, 0.13, 0.12, { bevel: 0.02 }), railMat);
-  bentL.position.set(-2.6, 4.2, 5.6); bentL.rotation.set(0.35, -0.45, -0.48);
-  root.add(bentL);
+  // Steel smash-away guardrail chunks flying off into the air when the car crashes through at t = 0.38s!
+  const smashRails = [];
+  const sRnd = mulberry(909);
+  for (let i = 0; i < 6; i++) {
+    const ch = new THREE.Mesh(makeChamferBoxGeo(1.1 + sRnd() * 0.5, 0.14, 0.12, { bevel: 0.02 }), railMat);
+    ch.userData.base = new THREE.Vector3(-1.4 + i * 0.55, 4.45 + (i % 2) * 0.44, 6.25);
+    ch.userData.vel = new THREE.Vector3((sRnd() - 0.5) * 4.5, 1.4 + sRnd() * 2.8, -(4.0 + sRnd() * 3.8));
+    ch.userData.rot = new THREE.Vector3((sRnd() - 0.5) * 10, (sRnd() - 0.5) * 10, (sRnd() - 0.5) * 10);
+    ch.position.copy(ch.userData.base);
+    root.add(ch);
+    smashRails.push(ch);
+  }
+  // Vertical guardrail posts
+  for (const px of [-2.4, 2.4, -5.8, 5.8, -9.2, 9.2]) {
+    const post = new THREE.Mesh(makeChamferBoxGeo(0.14, 1.15, 0.14, { bevel: 0.015 }), railMat);
+    post.position.set(px, 4.55, 6.25);
+    root.add(post);
+  }
 
   for (const lx of [-5.2, 5.2]) {
     const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.6, 12), railMat);
-    lampPost.position.set(lx, 6.2, 6.5);
+    lampPost.position.set(lx, 6.3, 6.55);
     const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), new THREE.MeshBasicMaterial({ color: '#ffefc8' }));
-    lampBulb.position.set(lx, 8.5, 6.5);
-    const lp = new THREE.PointLight('#ffdfaa', 2.4, 14, 2);
-    lp.position.set(lx, 8.2, 6.5);
+    lampBulb.position.set(lx, 8.6, 6.55);
+    const lp = new THREE.PointLight('#ffdfaa', 2.8, 16, 2);
+    lp.position.set(lx, 8.3, 6.55);
     root.add(lampPost, lampBulb, lp);
   }
+
+  // ---- Living River Ecosystem: Swaying Kelp / Ribbon Plants + Sunken Logs + School of 32 Swimming Fishes! ----
+  const kelpGeo = new THREE.PlaneGeometry(0.16, 2.2, 2, 8);
+  kelpGeo.translate(0, 1.1, 0);
+  const kelpMat = new THREE.MeshStandardMaterial({ color: '#1f6a46', roughness: 0.72, side: THREE.DoubleSide });
+  const kelpCount = 135;
+  const kelpMesh = new THREE.InstancedMesh(kelpGeo, kelpMat, kelpCount);
+  kelpMesh.userData.noOcclude = true;
+  const kelpData = [];
+  const kRnd = mulberry(717);
+  for (let i = 0; i < kelpCount; i++) {
+    const ang = kRnd() * Math.PI * 2;
+    const rad = 1.6 + kRnd() * 8.5;
+    kelpData.push({
+      x: Math.cos(ang) * rad,
+      z: Math.sin(ang) * rad - 0.5,
+      h: 0.65 + kRnd() * 1.45,
+      w: 0.7 + kRnd() * 0.9,
+      ry: kRnd() * Math.PI * 2,
+      ph: kRnd() * 6.28,
+    });
+  }
+  root.add(kelpMesh);
+
+  // Sunken mossy logs resting on riverbed
+  for (const [lx, lz, ry, len] of [[-3.6, -2.8, 0.55, 3.8], [3.2, -3.4, -0.82, 4.2], [-2.2, 2.4, 1.15, 2.8]]) {
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, len, 9), oakMat);
+    log.position.set(lx, -5.28, lz);
+    log.rotation.set(Math.PI / 2, 0, ry);
+    log.userData.noOcclude = true;
+    root.add(log);
+  }
+
+  // Sculpted Swimming Silver-Blue River Fish School (32 animated fishes with wagging tails!)
+  const fishGroup = new THREE.Group();
+  const fishBodyGeo = new THREE.SphereGeometry(0.085, 10, 8); fishBodyGeo.scale(0.45, 0.72, 2.1);
+  const fishTailGeo = new THREE.ConeGeometry(0.075, 0.16, 4); fishTailGeo.rotateX(Math.PI / 2); fishTailGeo.scale(0.28, 1.1, 1.0);
+  const fishFinGeo = new THREE.ConeGeometry(0.042, 0.10, 4); fishFinGeo.scale(0.25, 1.0, 1.2);
+  const fishMat = new THREE.MeshPhysicalMaterial({ color: '#9ed8f0', metalness: 0.58, roughness: 0.24, clearcoat: 0.85, sheen: 0.4, sheenColor: '#ffe0a8' });
+  const fishes = [];
+  const fRnd = mulberry(313);
+  for (let i = 0; i < 32; i++) {
+    const fg = new THREE.Group();
+    const body = new THREE.Mesh(fishBodyGeo, fishMat);
+    const tail = new THREE.Mesh(fishTailGeo, fishMat); tail.position.z = -0.20;
+    const dorsal = new THREE.Mesh(fishFinGeo, fishMat); dorsal.position.set(0, 0.065, -0.02); dorsal.rotation.x = -0.4;
+    fg.add(body, tail, dorsal);
+    const sc = 0.65 + fRnd() * 1.15;
+    fg.scale.setScalar(sc);
+    fishes.push({
+      g: fg, tail,
+      rad: 2.3 + fRnd() * 3.8,
+      y0: -0.65 - fRnd() * 2.8,
+      spd: 0.45 + fRnd() * 0.55,
+      ph: fRnd() * Math.PI * 2,
+      dir: fRnd() > 0.35 ? 1 : -1,
+    });
+    fishGroup.add(fg);
+  }
+  root.add(fishGroup);
+
+  const _fDum = new THREE.Object3D();
 
   // Multi-Tier Procedural Pine Trees along misty shoreline (GPU-instanced trunks + 3 foliage tiers!)
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.2, 7); trunkGeo.translate(0, 1.1, 0);
@@ -242,9 +331,21 @@ export function makeRiverWorld() {
   for (const sh of shafts) root.add(sh.mesh);
 
   // ---- 6 Active Particle Simulations (Splash, Engine Bubbles, Window Seep Jet, Glass Dust Burst, Swim Trail, Surface Splash) ----
+  const railSparks = makeParticleSim({
+    count: 220, origin: [0, 4.45, 6.25], burstTime: 0.38, lifeSpan: 0.72,
+    speedRange: [2.8, 7.5], spreadCone: 1.15, emitRadius: 0.85,
+    gravity: [0, -9.8, 0], drag: 0.35, turbulence: 0.12,
+    sizeRange: [0.022, 0.055], colorStart: '#fff2aa', colorEnd: '#ff6a22', opacity: 0.96, additive: true, seed: 999,
+  });
+  const breathPuffs = makeParticleSim({
+    count: 90, origin: [-0.38, 0.85, -0.14], burstTime: null, lifeSpan: 1.8,
+    speedRange: [0.18, 0.55], spreadCone: 0.45, emitRadius: 0.06,
+    gravity: [0, 0.95, 0], drag: 0.92, turbulence: 0.18,
+    sizeRange: [0.012, 0.032], colorStart: '#f4feff', colorEnd: '#9ce8fa', opacity: 0.72, seed: 515,
+  });
   const impactSplash = makeParticleSim({
-    count: 380, origin: [0, 0.35, 1.45], burstTime: 0.74, lifeSpan: 1.55,
-    speedRange: [2.2, 6.4], spreadCone: 1.20, emitRadius: 1.25,
+    count: 420, origin: [0, 0.35, 1.45], burstTime: 0.88, lifeSpan: 1.65,
+    speedRange: [2.4, 6.8], spreadCone: 1.25, emitRadius: 1.35,
     gravity: [0, -7.8, 0], drag: 0.62, turbulence: 0.28, bounceY: 0.0, restitution: 0.25,
     sizeRange: [0.025, 0.082], colorStart: '#ffffff', colorEnd: '#b8e8f8', opacity: 0.88, additive: false, seed: 111,
   });
@@ -278,7 +379,7 @@ export function makeRiverWorld() {
     gravity: [0, -6.8, 0], drag: 0.72, turbulence: 0.22, bounceY: 0.0, restitution: 0.28,
     sizeRange: [0.020, 0.062], colorStart: '#ffffff', colorEnd: '#a4e8fc', opacity: 0.86, additive: false, seed: 333,
   });
-  root.add(impactSplash.mesh, engineBubbles.mesh, doorSeepJet.mesh, shatterDust.mesh, swimTrail.mesh, surfaceSplash.mesh);
+  root.add(railSparks.mesh, breathPuffs.mesh, impactSplash.mesh, engineBubbles.mesh, doorSeepJet.mesh, shatterDust.mesh, swimTrail.mesh, surfaceSplash.mesh);
 
   // GPU-instanced underwater bubbles + shimmering caustic silt motes!
   const bubGeo = new THREE.SphereGeometry(0.018, 8, 8);
@@ -297,13 +398,66 @@ export function makeRiverWorld() {
   siltMotes.mesh.userData.noOcclude = true;
   root.add(envBubbles.mesh, siltMotes.mesh);
 
-  function update(t, carPos) {
+  function update(t, carPos, hostMouthWorld = null) {
     waterUniforms.uTime.value = t;
     riverReflector.setTimeTag(t);
     pines1.update(t); pines2.update(t); pines3.update(t);
     envBubbles.update(t);
     siltMotes.update(t);
     for (const sh of shafts) sh.update(t);
+
+    // Animate flying broken guardrail chunks smashing outward at t = 0.38s!
+    for (const ch of smashRails) {
+      if (t < 0.38) {
+        ch.position.copy(ch.userData.base);
+        ch.rotation.set(0, 0, 0);
+      } else {
+        const dt = t - 0.38;
+        ch.position.set(
+          ch.userData.base.x + ch.userData.vel.x * dt,
+          Math.max(-5.2, ch.userData.base.y + ch.userData.vel.y * dt - 4.9 * dt * dt),
+          ch.userData.base.z + ch.userData.vel.z * dt,
+        );
+        ch.rotation.set(ch.userData.rot.x * dt, ch.userData.rot.y * dt, ch.userData.rot.z * dt);
+      }
+    }
+
+    // Swaying underwater kelp / ribbon grass stalks in river current!
+    for (let i = 0; i < kelpCount; i++) {
+      const k = kelpData[i];
+      _fDum.position.set(k.x, -5.48, k.z);
+      _fDum.rotation.set(
+        Math.sin(t * 1.8 + k.ph) * 0.22,
+        k.ry,
+        Math.cos(t * 1.4 + k.ph) * 0.24,
+      );
+      _fDum.scale.set(k.w, k.h, k.w);
+      _fDum.updateMatrix();
+      kelpMesh.setMatrixAt(i, _fDum.matrix);
+    }
+    kelpMesh.instanceMatrix.needsUpdate = true;
+
+    // Animated swimming river fish school — scatters fast on splash (0.88s) & glass shatter (33.26s)!
+    const scatterS = (t >= 0.88 && t < 3.5) ? Math.exp(-(t - 0.88) * 1.2) : 0;
+    const scatterG = (t >= 33.26 && t < 36.5) ? Math.exp(-(t - 33.26) * 1.1) : 0;
+    const panicBoost = scatterS * 2.8 + scatterG * 3.4;
+    for (const f of fishes) {
+      const ang = f.ph + t * f.spd * f.dir * (1 + panicBoost * 0.45);
+      const rad = f.rad + panicBoost * 2.4;
+      const fx = Math.cos(ang) * rad;
+      const fz = Math.sin(ang) * rad - 0.6;
+      const fy = f.y0 + Math.sin(t * 1.6 + f.ph) * 0.28;
+      const nx = Math.cos(ang + 0.08 * f.dir) * rad;
+      const nz = Math.sin(ang + 0.08 * f.dir) * rad - 0.6;
+      f.g.position.set(fx, fy, fz);
+      f.g.lookAt(nx, fy + Math.cos(t * 1.6 + f.ph) * 0.06, nz);
+      f.tail.rotation.y = Math.sin(t * (10.0 + panicBoost * 8.0) + f.ph) * 0.48;
+    }
+
+    railSparks.update(t);
+    if (hostMouthWorld) breathPuffs.setOrigin(hostMouthWorld.x, hostMouthWorld.y, hostMouthWorld.z);
+    breathPuffs.mesh.visible = t >= 13.8 && t < 38.2;
+    breathPuffs.update(t);
     impactSplash.update(t);
     engineBubbles.setOrigin(carPos.x, carPos.y + 0.15, carPos.z + 1.1);
     engineBubbles.update(t);
