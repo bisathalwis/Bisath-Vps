@@ -246,6 +246,17 @@ Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 
 - **Fix:** Added a real pink gum prop entering the host's mouth (`0.0–1.25 s`) with arm raise → gulp recoil → panic spread, camera tracking hand→mouth→recoil→throat dive, vertical gum-chase down the ghosted BodyParts3D stomach, acid plunge + radial splash ring + bounce, and a live ride-along chase camera beside the gum through the squeezing peristalsis wave rings (`38c5ef3`).
 - **Catch:** **Rule 27** — before pushing any storyboard or Colab render, inspect keyframes at **every major spoken verb timestamp** and verify (a) the physical action visibly happens on screen and (b) the camera focuses on and moves WITH it.
 
+## 52. "is this even realistic? ... watch every frame do not skip one" (ep 33 `sinking-car`, 2 Jan 2027)
+- **Symptom (full 46/46 s `1 fps` audit of `sinking-car-hyperframes.mp4`):**
+  1. Box-shaped toy sedan & smooth plastic cone trees instead of a sculpted real car GLB, real rocky mountain valley, real PBR grass/asphalt/riverbed, and photo-captured overcast HDRI.
+  2. Flat opaque cyan `cabinWater` plane slicing horizontally across the host's face & chest (`16–25s`, `26–29s`).
+  3. Camera clipped straight INSIDE the host's head/glasses & orange punch tool (`28–29s` showing floating red shards & black disc!), jammed behind the steering wheel (`17–18s`, `24–25s`), and blocked by a solid blue door (`10s`).
+  4. Blank empty water frames (`2–3s`) & host leaping/standing stiffly sideways above the car (`35–37s`) instead of swimming horizontally/diagonally out the window; stiff T-pose arms waist-deep (`40–45s`) with crushed dark polo/hair.
+  5. `hyperframes open` printed `"opened": true` while leaving `own-projects.json` empty and no HyperFrames protocol registered, so the desktop app never showed the project.
+- **Root cause:** Trusted partial 6-frame/12-frame checks instead of a **full 46/46 s `1 fps` sheet** + built hero cars/mountains/trees from raw box/cone primitives instead of downloading real CC0 HDRIs, PBR texture maps, and sculpted GLB models.
+- **Fix:** Download real Poly Haven CC0 HDRI + PBR textures (`asphalt`, `concrete`, `mountain_rock`, `grass`, `riverbed`), sculpted `ferrari.glb` (real aerodynamic curved bodywork, interior, wheels, glass, lights) + local `GLTFLoader`/`DRACOLoader`, fix every single camera clip & `cabinWater` slice, build real procedural displaced rocky mountains + lush grass riverbanks, and verify **ALL 46/46 seconds** visually before delivery.
+- **Catch:** ALWAYS inspect a full `1 fps` contact sheet covering **every single second (zero skipped)** of the *actual rendered MP4* before delivering any video.
+
 ## Template for new entries
 
 ```

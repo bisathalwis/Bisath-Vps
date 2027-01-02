@@ -36,15 +36,15 @@
     }
   </style>
 
-  <div
+  <div data-hf-id="hf-ymse"
     id="root"
     data-composition-id="scene3d"
     data-width="1080"
     data-height="1920"
   >
-    <canvas id="ep33-gl" width="1080" height="1920" data-layout-ignore></canvas>
-    <div id="ep33-water-tint" data-layout-ignore></div>
-    <div id="ep33-vignette" data-layout-ignore></div>
+    <canvas data-hf-id="hf-iopo" id="ep33-gl" width="1080" height="1920" data-layout-ignore></canvas>
+    <div data-hf-id="hf-pkwv" id="ep33-water-tint" data-layout-ignore></div>
+    <div data-hf-id="hf-g754" id="ep33-vignette" data-layout-ignore></div>
   </div>
 
   <script type="module">
@@ -195,7 +195,7 @@
     window.__hf.buildReady = window.__hf.buildReady || {};
     window.__hf.buildReady['scene3d'] = (async () => {
       const HOSTD = await loadHost('assets/host');
-      W0 = buildWorld(renderer, {}, {}, HOSTD);
+      W0 = await buildWorld(renderer, {}, {}, HOSTD);
       sceneRef = W0.scene;
       await W0.ready;
       readyFlag = true;
