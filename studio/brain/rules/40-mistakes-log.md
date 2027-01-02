@@ -272,6 +272,14 @@ Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 
   4. **Visibly crisp Motion Blur & Planar Reflections:** Keep true `tPrev = time - 1/30` (never collapsed to `time` inside shots!) with authentic shutter blur (`strength 1.15–1.35`, velocity clamp generous enough for fast crashes) + Fresnel-distorted planar river reflections visible from above water AND Snell's window refraction from underneath.
   5. **Always study real reference 3D films on YouTube** before finalizing shot lists, lighting, and cuts.
 
+## 54. Exterior "fender-cam" blocking, perpendicular bridge travel, dry flood shots, floating bank rocks & 45° A-pose treading water (ep 33 `sinking-car`, 2 Jan 2027)
+- **Symptom (full `1 fps` + `5 fps` MP4 audit of `517befd`):**
+  1. Car drove **perpendicular widthwise** across a narrow `7.8 m` bridge strip with a guardrail beam already intersecting the front wheel at `t = 0.0 s`, unbent white rail sticks flying ahead faster than the car (`0.6–1.6 s`), and sparse polka-dot splash spheres with zero hydrodynamic slap deceleration (`1.52 s`).
+  2. **Exterior "fender-cam" (`4–34 s`):** Cameras stayed `2–3 m` outside the doors, filling `50–70%` of the frame with blue fenders, tire treads, A-pillars, and an empty side mirror (`22–25 s`) while hiding the spoken door-latch pull, rising cabin water (`11–13 s` looked completely dry), seatbelt release, window switch press, and corner glass strike (`30–32 s`).
+  3. Underwater kelp poked above the waterline into the sky (`8–9 s`, `19–21 s`), shore boulders floated mid-water like flat UFOs (`35–37 s`), top-left HUD cards sat on screen for 45 s, and the host stood vertical chest-deep in a **45° dry-land A-pose** for `7.6 s` (`38–45.6 s`).
+- **Root cause:** Placed cameras safely outside the GLB vehicle instead of inside the cockpit with raycast line-of-sight to each acting hand/prop, placed shore props at fixed `y` instead of `terrainY(x, z)`, and used dry-land upright posture for surface treading.
+- **Fix & Catch:** Codified permanently in `.agents/skills/directing-3d-films/SKILL.md` (and `~/.gemini/config/skills/directing-3d-films/SKILL.md`): `Inside action = Inside camera` + `assertLineOfSight` raycast gate, diagonal highway travel (`25°–40°`), `F_drag ~ v²` splashdown slap + rising interior cabin meniscus, `terrainY(x, z)` grounded set dressing, waterline shoulder bobbing + underwater horizontal hand sculling (`handY < waterY - 0.12`), zero corner HUD cards, and mandatory `1 fps` + `5 fps` full-MP4 audit.
+
 ## Template for new entries
 
 ```

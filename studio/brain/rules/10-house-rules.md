@@ -513,9 +513,10 @@ Standing order from the creator after reviewing Ep 32 (`swallowed-gum`): *"u for
 Standing order from the creator: *"install hyperframe and animate from it now on."*
 
 - **Engine:** **HyperFrames** (`hyperframes` v0.10.87+, `npx hyperframes init / preview / check / snapshot / render`) — HTML/CSS/JS/GSAP/Three.js compositions rendered deterministically frame by frame to MP4.
+- **Mandatory Directing & Animation Skill (`directing-3d-films`):** Always read `.agents/skills/directing-3d-films/SKILL.md` BEFORE planning, blocking, animating, or auditing any 3D episode. Enforce its world-geography gate, unobstructed raycast line-of-sight (`Inside action = Inside camera`), Newtonian crash/water/fracture physics, biomechanical acting & water physiology (zero 45° A-pose statues), diegetic 3D cues (zero corner HUD cards), and **100% `1 fps` + `5 fps` final-MP4 timeline audit**.
 - **Skills:** Use the installed HyperFrames skills (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `remotion-to-hyperframes`, `style-sampling`, `reverse-any-video`) before authoring or porting scenes.
 - **Existing Assets Preserved:** Reuse approved MakeHuman HD host, textures, `mix.wav`, Whisper-aligned word timestamps (`events.json`, `lines.json`), and fonts (`Inter-Black.otf`) by porting Three.js scenes into HyperFrames compositions (keeping Rules 29 & 30 craft standards: Zack D. Films visual grammar, sleek `0.72 H` white sentence-case captions, always-flying dynamic cameras, zero UI banners).
-- **Verification Loop:** Run `hyperframes check --json` + `hyperframes snapshot --review` before rendering, and open `hyperframes preview --background` so the user can inspect/approve before final MP4 render.
+- **Verification Loop:** Run `hyperframes check --json` + `hyperframes snapshot --review` before rendering, open `hyperframes preview` for live Studio review, and inspect a **full `1 fps` contact sheet (100% of seconds, zero skipped) + `5 fps` crash/cut strip** of the encoded MP4 before delivering.
 
 
 
