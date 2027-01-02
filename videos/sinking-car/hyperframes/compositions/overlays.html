@@ -1,0 +1,524 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      font-family: 'Inter', 'InterHF', sans-serif;
+    }
+
+    /* Glass chip base — sleek editorial minimalism */
+    .ov-card {
+      position: absolute;
+      background: rgba(7, 15, 22, 0.74);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    /* 1. 60-Second Floating Window Timer Ring (top-left inside 9:16 safe zone) */
+    #ov-timer-wrap {
+      left: 124px;
+      top: 296px;
+      min-width: 310px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 22px;
+      opacity: 0;
+    }
+    #ov-ring-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex: 0 0 78px;
+    }
+    #ov-ring-box svg {
+      width: 78px;
+      height: 78px;
+      transform: rotate(-90deg);
+    }
+    #ov-timer-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+    #ov-timer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    #ov-timer-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accentColor, #5ee8ff);
+      text-transform: uppercase;
+    }
+    #ov-timer-sub {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    /* 2. Door Pressure Warning (n2: 7.75 - 10.95) */
+    #ov-pressure {
+      left: 124px;
+      top: 432px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-color: rgba(255, 67, 72, 0.55);
+      opacity: 0;
+    }
+    .ov-badge-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--dangerColor, #ff4348);
+      box-shadow: 0 0 12px var(--dangerColor, #ff4348);
+    }
+    .ov-title-sm {
+      font-family: 'Space Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--dangerColor, #ff4348);
+    }
+    .ov-big {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    /* 3. Fast Rule 2-Step Checklist (n4: 14.25 - 18.88) */
+    #ov-steps {
+      left: 124px;
+      top: 432px;
+      padding: 16px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 340px;
+      opacity: 0;
+    }
+    .ov-step-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.015em;
+    }
+    .ov-step-pill {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    /* 4. Corner Strike Chip (n6: 22.42 - 25.82) */
+    #ov-corner {
+      left: 124px;
+      top: 300px;
+      padding: 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 0;
+    }
+    .ov-ok {
+      color: var(--safeColor, #2ce59b);
+      font-size: 32px;
+      font-weight: 900;
+    }
+    .ov-no {
+      color: var(--dangerColor, #ff4348);
+      font-size: 29px;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+
+    /* 5. Glass Twist Split Card (n7 - n8: 25.82 - 34.55) */
+    #ov-glass-card {
+      left: 124px;
+      top: 296px;
+      min-width: 530px;
+      padding: 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+    }
+    #ov-glass-kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--dangerColor, #ff4348);
+    }
+    #ov-glass-head {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+    }
+    #ov-glass-stat {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* 6. Surface Escape Flash & Tag (n10: 38.28 - 41.80) */
+    #ov-surface-flash {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at 50% 42%,
+        rgba(235, 251, 255, 0.95) 0%,
+        rgba(128, 224, 248, 0.45) 42%,
+        rgba(255, 255, 255, 0) 78%
+      );
+      opacity: 0;
+    }
+    #ov-escape-chip {
+      left: 124px;
+      top: 296px;
+      padding: 14px 22px;
+      border-color: rgba(44, 229, 155, 0.55);
+      opacity: 0;
+    }
+
+    /* 7. Outro Debate Hook Pill (n11: 42.0 - 45.55) */
+    #ov-poll {
+      left: 124px;
+      top: 296px;
+      padding: 18px 26px;
+      border-color: rgba(94, 232, 255, 0.5);
+      opacity: 0;
+    }
+    #ov-poll-kicker {
+      font-family: 'Space Mono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accentColor, #5ee8ff);
+      margin-bottom: 4px;
+    }
+    #ov-poll-main {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle impact white flash on splash & shatter */
+    #ov-impact-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(230, 248, 255, 0.78);
+      opacity: 0;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="overlays"
+    data-width="1080"
+    data-height="1920"
+  >
+    <div id="ov-impact-flash" data-layout-ignore></div>
+    <div id="ov-surface-flash" data-layout-ignore></div>
+
+    <!-- 1. Ticking 60s window ring -->
+    <div id="ov-timer-wrap" class="ov-card">
+      <div id="ov-ring-box">
+        <svg viewBox="0 0 80 80">
+          <circle
+            cx="40"
+            cy="40"
+            r="34"
+            fill="none"
+            stroke="rgba(255,255,255,0.16)"
+            stroke-width="7"
+          />
+          <circle
+            id="ov-ring-arc"
+            cx="40"
+            cy="40"
+            r="34"
+            fill="none"
+            stroke="#5ee8ff"
+            stroke-width="7"
+            stroke-linecap="round"
+            stroke-dasharray="213.6"
+            stroke-dashoffset="0"
+          />
+        </svg>
+        <div id="ov-timer-num">60</div>
+      </div>
+      <div id="ov-timer-meta">
+        <span id="ov-timer-label" data-var-text="episodeTag" data-layout-ignore>FLOAT WINDOW</span>
+        <span id="ov-timer-sub">POWER ON</span>
+      </div>
+    </div>
+
+    <!-- 2. Door pressure -->
+    <div id="ov-pressure" class="ov-card">
+      <div class="ov-badge-dot"></div>
+      <div>
+        <div class="ov-title-sm" data-layout-ignore>WATER PRESSURE</div>
+        <div class="ov-big">PINNED SHUT · 100s LBS</div>
+      </div>
+    </div>
+
+    <!-- 3. Fast rule checklist -->
+    <div id="ov-steps" class="ov-card">
+      <div class="ov-step-row" id="ov-step-1">
+        <div class="ov-step-pill" id="ov-step-1-box">1</div>
+        <span>SEATBELT OFF</span>
+      </div>
+      <div class="ov-step-row" id="ov-step-2">
+        <div class="ov-step-pill" id="ov-step-2-box">2</div>
+        <span>WINDOW DOWN</span>
+      </div>
+    </div>
+
+    <!-- 4. Corner strike rule -->
+    <div id="ov-corner" class="ov-card">
+      <div class="ov-ok">✓ BOTTOM CORNER</div>
+      <div class="ov-no">✕ NEVER THE CENTER</div>
+    </div>
+
+    <!-- 5. Glass twist card -->
+    <div id="ov-glass-card" class="ov-card">
+      <div id="ov-glass-kicker">TWIST · FRONT / LAMINATED</div>
+      <div id="ov-glass-head">WON'T SHATTER</div>
+      <div id="ov-glass-stat">AAA TEST: 0 / 6 TOOLS BROKE IT</div>
+    </div>
+
+    <!-- 6. Escape chip -->
+    <div id="ov-escape-chip" class="ov-card">
+      <div class="ov-ok">↑ SURFACE · ALIVE</div>
+    </div>
+
+    <!-- 7. Outro debate hook -->
+    <div id="ov-poll" class="ov-card">
+      <div id="ov-poll-kicker">CHECK YOUR CAR</div>
+      <div id="ov-poll-main">FRONT OR BACK GLASS?</div>
+    </div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    const ringArc = document.getElementById('ov-ring-arc');
+    const timerNum = document.getElementById('ov-timer-num');
+    const timerSub = document.getElementById('ov-timer-sub');
+    const timerLbl = document.getElementById('ov-timer-label');
+    const step1Box = document.getElementById('ov-step-1-box');
+    const step2Box = document.getElementById('ov-step-2-box');
+    const glassKicker = document.getElementById('ov-glass-kicker');
+    const glassHead = document.getElementById('ov-glass-head');
+    const glassStat = document.getElementById('ov-glass-stat');
+    const CIRC = 213.6;
+
+    // Impact flashes on splash (0.74s) & shatter (33.26s)
+    tl.fromTo(
+      '#ov-impact-flash',
+      { opacity: 0 },
+      { opacity: 0.48, duration: 0.06, ease: 'power2.out', immediateRender: false },
+      0.72,
+    );
+    tl.to('#ov-impact-flash', { opacity: 0, duration: 0.28, ease: 'power2.in' }, 0.79);
+
+    tl.fromTo(
+      '#ov-impact-flash',
+      { opacity: 0 },
+      { opacity: 0.56, duration: 0.05, ease: 'power2.out', immediateRender: false },
+      33.24,
+    );
+    tl.to('#ov-impact-flash', { opacity: 0, duration: 0.30, ease: 'power2.in' }, 33.30);
+
+    // 1. 60s countdown ring (0.15 -> 22.35)
+    tl.fromTo(
+      '#ov-timer-wrap',
+      { opacity: 0, y: -18, scale: 0.94 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: 'power3.out' },
+      0.15,
+    );
+    const cd = { sec: 60 };
+    tl.to(
+      cd,
+      {
+        sec: 0,
+        duration: 21.63,
+        ease: 'none',
+        onUpdate: () => {
+          const s = Math.max(0, Math.round(cd.sec));
+          timerNum.textContent = String(s).padStart(2, '0');
+          ringArc.setAttribute('stroke-dashoffset', String(CIRC * (1 - cd.sec / 60)));
+          if (cd.sec < 16) {
+            ringArc.setAttribute('stroke', '#ff4348');
+            timerLbl.style.color = '#ff4348';
+            timerSub.textContent = cd.sec <= 0.6 ? 'POWER DEAD' : 'SHORTING';
+          } else if (cd.sec < 32) {
+            ringArc.setAttribute('stroke', '#ffbe3d');
+            timerLbl.style.color = '#ffbe3d';
+            timerSub.textContent = 'HURRY';
+          } else {
+            ringArc.setAttribute('stroke', '#5ee8ff');
+            timerLbl.style.color = '#5ee8ff';
+            timerSub.textContent = 'POWER ON';
+          }
+        },
+      },
+      0.15,
+    );
+    tl.to('#ov-timer-wrap', { opacity: 0, y: -16, duration: 0.24, ease: 'power2.in' }, 22.15);
+
+    // 2. Hydraulic door pressure (7.75 -> 10.90)
+    tl.fromTo(
+      '#ov-pressure',
+      { opacity: 0, x: -24 },
+      { opacity: 1, x: 0, duration: 0.26, ease: 'power3.out', immediateRender: false },
+      7.75,
+    );
+    tl.to('#ov-pressure', { opacity: 0, x: -20, duration: 0.22, ease: 'power2.in' }, 10.70);
+
+    // 3. Fast rule checklist (14.25 -> 18.80)
+    tl.fromTo(
+      '#ov-steps',
+      { opacity: 0, x: -24 },
+      { opacity: 1, x: 0, duration: 0.24, ease: 'power3.out', immediateRender: false },
+      14.25,
+    );
+    const chk = { v: 0 };
+    tl.to(
+      chk,
+      {
+        v: 3,
+        duration: 4.2,
+        ease: 'none',
+        onUpdate: () => {
+          const t = chk.v;
+          if (t >= 1.45) {
+            step1Box.textContent = '✓';
+            step1Box.style.background = '#2ce59b';
+            step1Box.style.color = '#071016';
+          } else {
+            step1Box.textContent = '1';
+            step1Box.style.background = 'rgba(255,255,255,0.14)';
+            step1Box.style.color = '#ffffff';
+          }
+          if (t >= 2.2) {
+            step2Box.textContent = '✓';
+            step2Box.style.background = '#5ee8ff';
+            step2Box.style.color = '#071016';
+          } else {
+            step2Box.textContent = '2';
+            step2Box.style.background = 'rgba(255,255,255,0.14)';
+            step2Box.style.color = '#ffffff';
+          }
+        },
+      },
+      14.25,
+    );
+    tl.to('#ov-steps', { opacity: 0, x: -18, duration: 0.22, ease: 'power2.in' }, 18.60);
+
+    // 4. Bottom corner vs center (22.42 -> 25.75)
+    tl.fromTo(
+      '#ov-corner',
+      { opacity: 0, y: -16, scale: 0.95 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: 'power3.out', immediateRender: false },
+      22.42,
+    );
+    tl.to('#ov-corner', { opacity: 0, y: -14, duration: 0.20, ease: 'power2.in' }, 25.55);
+
+    // 5. Glass twist card: Laminated -> Tempered (25.82 -> 34.50)
+    tl.fromTo(
+      '#ov-glass-card',
+      { opacity: 0, y: -20, scale: 0.95 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: 'power3.out', immediateRender: false },
+      25.82,
+    );
+    const gl = { p: 0 };
+    tl.to(
+      gl,
+      {
+        p: 1,
+        duration: 8.6,
+        ease: 'none',
+        onUpdate: () => {
+          const sec = 25.82 + gl.p * 8.6;
+          if (sec < 30.44) {
+            glassKicker.textContent = 'TWIST · FRONT / LAMINATED';
+            glassKicker.style.color = '#ff4348';
+            glassHead.textContent = "WON'T SHATTER";
+            glassStat.textContent = 'AAA TEST: 0 / 6 TOOLS BROKE IT';
+            document.getElementById('ov-glass-card').style.borderColor = 'rgba(255,67,72,0.52)';
+          } else {
+            glassKicker.textContent = 'USE · SIDE / REAR TEMPERED';
+            glassKicker.style.color = '#2ce59b';
+            glassHead.textContent = sec >= 33.26 ? 'SHATTERED' : '1 CORNER STRIKE';
+            glassStat.textContent = 'EXPLODES INTO SAFE PEBBLES';
+            document.getElementById('ov-glass-card').style.borderColor = 'rgba(44,229,155,0.62)';
+          }
+        },
+      },
+      25.82,
+    );
+    tl.to('#ov-glass-card', { opacity: 0, y: -16, duration: 0.22, ease: 'power2.in' }, 34.30);
+
+    // 6. Surface breakthrough radial flash & badge (38.28 -> 41.80)
+    tl.fromTo(
+      '#ov-surface-flash',
+      { opacity: 0 },
+      { opacity: 0.42, duration: 0.08, ease: 'power2.out', immediateRender: false },
+      38.24,
+    );
+    tl.to('#ov-surface-flash', { opacity: 0, duration: 0.52, ease: 'power2.inOut' }, 38.34);
+
+    tl.fromTo(
+      '#ov-escape-chip',
+      { opacity: 0, scale: 0.92 },
+      { opacity: 1, scale: 1, duration: 0.24, ease: 'power3.out', immediateRender: false },
+      38.40,
+    );
+    tl.to('#ov-escape-chip', { opacity: 0, y: -14, duration: 0.22, ease: 'power2.in' }, 41.65);
+
+    // 7. Outro debate poll (42.0 -> 45.55)
+    tl.fromTo(
+      '#ov-poll',
+      { opacity: 0, y: 18, scale: 0.95 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(1.4)', immediateRender: false },
+      42.0,
+    );
+    tl.to('#ov-poll', { opacity: 1, duration: 0.1 }, 45.45);
+
+    window.__timelines['overlays'] = tl;
+  </script>
+</template>

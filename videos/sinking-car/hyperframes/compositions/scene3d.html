@@ -1,0 +1,166 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0c3140;
+    }
+    #ep33-gl {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #ep33-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 82% 76% at 50% 48%,
+        rgba(0, 0, 0, 0) 56%,
+        rgba(5, 16, 24, 0.42) 100%
+      );
+    }
+    #ep33-water-tint {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 64, 82, 0.14) 0%,
+        rgba(0, 0, 0, 0) 45%,
+        rgba(6, 28, 38, 0.36) 100%
+      );
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="scene3d"
+    data-width="1080"
+    data-height="1920"
+  >
+    <canvas id="ep33-gl" width="1080" height="1920" data-layout-ignore></canvas>
+    <div id="ep33-water-tint" data-layout-ignore></div>
+    <div id="ep33-vignette" data-layout-ignore></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { loadHost } from './lib/hosthd.js';
+    import { buildWorld, JOINS } from './lib/world.js';
+    import { lerp, smooth, clamp } from './lib/core.js';
+
+    const W = 1080;
+    const H = 1920;
+    const canvas = document.getElementById('ep33-gl');
+    const waterTint = document.getElementById('ep33-water-tint');
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+    });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const camera = new THREE.PerspectiveCamera(50, W / H, 0.08, 160);
+    const _vUp = new THREE.Vector3(0, 1, 0);
+    const _vLook = new THREE.Vector3();
+
+    const segOf = (t) => {
+      let lo = 0, hi = 1e9;
+      for (const j of JOINS) {
+        if (t < j.t) hi = Math.min(hi, j.t - 0.001);
+        else lo = Math.max(lo, j.t + 0.011);
+      }
+      return [lo, hi];
+    };
+
+    let W0 = null;
+    let readyFlag = false;
+
+    function applyCam(t) {
+      const [lo, hi] = segOf(t);
+      // 3-tap deterministic Gaussian smooth within active shot segment
+      const c0 = W0.camRaw(clamp(t - 0.025, lo, hi));
+      const c1 = W0.camRaw(clamp(t, lo, hi));
+      const c2 = W0.camRaw(clamp(t + 0.025, lo, hi));
+      camera.position.set(
+        c0.pos.x * 0.25 + c1.pos.x * 0.5 + c2.pos.x * 0.25,
+        c0.pos.y * 0.25 + c1.pos.y * 0.5 + c2.pos.y * 0.25,
+        c0.pos.z * 0.25 + c1.pos.z * 0.5 + c2.pos.z * 0.25,
+      );
+      _vLook.set(
+        c0.look.x * 0.25 + c1.look.x * 0.5 + c2.look.x * 0.25,
+        c0.look.y * 0.25 + c1.look.y * 0.5 + c2.look.y * 0.25,
+        c0.look.z * 0.25 + c1.look.z * 0.5 + c2.look.z * 0.25,
+      );
+      const fov = c0.fov * 0.25 + c1.fov * 0.5 + c2.fov * 0.25;
+      const roll = (c0.roll || 0) * 0.25 + (c1.roll || 0) * 0.5 + (c2.roll || 0) * 0.25;
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+      camera.up.set(Math.sin(roll), Math.cos(roll), 0).normalize();
+      camera.lookAt(_vLook);
+    }
+
+    function renderAt(t) {
+      if (!readyFlag || !W0) return;
+      const time = clamp(t, 0, 45.6);
+      applyCam(time);
+      W0.update(time, camera);
+      const f = W0.film(time, camera);
+      renderer.toneMappingExposure = f.exposure || 1.06;
+      const under = camera.position.y < -0.02;
+      waterTint.style.opacity = under ? '1' : '0.32';
+      renderer.render(sceneRef, camera);
+    }
+
+    let sceneRef = null;
+    window.__hf = window.__hf || {};
+    window.__hf.buildReady = window.__hf.buildReady || {};
+    window.__hf.buildReady['scene3d'] = (async () => {
+      const HOSTD = await loadHost('assets/host');
+      W0 = buildWorld(renderer, {}, {}, HOSTD);
+      sceneRef = W0.scene;
+      await W0.ready;
+      readyFlag = true;
+      renderAt(0.0);
+    })();
+
+    window.addEventListener('hf-seek', (e) => {
+      const t = e.detail?.time ?? 0;
+      if (!readyFlag && window.__hf.buildReady['scene3d']) {
+        e.detail.waitUntil(
+          window.__hf.buildReady['scene3d'].then(() => {
+            renderAt(t);
+          }),
+        );
+        return;
+      }
+      renderAt(t);
+    });
+
+    // Register a lightweight paused timeline synced to the full 45.6s span so HyperFrames tracks duration cleanly
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(
+      '#ep33-vignette',
+      { opacity: 0.9 },
+      { opacity: 1.0, duration: 45.5, ease: 'none' },
+      0,
+    );
+    window.__timelines['scene3d'] = tl;
+  </script>
+</template>
