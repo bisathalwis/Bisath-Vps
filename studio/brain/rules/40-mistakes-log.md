@@ -257,6 +257,21 @@ Hands that held a page stood straight up while the forearm lay flat: a 70 to 90 
 - **Fix:** Download real Poly Haven CC0 HDRI + PBR textures (`asphalt`, `concrete`, `mountain_rock`, `grass`, `riverbed`), sculpted `ferrari.glb` (real aerodynamic curved bodywork, interior, wheels, glass, lights) + local `GLTFLoader`/`DRACOLoader`, fix every single camera clip & `cabinWater` slice, build real procedural displaced rocky mountains + lush grass riverbanks, and verify **ALL 46/46 seconds** visually before delivery.
 - **Catch:** ALWAYS inspect a full `1 fps` contact sheet covering **every single second (zero skipped)** of the *actual rendered MP4* before delivering any video.
 
+## 53. Closed-roof logic, realistic crash physics, complete bridges, true motion blur & real planar reflections (ep 33 `sinking-car`, 2 Jan 2027)
+- **Symptom:**
+  1. Used `ferrari.glb`, which is an **OPEN-TOP Spider convertible** — nonsensical for a "trapped inside a sinking car breaking the window" thriller!
+  2. Unrealistic **180° underwater turntable yaw spin** (`lerp(Math.PI, 0.0, turnU)`) + short abrupt fall with zero real parabolic bridge launch physics.
+  3. **Incomplete floating bridge deck** ending visibly in mid-air without abutments anchored into the mountain banks.
+  4. `makePerObjectMotionBlur` clamped `tPrev = Math.max(lo, time - 1/30)` across cuts & used mild blur scale so fast crash motion looked unblurred; `riverReflector` sat slightly off-axis with no underwater backface handling / subtle ripple distortion.
+  5. Shoes poked below the shallow sports-car floorpan (`9–10s`), and shallow-angle front windshield HDRI glare blocked the driver's face (`19–21s`, `26–29s`).
+- **Root cause:** Prioritized grabbing the first flashy GLB car (`ferrari.glb` convertible) instead of verifying **story logic (closed roof!)**, real ballistic physics, **continuous grounded architecture (bridge abutments!)**, and real **reference YouTube cinematography**.
+- **Fix (hard rules for ALL future vehicle / crash / architecture episodes):**
+  1. **Story-logic asset check FIRST:** A trapped-car escape MUST use a **CLOSED-ROOF sedan/SUV** with real doors, roof, B-pillars, and full side/front/rear windows (NEVER a convertible!).
+  2. **Real ballistic crash physics:** Parabolic launch trajectory `(z(t) = z0 + v0*t, y(t) = y0 + vy0*t - 0.5*g*t^2)`, engine-heavy nose-down pitch, natural roll — **ZERO magical 180° yaw spins underwater!**
+  3. **Complete grounded architecture:** Bridge decks MUST extend solidly into concrete abutments anchored inside both mountain banks — NEVER leave floating slab ends visible on camera!
+  4. **Visibly crisp Motion Blur & Planar Reflections:** Keep true `tPrev = time - 1/30` (never collapsed to `time` inside shots!) with authentic shutter blur (`strength 1.15–1.35`, velocity clamp generous enough for fast crashes) + Fresnel-distorted planar river reflections visible from above water AND Snell's window refraction from underneath.
+  5. **Always study real reference 3D films on YouTube** before finalizing shot lists, lighting, and cuts.
+
 ## Template for new entries
 
 ```

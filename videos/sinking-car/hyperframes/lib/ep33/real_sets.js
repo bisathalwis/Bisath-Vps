@@ -187,47 +187,59 @@ export async function makeRealRiverWorld(renderer, scene) {
   bankGrass.mesh.userData.noOcclude = true;
   root.add(bankGrass.mesh);
 
-  // ---- 4. Real PBR Wet Asphalt Highway Bridge & Concrete Piers ----
-  const concMat = new THREE.MeshStandardMaterial({ ...pbrSet('concrete', 6, 1), roughness: 0.85 });
-  const asphaltMat = new THREE.MeshStandardMaterial({ ...pbrSet('asphalt', 12, 2), roughness: 0.58, metalness: 0.08 });
+  // ---- 4. COMPLETE GROUNDED 180m Asphalt Highway Bridge anchored inside BOTH Mountain Banks! ----
+  const concMat = new THREE.MeshStandardMaterial({ ...pbrSet('concrete', 18, 1), roughness: 0.85 });
+  const asphaltMat = new THREE.MeshStandardMaterial({ ...pbrSet('asphalt', 36, 2), roughness: 0.58, metalness: 0.08 });
   const yellowMat = new THREE.MeshBasicMaterial({ color: '#f2c134' });
   const railMat = new THREE.MeshStandardMaterial({ color: '#cfd6dc', metalness: 0.88, roughness: 0.30 });
 
-  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(48, 0.92, 7.8, { bevel: 0.08 }), concMat);
-  bridgeDeck.position.set(0, 3.52, 10.1); bridgeDeck.userData.noOcclude = true;
-  const roadTop = new THREE.Mesh(new THREE.PlaneGeometry(48, 7.2), asphaltMat);
-  roadTop.rotation.x = -Math.PI / 2; roadTop.position.set(0, 4.05, 10.1);
+  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(180, 0.92, 8.6, { bevel: 0.08 }), concMat);
+  bridgeDeck.position.set(0, 3.52, 10.4); bridgeDeck.userData.noOcclude = true;
+  const roadTop = new THREE.Mesh(new THREE.PlaneGeometry(180, 7.8), asphaltMat);
+  roadTop.rotation.x = -Math.PI / 2; roadTop.position.set(0, 4.05, 10.4);
   roadTop.receiveShadow = true; roadTop.userData.noOcclude = true;
   root.add(bridgeDeck, roadTop);
 
-  for (let lx = -20; lx <= 20; lx += 3.2) {
+  // Continuous dashed yellow highway center lines across the full 180 m span
+  for (let lx = -84; lx <= 84; lx += 3.2) {
     const dash = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.20), yellowMat);
-    dash.rotation.x = -Math.PI / 2; dash.position.set(lx, 4.075, 10.1);
+    dash.rotation.x = -Math.PI / 2; dash.position.set(lx, 4.075, 10.4);
     root.add(dash);
   }
-  for (const px of [-11, 11]) {
-    const pier = new THREE.Mesh(makeChamferBoxGeo(2.0, 9.8, 3.6, { bevel: 0.1 }), concMat);
-    pier.position.set(px, -1.2, 10.1); pier.userData.noOcclude = true;
+  // Massive concrete bridge piers & bank abutments anchored deep into mountains on both sides!
+  for (const px of [-24, -12, 12, 24]) {
+    const pier = new THREE.Mesh(makeChamferBoxGeo(2.4, 10.2, 4.2, { bevel: 0.12 }), concMat);
+    pier.position.set(px, -1.4, 10.4); pier.userData.noOcclude = true;
     root.add(pier);
   }
+  // Solid concrete embankment walls connecting bridge ends seamlessly into cliffs
+  for (const sx of [-1, 1]) {
+    const abut = new THREE.Mesh(makeChamferBoxGeo(48, 12, 10.5, { bevel: 0.2 }), concMat);
+    abut.position.set(sx * 52, -1.8, 10.4); abut.userData.noOcclude = true;
+    root.add(abut);
+  }
+  // Continuous guardrails along entire span (-90..+90) with broken smash gap at x = 0!
   for (const ry of [4.45, 4.92]) {
-    const railL = new THREE.Mesh(makeChamferBoxGeo(21, 0.13, 0.12, { bevel: 0.02 }), railMat);
-    railL.position.set(-13.0, ry, 6.25);
-    const railR = new THREE.Mesh(makeChamferBoxGeo(21, 0.13, 0.12, { bevel: 0.02 }), railMat);
-    railR.position.set(13.0, ry, 6.25);
-    root.add(railL, railR);
+    const railL = new THREE.Mesh(makeChamferBoxGeo(86, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railL.position.set(-45.5, ry, 6.25);
+    const railR = new THREE.Mesh(makeChamferBoxGeo(86, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railR.position.set(45.5, ry, 6.25);
+    const railBack = new THREE.Mesh(makeChamferBoxGeo(180, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railBack.position.set(0, ry, 14.55);
+    root.add(railL, railR, railBack);
   }
   const smashRails = [];
   const sRnd = mulberry(909);
   for (let i = 0; i < 6; i++) {
     const ch = new THREE.Mesh(makeChamferBoxGeo(1.1 + sRnd() * 0.5, 0.14, 0.12, { bevel: 0.02 }), railMat);
     ch.userData.base = new THREE.Vector3(-1.4 + i * 0.55, 4.45 + (i % 2) * 0.44, 6.25);
-    ch.userData.vel = new THREE.Vector3((sRnd() - 0.5) * 4.5, 1.4 + sRnd() * 2.8, -(4.0 + sRnd() * 3.8));
-    ch.userData.rot = new THREE.Vector3((sRnd() - 0.5) * 10, (sRnd() - 0.5) * 10, (sRnd() - 0.5) * 10);
+    ch.userData.vel = new THREE.Vector3((sRnd() - 0.5) * 4.5, 1.4 + sRnd() * 2.8, -(4.6 + sRnd() * 4.2));
+    ch.userData.rot = new THREE.Vector3((sRnd() - 0.5) * 12, (sRnd() - 0.5) * 12, (sRnd() - 0.5) * 12);
     ch.position.copy(ch.userData.base);
+    ch.userData.motionBlurScale = 2.4;
     root.add(ch); smashRails.push(ch);
   }
-  for (const lx of [-5.2, 5.2]) {
+  for (const lx of [-18, -6, 6, 18]) {
     const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.6, 12), railMat);
     lamp.position.set(lx, 6.3, 6.55);
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), new THREE.MeshBasicMaterial({ color: '#ffefc8' }));
@@ -264,14 +276,15 @@ export async function makeRealRiverWorld(renderer, scene) {
     `,
   });
   const waterSurface = new THREE.Mesh(new THREE.PlaneGeometry(110, 110, 72, 72), waterMat);
-  waterSurface.rotation.x = -Math.PI / 2; waterSurface.position.y = 0.0;
+  waterSurface.rotation.x = -Math.PI / 2; waterSurface.position.y = -0.02;
   waterSurface.userData.noOcclude = true;
   root.add(waterSurface);
 
-  const riverReflector = makePlanarReflector(new THREE.PlaneGeometry(46, 56), {
-    texWidth: 540, texHeight: 960, color: '#2b555f', reflectivity: 0.72, fresnelPower: 2.0, blurRadius: 1.0, opacity: 0.40,
+  // HIGH-CLARITY REAL Fresnel planar mirror reflection on the river surface!
+  const riverReflector = makePlanarReflector(new THREE.PlaneGeometry(68, 72), {
+    texWidth: 720, texHeight: 1280, color: '#2b555f', reflectivity: 0.90, fresnelPower: 1.6, blurRadius: 0.5, opacity: 0.68,
   });
-  riverReflector.mesh.rotation.x = -Math.PI / 2; riverReflector.mesh.position.y = 0.015;
+  riverReflector.mesh.rotation.x = -Math.PI / 2; riverReflector.mesh.position.y = 0.02;
   root.add(riverReflector.mesh);
 
   // ---- 6. Living River Ecosystem: Swaying Kelp & 32 Sculpted Swimming Fishes ----
@@ -323,8 +336,8 @@ export async function makeRealRiverWorld(renderer, scene) {
   for (const sh of shafts) root.add(sh.mesh);
 
   // ---- 8. Active Particle Simulations (Sparks, Splash, Bubbles, Seep, Shatter Dust, Breath, Swim, Surface) ----
-  const railSparks = makeParticleSim({ count: 240, origin: [0, 4.45, 6.25], burstTime: 0.42, lifeSpan: 0.78, speedRange: [2.8, 7.6], spreadCone: 1.2, emitRadius: 0.9, gravity: [0, -9.8, 0], drag: 0.32, sizeRange: [0.024, 0.058], colorStart: '#fff2aa', colorEnd: '#ff6a22', opacity: 0.96, additive: true, seed: 999 });
-  const impactSplash = makeParticleSim({ count: 420, origin: [0, 0.35, 1.0], burstTime: 0.96, lifeSpan: 1.65, speedRange: [2.4, 6.8], spreadCone: 1.25, emitRadius: 1.4, gravity: [0, -7.8, 0], drag: 0.62, bounceY: 0.0, restitution: 0.25, sizeRange: [0.028, 0.088], colorStart: '#ffffff', colorEnd: '#a8dbe8', opacity: 0.88, additive: false, seed: 111 });
+  const railSparks = makeParticleSim({ count: 260, origin: [0, 4.45, 6.25], burstTime: 0.62, lifeSpan: 0.85, speedRange: [3.2, 8.2], spreadCone: 1.2, emitRadius: 0.9, gravity: [0, -9.8, 0], drag: 0.30, sizeRange: [0.026, 0.062], colorStart: '#fff2aa', colorEnd: '#ff6a22', opacity: 0.98, additive: true, seed: 999 });
+  const impactSplash = makeParticleSim({ count: 460, origin: [0, 0.35, -0.8], burstTime: 1.52, lifeSpan: 1.85, speedRange: [2.8, 7.6], spreadCone: 1.25, emitRadius: 1.5, gravity: [0, -7.8, 0], drag: 0.58, bounceY: 0.0, restitution: 0.25, sizeRange: [0.030, 0.095], colorStart: '#ffffff', colorEnd: '#a8dbe8', opacity: 0.90, additive: false, seed: 111 });
   const engineBubbles = makeParticleSim({ count: 220, origin: [0, -0.2, 1.4], burstTime: null, lifeSpan: 2.8, speedRange: [0.45, 1.4], spreadCone: 0.88, emitRadius: 0.9, gravity: [0, 1.35, 0], drag: 0.92, sizeRange: [0.014, 0.042], colorStart: '#e8fbff', colorEnd: '#7adcf5', opacity: 0.62, seed: 222 });
   const doorSeepJet = makeParticleSim({ count: 160, origin: [-0.72, 0.45, 0.12], burstTime: null, lifeSpan: 1.2, speedRange: [0.7, 2.0], spreadCone: 0.52, emitRadius: 0.18, gravity: [0, -1.8, 0], drag: 0.78, sizeRange: [0.016, 0.042], colorStart: '#e2fbff', colorEnd: '#68cce8', opacity: 0.54, seed: 444 });
   const shatterDust = makeParticleSim({ count: 280, origin: [-0.90, 0.92, -0.35], burstTime: 33.26, lifeSpan: 1.65, speedRange: [1.6, 5.2], spreadCone: 1.45, emitRadius: 0.38, gravity: [0, -3.2, 0], drag: 0.72, sizeRange: [0.018, 0.056], colorStart: '#ffffff', colorEnd: '#aeeeff', opacity: 0.90, additive: true, seed: 666 });
@@ -346,9 +359,9 @@ export async function makeRealRiverWorld(renderer, scene) {
     envBubbles.update(t);
     for (const sh of shafts) sh.update(t);
     for (const ch of smashRails) {
-      if (t < 0.42) { ch.position.copy(ch.userData.base); ch.rotation.set(0, 0, 0); }
+      if (t < 0.62) { ch.position.copy(ch.userData.base); ch.rotation.set(0, 0, 0); }
       else {
-        const dt = t - 0.42;
+        const dt = t - 0.62;
         ch.position.set(ch.userData.base.x + ch.userData.vel.x * dt, Math.max(-4.9, ch.userData.base.y + ch.userData.vel.y * dt - 4.9 * dt * dt), ch.userData.base.z + ch.userData.vel.z * dt);
         ch.rotation.set(ch.userData.rot.x * dt, ch.userData.rot.y * dt, ch.userData.rot.z * dt);
       }
@@ -361,7 +374,7 @@ export async function makeRealRiverWorld(renderer, scene) {
     }
     kelpMesh.instanceMatrix.needsUpdate = true;
 
-    const scatterS = (t >= 0.96 && t < 3.6) ? Math.exp(-(t - 0.96) * 1.2) : 0;
+    const scatterS = (t >= 1.52 && t < 4.2) ? Math.exp(-(t - 1.52) * 1.2) : 0;
     const scatterG = (t >= 33.26 && t < 36.5) ? Math.exp(-(t - 33.26) * 1.1) : 0;
     const panic = scatterS * 2.8 + scatterG * 3.4;
     for (const f of fishes) {

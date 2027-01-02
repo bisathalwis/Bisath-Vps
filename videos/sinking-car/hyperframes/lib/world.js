@@ -17,7 +17,7 @@ import { makeRealRiverWorld } from './ep33/real_sets.js';
 export const END = 45.60;
 
 export const T = {
-  splash:     0.96,
+  splash:     1.52,
   grabDoor:   3.70,
   pinDoor:    7.75,
   fillUp:    10.95,
@@ -33,7 +33,7 @@ export const T = {
 };
 
 export const JOINS = [
-  { t: 1.05,        kind: 'portal' },
+  { t: 1.65,        kind: 'portal' },
   { t: T.grabDoor,  kind: 'portal' },
   { t: T.pinDoor,   kind: 'portal' },
   { t: T.fillUp,    kind: 'portal' },
@@ -118,13 +118,14 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
   const carToWorld = (lx, ly, lz) => v3(lx, ly, lz).applyMatrix4(car.group.matrixWorld);
 
   function poseSeatedLegs(t) {
-    const kick = Math.sin(t * 5.0) * 0.05;
+    const kick = Math.sin(t * 5.0) * 0.04;
     for (const side of ['L', 'R']) {
       const L = host.legs?.[side];
       if (!L) continue;
-      L.hp.rotation.set(-1.38 + (side === 'L' ? kick : -kick), 0, side === 'L' ? -0.06 : 0.06);
-      L.kn.rotation.set(1.24, 0, 0);
-      L.an.rotation.set(0.18, 0, 0);
+      // Deeper knee tuck so shoes rest cleanly INSIDE the closed sedan floorpan (zero poke-through!)
+      L.hp.rotation.set(-1.58 + (side === 'L' ? kick : -kick), 0, side === 'L' ? -0.05 : 0.05);
+      L.kn.rotation.set(1.56, 0, 0);
+      L.an.rotation.set(0.10, 0, 0);
     }
   }
 
@@ -155,8 +156,8 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     const s = activeBeat(t);
     const drift = handheldDrift(t, { ampPos: 0.022, ampRoll: 0.012 });
     const shk = impactShake(t, [
-      { t: 0.42, amp: 0.06, dur: 0.22 },   // guardrail smash!
-      { t: 0.96, amp: 0.12, dur: 0.40 },   // river splash slam!
+      { t: 0.62, amp: 0.075, dur: 0.24 },  // guardrail smash!
+      { t: 1.52, amp: 0.14, dur: 0.42 },   // river splash slam!
       { t: 5.32, amp: 0.045, dur: 0.18 },  // door yank 1
       { t: 6.12, amp: 0.052, dur: 0.18 },  // door yank 2
       { t: 6.92, amp: 0.060, dur: 0.20 },  // door yank 3
@@ -168,36 +169,36 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     let c;
     switch (s) {
       case 'splash': {
-        if (t < 1.05) {
-          // WIDE HERO BRIDGE CRASH: asphalt highway + yellow lines + rocky mountains + flying rail + splash!
-          const u = ease(t, 0, 1.05);
+        if (t < 1.65) {
+          // WIDE TRACKING BRIDGE CRASH: complete 180m grounded bridge -> guardrail smash (0.62s) -> ballistic arc -> river slam (1.52s)!
+          const u = ease(t, 0, 1.65);
           c = {
-            pos: v3(lerp(-7.5, -4.6, u), lerp(7.0, 2.8, u), lerp(14.5, 4.2, u)),
+            pos: v3(lerp(-9.5, -5.8, u), lerp(7.8, 3.2, u), lerp(15.2, 2.5, u)),
             look: car.group.position.clone().add(v3(0, 0.55, 0)),
             fov: lerp(54, 48, u),
-            roll: lerp(-0.03, 0.06, u),
+            roll: lerp(-0.025, 0.055, u),
           };
         } else {
-          // Clear low exterior river chase framing full sculpted Ferrari + bow splash + towering mountains (NO blank water!)
-          const u = ease(t, 1.05, T.grabDoor);
+          // Low river-level chase framing full CLOSED-ROOF blue sedan + planar reflection + splash + mountains!
+          const u = ease(t, 1.65, T.grabDoor);
           c = {
-            pos: v3(lerp(-4.8, -3.4, u), lerp(1.65, 1.25, u), lerp(4.8, 3.6, u)),
-            look: car.group.position.clone().add(v3(0, 0.55, 0)),
+            pos: v3(lerp(-5.6, -4.0, u), lerp(1.75, 1.35, u), lerp(2.2, 0.6, u)),
+            look: car.group.position.clone().add(v3(0, 0.62, 0)),
             fov: lerp(50, 44, u),
-            roll: lerp(0.03, -0.025, u),
+            roll: lerp(0.025, -0.02, u),
           };
         }
         break;
       }
       case 'grabDoor': {
-        // Unobstructed exterior driver-window framing watching panicked host yank door handle 3x!
+        // Crisp front-3/4 closed-cabin view (same cinema angle as 20.5s!) framing panicked face + door yank!
         const u = ease(t, T.grabDoor, T.pinDoor);
         const yp = Math.exp(-Math.pow((t - 5.32) / 0.20, 2)) + Math.exp(-Math.pow((t - 6.12) / 0.20, 2)) + Math.exp(-Math.pow((t - 6.92) / 0.22, 2));
         c = {
-          pos: carToWorld(lerp(-2.45, -1.88, u) + yp * 0.06, lerp(1.24, 1.12, u), lerp(1.25, 0.45, u)),
-          look: carToWorld(-0.42, 0.88, 0.08),
-          fov: lerp(48, 42, u) - yp * 3.0,
-          roll: lerp(-0.03, 0.025, u),
+          pos: carToWorld(lerp(-1.95, -1.55, u) + yp * 0.05, lerp(1.38, 1.28, u), lerp(2.35, 1.95, u)),
+          look: carToWorld(-0.42, 0.88, 0.04),
+          fov: lerp(46, 42, u) - yp * 2.5,
+          roll: lerp(-0.025, 0.02, u),
         };
         break;
       }
@@ -214,24 +215,24 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         break;
       }
       case 'fillUp': {
-        // Crisp unobstructed cabin front-3/4 view (NO cyan slab!) framing panicked host + steering wheel!
+        // Clean front-3/4 closed-cabin view framing panicked host + steering wheel + waving arms!
         const u = ease(t, T.fillUp, T.seatbelt);
         c = {
-          pos: carToWorld(lerp(-2.15, -1.55, u), lerp(1.32, 1.18, u), lerp(1.65, 1.25, u)),
-          look: carToWorld(-0.34, 0.92, 0.06),
-          fov: lerp(48, 42, u),
-          roll: lerp(0.03, -0.025, u),
+          pos: carToWorld(lerp(-1.75, -1.35, u), lerp(1.38, 1.28, u), lerp(2.45, 2.05, u)),
+          look: carToWorld(-0.34, 0.88, 0.02),
+          fov: lerp(46, 42, u),
+          roll: lerp(0.025, -0.02, u),
         };
         break;
       }
       case 'seatbelt': {
-        // Clean passenger-window view framing both hands unbuckling seatbelt & reaching toward door!
+        // Clean passenger-front 3/4 view framing both hands unbuckling seatbelt & reaching toward door!
         const u = ease(t, T.seatbelt, T.powerDie);
         c = {
-          pos: carToWorld(lerp(2.15, 1.75, u), lerp(1.26, 1.16, u), lerp(1.45, 0.95, u)),
-          look: carToWorld(-0.36, 0.78, 0.06),
-          fov: lerp(48, 42, u),
-          roll: lerp(-0.035, 0.03, u),
+          pos: carToWorld(lerp(1.85, 1.45, u), lerp(1.36, 1.26, u), lerp(2.35, 1.95, u)),
+          look: carToWorld(-0.34, 0.80, 0.04),
+          fov: lerp(46, 42, u),
+          roll: lerp(-0.025, 0.025, u),
         };
         break;
       }
@@ -258,13 +259,13 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         break;
       }
       case 'laminated': {
-        // CLEAN exterior front windshield shot (ZERO head clipping!) showing spiderweb crack bloom + fish!
+        // CLEAN exterior front windshield shot framing full shocked eyes BELOW the twist card + cracks!
         const u = ease(t, T.laminated, T.tempered);
         c = {
-          pos: carToWorld(lerp(-0.45, -1.15, u), lerp(1.42, 1.28, u), lerp(2.75, 2.35, u)),
-          look: carToWorld(-0.26, 0.90, 0.45),
+          pos: carToWorld(lerp(-0.45, -1.05, u), lerp(1.42, 1.32, u), lerp(2.85, 2.45, u)),
+          look: carToWorld(-0.26, 1.06, 0.35),
           fov: lerp(46, 42, u),
-          roll: lerp(0.035, -0.03, u),
+          roll: lerp(0.03, -0.025, u),
         };
         break;
       }
@@ -335,10 +336,13 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
 
     if (inCar) {
       if (host.root.parent !== car.group) car.group.add(host.root);
-      host.root.position.set(-0.38, -0.52, -0.26);
+      // Scale 0.84x cleanly inside sleek closed coupe so head clears BELOW roof AND shoes stay INSIDE floorpan!
+      host.root.scale.setScalar(0.84);
+      host.root.position.set(-0.36, -0.22, -0.18);
       host.root.rotation.set(0, 0, 0);
     } else {
       if (host.root.parent !== scene) scene.add(host.root);
+      host.root.scale.setScalar(1.0);
       const sw = computeSwimmerWorld(t);
       host.root.position.copy(sw);
       // Horizontal/angled swimming posture climbing forward smoothly!
@@ -506,10 +510,10 @@ export async function buildWorld(renderer, EVENTS, LINES, HOSTD) {
     const under = camera.position.y < -0.05;
     return {
       focus: applyFocus(camera, camRaw(t).look, { minDist: 0.25 }),
-      exposure: under ? 1.12 : 1.02,
+      exposure: under ? 1.15 : 1.02,
       sat: 1.12,
-      con: 1.06,
-      motionBlurStrength: 0.85,
+      con: 1.07,
+      motionBlurStrength: (t < 2.2 || (t >= 33.0 && t < 35.0)) ? 1.38 : 1.12,
     };
   }
 

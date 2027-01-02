@@ -787,7 +787,7 @@ export function makePerObjectMotionBlur(renderer, W, H) {
           // Screen UV velocity (clamped safely to prevent extreme smear artifacts)
           vec2 vel = (ndcCurr - ndcPrev) * 0.5 * uBlurScale;
           float len = length(vel);
-          if (len > 0.038) vel *= 0.038 / len;
+          if (len > 0.068) vel *= 0.068 / len;
           if (any(isnan(vel)) || any(isinf(vel))) vel = vec2(0.0);
           gl_FragColor = vec4(vel, max(0.01, vLinDepth), 1.0);
         }
@@ -824,9 +824,9 @@ export function makePerObjectMotionBlur(renderer, W, H) {
           gl_FragColor = centerC;
           return;
         }
-        vec3 acc = centerC.rgb * 1.2;
-        float wSum = 1.2;
-        const int TAPS = 12;
+        vec3 acc = centerC.rgb * 1.1;
+        float wSum = 1.1;
+        const int TAPS = 16;
         for (int i = 0; i < TAPS; i++) {
           float f = (float(i) / float(TAPS - 1)) - 0.5;
           vec2 suv = clamp(vUv + vel * f, 0.001, 0.999);
