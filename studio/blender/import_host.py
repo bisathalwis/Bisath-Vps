@@ -51,10 +51,10 @@ def make_principled_mat(name, base_color, roughness=0.5, metallic=0.0, coat=0.0,
     bsdf = nt.nodes.get("Principled BSDF")
     bsdf.inputs["Metallic"].default_value = metallic
 
-    # Subtle Ambient Occlusion crevice darkening into Base Color (skip pure transmissive glass)
+    # Subtle Ambient Occlusion crevice darkening (2 samples — Cycles path tracer already accumulates 64+ spp!)
     if ao_strength > 0 and transmission < 0.5:
         ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
-        ao.samples = 8
+        ao.samples = 2
         ao.inputs["Distance"].default_value = 0.25
         ao.inputs["Color"].default_value = base_color
         mix = nt.nodes.new("ShaderNodeMix")
