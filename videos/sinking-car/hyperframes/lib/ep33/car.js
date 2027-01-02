@@ -136,15 +136,15 @@ export function makeFloodedSedan() {
   const car = new THREE.Group();
   car.name = 'sinking_sedan';
 
-  // ---- PBR Materials ----
+  // ---- PBR Materials (Wet Clearcoat Car Paint + Brushed Chrome + Poly Haven Walnut + Stitched Leather) ----
   const paintMat = makeAdvancedPBRMat({
-    color: '#1b4f82', // vivid glossy sapphire-navy sedan (cool overcast daylight!)
-    metalness: 0.35,
+    color: '#1b4f82',
+    metalness: 0.38,
     roughness: 0.28,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.08,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.09,
     slopeWetness: 0.0,
-    envMapIntensity: 0.65,
+    envMapIntensity: 0.75,
   });
   const trimBlack = makeAdvancedPBRMat({ color: '#14171c', roughness: 0.42, metalness: 0.15, clearcoat: 0.22 });
   const chrome = makeAdvancedPBRMat({ color: '#e4e8ee', metalness: 0.96, roughness: 0.10, clearcoat: 0.5 });
@@ -387,8 +387,9 @@ export function makeFloodedSedan() {
   });
   const shardMesh = new THREE.InstancedMesh(shardGeo, shardMat, shardCount);
   shardMesh.visible = false;
-  shardMesh.userData.motionBlurScale = 1.65;
-  shardMesh.userData.noOcclude = true;
+  shardMesh.userData.motionBlurScale = 1.9;
+  // Keep noOcclude false so vfx9 per-object motion blur streaks EVERY flying glass pebble!
+  shardMesh.userData.noOcclude = false;
   const shardData = [];
   for (let i = 0; i < shardCount; i++) {
     shardData.push({
@@ -399,6 +400,46 @@ export function makeFloodedSedan() {
     });
   }
   car.add(shardMesh);
+
+  // ---- Extra Procedural Geometry & Set Dressing: Roof Rails, Taillights, Wipers, Alloy Rims & Swaying Mirror Charm ----
+  const tailMat = new THREE.MeshStandardMaterial({ color: '#ff262e', emissive: '#ff1b24', emissiveIntensity: 2.1, roughness: 0.18 });
+  for (const sx of [-0.66, 0.66]) {
+    const tail = new THREE.Mesh(makeChamferBoxGeo(0.42, 0.14, 0.08, { bevel: 0.015 }), tailMat);
+    tail.position.set(sx, 0.68, -2.08);
+    const rail = new THREE.Mesh(makeChamferBoxGeo(0.055, 0.045, 1.85, { bevel: 0.01 }), chrome);
+    rail.position.set(sx * 1.12, 1.56, -0.35);
+    car.add(tail, rail);
+  }
+  const wiperL = new THREE.Mesh(makeChamferBoxGeo(0.48, 0.02, 0.02, { bevel: 0.004 }), trimBlack);
+  wiperL.position.set(-0.34, 0.86, 0.72); wiperL.rotation.z = -0.14;
+  const wiperR = new THREE.Mesh(makeChamferBoxGeo(0.48, 0.02, 0.02, { bevel: 0.004 }), trimBlack);
+  wiperR.position.set(0.28, 0.86, 0.72); wiperR.rotation.z = -0.18;
+  car.add(wiperL, wiperR);
+
+  // 5-spoke metallic alloy wheels on all 4 hubs
+  const spokeGeo = makeChamferBoxGeo(0.032, 0.24, 0.055, { bevel: 0.006 });
+  for (const wx of [-0.88, 0.88]) {
+    for (const wz of [-1.25, 1.25]) {
+      for (let sp = 0; sp < 5; sp++) {
+        const spoke = new THREE.Mesh(spokeGeo, chrome);
+        spoke.position.set(wx > 0 ? wx + 0.11 : wx - 0.11, 0.34, wz);
+        spoke.rotation.x = (sp / 5) * Math.PI * 2;
+        spoke.rotation.y = Math.PI / 2;
+        car.add(spoke);
+      }
+    }
+  }
+
+  // Rear-view mirror dangling pendant reacting physically to plunge/rock/sink!
+  const charmPivot = new THREE.Group();
+  charmPivot.position.set(0, 1.38, 0.42);
+  const charmCord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 6), trimBlack);
+  charmCord.position.y = -0.07;
+  const charmTag = new THREE.Mesh(makeChamferBoxGeo(0.042, 0.055, 0.012, { bevel: 0.004 }), walnutMat);
+  charmTag.position.y = -0.15;
+  charmPivot.add(charmCord, charmTag);
+  car.add(charmPivot);
+  punchTool.userData.motionBlurScale = 1.85;
 
   // ---- Dynamic Rising Interior Cabin Water Plane ----
   const cabinWaterUniforms = { uTime: { value: 0 } };
@@ -544,8 +585,13 @@ export function makeFloodedSedan() {
       shardMesh.instanceMatrix.needsUpdate = true;
     }
 
-    // 10. Escape punch tool visible during window-strike sequence
+    // 10. Escape punch tool visible during window-strike sequence + dangling charm physics
     punchTool.visible = t >= T.hitCorner - 0.1 && t < T.swimOut;
+    charmPivot.rotation.z = -car.rotation.z * 1.6 + Math.sin(t * 5.4) * 0.24;
+    charmPivot.rotation.x = -car.rotation.x * 0.75 + Math.cos(t * 4.2) * 0.14;
+    const wiperSwing = t < T.powerDie + 2.6 ? Math.sin(t * 4.6) * 0.42 : 0.15;
+    wiperL.rotation.z = -0.14 + wiperSwing;
+    wiperR.rotation.z = -0.18 + wiperSwing;
   }
 
   return {

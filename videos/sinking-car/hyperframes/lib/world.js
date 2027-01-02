@@ -501,7 +501,7 @@ export function buildWorld(renderer, EVENTS, LINES, HOSTD) {
         enableFootIK: false,
         enableClothGuard: true,
         enableClothSim: true,
-        clothAmp: inCar ? 0.015 : 0.022,
+        clothAmp: inCar ? 0.018 : 0.028,
       },
     );
     // Layer expressive chest/spine animation AFTER base pose (anticipation, follow-through, panic!)

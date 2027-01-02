@@ -49,9 +49,11 @@
 
   <script type="module">
     import * as THREE from 'three';
+    import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
     import { loadHost } from './lib/hosthd.js';
     import { buildWorld, JOINS } from './lib/world.js';
-    import { lerp, smooth, clamp } from './lib/core.js';
+    import { makePerObjectMotionBlur } from './lib/vfx9.js';
+    import { clamp } from './lib/core.js';
 
     const W = 1080;
     const H = 1920;
@@ -73,8 +75,47 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
+    // Color render target + REAL per-object velocity motion blur + crisp blit quad (Rule 30!)
+    const colorRT = new THREE.WebGLRenderTarget(W, H, {
+      type: THREE.HalfFloatType,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+    });
+    const mblur = makePerObjectMotionBlur(renderer, W, H);
+    const blitUniforms = {
+      tTex: { value: null },
+      uExposure: { value: 1.06 },
+      uSat: { value: 1.14 },
+      uCon: { value: 1.06 },
+    };
+    const blitQuad = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: blitUniforms,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: /* glsl */ `
+          uniform sampler2D tTex;
+          uniform float uExposure, uSat, uCon;
+          varying vec2 vUv;
+          vec3 aces(vec3 x) {
+            const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+            return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+          }
+          void main() {
+            vec3 col = texture2D(tTex, vUv).rgb * uExposure;
+            col = aces(max(col, vec3(0.0)));
+            float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            col = mix(vec3(l), col, uSat);
+            col = clamp((col - 0.5) * uCon + 0.5, 0.0, 1.0);
+            col = pow(col, vec3(1.0 / 2.2));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+
     const camera = new THREE.PerspectiveCamera(50, W / H, 0.08, 160);
-    const _vUp = new THREE.Vector3(0, 1, 0);
     const _vLook = new THREE.Vector3();
 
     const segOf = (t) => {
@@ -91,7 +132,6 @@
 
     function applyCam(t) {
       const [lo, hi] = segOf(t);
-      // 3-tap deterministic Gaussian smooth within active shot segment
       const c0 = W0.camRaw(clamp(t - 0.025, lo, hi));
       const c1 = W0.camRaw(clamp(t, lo, hi));
       const c2 = W0.camRaw(clamp(t + 0.025, lo, hi));
@@ -118,13 +158,36 @@
     function renderAt(t) {
       if (!readyFlag || !W0) return;
       const time = clamp(t, 0, 45.6);
+      const [lo] = segOf(time);
+      const tPrev = Math.max(lo, time - 1 / 30);
+
+      // Step 1: snapshot exact previous world & bone transforms for per-object motion blur!
+      applyCam(tPrev);
+      W0.update(tPrev, camera);
+      mblur.snapshotPrev(sceneRef, camera);
+
+      // Step 2: stage current instant & capture screen-space per-object velocity buffer!
       applyCam(time);
       W0.update(time, camera);
+      mblur.captureVelocity(sceneRef, camera);
+
+      // Step 3: render linear HDR color pass + directional velocity blur + ACES filmic blit!
       const f = W0.film(time, camera);
-      renderer.toneMappingExposure = f.exposure || 1.06;
-      const under = camera.position.y < -0.02;
-      waterTint.style.opacity = under ? '1' : '0.32';
+      const prevTM = renderer.toneMapping;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.setRenderTarget(colorRT);
       renderer.render(sceneRef, camera);
+      const outRT = mblur.applyBlurRT(colorRT, f.motionBlurStrength ?? 0.85);
+      renderer.setRenderTarget(null);
+      blitUniforms.tTex.value = outRT.texture;
+      blitUniforms.uExposure.value = (f.exposure || 1.06) * 0.86;
+      blitUniforms.uSat.value = f.sat || 1.18;
+      blitUniforms.uCon.value = 1.07;
+      blitQuad.render(renderer);
+      renderer.toneMapping = prevTM;
+
+      const under = camera.position.y < -0.02;
+      waterTint.style.opacity = under ? '1' : '0.28';
     }
 
     let sceneRef = null;

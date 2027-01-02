@@ -163,94 +163,158 @@ export function makeRiverWorld() {
   waterSurface.userData.noOcclude = true;
   root.add(waterSurface);
 
-  // Subtle REAL Fresnel planar mirror reflection on top of river surface!
-  const riverReflector = makePlanarReflector(new THREE.PlaneGeometry(42, 42), {
-    texWidth: 360, texHeight: 640, color: '#2b6778', reflectivity: 0.48, fresnelPower: 2.2, blurRadius: 1.5, opacity: 0.28,
+  // Stronger, crisper REAL Fresnel planar mirror reflection on river surface!
+  const riverReflector = makePlanarReflector(new THREE.PlaneGeometry(46, 46), {
+    texWidth: 540, texHeight: 960, color: '#3b7f92', reflectivity: 0.72, fresnelPower: 1.9, blurRadius: 1.1, opacity: 0.44,
   });
   riverReflector.mesh.rotation.x = -Math.PI / 2;
   riverReflector.mesh.position.y = 0.015;
   root.add(riverReflector.mesh);
 
-  // ---- Set Dressing: Concrete Bridge Span, Guardrail & Streetlamp (behind car at z = +8.5!) ----
-  const concMat = makeAdvancedPBRMat({ ...loadPBR('tile', 6, 1), color: '#8f9499', roughness: 0.78, clearcoat: 0.14 });
-  const railMat = makeAdvancedPBRMat({ color: '#cfd6dc', metalness: 0.88, roughness: 0.34, clearcoat: 0.2 });
-  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(38, 0.9, 5.2, { bevel: 0.08 }), concMat);
+  // ---- Set Dressing: Concrete Bridge Arch Piers, Guardrail, Broken Gap & Warm Lamps ----
+  const concMat = makeAdvancedPBRMat({ ...loadPBR('tile', 6, 1), color: '#8a9198', roughness: 0.74, clearcoat: 0.18 });
+  const oakMat = makeAdvancedPBRMat({ ...loadPBR('oak', 3, 2), color: '#5d4736', roughness: 0.85, clearcoat: 0.05 });
+  const railMat = makeAdvancedPBRMat({ color: '#cfd6dc', metalness: 0.90, roughness: 0.28, clearcoat: 0.25 });
+  const bridgeDeck = new THREE.Mesh(makeChamferBoxGeo(40, 0.95, 5.4, { bevel: 0.09 }), concMat);
   bridgeDeck.position.set(0, 3.6, 8.8); bridgeDeck.userData.noOcclude = true;
   root.add(bridgeDeck);
 
-  // Broken guardrail gap where car plunged straight through!
-  const railL = new THREE.Mesh(makeChamferBoxGeo(14, 0.14, 0.12, { bevel: 0.02 }), railMat);
-  railL.position.set(-10.5, 4.45, 6.35);
-  const railR = new THREE.Mesh(makeChamferBoxGeo(14, 0.14, 0.12, { bevel: 0.02 }), railMat);
-  railR.position.set(10.5, 4.45, 6.35);
-  const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.6, 12), railMat);
-  lampPost.position.set(-4.5, 6.2, 6.5);
-  const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), new THREE.MeshBasicMaterial({ color: '#fff3d4' }));
-  lampBulb.position.set(-4.5, 8.5, 6.5);
-  root.add(railL, railR, lampPost, lampBulb);
+  // Support piers plunging down into the riverbed
+  for (const px of [-10.5, 10.5]) {
+    const pier = new THREE.Mesh(makeChamferBoxGeo(1.8, 9.6, 3.2, { bevel: 0.10 }), concMat);
+    pier.position.set(px, -1.2, 8.8);
+    pier.userData.noOcclude = true;
+    root.add(pier);
+  }
 
-  // Distant Misty Pine Shoreline Ring (GPU instanced!)
-  const pineGeo = new THREE.ConeGeometry(1.4, 5.5, 8); pineGeo.translate(0, 2.75, 0);
-  const pineMat = makeSubsurfaceMat({ color: '#213831', sssColor: '#436e55', thickness: 0.4, roughness: 0.88, clearcoat: 0.0 });
-  const pines = makeGPUInstancedField({
-    geometry: pineGeo, material: pineMat, count: 68, seed: 424, swayAmp: 0.08, swayFreq: 0.7,
-    placeFn: (i, r) => {
-      const ang = lerp(-2.6, 2.6, i / 67);
-      const dist = 22 + r() * 8;
-      return { pos: [Math.sin(ang) * dist, -0.3, -Math.cos(ang) * dist - 6], scale: 0.8 + r() * 1.1 };
-    },
-  });
-  pines.mesh.userData.noOcclude = true;
-  root.add(pines.mesh);
+  // Double steel guardrails + bent snapped gap where car plunged through!
+  for (const ry of [4.45, 4.92]) {
+    const railL = new THREE.Mesh(makeChamferBoxGeo(14.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railL.position.set(-10.8, ry, 6.25);
+    const railR = new THREE.Mesh(makeChamferBoxGeo(14.5, 0.13, 0.12, { bevel: 0.02 }), railMat);
+    railR.position.set(10.8, ry, 6.25);
+    root.add(railL, railR);
+  }
+  // Bent twisted rail hanging over water
+  const bentL = new THREE.Mesh(makeChamferBoxGeo(2.4, 0.13, 0.12, { bevel: 0.02 }), railMat);
+  bentL.position.set(-2.6, 4.2, 5.6); bentL.rotation.set(0.35, -0.45, -0.48);
+  root.add(bentL);
 
-  // ---- Dramatic Volumetric Sunlit Underwater God-Rays piercing down cleanly across the sinking sedan! ----
+  for (const lx of [-5.2, 5.2]) {
+    const lampPost = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.6, 12), railMat);
+    lampPost.position.set(lx, 6.2, 6.5);
+    const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), new THREE.MeshBasicMaterial({ color: '#ffefc8' }));
+    lampBulb.position.set(lx, 8.5, 6.5);
+    const lp = new THREE.PointLight('#ffdfaa', 2.4, 14, 2);
+    lp.position.set(lx, 8.2, 6.5);
+    root.add(lampPost, lampBulb, lp);
+  }
+
+  // Multi-Tier Procedural Pine Trees along misty shoreline (GPU-instanced trunks + 3 foliage tiers!)
+  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.2, 7); trunkGeo.translate(0, 1.1, 0);
+  const tier1Geo = new THREE.ConeGeometry(1.55, 2.8, 9); tier1Geo.translate(0, 2.6, 0);
+  const tier2Geo = new THREE.ConeGeometry(1.20, 2.5, 9); tier2Geo.translate(0, 4.1, 0);
+  const tier3Geo = new THREE.ConeGeometry(0.78, 2.1, 9); tier3Geo.translate(0, 5.4, 0);
+  const makePineTierMat = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.86, metalness: 0.0 });
+  const pinePlaces = [];
+  const pRnd = mulberry(424);
+  for (let i = 0; i < 64; i++) {
+    const ang = lerp(-2.7, 2.7, i / 63);
+    const dist = 21 + pRnd() * 9;
+    pinePlaces.push({ pos: [Math.sin(ang) * dist, -0.3, -Math.cos(ang) * dist - 6], scale: 0.85 + pRnd() * 1.1 });
+  }
+  const trunks = makeGPUInstancedField({ geometry: trunkGeo, material: oakMat, count: 64, seed: 424, swayAmp: 0.0, placeFn: (i) => pinePlaces[i] });
+  const pines1 = makeGPUInstancedField({ geometry: tier1Geo, material: makePineTierMat('#1e3d33'), count: 64, seed: 424, swayAmp: 0.06, swayFreq: 0.7, placeFn: (i) => pinePlaces[i] });
+  const pines2 = makeGPUInstancedField({ geometry: tier2Geo, material: makePineTierMat('#264c3f'), count: 64, seed: 424, swayAmp: 0.09, swayFreq: 0.7, placeFn: (i) => pinePlaces[i] });
+  const pines3 = makeGPUInstancedField({ geometry: tier3Geo, material: makePineTierMat('#305c4d'), count: 64, seed: 424, swayAmp: 0.12, swayFreq: 0.7, placeFn: (i) => pinePlaces[i] });
+  for (const pm of [trunks, pines1, pines2, pines3]) {
+    pm.mesh.userData.noOcclude = true;
+    root.add(pm.mesh);
+  }
+
+  // ---- Boosted Volumetric Sunlit Underwater God-Rays piercing right across the sinking sedan! ----
   const shafts = [
-    makeVolumetricLight({ origin: [2.8, 1.2, -2.5], target: [-0.6, -4.6, -0.2], rTop: 0.45, rBot: 2.35, color: '#9cf0ff', density: 0.068, anisotropyG: 0.58 }),
-    makeVolumetricLight({ origin: [-2.4, 1.0, -3.2], target: [0.4, -4.8, 0.2], rTop: 0.35, rBot: 2.05, color: '#d8fbff', density: 0.055, anisotropyG: 0.55 }),
-    makeVolumetricLight({ origin: [0.2, 0.8, 1.4], target: [-0.8, -4.4, -0.6], rTop: 0.30, rBot: 1.75, color: '#7be4ff', density: 0.048, anisotropyG: 0.52 }),
+    makeVolumetricLight({ origin: [3.2, 1.5, -2.5], target: [-0.6, -4.6, -0.2], rTop: 0.55, rBot: 2.65, color: '#9cf4ff', density: 0.145, anisotropyG: 0.62 }),
+    makeVolumetricLight({ origin: [-2.6, 1.2, -3.2], target: [0.4, -4.8, 0.2], rTop: 0.45, rBot: 2.25, color: '#dcfbff', density: 0.125, anisotropyG: 0.58 }),
+    makeVolumetricLight({ origin: [0.2, 1.0, 1.4], target: [-0.8, -4.4, -0.6], rTop: 0.38, rBot: 1.95, color: '#7be8ff', density: 0.115, anisotropyG: 0.55 }),
+    makeVolumetricLight({ origin: [1.4, 2.2, 0.5], target: [-0.5, -4.2, 0.0], rTop: 0.35, rBot: 1.75, color: '#ffeec6', density: 0.085, anisotropyG: 0.60 }),
   ];
   for (const sh of shafts) root.add(sh.mesh);
 
-  // ---- Particle Simulations (Crisp Realistic Spray, Bubbles & Surface Splash — NO giant snow dots!) ----
+  // ---- 6 Active Particle Simulations (Splash, Engine Bubbles, Window Seep Jet, Glass Dust Burst, Swim Trail, Surface Splash) ----
   const impactSplash = makeParticleSim({
-    count: 320, origin: [0, 0.35, 1.45], burstTime: 0.74, lifeSpan: 1.45,
-    speedRange: [2.0, 5.8], spreadCone: 1.15, emitRadius: 1.15,
-    gravity: [0, -7.8, 0], drag: 0.65, turbulence: 0.25, bounceY: 0.0, restitution: 0.25,
-    sizeRange: [0.025, 0.075], colorStart: '#ffffff', colorEnd: '#b8e8f8', opacity: 0.85, additive: false, seed: 111,
+    count: 380, origin: [0, 0.35, 1.45], burstTime: 0.74, lifeSpan: 1.55,
+    speedRange: [2.2, 6.4], spreadCone: 1.20, emitRadius: 1.25,
+    gravity: [0, -7.8, 0], drag: 0.62, turbulence: 0.28, bounceY: 0.0, restitution: 0.25,
+    sizeRange: [0.025, 0.082], colorStart: '#ffffff', colorEnd: '#b8e8f8', opacity: 0.88, additive: false, seed: 111,
   });
   const engineBubbles = makeParticleSim({
-    count: 190, origin: [0, -0.2, 1.4], burstTime: null, lifeSpan: 2.6,
-    speedRange: [0.4, 1.35], spreadCone: 0.85, emitRadius: 0.85,
-    gravity: [0, 1.25, 0], drag: 0.95, turbulence: 0.28,
-    sizeRange: [0.014, 0.042], colorStart: '#e8fbff', colorEnd: '#7adcf5', opacity: 0.58, seed: 222,
+    count: 220, origin: [0, -0.2, 1.4], burstTime: null, lifeSpan: 2.8,
+    speedRange: [0.45, 1.45], spreadCone: 0.88, emitRadius: 0.88,
+    gravity: [0, 1.35, 0], drag: 0.92, turbulence: 0.32,
+    sizeRange: [0.014, 0.045], colorStart: '#e8fbff', colorEnd: '#7adcf5', opacity: 0.62, seed: 222,
+  });
+  const doorSeepJet = makeParticleSim({
+    count: 180, origin: [-0.72, 0.45, 0.12], burstTime: null, lifeSpan: 1.2,
+    speedRange: [0.8, 2.2], spreadCone: 0.52, emitRadius: 0.18,
+    gravity: [0, -1.8, 0], drag: 0.78, turbulence: 0.35,
+    sizeRange: [0.016, 0.044], colorStart: '#e2fbff', colorEnd: '#68cce8', opacity: 0.56, seed: 444,
+  });
+  const shatterDust = makeParticleSim({
+    count: 280, origin: [-0.90, 0.92, -0.68], burstTime: 33.26, lifeSpan: 1.65,
+    speedRange: [1.6, 5.2], spreadCone: 1.45, emitRadius: 0.38,
+    gravity: [0, -3.2, 0], drag: 0.72, turbulence: 0.32,
+    sizeRange: [0.018, 0.056], colorStart: '#ffffff', colorEnd: '#aeeeff', opacity: 0.90, additive: true, seed: 666,
+  });
+  const swimTrail = makeParticleSim({
+    count: 200, origin: [-1.4, -0.8, -0.75], burstTime: null, lifeSpan: 2.0,
+    speedRange: [0.35, 1.15], spreadCone: 0.78, emitRadius: 0.42,
+    gravity: [0, 1.65, 0], drag: 0.86, turbulence: 0.30,
+    sizeRange: [0.014, 0.040], colorStart: '#f2fdff', colorEnd: '#8ae4fa', opacity: 0.60, seed: 777,
   });
   const surfaceSplash = makeParticleSim({
-    count: 200, origin: [-1.55, 0.05, -0.75], burstTime: 38.28, lifeSpan: 1.15,
-    speedRange: [1.1, 3.6], spreadCone: 0.95, emitRadius: 0.55,
-    gravity: [0, -6.8, 0], drag: 0.75, turbulence: 0.18, bounceY: 0.0, restitution: 0.28,
-    sizeRange: [0.020, 0.058], colorStart: '#ffffff', colorEnd: '#a4e8fc', opacity: 0.82, additive: false, seed: 333,
+    count: 260, origin: [-1.55, 0.05, -0.75], burstTime: 38.28, lifeSpan: 1.25,
+    speedRange: [1.2, 4.1], spreadCone: 1.05, emitRadius: 0.62,
+    gravity: [0, -6.8, 0], drag: 0.72, turbulence: 0.22, bounceY: 0.0, restitution: 0.28,
+    sizeRange: [0.020, 0.062], colorStart: '#ffffff', colorEnd: '#a4e8fc', opacity: 0.86, additive: false, seed: 333,
   });
-  root.add(impactSplash.mesh, engineBubbles.mesh, surfaceSplash.mesh);
+  root.add(impactSplash.mesh, engineBubbles.mesh, doorSeepJet.mesh, shatterDust.mesh, swimTrail.mesh, surfaceSplash.mesh);
 
-  // GPU-instanced underwater bubbles surrounding entire river volume!
+  // GPU-instanced underwater bubbles + shimmering caustic silt motes!
   const bubGeo = new THREE.SphereGeometry(0.018, 8, 8);
-  const bubMat = new THREE.MeshPhysicalMaterial({ color: '#e6faff', roughness: 0.06, transparent: true, opacity: 0.34, clearcoat: 1.0 });
+  const bubMat = new THREE.MeshPhysicalMaterial({ color: '#e6faff', roughness: 0.06, transparent: true, opacity: 0.38, clearcoat: 1.0 });
   const envBubbles = makeGPUInstancedField({
-    geometry: bubGeo, material: bubMat, count: 160, seed: 555, swayAmp: 0.14, swayFreq: 1.4,
-    placeFn: (i, r) => ({ pos: [(r() - 0.5) * 9.0, -4.6 + r() * 4.4, (r() - 0.5) * 9.0], scale: 0.45 + r() * 1.4 }),
+    geometry: bubGeo, material: bubMat, count: 220, seed: 555, swayAmp: 0.16, swayFreq: 1.5,
+    placeFn: (i, r) => ({ pos: [(r() - 0.5) * 9.5, -4.6 + r() * 4.4, (r() - 0.5) * 9.5], scale: 0.45 + r() * 1.5 }),
+  });
+  const moteGeo = new THREE.OctahedronGeometry(0.012, 0);
+  const moteMat = new THREE.MeshBasicMaterial({ color: '#baf6ff', transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
+  const siltMotes = makeGPUInstancedField({
+    geometry: moteGeo, material: moteMat, count: 260, seed: 888, swayAmp: 0.22, swayFreq: 0.85,
+    placeFn: (i, r) => ({ pos: [(r() - 0.5) * 10.5, -4.4 + r() * 4.2, (r() - 0.5) * 10.5], scale: 0.5 + r() * 1.4 }),
   });
   envBubbles.mesh.userData.noOcclude = true;
-  root.add(envBubbles.mesh);
+  siltMotes.mesh.userData.noOcclude = true;
+  root.add(envBubbles.mesh, siltMotes.mesh);
 
   function update(t, carPos) {
     waterUniforms.uTime.value = t;
     riverReflector.setTimeTag(t);
-    pines.update(t);
+    pines1.update(t); pines2.update(t); pines3.update(t);
     envBubbles.update(t);
+    siltMotes.update(t);
     for (const sh of shafts) sh.update(t);
     impactSplash.update(t);
     engineBubbles.setOrigin(carPos.x, carPos.y + 0.15, carPos.z + 1.1);
     engineBubbles.update(t);
+    doorSeepJet.setOrigin(carPos.x - 0.72, carPos.y + 0.55, carPos.z + 0.12);
+    doorSeepJet.mesh.visible = t >= 7.5 && t < 34.5;
+    doorSeepJet.update(t);
+    shatterDust.setOrigin(carPos.x - 0.90, carPos.y + 0.92, carPos.z - 0.68);
+    shatterDust.update(t);
+    swimTrail.setOrigin(-1.55 + Math.sin(t * 2.5) * 0.15, -1.25 + Math.sin(t * 1.8) * 0.25, -0.75);
+    swimTrail.mesh.visible = t >= 34.4 && t < 41.5;
+    swimTrail.update(t);
     surfaceSplash.update(t);
   }
 
