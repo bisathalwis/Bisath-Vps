@@ -508,6 +508,15 @@ Standing order from the creator after reviewing Ep 32 (`swallowed-gum`): *"u for
 
 - **Standing Channel Rule (Rule 14 locked):** All new episodes are for the **Curious Frame channel** (*"no more personal videos"*).
 
+## 31. HyperFrames Animation & Rendering Pipeline (2 Jan 2027 — HARD RULE)
+
+Standing order from the creator: *"install hyperframe and animate from it now on."*
+
+- **Engine:** **HyperFrames** (`hyperframes` v0.10.87+, `npx hyperframes init / preview / check / snapshot / render`) — HTML/CSS/JS/GSAP/Three.js compositions rendered deterministically frame by frame to MP4.
+- **Skills:** Use the installed HyperFrames skills (`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `remotion-to-hyperframes`, `style-sampling`, `reverse-any-video`) before authoring or porting scenes.
+- **Existing Assets Preserved:** Reuse approved MakeHuman HD host, textures, `mix.wav`, Whisper-aligned word timestamps (`events.json`, `lines.json`), and fonts (`Inter-Black.otf`) by porting Three.js scenes into HyperFrames compositions (keeping Rules 29 & 30 craft standards: Zack D. Films visual grammar, sleek `0.72 H` white sentence-case captions, always-flying dynamic cameras, zero UI banners).
+- **Verification Loop:** Run `hyperframes check --json` + `hyperframes snapshot --review` before rendering, and open `hyperframes preview --background` so the user can inspect/approve before final MP4 render.
+
 
 
 
